@@ -16552,7 +16552,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const KIND={trial:['✦','Испытание'],boss:['◆','Босс'],mile:['🎁','Рубеж'],norm:['⚔','Порождение']};
   const next=(from,pred)=>{for(let f=from;f<from+200;f++)if(pred(f))return f;return 0;};
   const art=name=>{try{const h=monarchMonsterArtMarkup(name);return /<img/.test(h)?h:'';}catch(e){return '';}};
-  const heroArt=()=>{try{const A=window.MONARCH_PAGE_ART||{};return A.rift||A.tower||'';}catch(e){return '';}};
+  const heroArt=()=>{try{const A=window.MONARCH_PAGE_ART||{};return A.rift||(window.MONARCH_TILE_IMG||{})['Разрыв измерений']||'';}catch(e){return '';}};
 
   /* --- обновление: прогресс старой Башни сбрасывается один раз, печати и награды остаются --- */
   try{
