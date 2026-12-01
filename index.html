@@ -2,7 +2,8 @@
 <html lang="ru"><head>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;t.ready();t.expand();
-if(t.disableVerticalSwipes)t.disableVerticalSwipes();document.documentElement.classList.add('in-tg');}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+if(t.disableVerticalSwipes)t.disableVerticalSwipes();document.documentElement.classList.add('in-tg');}catch(e){}})();</script>
+<script>/* сохранения: «Порченн…» -> «Порчен…» (опечатка в именах класса и навыка) */(function(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;const v=localStorage.getItem(k);if(v&&/[Пп]орченн/.test(v))localStorage.setItem(k,v.replace(/([Пп]орчен)н/g,'$1'));}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MONARCH — Система пробуждения</title>
 <style>
 :root{--txt:#e9f1ff;--muted:#92a2bf;--red:#ff6e83;--gold:#f4ca70;--green:#66e2b4}
@@ -8864,7 +8865,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   let tiles=[],scrollX=null;
   const TROUPE=[['Жнец-Кукловод','Глава труппы · Режиссёр'],['Ариэтта','Прима и конферансье · правая рука главы'],['Иллюзионист','Фокусник · открывает вечер']];
   function troupeHTML(n){return `<div class="lore-troupe"><b>🎭 Клоунская труппа «Фасад»</b><small>Место в иерархии: ${n} из ${TROUPE.length}</small><ol>${TROUPE.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
-  const CLAN=[['Мать Терний','Глава клана · Владычица Порченного Сада'],['Чёрная Орхидея','Шип клана · убийца'],['Носитель Трёх Бедствий','Чумной доктор клана']];
+  const CLAN=[['Мать Терний','Глава клана · Владычица Порченого Сада'],['Чёрная Орхидея','Шип клана · убийца'],['Носитель Трёх Бедствий','Чумной доктор клана']];
   function clanHTML(n){return `<div class="lore-troupe clan"><b>🌿 Клан «Ядовитая лоза»</b><small>Место в иерархии: ${n} из ${CLAN.length}</small><ol>${CLAN.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
   window.monarchLoreOpen=function(i){
     const t=tiles[i];if(!t)return;const L=LORE[t.name];
@@ -13175,7 +13176,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   /* ---------- галерея классов: обложка / в бою / в сумке ---------- */
   const VIEWS=[['cover','Обложка'],['battle','В бою'],['bag','В сумке']];
   const TROUPE=new Set(['Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод']);
-  const VINE=new Set(['Мать Терний — Владычица Порченного Сада','Чёрная Орхидея','Носитель Трёх Бедствий']);
+  const VINE=new Set(['Мать Терний — Владычица Порченого Сада','Чёрная Орхидея','Носитель Трёх Бедствий']);
   const view=window.__clsView=window.__clsView||{};
   const locBg=()=>{try{const M=window.MONARCH_LOC_IMG||{};return M['assets/location_01.webp']||Object.values(M)[0]||'';}catch(e){return '';}};
   function avaSrc(cn){try{const A=window.MONARCH_CLASS_AVATARS||{};return (A[cn]&&A[cn][0])||classArt(cn);}catch(e){return '';}}
@@ -13654,7 +13655,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
 
   /* названия и навыки форм из данных игры */
   const FORMDATA={'Монарх драконов':()=>window.DRAGON_FORM_DATA,'Носитель Трёх Бедствий':()=>window.MAGE_FORMS,'Элдра — Архонт Живого Истока':()=>window.DRUID_FORMS,'Оплот Человечества':()=>window.OPLOT_FORMS,
-    'Чёрная Орхидея':()=>window.ASSASSIN_FORMS,'Охотник Лунной Тетивы':()=>window.MOONBOW_FORMS,'Владыка Некроса':()=>window.NECROS_FORMS,'Проклятый наёмник':()=>window.ZERO_FORMS,'Иллюзионист':()=>window.ILLUSIONIST_FORMS,'Жнец-Кукловод':()=>window.REAPER_FORMS,'Пробуждённый Зверь':()=>window.BEAST_FORMS,'Мать Терний — Владычица Порченного Сада':()=>window.THORN_FORMS};
+    'Чёрная Орхидея':()=>window.ASSASSIN_FORMS,'Охотник Лунной Тетивы':()=>window.MOONBOW_FORMS,'Владыка Некроса':()=>window.NECROS_FORMS,'Проклятый наёмник':()=>window.ZERO_FORMS,'Иллюзионист':()=>window.ILLUSIONIST_FORMS,'Жнец-Кукловод':()=>window.REAPER_FORMS,'Пробуждённый Зверь':()=>window.BEAST_FORMS,'Мать Терний — Владычица Порченого Сада':()=>window.THORN_FORMS};
   const BASESK={'Носитель Трёх Бедствий':()=>window.MAGE_BASE_SKILLS&&MAGE_BASE_SKILLS(),'Чёрная Орхидея':()=>window.ASSASSIN_BASE_SKILLS&&ASSASSIN_BASE_SKILLS(),'Охотник Лунной Тетивы':()=>window.MOONBOW_BASE_SKILLS&&MOONBOW_BASE_SKILLS(),'Владыка Некроса':()=>window.NECROS_BASE_SKILLS&&NECROS_BASE_SKILLS()};
   function formSkills(c,f){
     try{const F=FORMDATA[c]&&FORMDATA[c]();if(F&&F[f]&&F[f].skills)return F[f].skills;}catch(e){}
@@ -14934,11 +14935,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 (function(){
   'use strict';
   /* поле, где класс хранит текущую форму (для классов, у которых в реестре форм нет key) */
-  const FORM_FIELD={'Падший Архангел':['fa','form'],'Дракула — Князь Ночи':['drk','form'],'Каэль — Принц Вечной Мерзлоты':['kael','form'],'Ариэтта — Маэстро Багровых Нитей':['ar','form'],'Иллюзионист':['il','form'],'Жнец-Кукловод':['rp','page'],'Пробуждённый Зверь':['bk','form'],'Мать Терний — Владычица Порченного Сада':['tg','form']};
-  const EXCLUDE={'Ариэтта — Маэстро Багровых Нитей':['finale'],'Мать Терний — Владычица Порченного Сада':['garden']};
+  const FORM_FIELD={'Падший Архангел':['fa','form'],'Дракула — Князь Ночи':['drk','form'],'Каэль — Принц Вечной Мерзлоты':['kael','form'],'Ариэтта — Маэстро Багровых Нитей':['ar','form'],'Иллюзионист':['il','form'],'Жнец-Кукловод':['rp','page'],'Пробуждённый Зверь':['bk','form'],'Мать Терний — Владычица Порченого Сада':['tg','form']};
+  const EXCLUDE={'Ариэтта — Маэстро Багровых Нитей':['finale'],'Мать Терний — Владычица Порченого Сада':['garden']};
   /* у Ариэтты облик вне врат — фрак (Конферансье), а базовая форма во вратах — Фасад */
   const DEFAULT={'Ариэтта — Маэстро Багровых Нитей':'conf','Иллюзионист':'mirror','Жнец-Кукловод':'base','Пробуждённый Зверь':'base'};
-  const BASE_IN_GATE=new Set(['Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Пробуждённый Зверь','Мать Терний — Владычица Порченного Сада']);
+  const BASE_IN_GATE=new Set(['Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Пробуждённый Зверь','Мать Терний — Владычица Порченого Сада']);
   const cache={};
 
   function reg(cls){try{return (window.monarchFormRegistry&&monarchFormRegistry()[cls])||null;}catch(e){return null;}}
@@ -15983,7 +15984,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 
   /* ---------- 5. подсказка на кнопке ульты у труппы «Фасад» ---------- */
   monarchViewPart(function(root){try{
-    if(!state.gateActive)return;const c=state.className;if(!['Иллюзионист','Жнец-Кукловод','Ариэтта — Маэстро Багровых Нитей','Мать Терний — Владычица Порченного Сада'].includes(c))return;let n='';try{n=classInfo(c).ult||'';}catch(e){}
+    if(!state.gateActive)return;const c=state.className;if(!['Иллюзионист','Жнец-Кукловод','Ариэтта — Маэстро Багровых Нитей','Мать Терний — Владычица Порченого Сада'].includes(c))return;let n='';try{n=classInfo(c).ult||'';}catch(e){}
     let h='';
     if(c==='Иллюзионист'&&window.monarchIllusionistTag)h=monarchIllusionistTag(n);
     else if(c==='Жнец-Кукловод'&&window.monarchReaperTag)h=monarchReaperTag(n);
@@ -16441,7 +16442,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     'Носитель Трёх Бедствий':['INT','AGI'],'Жнец-Кукловод':['INT','AGI'],'Падший Архангел':['INT','STR'],
     'Оплот Человечества':['END','STR'],
     'Монарх драконов':['STR','INT'],'Пробуждённый Зверь':['STR','END'],'Проклятый наёмник':['STR','AGI'],
-    'Чёрная Орхидея':['AGI','STR'],'Охотник Лунной Тетивы':['AGI','STR'],'Ариэтта — Маэстро Багровых Нитей':['AGI','INT'],'Иллюзионист':['AGI','INT'],'Мать Терний — Владычица Порченного Сада':['INT','END']
+    'Чёрная Орхидея':['AGI','STR'],'Охотник Лунной Тетивы':['AGI','STR'],'Ариэтта — Маэстро Багровых Нитей':['AGI','INT'],'Иллюзионист':['AGI','INT'],'Мать Терний — Владычица Порченого Сада':['INT','END']
   };
   const W=(q,a)=>q===a[0]?2:q===a[1]?1.4:.5;
   const arch=()=>ARCH[state&&state.className]||['STR','AGI'];
@@ -16829,13 +16830,13 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 @keyframes tgCrowFlight{0%{opacity:0;transform:translateX(-85%)}12%{opacity:1;transform:translateX(-57%)}50%{opacity:1;transform:translateX(4%)}78%{opacity:1;transform:translateX(48%)}100%{opacity:0;transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){#view .battle-stage .tg-sfx.volley.fx_crows{animation-duration:100ms!important}}
 </style>
-<script id="monarch-thorn">/* Мать Терний — Владычица Порченного Сада. Глава клана «Ядовитая лоза». Премиум-класс (+15% урона).
+<script id="monarch-thorn">/* Мать Терний — Владычица Порченого Сада. Глава клана «Ядовитая лоза». Премиум-класс (+15% урона).
    Три формы во вратах: Садовница (семена 🌱 + шипы 🥀), Чумная жница (мор ☠ + вороны 🐦),
-   Порченный сад (60 ур.): героиня врастает в землю и становится древом, на ветвях — два кокона:
+   Порченый сад (60 ур.): героиня врастает в землю и становится древом, на ветвях — два кокона:
    Чёрная Орхидея и Носитель Трёх Бедствий. За ход бьют оба кокона (пара навыков, 16 связок), как Финал Ариэтты.
    🌸 Цветение (0–10) держится весь заход во врата: +3% урона за каждое. */
 (function(){
-  const CN='Мать Терний — Владычица Порченного Сада';
+  const CN='Мать Терний — Владычица Порченого Сада';
   const IMG={"spr_base": "img/16c6268cc699.webp", "spr_plague": "img/03d45b77a1f6.webp", "spr_tree": "img/cc23f3fee247.webp", "spr_trans": "img/9ff878b27970.webp", "cocoon_orchid": "img/7f6cd0ff5c61.webp", "cocoon_doctor": "img/0ff09894dafc.webp", "fx_x": "img/7d597f53cf63.webp", "fx_orchid": "img/1d6a8792dd8c.webp", "fx_drip": "img/44c1b26d20fe.webp", "fx_fog": "img/8a884e543f45.webp", "btn_base": "img/d249af5b8c52.webp", "btn_plague": "img/1cad5360e2f3.webp", "btn_garden": "img/3aa9d74e23b4.webp", "portrait": "img/c918d992f2d2.webp", "class_art": "img/f69425db5443.webp", "ic_b_sprout": "img/3897ac7d7d7b.webp", "ic_t_orchid": "img/13ca64446daa.webp", "ic_p_field": "img/da61790ca2fc.webp", "ic_t_sun": "img/48be148aa524.webp", "ic_b_weed": "img/d6be26019e11.webp", "ic_b_atk": "img/9ce27b4b0f42.webp", "ic_b_crown": "img/0c64035955f2.webp", "ic_t_pierce": "img/4142551b9042.webp", "ic_p_hand": "img/affbbfc2da7b.webp", "ic_p_reap": "img/821be7b9d014.webp", "ic_b_cross": "img/e27e24ac29d1.webp", "ic_b_cage": "img/4d9270b21d85.webp", "ic_t_sap": "img/21e4c263fe81.webp", "ic_p_fog": "img/5420232adba1.webp", "ic_t_garden": "img/cb23c913cd5d.webp", "ic_p_atk": "img/bab9f4d71d00.webp", "ic_t_whip": "img/bc0bd83c4188.webp", "ic_b_sow": "img/73814beca269.webp", "ic_p_seed": "img/54f62d6d9faa.webp", "ic_p_crow": "img/fab60bb8b03f.webp", "ic_t_spike": "img/6e2beb761d8b.webp", "ic_b_blood": "img/5c326e149ce1.webp", "ic_t_embrace": "img/dc3115a98f75.webp", "ic_p_virus": "img/cab4ca480163.webp", "ic_u_garden": "img/643e13fbc809.webp", "fx_n_sow": "img/ce1c654abd0b.webp", "fx_n_sprout": "img/71d1f46980bb.webp", "fx_n_blood": "img/3d17bd93bbd7.webp", "fx_n_weed": "img/489f39f4df25.webp", "fx_n_pseed": "img/ecb18703c059.webp", "fx_n_crows": "img/464f30923022.webp", "fx_n_hand": "img/9e6c70cb23d9.webp", "fx_n_fog": "img/5df1432a7aef.webp", "fx_n_virus": "img/eb3e3ca288a3.webp", "fx_n_reap": "img/ab7ef0e706ba.webp", "fx_n_field": "img/958093a6357b.webp", "fx_n_spike": "img/4daa3c5a821c.webp", "fx_n_embrace": "img/6532f1fdefd2.webp", "fx_n_pierce": "img/95c00356adf3.webp", "fx_n_sun": "img/91d5dde6328b.webp", "fx_n_sap": "img/f8204de08674.webp", "fx_n_whip": "img/179ed75fc571.webp", "fx_n_bloom": "img/9fe055d24f88.webp", "fx_n_gardenult": "img/2ac27490a5ef.webp", "fx_n_arena_garden": "img/cf087f849696.webp", "fx_n_arena_field": "img/47ce665a8c74.webp", "fx_n_cage2b": "img/7afe44af453d.webp", "fx_n_cage2f": "img/8590618c0501.webp", "fx_n_collapse": "img/2cb0d41e452b.webp", "fx_n_arena_tree": "img/26d2b33c9ae5.webp"};
   const N=v=>Number(v)||0;
   const isT=()=>!!(state&&state.className===CN),inG=()=>isT()&&state.gateActive;
@@ -16844,18 +16845,18 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const SK={
     base:[['Посев',20,1.0],['Росток',22,1.1],['Перекрёстный жнец',30,1.5],['Терновая клетка',28,1.2],['Кровавые шипы',40,1.7],['Прополка',50,2.0]],
     plague:[['Чумное семя',22,1.1],['Вороньё',28,1.0],['Хватка гнили',30,1.2],['Смертный туман',32,0.8],['Пандемия',36,1.0],['Чёрный покос',52,2.2]],
-    garden:[['Разрез орхидеи',16,1.0],['Пурпурный шип',22,1.35],['Терновые объятия',18,0.6],['Пронзание',20,0.45],['Чёрное солнце',24,0.8],['Ядовитый сок',18,0],['Терновый хлыст',18,0.7],['Порченный сад',20,0.4]]
+    garden:[['Разрез орхидеи',16,1.0],['Пурпурный шип',22,1.35],['Терновые объятия',18,0.6],['Пронзание',20,0.45],['Чёрное солнце',24,0.8],['Ядовитый сок',18,0],['Терновый хлыст',18,0.7],['Порченый сад',20,0.4]]
   };
-  const ORC=['Разрез орхидеи','Пурпурный шип','Терновые объятия','Пронзание'],DOC=['Чёрное солнце','Ядовитый сок','Терновый хлыст','Порченный сад'];
+  const ORC=['Разрез орхидеи','Пурпурный шип','Терновые объятия','Пронзание'],DOC=['Чёрное солнце','Ядовитый сок','Терновый хлыст','Порченый сад'];
   const ULT={base:'Венец терний',plague:'Мёртвое поле',garden:'Сад вечного гниения'};
-  const FORM={base:{name:'Садовница',btn:'Садовница',color:'#9be04a'},plague:{name:'Чумная жница',btn:'Чума',color:'#c8e04a'},garden:{name:'Порченный сад',btn:'Сад',color:'#b46bff'}};
+  const FORM={base:{name:'Садовница',btn:'Садовница',color:'#9be04a'},plague:{name:'Чумная жница',btn:'Чума',color:'#c8e04a'},garden:{name:'Порченый сад',btn:'Сад',color:'#b46bff'}};
   const ORDER=['base','plague','garden'],REQ={base:1,plague:30,garden:60};
   window.THORN_CN=CN;
-  window.THORN_FORMS={base:{name:'Садовница',skills:SK.base},plague:{name:'Чумная жница',skills:SK.plague},garden:{name:'Порченный сад',skills:SK.garden}};
+  window.THORN_FORMS={base:{name:'Садовница',skills:SK.base},plague:{name:'Чумная жница',skills:SK.plague},garden:{name:'Порченый сад',skills:SK.garden}};
   CLASS_DATA[CN]={main:'INT',sub:'WIL',mult:{INT:2,WIL:1.5},role:'Глава клана «Ядовитая лоза» · премиум · три формы',skills:SK.base,
-    passives:['Порченный сад','Семена','Терновник','Цветение','Чумная жница','Древо Порчи','Ядовитая лоза'],ult:'Венец терний',
-    tree:['Садовница','Чумная жница','Владычица Порченного Сада'],secret:true,premium:true,
-    mechanic:'Премиум-класс: +15% ко всему урону. Садовница сажает семена 🌱 (тикают каждый ход) и шипы 🥀, ульта срезает весь урожай. Чумная жница — мор ☠ и вороны 🐦. Порченный сад: героиня становится древом, два кокона — Орхидея и Чумной доктор — бьют парой за один ход, 16 связок. 🌸 Цветение: +3% урона за каждое.'};
+    passives:['Порченый сад','Семена','Терновник','Цветение','Чумная жница','Древо Порчи','Ядовитая лоза'],ult:'Венец терний',
+    tree:['Садовница','Чумная жница','Владычица Порченого Сада'],secret:true,premium:true,
+    mechanic:'Премиум-класс: +15% ко всему урону. Садовница сажает семена 🌱 (тикают каждый ход) и шипы 🥀, ульта срезает весь урожай. Чумная жница — мор ☠ и вороны 🐦. Порченый сад: героиня становится древом, два кокона — Орхидея и Чумной доктор — бьют парой за один ход, 16 связок. 🌸 Цветение: +3% урона за каждое.'};
   if(typeof ALL_CLASSES!=='undefined'&&!ALL_CLASSES.includes(CN))ALL_CLASSES.push(CN);
   try{if(typeof CLASS_ART!=='undefined')CLASS_ART[CN]=CLASS_ART[CN]||'thorn-mother';}catch(e){}
   const O=window.MONARCH_CLASS_OVERRIDE=window.MONARCH_CLASS_OVERRIDE||{};O[CN]={art:IMG.class_art,sprite:IMG.spr_base};
@@ -16865,14 +16866,14 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const ICON={
     base:{'Посев':IMG.ic_b_sow,'Росток':IMG.ic_b_sprout,'Перекрёстный жнец':IMG.ic_b_cross,'Терновая клетка':IMG.ic_b_cage,'Кровавые шипы':IMG.ic_b_blood,'Прополка':IMG.ic_b_weed,'Венец терний':IMG.ic_b_crown},
     plague:{'Чумное семя':IMG.ic_p_seed,'Вороньё':IMG.ic_p_crow,'Хватка гнили':IMG.ic_p_hand,'Смертный туман':IMG.ic_p_fog,'Пандемия':IMG.ic_p_virus,'Чёрный покос':IMG.ic_p_reap,'Мёртвое поле':IMG.ic_p_field},
-    garden:{'Разрез орхидеи':IMG.ic_t_orchid,'Пурпурный шип':IMG.ic_t_spike,'Терновые объятия':IMG.ic_t_embrace,'Пронзание':IMG.ic_t_pierce,'Чёрное солнце':IMG.ic_t_sun,'Ядовитый сок':IMG.ic_t_sap,'Терновый хлыст':IMG.ic_t_whip,'Порченный сад':IMG.ic_t_garden,'Сад вечного гниения':IMG.ic_u_garden}};
+    garden:{'Разрез орхидеи':IMG.ic_t_orchid,'Пурпурный шип':IMG.ic_t_spike,'Терновые объятия':IMG.ic_t_embrace,'Пронзание':IMG.ic_t_pierce,'Чёрное солнце':IMG.ic_t_sun,'Ядовитый сок':IMG.ic_t_sap,'Терновый хлыст':IMG.ic_t_whip,'Порченый сад':IMG.ic_t_garden,'Сад вечного гниения':IMG.ic_u_garden}};
   (window.SKILL_IMG_FORM=window.SKILL_IMG_FORM||{})[CN]=Object.assign({key:()=>Z().form},ICON);
   const TAGS={'Венец терний':'💥 🌱🥀 +12%/стак · 🌸+3','Мёртвое поле':'💥☠ ×3 · все 🐦 · ☠ ½ остаётся','Сад вечного гниения':'💥 🟣☠🌱 +15%/стак · 🍃10',
     'Посев':'🌱+3','Росток':'🌱+1 · семена тикают','Перекрёстный жнец':'+15%/🌱','Терновая клетка':'🥀+2 · враг −50%','Кровавые шипы':'💥🥀 +30%/шип · ✚','Прополка':'💥🌱 +25%/семя · 🌸',
     'Чумное семя':'🌱+2 · ☠+1','Вороньё':'🐦+1 · клюют','Хватка гнили':'☠+2 · враг −30% ×2','Смертный туман':'☠+1 · туман 3 х.','Пандемия':'🌱 → ☠','Чёрный покос':'💥🐦 +20% · казнь <30%'};
   Object.assign(window.MONARCH_SKILL_TAG=window.MONARCH_SKILL_TAG||{},TAGS);
   const DTAG={'Разрез орхидеи':['⚔','🟣+2'],'Пурпурный шип':['💥🟣','крит'],'Терновые объятия':['⏸ ход'],'Пронзание':['⚔×3','🟣+3'],
-    'Чёрное солнце':['💥☠','+15%/☠'],'Ядовитый сок':['✚10%','☠+2'],'Терновый хлыст':['⚔','↩25%'],'Порченный сад':['🌱+3','☠+1','×1,3']};
+    'Чёрное солнце':['💥☠','+15%/☠'],'Ядовитый сок':['✚10%','☠+2'],'Терновый хлыст':['⚔','↩25%'],'Порченый сад':['🌱+3','☠+1','×1,3']};
   /* ---------- состояние ---------- */
   function Z(){const z=state.tg=state.tg&&typeof state.tg==='object'?state.tg:{};
     const D={form:'base',ek:'',seeds:0,thorns:0,bloom:0,rot:0,crows:0,fogT:0,venom:0,sap:0,cage:0,weakT:0,weakP:.3,skip:0,embCd:0,refl:0,reflP:.25,boost:0,rush:0,hist:[],lastPair:'',carry:0,transAt:0,pick:{}};
@@ -16986,12 +16987,12 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     }catch(e){console.warn('thorn after',e);}
     return r;};});
   function onKill(){const z=Z();if(z.form==='plague'&&z.rot>1){z.carry=Math.floor(z.rot/2);log('☠ Мор переходит на следующего врага ('+z.carry+').');}add('bloom',1,10);syncEnemy();}
-  /* ---------- Порченный сад: пара навыков коконов за один ход ---------- */
+  /* ---------- Порченый сад: пара навыков коконов за один ход ---------- */
   const COMBO={
-    'Разрез орхидеи|Чёрное солнце':'Пурпурное затмение','Разрез орхидеи|Ядовитый сок':'Ядовитый нектар','Разрез орхидеи|Терновый хлыст':'Двойной побег','Разрез орхидеи|Порченный сад':'Цветущий разрез',
-    'Пурпурный шип|Чёрное солнце':'Чёрная орхидея','Пурпурный шип|Ядовитый сок':'Отравленное жало','Пурпурный шип|Терновый хлыст':'Шипы под кожей','Пурпурный шип|Порченный сад':'Казнь в саду',
-    'Терновые объятия|Чёрное солнце':'Удушье во тьме','Терновые объятия|Ядовитый сок':'Корни-кормильцы','Терновые объятия|Терновый хлыст':'Терновый кокон','Терновые объятия|Порченный сад':'Пустить корни',
-    'Пронзание|Чёрное солнце':'Сквозь затмение','Пронзание|Ядовитый сок':'Кровь и сок','Пронзание|Терновый хлыст':'Шквал шипов','Пронзание|Порченный сад':'Рассада'};
+    'Разрез орхидеи|Чёрное солнце':'Пурпурное затмение','Разрез орхидеи|Ядовитый сок':'Ядовитый нектар','Разрез орхидеи|Терновый хлыст':'Двойной побег','Разрез орхидеи|Порченый сад':'Цветущий разрез',
+    'Пурпурный шип|Чёрное солнце':'Чёрная орхидея','Пурпурный шип|Ядовитый сок':'Отравленное жало','Пурпурный шип|Терновый хлыст':'Шипы под кожей','Пурпурный шип|Порченый сад':'Казнь в саду',
+    'Терновые объятия|Чёрное солнце':'Удушье во тьме','Терновые объятия|Ядовитый сок':'Корни-кормильцы','Терновые объятия|Терновый хлыст':'Терновый кокон','Терновые объятия|Порченый сад':'Пустить корни',
+    'Пронзание|Чёрное солнце':'Сквозь затмение','Пронзание|Ядовитый сок':'Кровь и сок','Пронзание|Терновый хлыст':'Шквал шипов','Пронзание|Порченый сад':'Рассада'};
   const COMBO_D={'Пурпурное затмение':'пара ×1,15','Ядовитый нектар':'🟣+1','Двойной побег':'Разрез ×1,3','Цветущий разрез':'🌱+2','Чёрная орхидея':'Шип ×1,3','Отравленное жало':'☠+2','Шипы под кожей':'Шип оставляет ½ 🟣','Казнь в саду':'<30% HP ×1,5',
     'Удушье во тьме':'Солнце ×1,3','Корни-кормильцы':'лечение ×2','Терновый кокон':'↩40%','Пустить корни':'🌱+3','Сквозь затмение':'Пронзание ☠+1/удар','Кровь и сок':'✚3%/удар','Шквал шипов':'4 удара','Рассада':'🌱+1/удар'};
   const def=n=>SK.garden.find(x=>x[0]===n);
@@ -17011,7 +17012,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       case 'Чёрное солнце':{const n=z.rot;mult*=1+.15*n;if(combo==='Удушье во тьме')mult*=1.3;if(n)log('💥 Чёрное солнце: '+n+' ☠ — +'+(n*15)+'%.');hit(mult,pm,tag+name);z.rot=Math.floor(n/2);fx('n','',1700,{p:'dim',key:'dim'});fx('n',IMG.fx_n_sun,1500,{p:'sun',key:'fx_n_sun'});break;}
       case 'Ядовитый сок':{const h=heal(.10*(combo==='Корни-кормильцы'?2:1));add('rot',2+(combo==='Отравленное жало'?2:0),10);log('🍃 Ядовитый сок: +'+h+' HP.');fx('n',IMG.fx_n_sap,1400,{p:'self',key:'fx_n_sap'});break;}
       case 'Терновый хлыст':hit(mult,pm,tag+name);if(!gone()){z.refl=2;z.reflP=combo==='Терновый кокон'?.4:.25;}fx('n',IMG.fx_n_whip,1100,{p:'sweep',key:'fx_n_whip'});break;
-      case 'Порченный сад':hit(mult,pm,tag+name);if(!gone()){add('seeds',3+(combo==='Пустить корни'?3:0)+(combo==='Цветущий разрез'?2:0),8);add('rot',1,10);z.boost=1;}fx('n',IMG.fx_n_bloom,1300,{p:'burst',key:'fx_n_bloom'});break;
+      case 'Порченый сад':hit(mult,pm,tag+name);if(!gone()){add('seeds',3+(combo==='Пустить корни'?3:0)+(combo==='Цветущий разрез'?2:0),8);add('rot',1,10);z.boost=1;}fx('n',IMG.fx_n_bloom,1300,{p:'burst',key:'fx_n_bloom'});break;
     }
     return gone();
   }
@@ -17040,11 +17041,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   }
   window.thornPair=thornPair;
   function autoPair(){const z=Z();syncEnemy();let mx=1;try{mx=monsterMaxHp();}catch(e){}const hpP=state.hp/state.maxHp,enP=state.enemyHp/mx;
-    let a='Разрез орхидеи',b='Порченный сад';
+    let a='Разрез орхидеи',b='Порченый сад';
     if(hpP<.4){a=z.embCd<=0?'Терновые объятия':'Пронзание';b='Ядовитый сок';}
     else if(z.venom>=6||enP<.3)a='Пурпурный шип';
     else if(z.venom>=3)a='Пронзание';
-    if(hpP>=.4){if(z.rot>=6)b='Чёрное солнце';else if(z.rot<3)b='Ядовитый сок';else b=z.boost?'Терновый хлыст':'Порченный сад';}
+    if(hpP>=.4){if(z.rot>=6)b='Чёрное солнце';else if(z.rot<3)b='Ядовитый сок';else b=z.boost?'Терновый хлыст':'Порченый сад';}
     if(a+'|'+b===z.lastPair)b=DOC.find(x=>x!==b&&x!=='Ядовитый сок')||b;
     if(state.mp<pairCost(a,b)){a='Разрез орхидеи';b='Терновый хлыст';if(state.mp<pairCost(a,b))return null;}
     return [a,b];}
@@ -17074,8 +17075,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     if(!inG()||!ORDER.includes(k)||N(state.level)<REQ[k])return;const z=Z();if(z.form===k)return;
     z.form=k;z.pick={};if(k==='garden')z.transAt=Date.now();
     try{state.skillLoadout=monarchFormLoadout(CN,k,SK[k]);}catch(e){state.skillLoadout=SK[k].slice(0,4).map(x=>x[0]);}
-    log({base:'🌱 Садовница: серпы и семена.',plague:'🐦 Чумная жница: вороны слетаются на мор.',garden:'🌳 Порченный сад: Владычица врастает в землю, на ветвях раскрываются коконы.'}[k]);
-    if(k==='garden'){flash('Порченный сад',true);fx('n',IMG.fx_n_arena_tree,2400,{p:'arena',key:'fx_n_arena_tree',mode:'rise'});}
+    log({base:'🌱 Садовница: серпы и семена.',plague:'🐦 Чумная жница: вороны слетаются на мор.',garden:'🌳 Порченый сад: Владычица врастает в землю, на ветвях раскрываются коконы.'}[k]);
+    if(k==='garden'){flash('Порченый сад',true);fx('n',IMG.fx_n_arena_tree,2400,{p:'arena',key:'fx_n_arena_tree',mode:'rise'});}
     save();render();};
   monarchHook('classInfo',function(ci){return function(n){const d=ci.apply(this,arguments);if(n!==CN||!state.gateActive)return d;const f=form();return {...d,skills:SK[f].map(x=>x.slice()),ult:ULT[f]};};});
   monarchHook('classBattleArt',function(cb){return function(n){if(n===CN)return state.gateActive&&isT()?(SPR[form()]||IMG.spr_base):IMG.spr_base;return cb.apply(this,arguments);};});
@@ -17162,24 +17163,24 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 (function(){
   const CN=window.THORN_CN;
   const M=window.MONARCH_MECH;
-  if(M)M[CN]={intro:'Премиум-класс, глава клана «Ядовитая лоза»: +15% ко всему урону. Во вратах три формы, смена бесплатная: Садовница, Чумная жница (30 ур.), Порченный сад (60 ур.). 🌸 Цветение копится весь заход во врата: +3% урона за каждое (до 10).',
+  if(M)M[CN]={intro:'Премиум-класс, глава клана «Ядовитая лоза»: +15% ко всему урону. Во вратах три формы, смена бесплатная: Садовница, Чумная жница (30 ур.), Порченый сад (60 ур.). 🌸 Цветение копится весь заход во врата: +3% урона за каждое (до 10).',
     forms:{
       base:{lvl:0,passive:['Семена 🌱 на враге (до 8) прорастают каждый ход врага и наносят урон.','Шипы 🥀 (до 5) копит Терновая клетка; Кровавые шипы срывают их, лечат и бьют сильнее.'],cards:[['🌱','Семена','на враге · до 8','Атака +1, Посев +3, Росток +1 и сразу прорастают.'],['🥀','Шипы','на враге · до 5','Терновая клетка +2.'],['🌸','Цветение','на себе · до 10','Прополка, Венец терний и убийства. +3% урона за каждое.']],
         skills:{'Посев':'Урон, 🌱+3.','Росток':'Урон, 🌱+1, все семена сразу прорастают.','Перекрёстный жнец':'Урон +15% за каждое 🌱, семена не тратит.','Терновая клетка':'Урон, 🥀+2, следующая атака врага −50%.','Кровавые шипы':'💥 Срывает 🥀: +30% за шип, лечение 4% HP за шип.','Прополка':'💥 Срезает 🌱: +25% за семя, 🌸+1 за каждые 2.','Венец терний':'Ульта: +12% за каждое 🌱 и 🥀, всё срезает, 🌸+3.'}},
       plague:{lvl:30,passive:['Мор ☠ на враге (до 10) тикает каждый ход врага сильнее семян. Семена в этой форме тикают ×1,5.','Вороны 🐦 (до 6): +5% урона за каждого. После убийства половина мора переходит на следующего врага.'],cards:[['☠','Мор','на враге · до 10','Атака +1, Хватка гнили +2, Смертный туман +1 и ещё по 1 три хода.'],['🐦','Вороны','на себе · до 6','Вороньё +1, вороны сразу клюют.']],
         skills:{'Чумное семя':'Урон, 🌱+2, ☠+1.','Вороньё':'Урон, 🐦+1, стая клюёт: 25% за каждого ворона.','Хватка гнили':'Урон, ☠+2, 2 атаки врага слабее на 30%.','Смертный туман':'Урон, ☠+1 и ещё ☠+1 каждый ход 3 хода.','Пандемия':'Урон, все 🌱 обращаются в мор (×1,5).','Чёрный покос':'Урон +20% за ворона; враг ниже 30% HP — ×2.','Мёртвое поле':'Ульта: мор взрывается (☠ × тик × 3), слетаются все вороны, половина ☠ остаётся.'}},
-      garden:{lvl:60,passive:['Владычица врастает в землю и становится древом: входящий урон −20%. По полу стелется чумной дым.','За один ход бьют оба кокона: навык Орхидеи + навык Чумного доктора. 16 пар — у каждой своя связка. Удары коконов не промахиваются.'],cards:[['🟣','Яд орхидеи','на враге · до 8','Разрез +2, Пронзание +1 за удар; Пурпурный шип взрывает.'],['☠','Мор','на враге · до 10','Ядовитый сок +2, Порченный сад +1; Чёрное солнце взрывает.'],['🍃','Сок','на себе · до 10','+1 за пару; на 10 коконы повторяют пару вполсилы.'],['🌿','Буйный рост','три разные пары подряд','следующая пара ×1,3. Та же пара два хода подряд — связка не срабатывает.']],
-        skills:{'Разрез орхидеи':'🟣 Орхидея: урон, 🟣+2.','Пурпурный шип':'🟣 Орхидея: гарантированный крит, +20% за каждый 🟣.','Терновые объятия':'🟣 Орхидея: враг пропускает ход (раз в 3 хода).','Пронзание':'🟣 Орхидея: 3 удара, каждый 🟣+1.','Чёрное солнце':'☠ Доктор: +15% за каждый ☠, мор тратится наполовину.','Ядовитый сок':'☠ Доктор: лечение 10% HP, ☠+2.','Терновый хлыст':'☠ Доктор: урон, 2 атаки врага получают обратно 25%.','Порченный сад':'☠ Доктор: 🌱+3, ☠+1, следующая пара ×1,3.','Сад вечного гниения':'Ульта: +15% за каждый 🟣☠🌱, затем бьют оба кокона, 🍃 сразу 10.'}}
+      garden:{lvl:60,passive:['Владычица врастает в землю и становится древом: входящий урон −20%. По полу стелется чумной дым.','За один ход бьют оба кокона: навык Орхидеи + навык Чумного доктора. 16 пар — у каждой своя связка. Удары коконов не промахиваются.'],cards:[['🟣','Яд орхидеи','на враге · до 8','Разрез +2, Пронзание +1 за удар; Пурпурный шип взрывает.'],['☠','Мор','на враге · до 10','Ядовитый сок +2, Порченый сад +1; Чёрное солнце взрывает.'],['🍃','Сок','на себе · до 10','+1 за пару; на 10 коконы повторяют пару вполсилы.'],['🌿','Буйный рост','три разные пары подряд','следующая пара ×1,3. Та же пара два хода подряд — связка не срабатывает.']],
+        skills:{'Разрез орхидеи':'🟣 Орхидея: урон, 🟣+2.','Пурпурный шип':'🟣 Орхидея: гарантированный крит, +20% за каждый 🟣.','Терновые объятия':'🟣 Орхидея: враг пропускает ход (раз в 3 хода).','Пронзание':'🟣 Орхидея: 3 удара, каждый 🟣+1.','Чёрное солнце':'☠ Доктор: +15% за каждый ☠, мор тратится наполовину.','Ядовитый сок':'☠ Доктор: лечение 10% HP, ☠+2.','Терновый хлыст':'☠ Доктор: урон, 2 атаки врага получают обратно 25%.','Порченый сад':'☠ Доктор: 🌱+3, ☠+1, следующая пара ×1,3.','Сад вечного гниения':'Ульта: +15% за каждый 🟣☠🌱, затем бьют оба кокона, 🍃 сразу 10.'}}
     },
     rules:['Премиум-класс: весь урон ×1,15.','Смена формы не тратит ход и не имеет отката.','Связки пар: '+'Пурпурное затмение, Ядовитый нектар, Двойной побег, Цветущий разрез, Чёрная орхидея, Отравленное жало, Шипы под кожей, Казнь в саду, Удушье во тьме, Корни-кормильцы, Терновый кокон, Пустить корни, Сквозь затмение, Кровь и сок, Шквал шипов, Рассада.'],
-    formNames:{base:'🌱 Садовница',plague:'🐦 Чумная жница',garden:'🌳 Порченный сад'}};
+    formNames:{base:'🌱 Садовница',plague:'🐦 Чумная жница',garden:'🌳 Порченый сад'}};
   const L=window.MONARCH_CLASS_LORE;
   if(L){
     L[CN]={title:'Корни под оранжереей',clan:1,text:[
       'Задолго до того, как «Сад» стал гильдией убийц, он был просто садом. Его хозяйка выращивала ядовитые цветы и учила сирот различать, какой лепесток лечит, а какой убивает. Девочек она называла в честь своих цветов.',
       'Старейшины решили, что яды приносят больше денег, чем лекарства. Хозяйку замуровали в подвале оранжереи, а её имя забрали себе. Под землёй, у корней, где сочилась чума из открывшихся под садом врат, она гнила годами — и не умерла. Она проросла.',
       'Когда Чёрная Орхидея пришла мстить «Саду», мстить было уже некому: старейшины висели в коконах из терновника. Владычица не предложила ей ошейник. Она предложила лозу — клан для тех, кого травили и кто выжил. Следом пришёл парень в маске, внутри которого мор бился о стенки Кодекса. В её саду чума впервые затихла.',
-      'Теперь у «Ядовитой лозы» есть шип и чумной доктор, а Порченный Сад растёт там, где открываются врата. Когда хозяйка устаёт держать человеческий облик, она врастает в землю древом — и её дети спят в коконах на ветвях, пока не придёт время бить.']};
+      'Теперь у «Ядовитой лозы» есть шип и чумной доктор, а Порченый Сад растёт там, где открываются врата. Когда хозяйка устаёт держать человеческий облик, она врастает в землю древом — и её дети спят в коконах на ветвях, пока не придёт время бить.']};
     const addP=(k,p)=>{const o=L[k];if(!o||!Array.isArray(o.text))return;if(!o.text.includes(p))o.text.push(p);};
     if(L['Чёрная Орхидея']){L['Чёрная Орхидея'].clan=2;
       addP('Чёрная Орхидея','Она пришла в оранжерею «Сада» за головами старейшин — и нашла их в коконах из терновника. Среди корней её ждала женщина в треснувшей маске с чёрной орхидеей, тем самым цветком, в честь которого её когда-то назвали. Мать Терний не просила прощения за гильдию, укравшую её имя. Она сказала только: «Ты — мой лучший цветок. Будь моим шипом».');
@@ -18953,7 +18954,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   const SET={'Оплот Человечества':'oplotSetForm','Монарх драконов':'dragonSetForm','Носитель Трёх Бедствий':'mageSetForm','Элдра — Архонт Живого Истока':'druidSetForm',
     'Чёрная Орхидея':'assassinSetForm','Владыка Некроса':'necroSetForm','Проклятый наёмник':'zeroSetForm','Охотник Лунной Тетивы':'moonbowForm',
     'Падший Архангел':'archangelSetForm','Дракула — Князь Ночи':'draculaSetForm','Ариэтта — Маэстро Багровых Нитей':'arietteSetForm','Пробуждённый Зверь':'beastSetForm',
-    'Жнец-Кукловод':'reaperFlip','Иллюзионист':'illusionistSetForm','Каэль — Принц Вечной Мерзлоты':'kaelSetForm','Мать Терний — Владычица Порченного Сада':'thornSetForm'};
+    'Жнец-Кукловод':'reaperFlip','Иллюзионист':'illusionistSetForm','Каэль — Принц Вечной Мерзлоты':'kaelSetForm','Мать Терний — Владычица Порченого Сада':'thornSetForm'};
   /* у этих классов переход уже тратит ход (старая механика) */
   const TURN=new Set(['Оплот Человечества','Монарх драконов','Носитель Трёх Бедствий','Элдра — Архонт Живого Истока','Чёрная Орхидея','Владыка Некроса']);
   const FNS=new Set(Object.values(SET));
@@ -18962,7 +18963,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   const left=()=>window.monarchCdLeft?N(monarchCdLeft('__form')):0;
   const word=n=>n===1?'ход':(n>=2&&n<=4)?'хода':'ходов';
   function req(c,k){if(!k||k==='base')return 1;
-    const T={'Мать Терний — Владычица Порченного Сада':{plague:30,garden:60},'Иллюзионист':{trick:30,mirror:60},'Пробуждённый Зверь':{volcano:30,storm:60},
+    const T={'Мать Терний — Владычица Порченого Сада':{plague:30,garden:60},'Иллюзионист':{trick:30,mirror:60},'Пробуждённый Зверь':{volcano:30,storm:60},
       'Жнец-Кукловод':{threads:20,mirrors:30,epilogue:45},'Дракула — Князь Ночи':{count:30,moon:60},'Каэль — Принц Вечной Мерзлоты':{frost:30,lord:60},'Падший Архангел':{holy:30,fallen:60}};
     if(T[c]&&T[c][k])return T[c][k];const r=REG()[c];const i=r&&r.order?r.order.indexOf(k):-1;return i>0?([1,20,40,60][i]||20):1;}
   window.monarchFormReqLv=window.monarchFormReqLv||req;
@@ -19055,6 +19056,8 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
 <style id="clsname-css">
 #view .cls-info>b .cls-dash{font-size:0}
 #view .cls-info>b .cls-sub{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:.02em;color:#ddd2ff;opacity:.92}
+/* обложки: голова в кадре (сдвиг к верху картинки) */
+#view .cls-art:not([data-cls="Владыка Некроса"]):not([data-cls="Иллюзионист"]):not([data-cls="Жнец-Кукловод"]){background-position:50% 0%!important}
 </style>
 <script id="clsname-v1">
 /* Галерея классов: длинное имя «Имя — Титул» показываем как имя крупно + титул мелкой строкой.
