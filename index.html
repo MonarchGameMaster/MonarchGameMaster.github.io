@@ -5619,7 +5619,7 @@ monarchCore('factionDamageResult',factionDamageResult);window.factionDamageResul
  // Migrate existing drops lazily; gear bonus is read-only and does not mutate base character stats.
  (state.gearBag||[]).forEach(ensureItemStats);
  function equippedItems(){return Object.values(state.equippedGear||{}).map(id=>(state.gearBag||[]).find(x=>x&&x.id===id)).filter(Boolean);}
- function gearCoreBonus(k){return equippedItems().reduce((n,x)=>n+Number((ensureItemStats(x).coreStats||{})[k]||0),0);}
+ function gearCoreBonus(k){return equippedItems().reduce((n,x)=>n+Math.round(Number((ensureItemStats(x).coreStats||{})[k]||0)*(1+(Number(x.upgrade)||0)*0.08)),0);}
 
  
  monarchHook('classStat',function(oldClassStat){return function(k){const base=oldClassStat(k);return base+gearCoreBonus(k)*(classInfo(state.className).mult[k]||1);};});
@@ -9509,7 +9509,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
    else if(MONARCH_ARMOR_SLOTS.includes(item.slot)){item.gearType=item.gearType||MONARCH_ARMOR_TYPES[Math.floor(Math.random()*MONARCH_ARMOR_TYPES.length)][0];item.armorType=item.gearType;item.visualVariant=item.visualVariant||1;}
    else if(MONARCH_JEWEL_TYPES.includes(item.slot)){item.jewelryType=item.slot;item.visualVariant=item.visualVariant||1;}
    item.image=shopImageForItem(item);if(item.slot==='weapon'&&window.monarchWeaponRemake)monarchWeaponRemake(item);
-   item.shopPrice=Math.max(80,Math.round((item.levelReq*45+120)*Math.pow(1.85,item.tier-1)));
+   item.shopPrice=window.monarchShopPrice?monarchShopPrice(item):Math.max(80,Math.round((item.levelReq*45+120)*Math.pow(1.85,item.tier-1)));
    item.shopStockId=i;out.push(item);
   }
   return out;
@@ -17865,14 +17865,14 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       ${fu?`<div class="hp-full">${c.f.map(blk).join('')}</div><button class="hp-more" onclick="monarchHelpFull('${c.id}')">Свернуть ▴</button>`:`<button class="hp-more" onclick="monarchHelpFull('${c.id}')">Читать полностью ›</button>`}</div>`:''}
     </article>`;}
   function page(){
-    const groups=[...new Set(CH.map(c=>c.g))];
+    const LIST=window.monarchHelpList?monarchHelpList(CH):CH;const groups=[...new Set(LIST.map(c=>c.g))];
     return `<div class="v4-page hp">
       <section class="hp-head"><div class="dy-title"><span>ПОМОЩЬ С ИГРОЙ</span></div>
         <p class="dy-sub">Коротко о каждом разделе. Нажми на тему, а для деталей — «Читать полностью».</p>
         <label class="hp-search"><span>🔍</span><input id="hp-q" type="search" placeholder="Поиск: заточка, энергия, серия…" value="${E(q)}" oninput="monarchHelpSearch(this.value)"></label></section>
       <h3 class="hp-g">Пошагово</h3>
-      <div class="hp-steps">${STEPS.map(([i,n,id])=>`<button onclick="monarchHelpJump('${id}')"><span>${i}</span><b>${n}</b></button>`).join('')}</div>
-      ${groups.map(g=>`<div class="hp-grp" data-g="${E(g)}"><h3 class="hp-g">${E(g)}</h3>${CH.filter(c=>c.g===g).map(chapter).join('')}</div>`).join('')}
+      <div class="hp-steps">${(window.monarchHelpSteps?monarchHelpSteps(STEPS):STEPS).map(([i,n,id])=>`<button onclick="monarchHelpJump('${id}')"><span>${i}</span><b>${n}</b></button>`).join('')}</div>
+      ${groups.map(g=>`<div class="hp-grp" data-g="${E(g)}"><h3 class="hp-g">${E(g)}</h3>${LIST.filter(c=>c.g===g).map(chapter).join('')}</div>`).join('')}
       <p class="hp-none" hidden>Ничего не нашлось. Попробуй другое слово.</p>
     </div>`;}
   function filter(){const v=document.querySelector('#view .hp');if(!v)return;const s=q.trim().toLowerCase();let any=0;
@@ -20218,6 +20218,811 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   if(typeof monarchHook==='function')monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);paint();return r;});
   setTimeout(tick,2500);setInterval(tick,60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
+})();
+</script>
+<style id="auction-css">
+.au-page{display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.au-head{position:relative;border-radius:16px;overflow:hidden;padding:16px 14px 12px;background:linear-gradient(180deg,#07050f55,#07050fee),var(--hi,linear-gradient(135deg,#2a1650,#120c22)) center/cover;border:1px solid #3b2f63}
+.au-head small{display:block;font-size:10px;letter-spacing:2px;color:#c9a8ff;font-weight:700}.au-head b{display:block;font-size:24px;margin:2px 0}.au-head span{font-size:12px;color:#c4b9e4}
+.au-bal{display:flex;gap:6px;margin-top:8px}.au-bal span{background:#120c22cc;border:1px solid #3b2f63;border-radius:9px;padding:4px 9px;font-size:12px;font-weight:700}
+.au-tabs{display:flex;gap:6px}.au-tabs button{flex:1;padding:10px 6px;border-radius:11px;border:1px solid #3b2f63;background:#140f26;color:#cfc8ee;font-weight:700;font-size:12.5px}
+.au-tabs button.on{border-color:var(--v-acc2,#b47aff);background:color-mix(in srgb,var(--v-acc,#7b3bff) 28%,#140f26);color:#fff}
+.au-filters{display:flex;flex-direction:column;gap:7px}.au-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.au-chips button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid #3b2f63;background:#140f26;color:#cfc8ee;font-size:12px;font-weight:600}.au-chips button.on{background:#2a1650;border-color:#b47aff;color:#fff}
+.au-row{display:flex;gap:6px}.au-row input,.au-row select{min-width:0;background:#140f26;border:1px solid #3b2f63;border-radius:10px;color:#fff;padding:8px;font-size:12.5px}.au-q{flex:1}
+.au-list{display:flex;flex-direction:column;gap:7px}
+.au-lot{--rc:#b8c0cc;display:flex;align-items:center;gap:10px;background:#120c22;border:1px solid color-mix(in srgb,var(--rc) 35%,#2a2148);border-left:3px solid var(--rc);border-radius:12px;padding:8px 10px}
+.au-art{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:10px;background:#0b0918 center/cover no-repeat;border:1px solid #2a2148;font-style:normal;font-size:26px}
+.au-art.big{width:96px;height:96px;font-size:48px;margin:0 auto 8px}
+.au-mid{flex:1;min-width:0}.au-mid b{display:block;font-size:13.5px;color:var(--rc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-mid small{display:block;font-size:11px;color:#a99bd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.au-time{color:#8e86a8!important}
+.au-buy{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.au-buy b{font-size:14px;white-space:nowrap}.au-buy b.gold{color:#ffd46b}.au-buy b.gems{color:#d4a8ff}
+.au-buy button{border:0;border-radius:9px;padding:7px 12px;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(135deg,var(--v-acc,#7b3bff),var(--v-acc2,#b45cff))}
+.au-buy button.off{opacity:.45}.au-buy button.ghost{background:#1a1430;border:1px solid #5a3fa0}.au-buy em{font-style:normal;font-size:10.5px;color:#8e86a8}
+.au-lot.mine.sold{opacity:.8}.au-lot.mine.cancel,.au-lot.mine.expired{opacity:.55}
+.au-empty,.au-note{font-size:12.5px;color:#a99bd0;text-align:center;line-height:1.45;margin:8px 0}
+.au-pages{display:flex;align-items:center;justify-content:center;gap:12px}.au-pages button{width:38px;height:34px;border-radius:9px;border:1px solid #3b2f63;background:#140f26;color:#fff;font-size:18px}
+.au-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.au-pick button{--rc:#3b2f63;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:11px;border:1px solid color-mix(in srgb,var(--rc) 55%,#2a2148);background:#120c22;color:#fff;min-width:0}
+.au-pick b{font-size:11px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.au-pick small{font-size:10px;color:#a99bd0}
+.au-sell{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center;background:#120c22;border:1px solid #3b2f63;border-radius:14px;padding:14px}
+.au-sell>b{font-size:16px}.au-sell>small{color:#a99bd0;font-size:12px}
+.au-sell label{display:flex;flex-direction:column;gap:4px;text-align:left;font-size:12px;color:#a99bd0}
+.au-sell input{background:#0b0918;border:1px solid #3b2f63;border-radius:10px;color:#fff;padding:10px;font-size:16px;font-weight:700}
+.au-curs{display:flex;gap:6px}.au-curs button{flex:1;padding:9px;border-radius:10px;border:1px solid #3b2f63;background:#140f26;color:#cfc8ee;font-weight:700}.au-curs button.on{background:#2a1650;border-color:#b47aff;color:#fff}
+.au-fee{font-size:12px;color:#a99bd0;margin:0}.au-fee b{color:#fff}
+.au-go{border:0;border-radius:13px;padding:13px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--v-acc,#7b3bff),var(--v-acc2,#b45cff))}.au-go[disabled]{opacity:.45}
+.au-back{border:0;background:none;color:#a99bd0;font-size:12.5px;padding:6px}
+.au-stats{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0}.au-stats span{font-size:11px;background:#0b0918;border:1px solid #2a2148;border-radius:8px;padding:3px 7px;color:#c4b9e4}.au-stats b{color:#7dffa8}
+.au-ov{position:fixed;inset:0;z-index:100000;background:#0009}
+.au-sheet{position:fixed;z-index:100001;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center;background:linear-gradient(#1a1233,#0e0a1d);border-top:1px solid #5a3fa0;border-radius:20px 20px 0 0;padding:10px 16px calc(16px + var(--tg-safe-area-inset-bottom,0px));max-height:calc(100% - 60px);overflow:auto}
+.au-grab{width:40px;height:4px;border-radius:2px;background:#5a4f80;margin:0 auto 8px}.au-dn{font-size:17px}.au-ds{color:#a99bd0;font-size:11.5px}
+.au-price{font-size:26px;font-weight:800;margin:6px 0}.au-price.gold{color:#ffd46b}.au-price.gems{color:#d4a8ff}
+.au-warn{font-size:11.5px;color:#ffb46b;margin:0}
+</style>
+<script id="auction-v1">
+/* MONARCH — аукцион между игроками (сервер: Яндекс Облако).
+   Лоты хранятся на сервере 48 часов. Продать: снаряжение, камни Варса и свитки, еду и лут охоты.
+   Валюта лота — золото или ◆ на выбор продавца, комиссия 5% с продавца.
+   Деньги за продажу и купленные вещи приходят через «выплаты» (payouts): каждая применяется один раз. */
+(function(){
+  if(typeof monarchV4Register!=='function')return;
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
+  const N=v=>Number(v)||0,F=n=>Math.round(N(n)).toLocaleString('ru-RU');
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T=t=>{try{monarchV4Toast(t);}catch(e){}};
+  const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:init},b||{}))})
+    .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
+  const FEE=.05,MAX_LOTS=10;
+  const RAR=()=>window.MONARCH_RARITIES||[];
+  const rarName=t=>(RAR()[Math.max(0,N(t)-1)]||['Обычная','#b8c0cc'])[0];
+  const rarCol=t=>(RAR()[Math.max(0,N(t)-1)]||['','#b8c0cc'])[1];
+  const STAT={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Крит',HST:'Скорость',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
+  const cur=c=>c==='gems'?'◆':'◉';
+
+  /* ---------- ресурсы, которые можно продавать ---------- */
+  const H=()=>{const h=state.hunt||(state.hunt={});h.meat=h.meat||{};h.dishes=h.dishes||{};return h;};
+  const RES=[
+    ['vars','💎','Камни Варса',()=>N(state.varsStones),v=>state.varsStones=v],
+    ['skillScrolls','📜','Свитки заточки навыков',()=>N(state.skillScrolls),v=>state.skillScrolls=v],
+    ['protScrolls','🛡','Свитки защиты',()=>N(state.protScrolls),v=>state.protScrolls=v],
+    ['safeScrolls','🔰','Свитки от уничтожения',()=>N(state.safeScrolls),v=>state.safeScrolls=v],
+    ['monsterCores','⬢','Ядра монстров',()=>N(state.monsterCores),v=>state.monsterCores=v],
+    ['fangs','🦷','Клыки',()=>N(H().fangs),v=>H().fangs=v],
+    ['meat_game','🍖','Дичь',()=>N(H().meat.game),v=>H().meat.game=v],
+    ['meat_bird','🍗','Птица',()=>N(H().meat.bird),v=>H().meat.bird=v],
+    ['meat_beast','🥩','Мясо твари',()=>N(H().meat.beast),v=>H().meat.beast=v],
+    ['meat_alpha','🍖','Мясо Альфы',()=>N(H().meat.alpha),v=>H().meat.alpha=v]
+  ];
+  function dishList(){try{return (window.HUNT_DATA&&HUNT_DATA.DISHES||[]).map(d=>['dish_'+d.k,d.em||'🍲',d.n,()=>N(H().dishes[d.k]),v=>H().dishes[d.k]=v]);}catch(e){return [];}}
+  const allRes=()=>RES.concat(dishList());
+  const resOf=k=>allRes().find(r=>r[0]===k);
+
+  /* ---------- выплаты: деньги за продажи, купленное, вернувшиеся лоты ---------- */
+  function applyPay(list){
+    const done=new Set(Array.isArray(state.aucApplied)?state.aucApplied:[]);const msg=[];
+    for(const p of list||[]){
+      if(!p||done.has(p.id))continue;done.add(p.id);
+      if(p.kind==='money'){if(p.cur==='gems')state.premiumCurrency=N(state.premiumCurrency)+N(p.amount);else state.gold=N(state.gold)+N(p.amount);msg.push(p.note+' · +'+cur(p.cur)+' '+F(p.amount));}
+      else{
+        if(p.cost){if(p.cost_cur==='gems')state.premiumCurrency=Math.max(0,N(state.premiumCurrency)-N(p.cost));else state.gold=Math.max(0,N(state.gold)-N(p.cost));}
+        if(p.kind==='gear'){try{const it=JSON.parse(p.data);it.id='gear_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);state.gearBag=Array.isArray(state.gearBag)?state.gearBag:[];state.gearBag.push(it);}catch(e){}}
+        else if(p.kind==='res'){const r=resOf(p.rkey);if(r)r[4](r[3]()+N(p.qty));}
+        msg.push(p.note);
+      }
+    }
+    if(msg.length){state.aucApplied=[...done].slice(-600);msg.forEach(m=>log('⚖ '+m+'.'));save();render();T('⚖ '+msg[0]+(msg.length>1?' и ещё '+(msg.length-1):''));}
+  }
+  let claiming=false;
+  function claim(){if(!init||claiming)return;claiming=true;post('auc_claim').then(j=>{claiming=false;if(j.ok)applyPay(j.pay);});}
+  window.monarchAucClaim=claim;
+  if(init){setTimeout(claim,5000);setInterval(()=>{if(document.visibilityState==='visible')claim();},120000);}
+
+  /* ---------- состояние экрана ---------- */
+  const V={tab:'shop',cat:'',cur:'',sort:'new',q:'',page:0,lots:null,total:0,mine:null,busy:false,sell:null,detail:null,loading:false};
+  function load(){
+    if(!init)return;V.loading=true;
+    const req=V.tab==='mine'?post('auc_list',{tab:'mine'}):post('auc_list',{cat:V.cat,cur:V.cur,sort:V.sort,q:V.q,page:V.page});
+    req.then(j=>{V.loading=false;if(!j.ok){T('Аукцион недоступен, попробуй позже');render();return;}
+      if(V.tab==='mine')V.mine=j.lots;else{V.lots=j.lots;V.total=j.total||0;}render();});
+  }
+  const left=ex=>{const s=Math.max(0,N(ex)-Date.now()/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' ч '+m+' мин':m+' мин';};
+  function art(l){
+    if(l.kind==='gear'){let it={};try{it=JSON.parse(l.data);}catch(e){}const src=(typeof monarchItemArt==='function'?monarchItemArt(it):'')||it.image||'';return `<i class="au-art" style="background-image:url('${src}')"></i>`;}
+    const r=resOf(l.rkey);return `<i class="au-art au-res">${r?r[1]:'📦'}</i>`;
+  }
+  function lotCard(l){
+    const col=l.kind==='gear'?rarCol(l.tier):'#9fb0ff',own=l.mine;
+    const can=l.cur==='gems'?N(state.premiumCurrency)>=l.price:N(state.gold)>=l.price;
+    return `<div class="au-lot" style="--rc:${col}" onclick="monarchAucOpen('${l.id}')">${art(l)}
+      <div class="au-mid"><b>${E(l.name)}${l.kind==='res'?' ×'+F(l.qty):''}</b>
+      <small>${l.kind==='gear'?`${E(rarName(l.tier))} · ур. ${l.lvl}`:'Ресурс'} · ${E(l.seller)}</small>
+      <small class="au-time">⏳ ${left(l.expires)}</small></div>
+      <div class="au-buy"><b class="${l.cur}">${cur(l.cur)} ${F(l.price)}</b>${own?'<em>твой лот</em>':`<button ${can?'':'class="off"'} onclick="event.stopPropagation();monarchAucBuy('${l.id}')">Купить</button>`}</div></div>`;
+  }
+  function shopView(){
+    const cats=[['','Всё'],['weapon','Оружие'],['armor','Броня'],['jewel','Бижутерия'],['res','Ресурсы']];
+    const list=V.lots==null?'<p class="au-empty">Загружаю лоты…</p>':V.lots.length?V.lots.map(lotCard).join(''):'<p class="au-empty">Лотов пока нет. Будь первым — выстави что-нибудь на продажу.</p>';
+    const pages=Math.ceil(V.total/30);
+    return `<div class="au-filters"><div class="au-chips">${cats.map(([k,n])=>`<button class="${V.cat===k?'on':''}" onclick="monarchAucSet('cat','${k}')">${n}</button>`).join('')}</div>
+      <div class="au-row"><input class="au-q" placeholder="Поиск по названию" value="${E(V.q)}" onchange="monarchAucSet('q',this.value)">
+      <select onchange="monarchAucSet('cur',this.value)"><option value="" ${V.cur===''?'selected':''}>Любая валюта</option><option value="gold" ${V.cur==='gold'?'selected':''}>За золото</option><option value="gems" ${V.cur==='gems'?'selected':''}>За кристаллы</option></select>
+      <select onchange="monarchAucSet('sort',this.value)"><option value="new" ${V.sort==='new'?'selected':''}>Новые</option><option value="cheap" ${V.sort==='cheap'?'selected':''}>Дешевле</option><option value="dear" ${V.sort==='dear'?'selected':''}>Дороже</option></select></div></div>
+      <div class="au-list">${list}</div>
+      ${pages>1?`<div class="au-pages"><button ${V.page<1?'disabled':''} onclick="monarchAucSet('page',${V.page-1})">‹</button><span>${V.page+1} / ${pages}</span><button ${V.page>=pages-1?'disabled':''} onclick="monarchAucSet('page',${V.page+1})">›</button></div>`:''}`;
+  }
+  function mineView(){
+    if(V.mine==null)return '<p class="au-empty">Загружаю твои лоты…</p>';
+    const open=V.mine.filter(l=>l.status==='open').length;
+    const st={open:'на продаже',sold:'продан ✓',cancel:'снят',expired:'не продан, вернулся'};
+    return `<p class="au-note">Активных лотов: <b>${open}/${MAX_LOTS}</b>. Лот висит 48 часов. Деньги за продажу и вернувшиеся вещи приходят сами.</p>
+      <div class="au-list">${V.mine.length?V.mine.map(l=>`<div class="au-lot mine ${l.status}" style="--rc:${l.kind==='gear'?rarCol(l.tier):'#9fb0ff'}">${art(l)}
+        <div class="au-mid"><b>${E(l.name)}${l.kind==='res'?' ×'+F(l.qty):''}</b><small>${cur(l.cur)} ${F(l.price)} · ${st[l.status]||l.status}</small>${l.status==='open'?`<small class="au-time">⏳ ${left(l.expires)}</small>`:''}</div>
+        <div class="au-buy">${l.status==='open'?`<button class="ghost" onclick="monarchAucCancel('${l.id}')">Снять</button>`:''}</div></div>`).join(''):'<p class="au-empty">У тебя пока нет лотов.</p>'}</div>`;
+  }
+  function sellables(){
+    const eq=new Set(Object.values(state.equippedGear||{}));const pin=new Set(Array.isArray(state.pinnedGear)?state.pinnedGear:[]);
+    return (state.gearBag||[]).filter(x=>x&&x.id&&!eq.has(x.id)&&!pin.has(x.id));
+  }
+  function sellView(){
+    const s=V.sell;
+    if(!s){
+      const gear=sellables();const res=allRes().filter(r=>r[3]()>0);
+      return `<p class="au-note">Выбери, что продать. Надетые и закреплённые вещи не показываются.</p>
+        <h4 class="v4-group">РЕСУРСЫ</h4><div class="au-pick">${res.length?res.map(r=>`<button onclick="monarchAucPick('res','${r[0]}')"><i class="au-art au-res">${r[1]}</i><b>${E(r[2])}</b><small>есть ${F(r[3]())}</small></button>`).join(''):'<p class="au-empty">Нечего продать</p>'}</div>
+        <h4 class="v4-group">СНАРЯЖЕНИЕ</h4><div class="au-pick">${gear.length?gear.slice(0,80).map(x=>`<button style="--rc:${x.color||rarCol(x.tier)}" onclick="monarchAucPick('gear','${E(x.id)}')"><i class="au-art" style="background-image:url('${(typeof monarchItemArt==='function'?monarchItemArt(x):'')||x.image||''}')"></i><b>${E(x.name)}</b><small>${E(rarName(x.tier))} · ур. ${N(x.levelReq||x.level||1)}${x.upgrade?' · +'+x.upgrade:''}</small></button>`).join(''):'<p class="au-empty">В сумке нет свободных вещей</p>'}</div>`;
+    }
+    const isG=s.kind==='gear',it=isG?(state.gearBag||[]).find(x=>x.id===s.id):null,r=isG?null:resOf(s.key);
+    if(isG&&!it){V.sell=null;return sellView();}
+    const max=isG?1:r[3]();const fee=Math.floor(N(s.price)*FEE),get=N(s.price)-fee;
+    return `<div class="au-sell">${isG?`<i class="au-art big" style="background-image:url('${monarchItemArt(it)}')"></i><b style="color:${it.color||rarCol(it.tier)}">${E(it.name)}${it.upgrade?' +'+it.upgrade:''}</b><small>${E(rarName(it.tier))} · ур. ${N(it.levelReq||it.level||1)}</small>${stats(it)}`
+        :`<i class="au-art au-res big">${r[1]}</i><b>${E(r[2])}</b><small>есть ${F(max)}</small>
+        <label>Сколько продать<input type="number" min="1" max="${max}" value="${s.qty}" oninput="monarchAucSellSet('qty',this.value)"></label>`}
+      <div class="au-curs"><button class="${s.cur==='gold'?'on':''}" onclick="monarchAucSellSet('cur','gold')">◉ За золото</button><button class="${s.cur==='gems'?'on':''}" onclick="monarchAucSellSet('cur','gems')">◆ За кристаллы</button></div>
+      <label>Цена за ${isG?'вещь':'всю пачку'}<input type="number" min="1" value="${s.price||''}" placeholder="0" oninput="monarchAucSellSet('price',this.value)"></label>
+      <p class="au-fee">Комиссия 5%: ${cur(s.cur)} ${F(fee)} · ты получишь <b>${cur(s.cur)} ${F(get)}</b></p>
+      <button class="au-go" ${N(s.price)>0&&!V.busy?'':'disabled'} onclick="monarchAucSellGo()">Выставить на 48 часов</button>
+      <button class="au-back" onclick="monarchAucPick('','')">‹ Выбрать другое</button></div>`;
+  }
+  function stats(it){const cs=it.coreStats||{};const a=Object.entries(cs).filter(([,v])=>N(v)).map(([k,v])=>`<span>${STAT[k]||k} <b>+${F(v)}</b></span>`);
+    const af=(it.affixes||[]).map(x=>`<span>${E(x.name)} <b>+${E(x.value)}${x.unit==='%'?'%':''}</b></span>`);return a.length||af.length?`<div class="au-stats">${a.concat(af).join('')}</div>`:'';}
+  function detail(){const l=V.detail;if(!l)return '';
+    let it=null;if(l.kind==='gear'){try{it=JSON.parse(l.data);}catch(e){}}
+    const can=l.cur==='gems'?N(state.premiumCurrency)>=l.price:N(state.gold)>=l.price;
+    const lvlBad=it&&N(it.levelReq||it.level||1)>N(state.level);
+    return `<div class="au-ov" onclick="monarchAucClose()"></div><div class="au-sheet"><div class="au-grab"></div>
+      ${art(l).replace('au-art','au-art big')}<b class="au-dn" style="color:${l.kind==='gear'?rarCol(l.tier):'#fff'}">${E(l.name)}${it&&it.upgrade?' +'+it.upgrade:''}${l.kind==='res'?' ×'+F(l.qty):''}</b>
+      <small class="au-ds">${l.kind==='gear'?`${E(rarName(l.tier))} · требуется ур. ${l.lvl}`:'Ресурс'} · продавец ${E(l.seller)} · ⏳ ${left(l.expires)}</small>
+      ${it?stats(it):''}${lvlBad?'<p class="au-warn">Твой уровень ниже требуемого: купить можно, надеть — позже.</p>':''}
+      <div class="au-price ${l.cur}">${cur(l.cur)} ${F(l.price)}</div>
+      ${l.mine?'<p class="au-note">Это твой лот.</p>':`<button class="au-go" ${can&&!V.busy?'':'disabled'} onclick="monarchAucBuy('${l.id}')">${can?'Купить':'Не хватает '+(l.cur==='gems'?'кристаллов':'золота')}</button>`}
+      <button class="au-back" onclick="monarchAucClose()">Закрыть</button></div>`;}
+  function page_(){
+    if(V.tab!=='sell'&&((V.tab==='shop'&&V.lots==null)||(V.tab==='mine'&&V.mine==null))&&!V.loading)setTimeout(load,0);
+    const head=(window.MONARCH_TILE_IMG||{})['Аукцион'];
+    const tabs=[['shop','🏛 Витрина'],['sell','➕ Продать'],['mine','📋 Мои лоты']];
+    const body=!init?'<p class="au-empty">Аукцион работает в игре внутри Telegram: так мы знаем, кто продаёт и кто покупает. Открой MONARCH через бота.</p>':V.tab==='shop'?shopView():V.tab==='sell'?sellView():mineView();
+    return `<div class="au-page"><div class="au-head" ${head?`style="--hi:url('${head}')"`:''}><small>MONARCH · ТОРГОВАЯ ПЛОЩАДКА</small><b>Аукцион</b><span>Лоты выживших со всех классов и уровней · комиссия 5%</span>
+      <div class="au-bal"><span>◉ ${F(state.gold)}</span><span>◆ ${F(state.premiumCurrency)}</span></div></div>
+      <div class="au-tabs">${tabs.map(([k,n])=>`<button class="${V.tab===k?'on':''}" onclick="monarchAucTab('${k}')">${n}</button>`).join('')}</div>${body}${detail()}</div>`;
+  }
+  monarchV4Register('auction',page_);
+  window.monarchAucTab=t=>{V.tab=t;V.detail=null;if(t==='mine')V.mine=null;if(t==='shop')V.lots=null;render();};
+  window.monarchAucSet=(k,v)=>{V[k]=k==='page'?N(v):v;if(k!=='page')V.page=0;V.lots=null;render();};
+  window.monarchAucOpen=id=>{V.detail=(V.lots||[]).find(l=>l.id===id)||null;render();};
+  window.monarchAucClose=()=>{V.detail=null;render();};
+  window.monarchAucPick=(kind,id)=>{V.sell=kind?{kind,id,key:id,qty:1,cur:'gold',price:''}:null;if(kind==='res'){const r=resOf(id);V.sell.qty=Math.max(1,r?r[3]():1);}render();};
+  window.monarchAucSellSet=(k,v)=>{if(!V.sell)return;if(k==='qty'){const r=resOf(V.sell.key);V.sell.qty=Math.max(1,Math.min(r?r[3]():1,Math.floor(N(v))));}else if(k==='price')V.sell.price=Math.max(0,Math.floor(N(v)));else V.sell[k]=v;
+    if(k==='cur')render();else{const f=document.querySelector('.au-fee');if(f){const fee=Math.floor(N(V.sell.price)*FEE);f.innerHTML=`Комиссия 5%: ${cur(V.sell.cur)} ${F(fee)} · ты получишь <b>${cur(V.sell.cur)} ${F(N(V.sell.price)-fee)}</b>`;}
+      const g=document.querySelector('.au-sell .au-go');if(g)g.disabled=!(N(V.sell.price)>0);}};
+  window.monarchAucSellGo=function(){
+    const s=V.sell;if(!s||V.busy||!(N(s.price)>0))return;
+    let body,undo;
+    if(s.kind==='gear'){const i=(state.gearBag||[]).findIndex(x=>x.id===s.id);if(i<0)return;const it=state.gearBag[i];
+      if(Object.values(state.equippedGear||{}).includes(it.id)){T('Сначала сними вещь');return;}
+      state.gearBag.splice(i,1);undo=()=>state.gearBag.splice(Math.min(i,state.gearBag.length),0,it);
+      const copy=JSON.parse(JSON.stringify(it));delete copy.id;body={kind:'gear',item:copy};}
+    else{const r=resOf(s.key);if(!r)return;const q=Math.max(1,Math.min(r[3](),N(s.qty)));if(q<1){T('Нечего продавать');return;}
+      r[4](r[3]()-q);undo=()=>r[4](r[3]()+q);body={kind:'res',rkey:s.key,qty:q,name:r[2]};}
+    save();V.busy=true;render();
+    post('auc_sell',Object.assign(body,{cur:s.cur,price:N(s.price),sname:String(state.heroName||state.name||'').slice(0,24)})).then(j=>{V.busy=false;
+      if(!j.ok){undo();save();T(j.err==='max_lots'?'Максимум 10 лотов одновременно':j.err==='net'?'Нет связи с сервером, вещь осталась у тебя':'Не удалось выставить лот');render();return;}
+      log('⚖ Выставлено на аукцион: '+(body.item?body.item.name:body.name+' ×'+body.qty)+' за '+cur(s.cur)+' '+F(s.price)+'.');
+      V.sell=null;V.tab='mine';V.mine=null;T('✅ Лот выставлен на 48 часов');render();});
+  };
+  window.monarchAucBuy=function(id){
+    const l=(V.lots||[]).find(x=>x.id===id)||(V.detail&&V.detail.id===id?V.detail:null);if(!l||V.busy)return;
+    const have=l.cur==='gems'?N(state.premiumCurrency):N(state.gold);if(have<l.price){T('Не хватает '+(l.cur==='gems'?'кристаллов':'золота'));return;}
+    V.busy=true;render();
+    post('auc_buy',{id}).then(j=>{V.busy=false;
+      if(!j.ok){T(j.err==='gone'?'Лот уже купили или сняли':'Не удалось купить, попробуй ещё раз');V.detail=null;V.lots=null;render();return;}
+      V.detail=null;V.lots=null;claim();render();});
+  };
+  window.monarchAucCancel=function(id){if(V.busy)return;V.busy=true;
+    post('auc_cancel',{id}).then(j=>{V.busy=false;if(!j.ok){T('Лот уже продан или снят');}V.mine=null;claim();render();});};
+})();
+</script>
+<style id="economy-css">
+.ec-core{margin:8px 0 2px;padding:10px 12px;border:1px solid #5a2333;border-radius:12px;background:linear-gradient(180deg,#1d0e16,#140a12)}
+.ec-core-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.ec-core-h b{color:#ffb3c0;font-size:14px}
+.ec-core-h small{color:#b48a96;font-size:11.5px}
+.ec-core-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ec-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;border:1px solid #4a2030;background:#1a0c14;color:#f2d6dc;font-weight:700;font-size:12.5px}
+.ec-c small{font-weight:600;color:#ff8da0;font-size:11px}
+.ec-c.on{border-color:#ff5c7a;background:#3a1020;box-shadow:0 0 10px #ff5c7a55}
+.ec-c:disabled{opacity:.4}
+.ec-trade{margin-top:10px}
+.ec-have{margin-left:auto;color:#ff8da0;font-weight:600}
+.ec-wide{grid-column:1/-1}
+.ef-box{margin:10px 0 4px;padding:10px 12px;border:1px solid #3a3266;border-radius:12px;background:#120f24}
+.ef-h{font-size:12.5px;color:#b9b0e0;margin-bottom:6px;line-height:1.35}
+.ef-h b{color:#ffd76a}
+.ef-r{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;font-size:14px;color:#d8d0f5;padding:3px 0;border-top:1px solid #ffffff0d}
+.ef-r b{color:#fff;text-align:right}
+.ef-r i{color:#ffd76a;font-style:normal;font-weight:900}
+.ef-a span{color:#c9b6ff}
+.ef-sep{margin-top:6px;font-size:11.5px;color:#8f86b8;text-transform:uppercase;letter-spacing:.06em}
+.ef-tot{margin:8px 0 0;font-size:12px;color:#9fe8b4}
+</style>
+<script id="economy-v1">
+/* MONARCH — экономика: цены магазина по редкостям, ядра монстров в кузнице и обмен ядер у торговца. */
+(function(){
+  const N=v=>Number(v)||0,F=n=>Math.round(N(n)).toLocaleString('ru-RU');
+  const T=t=>{try{monarchV4Toast(t);}catch(e){}};
+
+  /* ---------- цены «Снаряжения дня» ----------
+     Цена = основа редкости × (1 + требуемый уровень / 50). Эпик ур. 1 ≈ 25 500, ур. 95 ≈ 72 500. */
+  const FLOOR=[0,1500,4000,10000,25000,60000,150000,350000];
+  window.MONARCH_SHOP_FLOOR=FLOOR;
+  window.monarchShopPrice=function(x){
+    const t=Math.max(1,Math.min(7,N(x&&x.tier)||1)),lv=Math.max(1,N(x&&x.levelReq)||1);
+    return Math.round(FLOOR[t]*(1+lv/50)/10)*10;
+  };
+  function reprice(){let ch=false;
+    (state.shopRefreshItems||[]).forEach(x=>{const p=monarchShopPrice(x);if(x&&x.shopPrice!==p){x.shopPrice=p;ch=true;}});
+    return ch;}
+  if(reprice())try{save();}catch(e){}
+
+  /* ---------- ядра в кузнице: +5% к шансу заточки за ядро, до 3 за попытку ---------- */
+  const CORE_STEP=.05,CORE_MAX=3;
+  const sel=()=>Math.max(0,Math.min(CORE_MAX,N(state.forgeCoreSel),N(state.monsterCores)));
+  window.monarchForgeCoreBonus=()=>sel()*CORE_STEP;
+  { const base=window.monarchChance;
+    if(typeof base==='function')window.monarchChance=function(l){return Math.min(1,base(l)+sel()*CORE_STEP);}; }
+  monarchHook('monarchUpgrade',function(prev){return function(id){
+    const x=(state.gearBag||[]).find(a=>a.id===id);let use=0;
+    if(x&&N(x.upgrade)<15){const l=N(x.upgrade),n=l+1,stones=monarchStoneCost(l),gold=Math.floor((120+N(x.level)*28)*(n*n*.7+n));
+      if(N(state.varsStones)>=stones&&N(state.gold)>=gold)use=sel();}
+    const r=prev.apply(this,arguments);
+    if(use){state.monsterCores=Math.max(0,N(state.monsterCores)-use);try{log('🔴 Потрачено ядер монстров: '+use+' (+'+use*5+'% к шансу).');save();render();}catch(e){}}
+    return r;};});
+  window.monarchForgeCores=function(n){state.forgeCoreSel=Math.max(0,Math.min(CORE_MAX,N(n)));try{save();}catch(e){}render();};
+  function coreRow(){
+    const have=N(state.monsterCores),s=sel();
+    const b=i=>`<button class="ec-c ${s===i?'on':''}" ${i>have?'disabled':''} onclick="monarchForgeCores(${i})">${i?'🔴×'+i:'Без ядер'}<small>${i?'+'+i*5+'%':'—'}</small></button>`;
+    return `<div class="ec-core"><div class="ec-core-h"><b>🔴 Ядра монстров</b><small>есть ${F(have)} · +5% к шансу за ядро, до 3 за попытку</small></div>
+      <div class="ec-core-b">${[0,1,2,3].map(b).join('')}</div>
+      <p class="fg-note">Ядра тратятся при каждой попытке — и при удаче, и при неудаче.</p></div>`;
+  }
+
+  /* ---------- честная заточка ----------
+     Каждый уровень: +8% ко всем характеристикам вещи и +4% к её свойствам (стихии, крит и т.д.).
+     Урон стихий: значения ослаблены в 3 раза, общий дополнительный урон стихиями — не больше +100%. */
+  const UP_STAT=.08,UP_AFF=.04,EL_CAP=100;
+  const EL=new Set(['fire','lightning','shadow','holy','ice','poison','arcane','water','bleed','pierce','physical']);
+  window.MONARCH_UP_STAT=UP_STAT;window.MONARCH_UP_AFF=UP_AFF;window.MONARCH_EL_CAP=EL_CAP;
+  const affUp=(a,up)=>{const v=N(a.value),m=1+N(up)*UP_AFF;if(a.unit==='x')return +(1+(v-1)*m).toFixed(2);return +(v*m).toFixed(1);};
+  window.monarchAffixUp=affUp;
+  function migItem(x){
+    if(!x||x._el3||x._adminV3644||!Array.isArray(x.affixes))return false;
+    x.affixes.forEach(a=>{if(EL.has(a.key))a.value=Math.max(.1,+(N(a.value)/3).toFixed(1));});
+    x._el3=true;return true;
+  }
+  window.monarchElemMigrate=migItem;
+  function migAll(){let ch=false;(state.gearBag||[]).forEach(x=>{if(migItem(x))ch=true;});(state.shopRefreshItems||[]).forEach(x=>{if(migItem(x))ch=true;});return ch;}
+  if(migAll())try{save();}catch(e){}
+  { const nw=window.monarchNewItem;
+    if(typeof nw==='function')window.monarchNewItem=function(){const it=nw.apply(this,arguments);try{migItem(it);}catch(e){}return it;}; }
+  /* свойства надетых вещей с учётом заточки и потолка стихий */
+  { const eq=window.monarchEquippedAffixes;
+    if(typeof eq==='function')window.monarchEquippedAffixes=function(){
+      const out=[];
+      for(const id of Object.values(state.equippedGear||{})){const it=(state.gearBag||[]).find(x=>x&&x.id===id);
+        if(it&&Array.isArray(it.affixes))it.affixes.forEach(a=>out.push({...a,value:affUp(a,it.upgrade)}));}
+      const el=out.filter(a=>EL.has(a.key)),sum=el.reduce((s,a)=>s+N(a.value),0);
+      if(sum>EL_CAP){const k=EL_CAP/sum;el.forEach(a=>a.value=+(N(a.value)*k).toFixed(2));}
+      return out;}; }
+  window.monarchElemTotal=()=>monarchEquippedAffixes().filter(a=>EL.has(a.key)).reduce((s,a)=>s+N(a.value),0);
+
+  const SN={STR:'Сила',INT:'Интеллект',VIT:'Выносливость',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Крит',HST:'Скорость',PEN:'Пробитие',SPR:'Дух (мана)',VAMP:'Вампиризм'};
+  function fgStats(x){
+    const up=N(x.upgrade),max=up>=15,m=l=>1+l*UP_STAT;
+    const cs=x.coreStats||{[x.stat||'STR']:N(x.value)};
+    const rows=Object.entries(cs).map(([k,v])=>{const a=Math.round(N(v)*m(up)),b=Math.round(N(v)*m(up+1));
+      return `<div class="ef-r"><span>${SN[k]||k}</span><b>+${a}</b>${max?'':`<i>→</i><b class="fg-new">+${b}</b>`}</div>`;}).join('');
+    const af=(x.affixes||[]).map(a=>{const f=v=>a.unit==='x'?'×'+v:v+'%';
+      return `<div class="ef-r ef-a"><span>${esc(a.name)}</span><b>${f(affUp(a,up))}</b>${max?'':`<i>→</i><b class="fg-new">${f(affUp(a,up+1))}</b>`}</div>`;}).join('');
+    const tot=`На +15 вещь даёт ×${(m(15)).toFixed(1).replace('.',',')} характеристик и ×${(1+15*UP_AFF).toFixed(1).replace('.',',')} свойств от начальных.`;
+    return `<div class="ef-box"><div class="ef-h">Что даёт заточка: <b>+8% ко всем характеристикам</b> и <b>+4% к свойствам</b> за уровень</div>${rows}${af?`<div class="ef-sep">Свойства</div>${af}`:''}<p class="ef-tot">${tot}</p></div>`;
+  }
+
+  /* ---------- обмен ядер у торговца ---------- */
+  const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+  const EX=()=>{let e=state.coreEx;if(!e||e.d!==today())e=state.coreEx={d:today(),prot:0};return e;};
+  const PROT_DAY=3;
+  window.monarchCoreTrade=function(k,q){
+    q=Math.max(1,N(q)||1);
+    if(k==='vars'){const need=10*q;if(N(state.monsterCores)<need){T('Нужно ядер: '+need);return;}
+      state.monsterCores-=need;state.varsStones=N(state.varsStones)+q;log('Обмен: '+need+' ядер → '+q+' камн. Варса.');T('💎 +'+q+' камн. Варса');}
+    else if(k==='prot'){const e=EX();if(e.prot>=PROT_DAY){T('Лимит на сегодня: '+PROT_DAY);return;}
+      if(N(state.monsterCores)<50){T('Нужно 50 ядер');return;}
+      state.monsterCores-=50;state.protScrolls=N(state.protScrolls)+1;e.prot++;log('Обмен: 50 ядер → свиток защиты заточки.');T('🛡 +1 свиток защиты');}
+    try{save();}catch(e){}render();
+  };
+  function tradeBox(){
+    const c=N(state.monsterCores),e=EX(),left=PROT_DAY-e.prot;
+    return `<section class="s2-box ec-trade"><h4 class="s2-h">🔴 Обмен ядер монстров <small class="ec-have">есть ${F(c)}</small></h4><div class="s2-grid2">
+      <button class="s2-item" ${c>=10?'':'disabled'} onclick="monarchCoreTrade('vars',1)">💎<b>1 камень Варса</b><span>🔴 10 ядер</span></button>
+      <button class="s2-item" ${c>=100?'':'disabled'} onclick="monarchCoreTrade('vars',10)">💎<b>10 камней Варса</b><span>🔴 100 ядер</span></button>
+      <button class="s2-item ec-wide" ${c>=50&&left>0?'':'disabled'} onclick="monarchCoreTrade('prot')">🛡<b>Свиток защиты заточки</b><span>🔴 50 ядер · ${left>0?'осталось сегодня '+left+' из '+PROT_DAY:'лимит на сегодня'}</span></button>
+      </div><p class="s2-foot">Ядра дают охота, «Защита населения» и работа алхимика.</p></section>`;
+  }
+
+  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{
+    const pg=monarchCurPage();
+    if(pg==='forge'){
+      if(migAll())try{save();}catch(e){}
+      const c=document.querySelector('#view .fg-main .fg-costs');if(c&&!document.querySelector('#view .ec-core'))c.insertAdjacentHTML('afterend',coreRow());
+      const fs=document.querySelector('#view .fg-main .fg-stat');const bag=state.gearBag||[];
+      const x=bag.find(a=>a.id===(state.forgeItem||''))||bag[0];
+      if(fs&&x&&!document.querySelector('#view .ef-box')){fs.remove();const pp=document.querySelector('#view .fg-main .fg-pips');if(pp)pp.insertAdjacentHTML('beforebegin',fgStats(x));}}
+    else if(pg==='inventory'||pg==='wardrobe'){if(migAll())try{save();}catch(e){}}
+    if(pg==='catalog'&&(state.shop2Tab||'crystal')==='goods'&&(state.shop2Goods||'items')==='items'){
+      const en=document.querySelector('#view .s2-energy');if(en&&!document.querySelector('#view .ec-trade'))en.insertAdjacentHTML('afterend',tradeBox());}
+  }catch(e){console.warn('economy',e);}return r;};});
+})();
+</script>
+<script id="help-more">
+/* MONARCH — «Помощь»: подробные гайды на каждый класс (из данных механик игры) и новые главы про все системы.
+   Главы с тем же id заменяют старые, новые встают в свою группу. */
+(function(){
+  const N=v=>Number(v)||0;
+  const strip=s=>String(s==null?'':s).replace(/<[^>]*>/g,'');
+  const ST={STR:'Сила',AGI:'Ловкость',VIT:'Выносливость',INT:'Интеллект'};
+
+  /* ================= ОБНОВЛЁННЫЕ И НОВЫЕ ГЛАВЫ ================= */
+  const MORE=[
+  {g:'С чего начать',id:'energy',ic:'⚡',t:'Энергия',line:'Сколько стоят врата и где взять ещё',
+   s:'Энергия тратится только во вратах: каждый этап стоит 4 ⚡. Она сама восстанавливается со временем. Разрыв, фарм-зона, охота, Защита населения и работа энергию не тратят.',
+   c:['этап врат — 4 ⚡','2 способа докупить','сброс каждый день'],
+   f:[['h','Что тратит энергию'],
+    ['ul',['Только врата: каждый этап (7 боёв) — 4 ⚡. Полные врата из 3 этапов — 12 ⚡.','Разрыв измерений, фарм-зона, охота (у неё свои «Следы» 🐾), Защита населения (свои заряды «Тревоги») и работа — без энергии.']],
+    ['h','Способ 1 — Магазин → Товары → Энергия'],
+    ['t',[['Бесплатно','+100 ⚡, 1 раз в день'],['Докупить 1-й раз','◆ 150'],['Докупить 2-й раз','◆ 300'],['Докупить 3-й раз','◆ 500 (больше в этот день нельзя)']]],
+    ['h','Способ 2 — кнопка ⚡ на главной'],
+    ['p','Нажми на число энергии вверху главной — откроется «Восполнить +120 энергии».'],
+    ['t',[['Без премиума','◆ 60 → 200 → 400 → 600 → дальше по 600'],['С премиумом','1-й раз бесплатно, потом ◆ 200 → 400 → 600']]],
+    ['tip','Оба счётчика сбрасываются в полночь по времени телефона. Самая выгодная энергия — бесплатная из магазина и первая за ◆ 60.'],
+    ['go',['Магазин',"state.shop2Tab='goods';go('catalog')"]]]},
+
+  {g:'Врата и бой',id:'defense',ic:'🛡',t:'Защита населения',line:'5 городов, угрозы каждые 4 часа, спасённые жители',
+   s:'Трещины рвутся прямо в городах. Выбираешь город на карте мира, потом район с угрозой, и сражаешься на улице, пока за спиной прячутся жители. За победы — спасённые жители, награды на выбор и косметика.',
+   c:['5 городов × 6 районов','Тревога: 5 зарядов','угрозы раз в 4 ч'],
+   f:[['h','Как начать'],
+    ['ol',['Главная → «Защита населения» (раздел «Сражения»).','На карте мира нажми на открытый город. Города открываются с уровнем.','В городе на карте районов значки — это угрозы. Нажми на значок, прочитай, что случилось, и выбери награду.','Нажми «В бой». Бой идёт на движке врат: все навыки, формы и автобой работают как обычно.']],
+    ['h','Города'],
+    ['t',[['Сеул','с 1 ур. · награды ×1'],['Токио','с 15 ур. · ×1,5'],['Нью-Йорк','с 30 ур. · ×2,2'],['Москва','с 45 ур. · ×3'],['Лондон','с 60 ур. · самые сильные угрозы']]],
+    ['h','Тревога ⚡ — заряды'],
+    ['ul',['Каждый бой в Защите стоит 1 заряд Тревоги. Максимум — 5 зарядов.','Заряд восстанавливается сам: +1 каждые 2 часа.','Энергия врат здесь не тратится.']],
+    ['h','Виды угроз'],
+    ['t',[['⛩ Прорыв','1 бой · спасает ~300 жителей'],['🌀 Разрыв','3 боя подряд · ~800 жителей · награда ×2,5'],['🏰 Осада','3 волны + страж · ~1 500 жителей · награда ×4'],['Захваченный район','3 усиленных боя, чтобы отбить район обратно']]],
+    ['h','Если не успел'],
+    ['p','Каждые 4 часа в каждом открытом городе появляются 3 новые угрозы. Угроза, которую не отбили до следующей волны, захватывает район (в городе может быть захвачено до 2 районов). Захваченный район можно отбить — это отдельная угроза.'],
+    ['h','Награда — выбираешь сам'],
+    ['t',[['◉ Золото','растёт с уровнем героя и силой угрозы'],['💎 Камни Варса','для кузницы'],['🍖 Лут охоты','мясо твари и клыки'],['⚒ Материалы кузни','ядра монстров и шанс на свиток защиты'],['✦ Опыт','часть полоски уровня'],['🗝 Части ключа','100 частей = ключ от премиум-класса']]],
+    ['h','Достижения и косметика'],
+    ['ul',['Вкладка «🏆 Награды»: спасённые жители (от 1 000 до 1 000 000), подвиги и города.','За достижения — титулы, рамки, эффекты, 2 аватарки «Щит мегаполиса» и фоны городов. Всё сразу появляется в Гардеробе.','Звание растёт с числом спасённых жителей.']],
+    ['tip','Осаду и Разрыв выгоднее брать с наградой «Части ключа»: за Осаду дают 5 частей, за Разрыв — 2.'],
+    ['go',['Открыть Защиту населения',"go('defense')"]]]},
+
+  {g:'Герой',id:'classes',ic:'♟',t:'Классы, формы и смена класса',line:'16 классов, премиум-классы, цена смены',
+   s:'У каждого класса своя механика и до четырёх боевых форм. Подробный гайд на каждый класс — в разделе «Гайды по классам» ниже. Первая смена класса бесплатная, дальше — за ◆.',
+   c:['16 классов','8 обычных · 8 премиум','1-я смена бесплатно'],
+   f:[['h','Где выбрать'],
+    ['ul',['«Ещё» → «Классы»: карусель с обложкой, видом в бою и в сумке, историей (кнопка «📖 История») и навыками.','При первом входе в игру класс выбирается бесплатно. Премиум-классы на этом экране затемнены и закрыты.']],
+    ['h','Сколько стоит сменить класс'],
+    ['t',[['1-я смена','бесплатно'],['2-я смена','◆ 500'],['3-я и каждая следующая','◆ 800'],['Открыл премиум-класс ключом','смена на него бесплатная']]],
+    ['p','Счётчик смен общий на всю жизнь персонажа и не сбрасывается. Смена не трогает уровень, характеристики, ресурсы и вещи.'],
+    ['h','Премиум-классы'],
+    ['ul',['Владыка Некроса, Падший Архангел, Дракула, Каэль, Ариэтта, Иллюзионист, Жнец-Кукловод, Мать Терний.','Их нельзя купить напрямую. Два пути: 🗝 ключ (собери 100 частей ключа) или выигрыш в рулетке «Монаршья».','Шанс премиум-класса в «Монаршьей» — 1% и растёт на 0,15% за каждую крутку за ◆ (до 6%). После выигрыша снова 1%.']],
+    ['h','Формы'],
+    ['ul',['Уровень открытия формы написан на её кнопке: обычно 20 / 40 / 60 или 30 / 60.','Новый заход во врата всегда начинается с первой формы.','У одних классов смена формы тратит ход и уходит на откат, у других (Архангел, Дракула, Каэль, Зверь, труппа «Фасад», Мать Терний) — бесплатная.','В окне подготовки к бою есть кнопка «Механика класса» — там те же правила с живыми цифрами твоего героя.']],
+    ['go',['Открыть «Классы»',"go('classes')"]]]},
+
+  {g:'Герой',id:'gear',ic:'🎒',t:'Экипировка и свойства',line:'Слоты, редкость, характеристики, урон стихий',
+   s:'12 слотов: 7 частей брони, оружие и 4 украшения. У каждой вещи от 2 до 7 характеристик (зависит от редкости) и иногда особые свойства: урон стихий, крит, сила навыков, множители.',
+   c:['12 слотов','7 редкостей','стихии: потолок +100%'],
+   f:[['h','Слоты'],
+    ['p','Шлем, туловище, наплечники, перчатки, штаны, ботинки, пояс, оружие, ожерелье, серьги, кольцо, браслет.'],
+    ['h','Редкость'],
+    ['t',[['Обычная','2–3 характеристики'],['Необычная','2–3'],['Редкая','3–4, бывают свойства'],['Эпическая','3–5'],['Легендарная','3–6'],['Мифическая','4–6, 3–6 свойств'],['Божественная','5–7, самые сильные свойства']]],
+    ['h','Характеристики вещи'],
+    ['p','Сила, Ловкость, Интеллект, Выносливость, Защита, Воля, Точность, Крит, Скорость, Пробитие, Дух, Вампиризм. Они прибавляются к твоим. У оружия главная характеристика зависит от типа: посох и катализатор — Интеллект, кинжал и лук — Ловкость, остальное — Сила. Щит ещё добавляет Защиту.'],
+    ['h','Свойства (строки снизу на карточке)'],
+    ['ul',['«Огненный урон 5%» и другие стихии — к каждому твоему удару добавляется ещё 5% урона этой стихией. По монстру, слабому к стихии, — больше, по устойчивому — меньше.','Все стихии со всех надетых вещей складываются, но общий дополнительный урон стихиями — не больше +100%. Выше потолка вещи уже ничего не добавляют.','«Атака ×1,2», «HP ×1,1» — множители: усиливают то, что вещи дают к этой характеристике.','«Шанс крита», «Крит. урон», «Сила навыков», «Урон стражам и боссам» — работают как написано.']],
+    ['h','Сумка'],
+    ['ul',['Вмещает 140 предметов. Нажми на вещь — откроется карточка со сравнением с надетой.','🔒 Закреплённые вещи стоят первыми и защищены от продажи и жертвы в кузнице.','Ненужное: продать за золото, выставить на аукцион, разобрать на камни Варса или отдать в жертву при возвышении.']],
+    ['go',['Открыть экипировку',"go('inventory')"]]]},
+
+  {g:'Герой',id:'weapons',ic:'🗡',t:'Оружие',line:'7 видов × 6 моделей, уровни 1–95',
+   s:'В игре 42 новых оружия: мечи, щиты, посохи, кинжалы, копья, луки и боевые перчатки — по 6 моделей каждого вида. Чем выше уровень модели, тем сильнее она выглядит и тем выше её требования.',
+   c:['7 видов','модели с 1 / 12 / 28 / 48 / 72 / 95 ур.','+ топор, коса, катализатор'],
+   f:[['h','Виды и главная характеристика'],
+    ['t',[['Меч','Сила'],['Щит','Сила + Защита'],['Копьё','Сила'],['Боевые перчатки','Сила'],['Посох','Интеллект'],['Кинжал','Ловкость'],['Лук','Ловкость'],['Топор, коса (старые)','Сила'],['Катализатор (старый)','Интеллект']]],
+    ['h','Где взять'],
+    ['ul',['Выпадает во вратах, Красных вратах и Разрыве.','«Снаряжение дня» в магазине, рулетки, аукцион.','Модель подбирается по уровню: у каждого вида 6 моделей для уровней 1, 12, 28, 48, 72 и 95.']],
+    ['tip','Выбирай оружие под главную характеристику своего класса: магу — посох, лучнику и убийце — лук или кинжал, бойцу — меч, копьё или перчатки.'],
+    ['go',['Открыть экипировку',"go('inventory')"]]]},
+
+  {g:'Герой',id:'wardrobe',ic:'🛡',t:'Гардероб',line:'Аватарки, рамки, фоны, титулы, шрифты, эффекты',
+   s:'Внешний вид профиля: аватарка, рамка, фон, титул, ник, шрифт ранга и эффект. Каждый список разложен по категориям: нажми на категорию, чтобы развернуть её, нажми ещё раз — свернуть.',
+   c:['всё по полочкам','«Развернуть всё»','на силу не влияет'],
+   f:[['h','Как пользоваться'],
+    ['ol',['«Выживший» → «Гардероб» или «Ещё» → «Гардероб».','Слева выбери вид: Аватарки, Рамки, Фоны, Титулы, Ник, Шрифты рангов, Эффекты.','Справа — категории (например, у рамок: «Базовые», «За золото», «С 10–30 уровня», «Защита населения»). Нажми на категорию — она раскроется.','Кнопки «Развернуть всё» и «Свернуть всё» — сразу для всех категорий. Игра запоминает, что ты оставил открытым.','Значок «✓ надето» на категории показывает, где лежит то, что сейчас на тебе.']],
+    ['h','Откуда берутся'],
+    ['t',[['Аватарки','классы, облики, монстры (после первой победы), Защита населения'],['Рамки и эффекты','за золото, за уровень, за достижения Защиты населения'],['Фоны','локации врат (за прохождение) и города Защиты'],['Титулы','за достижения: врата, охота, Красные врата, Защита и другое'],['Шрифты рангов','за ◆ во вкладке «Шрифты рангов»'],['Оформление ника','вкладка «Ник» в Гардеробе']]],
+    ['p','Всё это только внешний вид и на бой не влияет. То же сворачивание работает в Потайной лавке и в наградах Защиты населения.'],
+    ['go',['Открыть гардероб',"go('wardrobe')"]]]},
+
+  {g:'Добыча и ремесло',id:'forge',ic:'✧',t:'Кузница: заточка и возвышение',line:'Что даёт заточка, шансы, ядра и свитки',
+   s:'Заточка поднимает вещь до +15. Каждый уровень даёт +8% ко ВСЕМ характеристикам вещи и +4% к её свойствам. На +15 вещь даёт в 2,2 раза больше характеристик, чем без заточки. Выше +4 неудача откатывает до +4, а с +10 вещь может сломаться.',
+   c:['+8% характеристик за уровень','+4% свойств','ядро — +5% шанса'],
+   f:[['h','Что именно я получу'],
+    ['p','Кузница показывает каждую характеристику и каждое свойство вещи в виде «сейчас → после заточки». Пример: вещь без заточки даёт Ловкость +45. На +1 будет +49, на +5 — +63, на +10 — +81, на +15 — +99. Так же растут все остальные её характеристики.'],
+    ['t',[['+5','×1,4 характеристик · ×1,2 свойств'],['+10','×1,8 · ×1,4'],['+15','×2,2 · ×1,6']]],
+    ['h','Шансы'],
+    ['t',[['+0 → +1','100%'],['+1 → +2','95%'],['+2 → +3','90%'],['+3 → +4','80%'],['+4 → +5','70%'],['+5 → +6','60%'],['+6 → +7','50%'],['+7 → +8','42%'],['+8 → +9','35%'],['+9 → +10','28%'],['+10 → +11','22%'],['+11 → +12','17%'],['+12 → +13','13%'],['+13 → +14','10%'],['+14 → +15','7%']]],
+    ['h','🔴 Ядра монстров — плюс к шансу'],
+    ['ul',['Под ценой попытки есть ряд кнопок: «Без ядер», «🔴×1», «🔴×2», «🔴×3».','Каждое ядро даёт +5% к шансу, максимум 3 ядра (+15%). Пример: +12 → +13 вместо 13% станет 28%.','Ядра тратятся при каждой попытке — и при удаче, и при неудаче. Выбор запоминается, пока ядра не кончатся.']],
+    ['h','Цена попытки'],
+    ['ul',['Камни Варса: 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 12 (по уровням +1 … +15).','Золото растёт с уровнем вещи и уровнем заточки — точная цена написана на экране.']],
+    ['h','Если не повезло'],
+    ['ul',['До +4: просто тратятся материалы, вещь остаётся.','С +5: вещь падает до +4. 🛡 Свиток защиты сохраняет текущий уровень.','С +10: ещё и шанс сломать вещь — 30% на +10 и +10% за каждый уровень выше. 🔰 Свиток от уничтожения спасает.','Свиток тратится, только когда реально спас вещь. Включи его переключателем под кнопкой заточки.','Где взять свитки: магазин (защита — ◆ 200, до 3 в день; от уничтожения — ◆ 600, 1 в день), обмен 50 ядер на свиток защиты, рулетки, Красные врата, Защита населения.']],
+    ['h','Возвышение'],
+    ['ol',['Вкладка «✦ Возвышение». Выбери цель — её ценность зависит от редкости и уровня.','Положи жертвы: лишние вещи засчитываются на 75% своей ценности. Надетые и закреплённые 🔒 защищены.','Шанс = ценность жертв (+ кристаллы) / ценность цели, от 1% до 100%.','Успех — редкость цели +1 ступень (вплоть до Божественной). Неудача — сгорают только жертвы, цель остаётся.']],
+    ['tip','Точи сначала вещи высокой редкости: +8% от большой цифры — это много, а от маленькой серёжки +1 — почти ничего.'],
+    ['go',['Открыть кузницу',"go('forge')"]]]},
+
+  {g:'Добыча и ремесло',id:'cores',ic:'🔴',t:'Ресурсы и ядра монстров',line:'Откуда берутся и куда тратить',
+   s:'В игре много материалов: камни Варса, ядра монстров, травы, свитки, клыки и мясо. Здесь — откуда каждый берётся и на что его потратить.',
+   c:['ядра → кузница и обмен','клыки → лавка выжившего','всё можно продать'],
+   f:[['h','🔴 Ядра монстров'],
+    ['t',[['Откуда','охота, Защита населения (награда «Материалы кузни»), смены алхимика'],['Кузница','+5% к шансу заточки за ядро, до 3 за попытку'],['Обмен в магазине','10 ядер → 1 камень Варса · 100 → 10 камней'],['Обмен на свиток','50 ядер → свиток защиты заточки, до 3 в день'],['Алхимик','HP-зелье: 3 травы + 1 ядро + 80 ◉ · MP-банка: 2 травы + 2 ядра + 100 ◉'],['Повар','Шашлык из огнерогого козла (1 ядро), Рагу из мяса твари (2 ядра)'],['Аукцион','можно продать другим игрокам']]],
+    ['p','Обмен: Магазин → Товары → Расходники → блок «🔴 Обмен ядер монстров» (сразу под энергией).'],
+    ['h','💎 Камни Варса'],
+    ['ul',['Нужны для заточки в кузнице.','Откуда: врата, разбор вещей (Рудокоп получает больше), рулетки, Защита населения, лавка выжившего, обмен ядер.']],
+    ['h','📜 Свитки'],
+    ['t',[['Свиток заточки навыка','точит навыки до +10'],['🛡 Свиток защиты заточки','не даёт вещи упасть до +4'],['🔰 Свиток от уничтожения','не даёт вещи сломаться на +10 и выше']]],
+    ['h','Добыча охоты'],
+    ['ul',['Мясо (дичь, птица, мясо твари, мясо Альфы) — повару на блюда.','Клыки 🦷 — валюта лавки охотника.','Шкуры и трофеи — продать за золото.']],
+    ['h','🗝 Части ключа'],
+    ['p','100 частей — 1 ключ от премиум-класса. Откуда: рулетки «Пробуждённая» (×5), «Легендарная» (×5), «Монаршья» (×10) и награда «Части ключа» в Защите населения.'],
+    ['go',['Обмен ядер',"state.shop2Tab='goods';state.shop2Goods='items';go('catalog')"]]]},
+
+  {g:'Добыча и ремесло',id:'shop',ic:'♦',t:'Магазин и «Снаряжение дня»',line:'Товары, вещи за золото, обмен ядер',
+   s:'В магазине три вкладки: «Кристаллы» (покупка ◆), «Премиум» и «Товары». В «Товарах» — энергия, свитки, расходники, обмен ядер и «Снаряжение дня» — вещи за золото.',
+   c:['эпик от ◉ 25 000','7 обновлений в день','свиток заточки ◆ 30'],
+   f:[['h','Товары → Расходники'],
+    ['ul',['Энергия: +100 бесплатно раз в день и до 3 покупок (◆ 150 / 300 / 500).','Обмен ядер монстров: 10 ядер → камень Варса, 50 ядер → свиток защиты (3 в день).','Свитки заточки навыков: 1 — ◆ 30, 5 — ◆ 135, 10 — ◆ 250, 30 — ◆ 690.','Свиток защиты заточки — ◆ 200 (3 в день), свиток от уничтожения — ◆ 600 (1 в день).']],
+    ['h','Товары → Снаряжение дня'],
+    ['p','Набор случайных вещей за золото. Нажми на карточку, чтобы посмотреть характеристики. Обновить набор можно 7 раз в день.'],
+    ['p','Цена = основа редкости × (1 + требуемый уровень ÷ 50). Чем выше уровень вещи, тем дороже.'],
+    ['t',[['Обычная','от ◉ 1 500'],['Необычная','от ◉ 4 000'],['Редкая','от ◉ 10 000'],['Эпическая','от ◉ 25 000'],['Легендарная','от ◉ 60 000'],['Мифическая','от ◉ 150 000']]],
+    ['p','Пример: эпическая вещь 35 уровня — около ◉ 42 500, мифическая 87 уровня — около ◉ 410 000.'],
+    ['h','Потайная лавка'],
+    ['p','Кнопка «Потайная лавка» в шапке магазина: кейсы-рулетки, облики, аватарки, рамки, фоны, титулы, эффекты. Внутри всё разложено по категориям, которые сворачиваются.'],
+    ['go',['Открыть магазин',"go('catalog')"]]]},
+
+  {g:'Добыча и ремесло',id:'wheel',ic:'🎰',t:'Рулетки и премиум-класс',line:'Что выпадает, части ключа, шанс класса',
+   s:'Пять рулеток в Потайной лавке → «Кейсы». Две за золото, три за ◆. Цвет ячейки показывает, как часто выпадает награда: серый — часто, золотой и красный — редко.',
+   c:['5 рулеток','шанс класса до 6%','🗝 100 частей = ключ'],
+   f:[['h','Рулетки'],
+    ['t',[['Охотничья','◉ 5 000 · зелья, Варс, золото, вещи до редкой'],['Стража врат','◉ 25 000 · Варс, вещи до эпической, энергия, свиток заточки'],['Пробуждённая','◆ 40 · эпик и легендарка, Варс, энергия, ◆, свитки, части ключа ×5'],['Легендарная','◆ 150 · легендарка и мифика, ◆, свитки защиты и от уничтожения, части ключа ×5'],['Монаршья','◆ 400 · ◆ 150–600, свитки, премиум на 1 или 10 дней, части ключа ×10, ПРЕМИУМ-КЛАСС']]],
+    ['p','Точные шансы каждой ячейки — кнопка «🎲 Шансы» в лавке. «Открыть ×10» крутит 10 раз подряд.'],
+    ['h','Премиум-класс в «Монаршьей»'],
+    ['ul',['Базовый шанс — 1%.','Каждая крутка любой рулетки за ◆ поднимает шанс на 0,15%, максимум 6%. Текущий шанс написан под рулеткой.','Выиграл класс — шанс снова 1%.','Выпавший класс открывается навсегда.']],
+    ['h','Части ключа 🗝'],
+    ['ul',['100 частей автоматически превращаются в 1 ключ.','Ключ открывает любой премиум-класс на выбор: «Классы» → премиум-класс → «🗝 Открыть ключом».','Переход на класс, открытый ключом, бесплатный.']],
+    ['h','Премиум и рулетка'],
+    ['p','С премиумом раз в день можно бесплатно крутить «Пробуждённую» — кнопка под рулеткой.'],
+    ['go',['Открыть кейсы',"state.caseTab=4;go('lavka')"]]]},
+
+  {g:'Добыча и ремесло',id:'premium',ic:'♛',t:'Премиум-аккаунт',line:'Что даёт и сколько стоит',
+   s:'Премиум ускоряет всё: больше опыта и добычи, быстрый автобой, бесплатная энергия и крутка рулетки каждый день. Покупается за ◆ или звёзды Telegram.',
+   c:['+15% опыта','+10% добычи','автобой ×3'],
+   f:[['h','Что даёт'],
+    ['ul',['+15% опыта за всё.','+10% к шансу выпадения добычи во вратах.','Автобой ×3 и фоновый автобой: бой идёт, даже когда игра свёрнута.','Автопрохождение врат по кругу и авто-спуск в Разрыве.','+120 энергии бесплатно раз в день (первое восполнение по кнопке ⚡).','1 бесплатная крутка рулетки «Пробуждённая» в день.','Значок премиума в профиле и чате.']],
+    ['h','Цена за кристаллы'],
+    ['t',[['1 день','◆ 90'],['7 дней','◆ 500'],['30 дней','◆ 1 800']]],
+    ['h','Цена за звёзды ★'],
+    ['t',[['1 месяц','200 ★'],['3 месяца','540 ★ (−10%)'],['6 месяцев','1 020 ★ (−15%)'],['12 месяцев','1 920 ★ (−20%)']]],
+    ['p','Новый срок прибавляется к текущему премиуму, ничего не сгорает. Премиум общий для всех твоих персонажей.'],
+    ['go',['Открыть премиум',"state.shop2Tab='premium';go('catalog')"]]]},
+
+  {g:'Добыча и ремесло',id:'crystals',ic:'◆',t:'Кристаллы и оплата',line:'Наборы ◆ за звёзды Telegram',
+   s:'Кристаллы ◆ — редкая валюта: премиум, рулетки, энергия, свитки, смена класса, шрифты. Покупаются за звёзды Telegram (★) прямо в игре.',
+   c:['оплата ★ в Telegram','первая покупка ×2','зачисление сразу'],
+   f:[['h','Наборы'],
+    ['t',[['500 ◆','100 ★'],['2 700 ◆','250 ★ · первый раз ×2'],['5 600 ◆','500 ★ · первый раз ×2'],['12 000 ◆','1 000 ★ · первый раз ×2'],['32 000 ◆','2 500 ★ · первый раз ×2'],['70 000 ◆','5 000 ★ · первый раз −20% (4 000 ★)']]],
+    ['h','Как купить'],
+    ['ol',['Магазин → «Кристаллы».','Нажми «Купить» у набора — Telegram откроет окно оплаты звёздами.','Подтверди оплату. Кристаллы придут сразу. Если игра была закрыта — придут при следующем входе.']],
+    ['tip','Покупки работают только в игре, открытой через бота в Telegram. Кристаллы общие для всех персонажей аккаунта.'],
+    ['go',['Открыть магазин',"state.shop2Tab='crystal';go('catalog')"]]]},
+
+  {g:'Добыча и ремесло',id:'auction',ic:'⚖',t:'Аукцион',line:'Торговля с настоящими игроками',
+   s:'Площадка, где игроки продают друг другу вещи и ресурсы за золото или ◆. Продавец сам назначает цену и валюту. Комиссия — 5% с продажи. Работает в игре внутри Telegram.',
+   c:['золото или ◆','комиссия 5%','до 10 лотов · 48 ч'],
+   f:[['h','Три вкладки'],
+    ['t',[['Витрина','все лоты других игроков'],['Продать','выставить свою вещь или ресурс'],['Мои лоты','твои лоты, снять с продажи']]],
+    ['h','Как купить'],
+    ['ol',['Открой «Витрину». Вверху фильтры: всё, оружие, броня, бижутерия, ресурсы.','Выбери валюту («Любая валюта / За золото / За кристаллы») и сортировку: новые, дешевле, дороже. Можно искать по названию.','Нажми на лот — откроется карточка: характеристики, редкость, уровень, продавец и сколько времени до конца.','Нажми «Купить». Валюта спишется, вещь сразу попадёт в сумку.']],
+    ['h','Как продать'],
+    ['ol',['Вкладка «Продать». Выбери, что продаёшь: снаряжение из сумки или ресурсы.','Надетые и закреплённые 🔒 вещи в списке не показываются — сначала сними или открепи.','Укажи цену и валюту (золото или ◆). Ниже сразу видно комиссию 5% и сколько получишь.','Нажми «Выставить». Вещь уходит из сумки на аукцион.']],
+    ['h','Что можно продавать'],
+    ['ul',['Снаряжение: оружие, броню, украшения.','Камни Варса, свитки заточки, защиты и от уничтожения.','Ядра монстров, клыки, мясо всех видов и готовые блюда.']],
+    ['h','Правила'],
+    ['ul',['До 10 лотов одновременно. Каждый лот висит 48 часов.','Не продалось за 48 часов — вещь сама вернётся в сумку.','Лот можно снять в «Моих лотах» — вещь вернётся.','Деньги за продажу (минус 5%) приходят сами, даже если ты был не в игре: при следующем входе появится сообщение «Продан лот…».','Свой лот купить нельзя. Если двое нажали «Купить» одновременно, вещь получит первый, второму придёт «Лот уже купили» — деньги не спишутся.','Если пропал интернет, когда выставляешь лот, вещь останется у тебя.']],
+    ['tip','Смотри на «Витрине», почём продают такие же вещи, прежде чем ставить цену. Слишком дорогой лот просто вернётся через 48 часов.'],
+    ['go',['Открыть аукцион',"go('auction')"]]]},
+
+  {g:'Сообщество',id:'social',ic:'💬',t:'Чат, онлайн и события',line:'Общение, счётчик игроков, Красные врата',
+   s:'Чат с каналами «Общий», «Маркет», «Гильдия», «Группа», «Рейды», «Новости». На главной — зелёная точка с числом игроков онлайн. В «Событиях» — Красные врата, их лор и достижения.',
+   c:['6 каналов','🟢 онлайн на главной','События'],
+   f:[['ul',['В сообщениях видны аватар с рамкой, ник, уровень и титул; можно отвечать на сообщения.','🟢 Число рядом с зелёной точкой на главной — сколько игроков сейчас в игре.','«События» — счётчики закрытых Красных врат, достижения (сворачиваются) и история, откуда они берутся.']],
+    ['go',['Открыть чат',"monarchV4Tab('chat')"]]]},
+
+  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Скоро: создание, склад, бафы, мировой босс',
+   s:'Гильдии в разработке. Здесь — что в них будет, чтобы ты мог готовиться заранее.',
+   c:['создание — ур. 15','◉ 200 000','в разработке'],
+   f:[['h','Что будет'],
+    ['ul',['Создание гильдии: с 15 уровня за ◉ 200 000. Название, тег и эмблема (почти сотня эмблем на выбор).','Роли: глава, заместители, офицеры, участники.','Уровни гильдии 1–20, вклады участников и Монеты гильдии.','Склад с журналом: вещи, оружие, украшения, еда, золото, камни Варса, свитки. Можно будет вкладывать и ядра монстров.','Гильдейские бафы и постройки: Зал, Склад, Алтарь, Сокровищница.','Гильдейский чат и рейтинги.','Мировой босс два раза в день — один на всех игроков.','Гильдейский босс — в планах.']],
+    ['tip','Копи золото и ядра монстров уже сейчас — они пригодятся для создания гильдии и вкладов.']]},
+
+  {g:'Сообщество',id:'save',ic:'☁',t:'Сохранение и вход',line:'Облако, несколько устройств',
+   s:'Прогресс хранится в облаке и привязан к твоему аккаунту Telegram. Заходи с любого устройства через бота — игра загрузит последнее сохранение.',
+   c:['облако Telegram','автосохранение','любое устройство'],
+   f:[['ul',['Игра сохраняется сама после каждого действия и отправляет сохранение в облако.','При входе всегда берётся облачное сохранение — никаких окон «какое оставить».','Играй через бота в Telegram: в обычном браузере облако, покупки и аукцион не работают.','Персонажи (до 5) хранятся в том же аккаунте.']]]},
+
+  {g:'Знания',id:'glossary',ic:'🔣',t:'Значки и слова',line:'Что значат ◉ ◆ ⚡ 💎 🔴 и термины боя',
+   s:'Короткий словарь: валюты, ресурсы и слова, которые встречаются в бою и гайдах.',
+   c:['валюты','стаки и взрывы','откаты'],
+   f:[['h','Валюты и ресурсы'],
+    ['t',[['◉','золото'],['◆','кристаллы (донат-валюта)'],['⚡ / ϟ','энергия врат'],['💎','камни Варса'],['🔴','ядра монстров'],['🗝','части ключа премиум-класса'],['🔱','печати Разрыва'],['🦷','клыки (лавка выжившего)'],['🐾','следы (энергия охоты)']]],
+    ['h','Слова из боя'],
+    ['t',[['Стак','заряд, который копится на враге или на тебе (🩸 ☠ ⚡ 🌀 и т.д.)'],['Взрыв (💥)','навык, который тратит все стаки и бьёт сильнее за каждый'],['Откат','сколько ходов навык недоступен после применения'],['Форма','другой облик класса со своими навыками'],['Ульта','самый сильный навык, 50% маны, откат 4 хода'],['Страж','последний, самый сильный монстр этапа'],['Дебафф (⬇)','ослабление врага'],['Контроль (💫)','враг пропускает ход']]]]}
+  ];
+
+  /* ================= ГАЙДЫ ПО КЛАССАМ ================= */
+  const PAIR={
+    'Драконий рыцарь':['STR','INT'],'Маг':['INT','AGI'],'Целитель':['INT','VIT'],'Боевой танк':['VIT','STR'],'Ассасин':['AGI','STR'],'Лучник':['AGI','STR'],
+    'Наёмник':['STR','AGI'],'Берсерк':['STR','VIT'],'Владыка Некроса':['INT','VIT'],'Падший Архангел':['INT','STR'],'Дракула — Князь Ночи':['INT','VIT'],
+    'Каэль — Принц Вечной Мерзлоты':['INT','VIT'],'Ариэтта — Маэстро Багровых Нитей':['AGI','INT'],'Иллюзионист':['AGI','INT'],'Жнец-Кукловод':['INT','AGI'],
+    'Мать Терний — Владычица Порченого Сада':['INT','VIT']};
+  const TIPS={
+    'Драконий рыцарь':{
+      play:['1–19 ур. (обычная форма): «Алый выпад» ставит 🗡️ Рану → «Рассекающий рёв» вскрывает её на ×1,75. Между ними — «Удар драконьего клинка». «Рёв дракона» или «Боевой инстинкт» — когда страж бьёт больно.','С 20 ур. облик Пространства: 2–4 раза «Разрыв мира» / «Сингулярный удар» (копят 🌀), потом «Карман пустоты» (враг промахнётся, следующий Коллапс ×2) и «Коллапс». С 4 🌀 и Карманом — до ×4,8.','С 40 ур. облик Молнии: любые навыки копят ⚡. На 3+ ⚡ «Громовой рёв» оглушает на 2 хода. На 5 ⚡ — «Суд молний» (×2,25).','С 60 ур. облик Бездны: «Клинок пустоты» вешает 🖤 Порчу → «Кара бездны» ×1,6. «Пир бездны» по Порче лечит 30% HP — спасает в долгих боях.','На обычных монстрах хватит одного облика. На стража заходи с уже накопленными стаками.'],
+      err:['Менять облик посреди серии: смена тратит ход и откат 3 хода, а метки остаются на враге, но копить их новым обликом нельзя.','Бить «Коллапсом» без 🌀 — это обычный удар.','Забывать, что все метки сгорают со смертью врага: не копи 5 ⚡ на почти мёртвом монстре.']},
+    'Маг':{
+      play:['1–19 ур.: обычный облик без стаков — бей самыми сильными навыками, «Зеркало заклинаний» — когда нужен запас HP.','С 20 ур. Тьма: «Проклятие немоты» (🌑) → «Чёрная страница» (+40% по немому). «Цепи тьмы» продлевают Безмолвие и Ужас. Каждый удар ещё и лечит тебя на 4%.','С 40 ур. Затмение: огромный урон (+40%), но получаешь на 10% больше. Каждый 3-й навык — ×2. Копи ровно 3 🔥 («Солнечная вспышка», «Солнечный ожог»), затем «Корона света» и «Падение солнца» — ×4.','С 60 ур. Чума: всё копит ☠️, чума бьёт каждый ход сквозь сопротивления. Набери 12+ ☠️, «Миазмы» (+30%) и «Чёрная смерть» — взрыв всей чумы.','В Чуме половина ☠️ переходит на следующего врага — на этапе из 7 боёв урон только растёт.'],
+      err:['«Падение солнца» на 4 или 2 🔥 — бьёт как обычный удар, нужно ровно 3.','Затмение против сильного стража без защиты: +10% входящего урона.','Взрывать чуму рано: «Чёрная смерть» сильна от 10–12 ☠️.']},
+    'Целитель':{
+      play:['1–19 ур.: «Целебный лист» и «Росток жизни» держат HP, остальное время — атакуй. Пассивка лечит 2% за ход врага.','С 20 ур. Сердце Леса: почти бессмертная форма — +7% HP за ход, −20% урона, лечение ×1,5. Атаки слабее. Хороша против стражей.','С 40 ур. Шипастая Роза: каждый удар 🩸+1, «Кровавый бутон» +3. «Объятия шипов» оглушает — пока враг опутан, кровотечение бьёт вдвое.','«Алый вальс» бьёт +8% за каждый 🩸 и стаки НЕ тратит. «Кровавый пир» тратит все 🩸 и лечит 4% за каждый.','Лучший приём: держи HP ≥ 80% в Сердце Леса, перейди в Розу — первый удар +40%.'],
+      err:['Сразу жать «Кровавый пир» — лучше сначала пару раз «Алый вальс» на полных стаках.','Сидеть в Сердце Леса на слабых монстрах: урон там на 20% ниже.','Формы у Целителя только две (20 и 40 ур.) — на 60 новой не будет.']},
+    'Боевой танк':{
+      play:['Принцип: защитный приём открывает окно для сильного удара.','Обычная форма: «Несокрушимая стена» → «Ответный удар» (×1,6). «Провокация» → «Сокрушительный натиск» (×1,4). Оглушение («Адская тюрьма») даёт ⛓️: 2 следующих удара +30%.','С 20 ур. Проклятие: огонь +25% и вампиризм. «Драконья ярость» вешает 🐉 → «Пасть проклятия» тратит её с лечением. «Чешуя дракона» → «Гнев проклятого».','С 40 ур. Рай: самая крепкая форма (−40% урона). «Райский Бастион» → «Небесная кара» ×1,5 под куполом.','С 60 ур. Пустота: тьма +60%, но без щита получаешь на 25% больше. Копи ⚫ всеми навыками, «Горизонт событий» → «Сингулярность», затем «Абсолютное ничто» (+40% за стак).'],
+      err:['Жать «Ответный удар» без «Стены» — потеря ×1,6.','Ходить в Пустоте без «Прикрыться щитом» — она хрупкая.','Тратить ⛓️ на слабые навыки: после оглушения бей самым сильным.']},
+    'Ассасин':{
+      play:['Три маски, у каждой свои стаки. Стаки сгорают при смене маски и смерти врага — выбирай одну маску на бой.','С 20 ур. Тень: все удары копят 🌑. «Исчезновение» (враг промахнётся, следующий удар ×2), затем «Казнь из тени» — +30% за 🌑 и ещё ×2.','С 40 ур. Луна: кровотечение 🩸 тикает каждый ход. Враг ниже 30% HP — урон ×1,5; «Жатва» по такому врагу ×2,4. «Лунный ритуал» лечит, не тратя стаки.','С 60 ур. Яд: копи ☠️ до 10 («Ядовитое облако» +3, веера +2), «Нейротоксин» парализует, «Змеиная казнь» на 10 ☠️ — ×3.','Для стражей лучше всего Яд или Луна: долгий бой, стаки успевают накопиться.'],
+      err:['Сменить маску с полными стаками — они сгорят.','«Казнь из тени» на 1 🌑 — почти обычный удар.','«Кровавая клятва» отнимает 8% HP — не жми её на низком здоровье.']},
+    'Лучник':{
+      play:['Обычная тетива: каждый 3-й выстрел Серебряный (+40%). Счётчик 🌙 0/3 виден у героя.','Лучшая связка: «Метка охотника» (не выстрел, счётчик не двигает) → два любых выстрела → «Серебряный залп» Серебряным выстрелом по метке: ×8,45 к базе.','С 20 ур. Буря: всё копит ⚡; на 5 ⚡ враг сам оглушается, а заряды сгорают. Жми «Гнев небесной тетивы» на 4 ⚡.','С 40 ур. Яд: копи ☠️ до 10 («Облако спор» +3), «Чумной выстрел» — ×3.','С 60 ур. Пустота: стрелы иногда стреляют дважды. «Шаг в пустоту» (следующий выстрел ×2) → «Стрела-сингулярность» на 4 🕳️.'],
+      err:['Ставить Метку и сразу бить Залпом не на 3-м выстреле.','Копить в Буре 5 ⚡ и ждать взрыва — на 5 заряды сгорают в Перегрузку.','Менять голос тетивы с полными стаками — они сгорят.']},
+    'Наёмник':{
+      play:['Маны нет — все приёмы бесплатные. Интеллект качать не нужно (он закрыт).','Каждый удар, обычная атака и убийство дают ◆+1 (до 5). ◆ НЕ сгорают между врагами и при смене формы.','Приём-взрыв тратит все ◆: 1 → ×1,5 … 5 → ×4. Копи до 5 и бей.','С 10 ур. Путь клинка: пробивание брони, крит. урон +25%, первый удар после перехода ×1,5. С 25 ур. Абсолютный инстинкт: каждый удар серии +8% (до +24%), больше уклонения.','Ультимейт — стойка на 3 хода: урон +60%, уклонение +20%, каждый удар ◆+2. Откат 8 ходов. Ритм: 3 хода ярости → 5 ходов подготовки.'],
+      err:['Вкладывать очки в Интеллект — он Наёмнику не нужен.','Взрывать на 1–2 ◆: стаки не сгорают, терпение окупается.','«Защита» снимает 1 ◆ — не жми её без нужды.']},
+    'Берсерк':{
+      play:['🔥 Ярость (до 6) общая для всех форм: +4% ко всему урону за каждую. Пропущенный удар тоже даёт ярость.','Подросток: копи ярость («Сжать ядро» +2), «Шквал кулаков» бьёт серией и тратит всю ярость.','На 6 🔥 (или после ульты «Пробуждение») превращение — Срыв: первый навык новой формы ×1,5. Смена формы бесплатная и не тратит ход.','С 30 ур. Вулкан: копи магму (до 8) — «Таран», удары по «Каменной коже» (+2). «Лавовый кулак» +12% за магму без траты, «Извержение» тратит всё.','С 60 ур. Гроза: копи заряд до 10, «Крылья бури» (враг промахивается), «Око бури» тратит заряд, ульта «Небесный суд» на 10 зарядах — ×1,5.'],
+      err:['Забыть, что ярость сбрасывается в начале каждого этапа.','Превращаться без 6 🔥 — не получишь бонус Срыва.','Тратить магму «Извержением» рано: «Лавовый кулак» на 8 магме бьёт сильно и ничего не тратит.']},
+    'Владыка Некроса':{
+      play:['Обычная форма: Резонанс — каждый навык другой школы магии даёт +10% (до +40%). Чередуй гравитацию, проклятия, пространство и время, не повторяй одну школу подряд.','С 20 ур. Легион: убитые враги встают душами армии, армия бьёт каждый ход. Страж этапа всегда становится 👑 Маршалом (навсегда, до 3).','Армия сохраняется между врагами и вратами. Набери её в лёгких вратах — потом она помогает везде.','С 40 ур. Покров: души становятся бронёй (до −45% урона) и лечат.','С 60 ур. Аватар: «Сожжение душ» (до 3 душ, +30% за каждую) и «Шторм душ» (вся армия). Маршалы не сгорают.'],
+      err:['Повторять навык той же школы — Резонанс падает в ноль.','Сжигать всю армию «Штормом душ» на обычном монстре — копи её для стража.','Качать мало Интеллекта: от него шанс восстания и сила души.']},
+    'Падший Архангел':{
+      play:['Три сущности, переключение бесплатное и без отката. Каждый заход начинается с обычной формы.','Святая: ✨ Приговор на враге («Копьё» +2) → «Казнь Отступника» (+30% за стак, 6 ✨ = ×2,8).','Падшая: 🖤 Падение на тебе («Крылья» +2). Каждый 🖤 — +7% урона, но враг бьёт на 4% сильнее. «Разделение Небес» сжигает всё 🖤 и лечит 5% за стак.','Равновесие ☯: смени сущность при 3+ стаках — следующий навык ×1,5. Это главный приём класса.','🖤 сохраняется между врагами — Падшая сильна на длинных этапах, ✨ сгорает со смертью врага.'],
+      err:['Копить 🖤 бесконечно — враг тоже бьёт сильнее.','Жать «Казнь Отступника» в Падшей или «Разделение Небес» в Святой — там это обычный удар.','Забывать про Равновесие: смена при 3+ стаках — бесплатные +50%.']},
+    'Дракула — Князь Ночи':{
+      play:['Три обличья, смена бесплатная. Обычная форма — трость и тени без стаков.','Граф: ❤ Жажда на тебе (+5% вампиризма за стак), сохраняется между врагами. «Кровавый пир» сжигает Жажду: урон и лечение.','Кровавая луна: 🦇 Метки на враге, каждая отнимает 2% HP врага в начале его хода. «Багровое затмение» взрывает все (+35% за стак, 6 = ×3,1).','Голод 🍷: смени обличье при 4+ стаках — следующий навык ×1,5.','Ульта «Вечная ночь» ещё и лечит 15% HP.'],
+      err:['Жать «Багровое затмение» в Графе и «Кровавый пир» в Луне — там это обычный урон.','Копить метки на почти мёртвом враге — они сгорят.']},
+    'Каэль — Принц Вечной Мерзлоты':{
+      play:['Обычная форма — меч в чехле, без стаков. Переключение бесплатное.','Рыцарь стужи: ❄ Иней на враге (каждый — враг бьёт на 5% слабее). «Вьюга клинков» +2. «Ледяной раскол» взрывает Иней (+35% за стак).','Повелитель мёртвых: призывай лучников, рыцарей и личей (до 5). Армия бьёт холодом каждый ход, рыцари снижают урон по тебе.','Армия сохраняется между врагами и этапами, но бьёт только в форме Повелителя.','Ледяная ярость: смени форму при 4+ Инея или бойцов — следующий навык ×1,5. Ульта: враг пропускает ход, у Повелителя может встать Багровый палач.'],
+      err:['Звать армию и уходить в Стужу — армия молчит.','«Жатва душ» на обычном монстре: она жертвует армию.']},
+    'Ариэтта — Маэстро Багровых Нитей':{
+      play:['+15% ко всему урону. Четыре акта, смена бесплатная.','Фасад: удары вешают 🧵 Нити (до 5, +6% урона каждая), на 5 — Узел. Навыки копят 🎭 Смех: на 3 — следующий удар ×1,5. «Распустить шов» взрывает нити.','С 20 ур. Конферансье: удары выводят кукол по типу врага, каждая прикрывает (−8% урона). «Танец марионеток» заряжает, «Занавес!» взрывает всю труппу (5 кукол — Аншлаг ×1,5).','С 40 ур. Прима: копи 🌹 Крещендо до 5 и 🎎 Нити до 6 — враг станет Марионеткой и бьёт сам себя. «Кульминация» на 5 🌹 — ×1,6.','С 60 ур. Алый Финал: каждый ход бьют две куклы — Штопка и Пуговка, 16 пар со своими связками. Три разные пары подряд — Па-де-де ×1,3.'],
+      err:['Повторять одну пару в Финале два хода подряд — связка не сработает.','Лечиться в Приме без нужды: лечение снимает 2 🌹.']},
+    'Иллюзионист':{
+      play:['+15% ко всему урону. В бою сразу все 5 навыков формы, атака картой и ульта. Смена формы бесплатная.','Джокер: копи 🃏 карты (до 7). «Веер» сжигает все карты залпом, на 7 — ещё ×1,3. «Удар скипетром» на 5+ картах оглушает.','С 30 ур. Большой трюк: каждый ход новый Фокус (огненный, двойной, ускользающий, щедрый). Копи 🔮 сферы, 4 разных цвета → «Фейерверк» с Радугой ×1,5.','С 60 ур. Зеркальщик: «Отражение» будит копию — она бьёт каждый ход. Копи 💠 трещины до 10 → «Разбить зеркало» (+30% за трещину, на 10 — оглушение).','🌫 Обман: шанс, что враг ударит по иллюзии. Карты, обман и сферы переходят на следующего врага.'],
+      err:['Жать «Веер» на 1–2 картах.','Забывать про копию в Зеркальщике — без неё «Зеркальный удар» слабее.']},
+    'Жнец-Кукловод':{
+      play:['+15% ко всему урону. Вместо форм — гримуар: кнопка «Листать» меняет страницу и все навыки, ход не тратит.','Жатва: ☠ метки (до 5) → «Жатва» +30% за метку. 💀 Души (до 10) дают +3% к урону каждая и держатся весь заход.','Багровые нити (20 ур.): нити до 8 и куклы, которые бьют в ход врага. Колода зеркал (30 ур.): карты, сферы и копия в зеркале. Эпилог (45 ур.): две куклы бьют вместе, 16 связок.','✒ Строки чернил: каждый навык +1. Перелистни при 3+ строках — 🔖 Закладка: первый навык страницы ×1,5.','🎬 Режиссёр: три разные страницы за 3 хода — следующий навык ×1,3. Стаки страниц не сгорают при листании.'],
+      err:['Сидеть на одной странице — теряешь Закладку и Режиссёра.','Тратить души: они копятся весь заход и усиливают всё.']},
+    'Мать Терний — Владычица Порченого Сада':{
+      play:['Премиум-класс. Смена формы бесплатная. 🌸 Цветение копится весь заход: +3% урона за каждое (до 10).','Садовница: сей 🌱 семена («Посев» +3), они прорастают каждый ход врага. «Росток» — все сразу. «Терновая клетка» даёт 🥀 шипы, «Кровавые шипы» срывают их с лечением. «Прополка» срезает семена в урон и даёт Цветение.','С 30 ур. Чумная жница: ☠ Мор (до 10) бьёт сильнее семян, 🐦 вороны +5% урона каждый. «Пандемия» превращает семена в мор. «Мёртвое поле» взрывает мор.','С 60 ур. Порченый сад: становишься древом (−20% урона), каждый ход бьют два кокона — Орхидея и Чумной доктор, 16 пар связок. Три разные пары подряд — Буйный рост ×1,3.','После убийства половина мора переходит на следующего врага.'],
+      err:['Срезать семена «Прополкой» на 1–2 штуках — копи до 6–8.','Повторять одну пару коконов два хода подряд — связка не сработает.']}
+  };
+  const DIFF=['','★ лёгкий','★★ средний','★★★ сложный'];
+  let cache=null;
+  function classChapters(){
+    if(cache)return cache;
+    const M=window.MONARCH_MECH||{},CD=window.CLASS_DATA||(typeof CLASS_DATA!=='undefined'?CLASS_DATA:{});
+    const names=Object.keys(CD);if(!names.length)return [];
+    const out=names.map((n,i)=>{
+      let meta={};try{meta=monarchClassMeta(n)||{};}catch(e){}
+      const cd=CD[n]||{},m=M[n]||{},tip=TIPS[n]||{},pair=PAIR[n]||[cd.main,cd.sub];
+      const prem=!!meta.prem;
+      const f=[];
+      f.push(['h','Кто это']);
+      f.push(['p',strip((meta.txt||'')+' '+(m.intro||''))]);
+      f.push(['t',[['Роль',meta.role||cd.role||''],['Сложность',DIFF[N(meta.diff)]||'—'],['Главная характеристика',ST[pair[0]]||pair[0]||'—'],['Вторая характеристика',ST[pair[1]]||pair[1]||'—'],['Ультимейт',cd.ult||'—'],['Как получить',prem?'премиум-класс: ключ 🗝 или рулетка «Монаршья»':'бесплатно, в «Классах»']]]);
+      f.push(['h','Как раздавать очки']);
+      f.push(['ul',[
+        'Главная — '+(ST[pair[0]]||pair[0])+': каждое очко даёт атаке класса больше всего (×2). Сюда — большую часть очков.',
+        'Вторая — '+(ST[pair[1]]||pair[1])+': даёт атаке ×1,4. Сюда — около трети очков.',
+        pair.includes('VIT')?'Выносливость у этого класса и так работает на урон — смело вкладывай.':'Немного Выносливости (по 1 очку из 5) — чтобы не падать от стражей: +25 HP за очко.',
+        pair[0]==='STR'&&pair[1]==='AGI'?'Интеллект не нужен: у класса нет маны.':'Остальные характеристики дают атаке только ×0,5 — не трать на них много.']]);
+      const forms=m.forms||{};
+      Object.keys(forms).forEach(k=>{const fm=forms[k];
+        let fn=(m.formNames&&m.formNames[k])||'';
+        if(!fn){try{const FD={'Драконий рыцарь':window.DRAGON_FORM_DATA,'Маг':window.MAGE_FORMS,'Целитель':window.DRUID_FORMS,'Боевой танк':window.OPLOT_FORMS,'Ассасин':window.ASSASSIN_FORMS,'Лучник':window.MOONBOW_FORMS,'Владыка Некроса':window.NECROS_FORMS,'Наёмник':window.ZERO_FORMS}[n];if(FD&&FD[k]&&FD[k].name)fn=FD[k].name;}catch(e){}}
+        if(!fn)fn=k==='base'?'Обычная форма':k;
+        f.push(['h',strip(fn)+(N(fm.lvl)?' · с '+fm.lvl+' уровня':' · с начала')]);
+        const ul=[];(fm.passive||[]).forEach(p=>ul.push('Пассивно: '+strip(p)));
+        (fm.stacks||[]).forEach(s=>{const S=(window.MONARCH_STACKS||{})[s[0]];ul.push((S?S.i+' '+S.n+(S.max&&S.max<99?' (до '+S.max+')':'')+': ':'Стаки: ')+strip(s[1]));});
+        (fm.cards||[]).forEach(c=>ul.push(c[0]+' '+c[1]+' ('+c[2]+'): '+strip(c[3])));
+        if(ul.length)f.push(['ul',ul]);
+        const sk=Object.entries(fm.skills||{});if(sk.length)f.push(['t',sk.map(([a,b])=>[a,strip(b)])]);
+        if(typeof fm.dyn==='function'){try{f.push(['tip',strip(fm.dyn())]);}catch(e){}}
+      });
+      if(typeof m.dynBurst==='function'){try{f.push(['tip',strip(m.dynBurst())]);}catch(e){}}
+      if((m.rules||[]).length){f.push(['h','Важные правила']);f.push(['ul',m.rules.map(strip)]);}
+      if((tip.play||[]).length){f.push(['h','Как играть: пошагово']);f.push(['ol',tip.play]);}
+      if((tip.err||[]).length){f.push(['h','Частые ошибки']);f.push(['ul',tip.err]);}
+      f.push(['tip','Порядок 4 навыков в «Навыках» — это приоритет автобоя. Ставь первыми навыки, которые копят стаки, а взрыв — последним: «Полный автомат» сам взорвёт стаки, когда их достаточно.']);
+      f.push(['go',['Открыть «Классы»',"go('classes')"]]);
+      const fl=Object.values(forms).map(x=>N(x.lvl)).filter(Boolean);
+      return {g:'Гайды по классам',id:'cls'+i,ic:prem?'♛':'♟',t:meta.name?(meta.name+(meta.sub?' — '+meta.sub:'')):n,cn:n,
+        line:(meta.role||cd.role||'')+(prem?' · премиум':''),
+        s:strip((meta.tl?meta.tl+'. ':'')+(meta.txt||cd.role||'')),
+        c:[ST[pair[0]]+' + '+ST[pair[1]],DIFF[N(meta.diff)]||'',fl.length?'формы с '+fl.join(' / ')+' ур.':'формы с начала',prem?'премиум':'бесплатно'].filter(Boolean),
+        f};
+    });
+    cache=out;return out;
+  }
+
+  window.monarchHelpList=function(CH){
+    const repl=new Map(MORE.map(c=>[c.id,c]));
+    const used=new Set();
+    const list=CH.map(c=>{if(repl.has(c.id)){used.add(c.id);return repl.get(c.id);}return c;});
+    MORE.filter(c=>!used.has(c.id)).forEach(c=>{let at=-1;list.forEach((x,i)=>{if(x.g===c.g)at=i;});if(at<0)list.push(c);else list.splice(at+1,0,c);});
+    let cls=[];try{cls=classChapters();}catch(e){console.warn('help cls',e);}
+    const zi=list.findIndex(x=>x.g==='Знания');
+    if(zi<0)list.push(...cls);else list.splice(zi,0,...cls);
+    return list;
+  };
+  window.monarchHelpSteps=function(S){
+    let my=null;try{my=classChapters().find(c=>c.cn===state.className);}catch(e){}
+    const add=[['🛡','Защита','defense'],['⚖','Аукцион','auction'],['✧','Заточка','forge']];
+    const base=S.filter(s=>s[2]!=='forge');
+    return (my?[['♟','Мой класс',my.id]]:[]).concat(base,add);
+  };
+})();
+</script>
+<style id="shelf-css">
+.sh-h{display:flex!important;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:12px 14px!important;margin:8px 0 0!important;border:1px solid #2f2a55;border-radius:12px;background:linear-gradient(180deg,#17132e,#110e22);-webkit-tap-highlight-color:transparent}
+.sh-h.sh-open{border-color:#6a55c8;background:linear-gradient(180deg,#241c4a,#16112c);border-bottom-left-radius:4px;border-bottom-right-radius:4px}
+.sh-meta{margin-left:auto;display:flex;align-items:center;gap:8px;font-style:normal}
+.sh-meta i{font-style:normal}
+.sh-n{min-width:22px;padding:1px 7px;border-radius:9px;background:#ffffff12;color:#b9b0e0;font-size:12px;text-align:center;letter-spacing:0}
+.sh-own{color:#7dffa0;font-size:11px;letter-spacing:0;text-transform:none}
+.sh-chev{width:9px;height:9px;border-right:2px solid #ffd76a;border-bottom:2px solid #ffd76a;transform:rotate(-45deg);transition:transform .18s;margin:0 3px 0 2px}
+.sh-open .sh-chev{transform:rotate(45deg) translateY(-2px)}
+.sh-hide{display:none!important}
+.sh-h+*:not(.sh-hide){margin-top:6px}
+.sh-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+.sh-bar button{padding:9px 6px;border-radius:10px;border:1px solid #2f2a55;background:#120f24;color:#cfc6f5;font-weight:700;font-size:12.5px}
+</style>
+<script id="shelf-v1">
+/* MONARCH — «по полочкам»: каждая категория в гардеробе, лавке, достижениях и событиях сворачивается и разворачивается.
+   Длинные списки без категорий (рамки, эффекты, фоны, шрифты) делятся на категории по источнику. */
+(function(){
+  const N=v=>Number(v)||0;
+  const OPEN=new Set(Array.isArray(state.shelfOpen)?state.shelfOpen:[]);
+  const PAGES=['wardrobe','lavka','defense','events'];
+  const HSEL='h4.v4-group,h4.tl-grp,h3.sh-able';
+  const STOP='p.v4-muted,p.df-note,.tl-tabs,.sh-bar';
+  const RAR={common:'Обычная',uncommon:'Необычная',rare:'Редкая',epic:'Эпическая',legendary:'Легендарная',mythic:'Мифическая',divine:'Божественная'};
+
+  /* ---------- категории для плоских списков ---------- */
+  const pickId=el=>{const o=(el.getAttribute('onclick')||'');let m=o.match(/monarchCzPick\('(\w+)','([^']*)'\)/);if(m)return [m[1],m[2]];
+    m=o.match(/monarchRankFontPick\('([^']*)'\)/);if(m)return ['font',m[1]];return [null,null];};
+  function srcGroup(kind,id){
+    const L=kind==='frame'?window.MONARCH_FRAMES:window.MONARCH_EFFECTS;const e=(L||[]).find(x=>x[0]===id);
+    if(!e)return ['Особые',9];const src=String(e[6]||'');
+    if(/^Защита/.test(src)||/^def_/.test(id))return ['Защита населения',4];
+    if(id==='unknown'||id==='void')return ['Тайные',5];
+    const lv=N(e[4]);
+    if(lv>=85)return ['С 85 уровня',3];
+    if(lv>=40)return ['С 40–80 уровня',2];
+    if(lv>0)return ['С 10–30 уровня',1.5];
+    if(N(e[3])>0)return ['За золото',1];
+    return ['Базовые',0];
+  }
+  function classify(el){
+    const [kind,id]=pickId(el);if(!kind)return null;
+    if(kind==='frame'||kind==='fx')return srcGroup(kind,id);
+    if(kind==='bg'){const m=id.match(/^(SSS|SS|S|A|B|C|D)-\d+$/);if(m)return ['Врата ранга '+m[1],['D','C','B','A','S','SS','SSS'].indexOf(m[1])];return ['Особые',9];}
+    if(kind==='font')return /^g_/.test(id)?['Сбои системы',1]:['Стихии и стили',0];
+    return null;
+  }
+  function split(grid){
+    if(grid.dataset.shSplit)return;grid.dataset.shSplit=1;
+    const kids=[...grid.children];if(kids.length<6)return;
+    const groups=new Map();
+    for(const k of kids){const c=classify(k.matches('[onclick]')?k:(k.querySelector('[onclick]')||k));if(!c)return;
+      if(!groups.has(c[0]))groups.set(c[0],{o:c[1],items:[]});groups.get(c[0]).items.push(k);}
+    if(groups.size<2)return;
+    const frag=document.createDocumentFragment();
+    [...groups.entries()].sort((a,b)=>a[1].o-b[1].o).forEach(([name,g])=>{
+      const h=document.createElement('h4');h.className='v4-group sh-gen';h.textContent=name;frag.appendChild(h);
+      const d=document.createElement('div');d.className=grid.className;d.dataset.shSplit=1;g.items.forEach(x=>d.appendChild(x));frag.appendChild(d);});
+    grid.replaceWith(frag);
+  }
+
+  /* ---------- сворачивание ---------- */
+  const keyOf=(pg,h)=>pg+'|'+(h.dataset.shName||h.textContent).replace(/[·:]\s*[\d\s/]+$/,'').replace(/\d+\s*\/\s*\d+/g,'').replace(/[▾▸]/g,'').trim().toLowerCase();
+  function bodyOf(h){const out=[];let s=h.nextElementSibling;while(s&&!s.matches(HSEL)&&!s.matches(STOP)){out.push(s);s=s.nextElementSibling;}return out;}
+  function count(body){let n=0;body.forEach(b=>{if(b.matches('.cz-grid,.cz-tlist,.rank-font-grid,.rga-grid')||b.children.length>1&&b.querySelector('[onclick]'))n+=b.children.length;else n+=1;});return n;}
+  function apply(h){const open=OPEN.has(h.dataset.shKey);h.classList.toggle('sh-open',open);(h._shBody||[]).forEach(b=>{b.classList.toggle('sh-hide',!open);});}
+  function setup(pg,view){
+    const hs=[...view.querySelectorAll(HSEL)].filter(h=>!h.dataset.shKey);
+    if(!hs.length)return;
+    hs.forEach(h=>{
+      const body=bodyOf(h);if(!body.length)return;
+      h.dataset.shName=h.textContent.trim();h.dataset.shKey=keyOf(pg,h);h._shBody=body;h.classList.add('sh-h');
+      const hasCount=/\d+\s*\/\s*\d+|·\s*\d+\s*$/.test(h.dataset.shName);
+      const own=body.some(b=>b.matches('.on')||b.querySelector('.cz-card.on,.on .cz-pick,.tl.on,.rank-font-card.on'));
+      h.insertAdjacentHTML('beforeend',`<span class="sh-meta">${hasCount?'':'<i class="sh-n">'+count(body)+'</i>'}${own?'<i class="sh-own">✓ надето</i>':''}<i class="sh-chev"></i></span>`);
+      h.setAttribute('role','button');
+      h.onclick=e=>{e.stopPropagation();const k=h.dataset.shKey;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);state.shelfOpen=[...OPEN];apply(h);try{save();}catch(_){}};
+      apply(h);
+    });
+    const all=[...view.querySelectorAll('.sh-h')];
+    if(all.length>=2&&!view.querySelector('.sh-bar')){
+      const first=all[0];
+      first.insertAdjacentHTML('beforebegin',`<div class="sh-bar"><button data-a="1">▾ Развернуть всё</button><button data-a="0">▸ Свернуть всё</button></div>`);
+      view.querySelector('.sh-bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.dataset.a==='1';
+        view.querySelectorAll('.sh-h').forEach(h=>{on?OPEN.add(h.dataset.shKey):OPEN.delete(h.dataset.shKey);apply(h);});state.shelfOpen=[...OPEN];try{save();}catch(_){}};
+    }
+  }
+  function run(){
+    const pg=monarchCurPage();if(!PAGES.includes(pg))return;
+    const view=document.querySelector('#view');if(!view)return;
+    view.querySelectorAll('.cz-grid,.rank-font-grid').forEach(g=>{const prev=g.previousElementSibling;if(prev&&prev.matches(HSEL))return;split(g);});
+    if(pg==='events')view.querySelectorAll('h3').forEach(h=>{if(/Достижения/.test(h.textContent))h.classList.add('sh-able');});
+    setup(pg,view);
+  }
+  window.monarchShelfRun=run;
+  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{run();}catch(e){console.warn('shelf',e);}return r;};});
 })();
 </script>
 </body></html>
