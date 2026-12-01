@@ -19473,14 +19473,12 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   const applyCloud=data=>{try{const b=JSON.parse(data);if(!b||!b.keys)return false;
       for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!(k in b.keys))localStorage.removeItem(k);
       for(const [k,v] of Object.entries(b.keys))localStorage.setItem(k,v);return true;}catch(e){return false}};
-  const ask=(msg,cb)=>{const btn=[{id:'cloud',type:'default',text:'Из облака'},{id:'local',type:'default',text:'С этого устройства'}];
-    try{tg.showPopup({title:'Какой прогресс оставить?',message:msg,buttons:btn},id=>cb(id||'local'));}catch(e){cb(confirm(msg+'\n\nОК — из облака, Отмена — с этого устройства')?'cloud':'local');}};
 
   let dirty=false,busy=false;
   function meta(){const s=window.state||{};return {name:String(s.heroName||s.name||'').slice(0,40),level:Number(s.level)||1,rift:Number(s.riftRecord||s.towerBest)||0};}
   function push(force,beacon){
     if(busy&&!beacon)return;const m=rd();const ts=m.ts||Date.now();
-    if(beacon){post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force},true);return;}
+    if(beacon){m.bts=ts;wr(m);post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force},true);return;}
     busy=true;
     post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force}).then(j=>{busy=false;
       if(j.ok){const n=rd();n.synced=j.ts||ts;wr(n);dirty=(n.ts||0)>n.synced;C.status='ok';C.last=Date.now();if(!C.told){C.told=1;toast('☁ Прогресс сохраняется в облаке');}}
@@ -19500,9 +19498,9 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
       const keep=()=>{m.uid=j.uid;m.ts=Date.now();wr(m);push(true);};
       if(m.uid&&m.uid!==j.uid){take();return;}                       // другой аккаунт Telegram на этом устройстве
       if(fresh&&!m.synced){take();return;}                             // новое устройство — берём облако
+      if(cloudTs&&(cloudTs===m.bts||cloudTs===m.ts)){m.synced=cloudTs;m.uid=j.uid;wr(m);C.status='ok';if((m.ts||0)>cloudTs)push();return;} // в облаке то же, что тут (успело уйти при закрытии)
       if(cloudTs<=(m.synced||0)){C.status='ok';m.uid=j.uid;wr(m);if(localDirty)push();return;}
-      if(!localDirty&&m.synced){take();return;}                        // в облаке новее, тут без изменений
-      ask(`В облаке: ур. ${cl.lv}. На этом устройстве: ур. ${lo.lv}.`,id=>id==='cloud'?take():keep());
+      take();                                                          // в облаке другое — главное облако, без вопросов
     });
   }
   // отметка изменений на каждом сохранении игры
