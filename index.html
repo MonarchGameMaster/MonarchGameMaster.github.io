@@ -18750,6 +18750,12 @@ body.poly-on #view .poly-dummy{filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .pm-res{display:grid;gap:4px;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--v-gold) 50%,var(--v-line));background:color-mix(in srgb,var(--v-gold) 8%,transparent)}
 .pm-res b{color:var(--v-gold)}.pm-res small{color:var(--v-muted);font-size:12px}
 .pm-res button{justify-self:start;padding:6px 12px!important;border-radius:999px!important;border:1px solid var(--v-line)!important;background:transparent!important;color:var(--v-txt)!important;font-size:12.5px!important;min-height:0}
+/* полигон: летящие карты Иллюзиониста — от маленькой фигуры героя к манекену, в масштабе фигур */
+body.poly-on #view .battle-stage{container-type:inline-size}
+body.poly-on #view .battle-stage .il-fx-card{left:12%;top:72%;scale:.6;animation-name:polyIlCard}
+body.poly-on #view .battle-stage .il-fx-volley i{left:12%;top:calc(72% + (var(--i) - (var(--n) - 1) / 2) * 4%);scale:.6;animation-name:polyIlVolley}
+@keyframes polyIlCard{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:1}85%{opacity:1;transform:translate(70cqw,-1cqw) rotate(720deg) scale(1.1)}100%{opacity:0;transform:translate(73cqw,-1cqw) rotate(760deg) scale(1.4)}}
+@keyframes polyIlVolley{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.6)}12%{opacity:1}80%{opacity:1;transform:translate(70cqw,calc((var(--i) - (var(--n) - 1) / 2) * -2cqw)) rotate(900deg) scale(1)}100%{opacity:0;transform:translate(74cqw,calc((var(--i) - (var(--n) - 1) / 2) * -2cqw)) rotate(960deg) scale(1.4)}}
 </style>
 <script id="poly-img">
 window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp", "dummy_arm": "img/f66fc4be5e88.webp"};</script>
@@ -18885,8 +18891,14 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     const q=window.__poly.plan,en=document.querySelector('#view .battle-side.enemy .battle-enemy-sprite, #view .battle-side.enemy img.battle-enemy-art');
     if(en){let src='';if(q.kind==='dummy')src=IMG(P().armor?'dummy_arm':'dummy');
       else if(q.kind==='shadow'){const me=document.querySelector('#view img.battle-class-sprite');src=me?me.getAttribute('src'):'';}
-      if(src){if(en.tagName==='IMG')en.setAttribute('src',src);else{en.style.setProperty('background-image',`url("${src}")`,'important');en.style.setProperty('background-size','contain','important');en.style.setProperty('background-position','50% 100%','important');en.style.setProperty('background-repeat','no-repeat','important');}
-        en.classList.toggle('poly-dummy',q.kind==='dummy');en.classList.toggle('poly-shadow',q.kind==='shadow');}}
+      if(src){let el=en;
+        if(en.tagName!=='IMG'){/* эффекты навыков ищут картинку врага (img) — ставим img вместо фонового div */
+          const h=en.offsetHeight||Math.round((en.parentElement||en).offsetHeight)||180;
+          el=document.createElement('img');el.className='battle-enemy-art';el.alt='';el.setAttribute('aria-label',en.getAttribute('aria-label')||'');
+          el.style.cssText=`height:${h}px!important;width:auto!important;max-height:none!important;max-width:none!important;object-fit:contain`;
+          en.replaceWith(el);}
+        if(el.getAttribute('src')!==src)el.setAttribute('src',src);
+        el.classList.toggle('poly-dummy',q.kind==='dummy');el.classList.toggle('poly-shadow',q.kind==='shadow');}}
     if(st&&!document.querySelector('#view .poly-meter')){
       const by=Object.entries(M.by).sort((a,b)=>b[1].d-a[1].d),tot=Math.max(1,M.dmg),mx=Math.max(1,...M.per);
       const per=M.per.slice(-20);
@@ -19051,6 +19063,33 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   const st=document.createElement('style');
   st.textContent='#view .fc5-cd{filter:grayscale(.55) brightness(.8)}#view .fc5-tag{position:absolute;right:4px;top:4px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.7);color:#ffd978;font-style:normal;font-size:11px;font-weight:800;pointer-events:none;z-index:3}#view [onclick*="SetForm"],#view [onclick*="moonbowForm"],#view [onclick*="reaperFlip"]{position:relative}';
   document.head.appendChild(st);
+})();
+</script>
+<style id="tgfs-css">
+/* полноэкранный режим в Telegram: отступы под системные кнопки Telegram и вырез экрана */
+html.tg-fs body{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))!important}
+html.tg-fs #mobile,html.tg-fs nav.mobile,html.tg-fs .mobile-nav{padding-bottom:var(--tg-safe-area-inset-bottom,0px)!important}
+</style>
+<script id="tgfs">
+/* Telegram: «Полный экран» через Telegram.WebApp (обычный requestFullscreen в Telegram не работает). */
+(function(){
+  const tg=window.Telegram&&Telegram.WebApp;
+  if(!tg||!tg.initData)return;
+  const can=()=>typeof tg.requestFullscreen==='function'&&(!tg.isVersionAtLeast||tg.isVersionAtLeast('8.0'));
+  const sync=()=>{document.documentElement.classList.toggle('tg-fs',!!tg.isFullscreen);};
+  const want=()=>!!(window.state&&state.ui&&state.ui.fullscreen);
+  function apply(on){if(!can())return false;try{if(on&&!tg.isFullscreen)tg.requestFullscreen();else if(!on&&tg.isFullscreen)tg.exitFullscreen();}catch(e){}return true;}
+  try{tg.onEvent('fullscreenChanged',sync);tg.onEvent('fullscreenFailed',()=>{sync();try{window.monarchV4Toast&&monarchV4Toast('Полный экран недоступен в этой версии Telegram');}catch(e){}});
+      tg.onEvent('safeAreaChanged',sync);tg.onEvent('contentSafeAreaChanged',sync);}catch(e){}
+  const orig=window.monarchV4Toggle;
+  if(typeof orig==='function')window.monarchV4Toggle=function(k){
+    if(k!=='fullscreen')return orig.apply(this,arguments);
+    const u=(state.ui=state.ui||{});u.fullscreen=!u.fullscreen;
+    if(!apply(u.fullscreen))try{monarchV4Toast&&monarchV4Toast('Обнови Telegram, чтобы включить полный экран');}catch(e){}
+    try{save();render();}catch(e){}
+  };
+  if(want())apply(true);
+  sync();
 })();
 </script>
 <script id="cloud-v1">
