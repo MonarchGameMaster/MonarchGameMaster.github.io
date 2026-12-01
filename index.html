@@ -6535,7 +6535,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   window.monarchV4Num=function(k,v){v=clamp(v,1,95);state[k]=v;save();};
   function settingsPage(){
     const u=U(),bg=state.bgAuto||{};
-    const tabs=`<div class="v4-tabs">${[['general','Общее'],['auto','Автобой'],['admin','Админ']].map(([k,l])=>`<button class="${sTab===k?'on':''}" onclick="monarchV4STab('${k}')">${l}</button>`).join('')}</div>`;
+    const tabs=`<div class="v4-tabs">${[['general','Общее'],['auto','Автобой'],...((window.monarchIsAdmin&&monarchIsAdmin())?[['admin','Админ']]:[])].map(([k,l])=>`<button class="${sTab===k?'on':''}" onclick="monarchV4STab('${k}')">${l}</button>`).join('')}</div>`;
     let body='';
     if(sTab==='general')body=`<h4 class="v4-group">ОФОРМЛЕНИЕ</h4>
       ${row('🎨','Тема',val(label(THEMES,u.theme)),"monarchV4Pick('theme')")}
@@ -6564,6 +6564,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       <h4 class="v4-group">ПРЕМИУМ (ТЕСТОВЫЙ)</h4>
       ${row('★','Тестовый премиум',sw(state.premium),"monarchV4Toggle('premium')",'Скорость ×3 и авто-спуск в Разрыве')}
       ${row('♜','Авто-спуск по глубинам Разрыва',sw(state.autoContinue),"monarchV4Toggle('autoContinue')")}`;
+    if(sTab==='admin'&&!(window.monarchIsAdmin&&monarchIsAdmin()))sTab='general';
+    if(sTab==='general')body=body;
     if(sTab==='admin')body=`<h4 class="v4-group">АДМИНИСТРИРОВАНИЕ</h4>
       ${row('📦','Каталог предметов',val(''),"monarchAdcOpen()",'Выдать любой предмет игры')}
       ${row('♛','Админ-панель',val(''),"go('admin')",'Ресурсы, уровень, класс, ручное создание предметов')}`;
@@ -19090,6 +19092,25 @@ html.tg-fs #mobile,html.tg-fs nav.mobile,html.tg-fs .mobile-nav{padding-bottom:v
   };
   if(want())apply(true);
   sync();
+})();
+</script>
+<script id="admin-v1">
+/* Админка — только для владельца игры.
+   Внутри Telegram права подтверждает сервер (список Telegram ID владельца хранится на сервере, в Яндекс Облаке).
+   На сайте в обычном браузере админки нет. В локальном файле (открытом с компьютера) — есть. */
+(function(){
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
+  window.__mAdmin=location.protocol==='file:';
+  window.monarchIsAdmin=()=>window.__mAdmin===true;
+  if(init)fetch(API+'me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:init})})
+    .then(r=>r.json()).then(j=>{window.__mUid=j.uid;if(j&&j.admin===true){window.__mAdmin=true;try{if(['settings'].includes(monarchCurPage()))render();}catch(e){}}}).catch(()=>{});
+  try{monarchHook('render',prev=>function(){
+    try{if(!monarchIsAdmin()&&typeof monarchCurPage==='function'&&monarchCurPage()==='admin'){go('home');return;}}catch(e){}
+    return prev.apply(this,arguments);});}catch(e){}
+  const wrap=n=>{const f=window[n];if(typeof f==='function')window[n]=function(){if(!monarchIsAdmin())return;return f.apply(this,arguments);};};
+  wrap('monarchAdcOpen');
+  const st=window.monarchV4STab;if(typeof st==='function')window.monarchV4STab=function(k){if(k==='admin'&&!monarchIsAdmin())k='general';return st.call(this,k);};
 })();
 </script>
 <script id="cloud-v1">
