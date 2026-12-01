@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="m"><stop offset="0" stop-color="#f4f7ff"/><stop offset=".6" stop-color="#c9d8ff"/><stop offset="1" stop-color="#8ea4d8" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="720" fill="#070b18"/>
+<circle cx="900" cy="250" r="190" fill="url(#m)"/><circle cx="900" cy="250" r="120" fill="#e9efff"/>
+<path d="M0 620 Q300 560 640 600 T1280 590 L1280 720 L0 720Z" fill="#0c1226"/>
+<g transform="translate(470,20) scale(.95)"><g fill="#0b0f1c" stroke="#cfe3ff" stroke-width="3" stroke-linejoin="round">
+<circle cx="150" cy="120" r="34"/>
+<path d="M118 112 Q150 70 186 108 L196 150 Q170 128 150 132 Q130 130 112 150Z" fill="#1a2036"/>
+<path d="M110 170 Q150 150 190 170 L205 330 Q150 345 95 330Z"/>
+<path d="M100 330 L190 330 L200 470 L165 470 L150 380 L135 470 L100 470Z"/>
+<path d="M105 470 L132 470 L130 640 L100 650 Z"/><path d="M168 470 L195 470 L205 650 L172 640Z"/>
+<path d="M190 185 L262 205 L262 222 L185 215Z"/><path d="M110 185 L70 260 L84 268 L125 205Z"/>
+</g>
+<path d="M262 90 Q330 214 262 338" fill="none" stroke="#cfe3ff" stroke-width="7" stroke-linecap="round" filter="url(#g)"/>
+<path d="M262 90 L170 214 L262 338" fill="none" stroke="#ffffff" stroke-width="2"/>
+<path d="M150 214 L292 214" stroke="#ffffff" stroke-width="4" stroke-linecap="round" filter="url(#g)"/>
+<path d="M292 214 l-14 -8 l0 16z" fill="#ffffff"/></g>
+<text x="40" y="680" fill="#8fa1c2" font-family="sans-serif" font-size="26">Временный арт · Охотник Лунной Тетивы</text></svg>
