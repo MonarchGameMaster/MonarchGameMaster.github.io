@@ -3714,7 +3714,7 @@ function monarchDispatch(n){const h=monarchHookStore(n);const d=function(){const
 <script>'use strict';
 
 
-const ASSET_DATA={"battle-mini-shadow_monarch.png":"img/b9b8dad76d41.webp","battle-mini-reborn_slime.png":"","battle-mini-dragon_monarch.png":"","battle-mini-magic_monarch.png":"","battle-mini-reborn_assassin.png":"","battle-mini-primordial_mage.png":"","battle-mini-shield_hero.png":"","battle-mini-kaiju_8.png":"img/4a230b416ad0.webp","fallen-archangel.png":"","classes-gallery.png":"","demon.png":"","class-magic-monarch.webp":"","class-fallen-archangel.webp":"img/be6508bef729.webp","class-dragon-monarch.webp":"","class-shadow-monarch.webp":"img/a05c13afcf7b.webp","class-ice-monarch.webp":"","reaper.png":"","class-reborn-assassin.webp":"","class-reborn-slime.webp":"","class-shield-hero.webp":"","class-kaiju-8.webp":"img/2314735e73b9.webp","shadow-monarch.png":"","class-primordial-mage.webp":"","slime.png":"","shield-hero.png":"","ui-system.png":"","enemies-gallery.png":"","battle-mini-ice_monarch.png":"","battle-mini-fallen_archangel.png":"img/11698883d0f5.webp","class-dracula.webp":"img/44d488b687bd.webp","battle-mini-dracula.png":"img/3928ecefe93b.webp","class-kael.webp":"img/1f4a8ef5500a.webp","battle-mini-kael.png":"img/84cd9e7e618d.webp"};
+const ASSET_DATA={"battle-mini-shadow_monarch.png":"","battle-mini-reborn_slime.png":"","battle-mini-dragon_monarch.png":"","battle-mini-magic_monarch.png":"","battle-mini-reborn_assassin.png":"","battle-mini-primordial_mage.png":"","battle-mini-shield_hero.png":"","battle-mini-kaiju_8.png":"","fallen-archangel.png":"","classes-gallery.png":"","demon.png":"","class-magic-monarch.webp":"","class-fallen-archangel.webp":"img/be6508bef729.webp","class-dragon-monarch.webp":"","class-shadow-monarch.webp":"","class-ice-monarch.webp":"","reaper.png":"","class-reborn-assassin.webp":"","class-reborn-slime.webp":"","class-shield-hero.webp":"","class-kaiju-8.webp":"","shadow-monarch.png":"","class-primordial-mage.webp":"","slime.png":"","shield-hero.png":"","ui-system.png":"","enemies-gallery.png":"","battle-mini-ice_monarch.png":"","battle-mini-fallen_archangel.png":"img/11698883d0f5.webp","class-dracula.webp":"img/44d488b687bd.webp","battle-mini-dracula.png":"img/3928ecefe93b.webp","class-kael.webp":"img/1f4a8ef5500a.webp","battle-mini-kael.png":"img/84cd9e7e618d.webp"};
 
 const NAV=[['home','⌂ Главная'],['gates','✧ Врата'],['tower','♜ Сезонная башня'],['hunter','♟ Выживший'],['guild','⚔ Гильдия'],['catalog','♜ Магазин'],['auction','⚖ Аукцион'],['chat','☷ Чат'],['admin','♛ Админ-панель'],['misc','⚙ Ещё']];
 const BASE={level:1,xp:0,xpNeed:100,points:0,stats:{STR:5,INT:5,VIT:5,AGI:5,DEF:5,WIL:5,ACC:5,CRIT:5,HST:5,PEN:5,SPR:5,VAMP:0},hp:500,maxHp:500,mp:250,maxMp:250,gold:1000,energy:120,maxEnergy:120,premium:false,stage:0,enemy:0,enemyHp:0,gateActive:false,auto:false,autoEnabled:false,fullAuto:true,skills:[],hpThreshold:50,mpThreshold:30,potions:10,manaPotions:10,autoContinue:false,autoRestart:false,completedRuns:0,log:['Система пробуждения запущена.']};
@@ -3745,7 +3745,7 @@ function classArt(className){
   for (const file of candidates) {
     if (Object.prototype.hasOwnProperty.call(ASSET_DATA, file) && ASSET_DATA[file]) return ASSET_DATA[file];
   }
-  return ASSET_DATA['class-shadow-monarch.webp'] || ASSET_DATA['shadow-monarch.png'] || '';
+  return (window.ZERO_IMG&&ZERO_IMG.class_art) || '';
 }
 monarchCore('classArt',classArt);window.classArt=monarchDispatch('classArt');
 
@@ -3769,7 +3769,7 @@ const CLASS_BATTLE_MINIATURES = {
 function classBattleArt(className){
   const file = CLASS_BATTLE_MINIATURES[className];
   const src = file ? ASSET_DATA['battle-mini-' + file] : '';
-  return src || ASSET_DATA['battle-mini-shadow_monarch.png'];
+  return src || (window.ZERO_IMG&&ZERO_IMG.spr_base) || '';
 }
 monarchCore('classBattleArt',classBattleArt);window.classBattleArt=monarchDispatch('classBattleArt');
 
@@ -6224,7 +6224,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   function U(){
     state.ui=state.ui&&typeof state.ui==='object'?state.ui:{};
     const u=state.ui;
-    if(!['monarch','system','sapphire','blood','ink','emerald','inferno','frost','sakura','mono','imperial'].includes(u.theme))u.theme='monarch';
+    if(!['monarch','system','sapphire','blood','ink','emerald','inferno','frost','sakura','mono','imperial','dusk'].includes(u.theme))u.theme='monarch';
     if(!['pictures','compact'].includes(u.home))u.home='pictures';
     if(typeof u.fx!=='boolean')u.fx=true;
     if(!['full','lite'].includes(u.gfx))u.gfx='full';
@@ -6302,8 +6302,8 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   }
 
   /* ---------- нижнее меню ---------- */
-  const TABS=[['home','Главная','home'],['gates','Врата','gates'],['tower','Разрыв','tower'],['hunter','Выживший','hunter'],['chat','Чат','chat'],['misc','Ещё','more']];
-  const GROUP={gates:['gates','gateLaunch','battle','farm','farmbattle','work'],tower:['tower'],hunter:['hunter','wardrobe','equipment','inventory','forge','classes','mastery','skills','character'],chat:['chat'],misc:['misc','catalog','lavka','auction','events','bestiary','secrets','settings','admin','autobattle'],home:['home']};
+  const TABS=[['home','Главная','home'],['gates','Врата','gates'],['tower','Разрыв','tower'],['hunter','Выживший','hunter'],['guild','Гильдия','guild'],['chat','Чат','chat'],['misc','Ещё','more']];
+  const GROUP={gates:['gates','gateLaunch','battle','farm','farmbattle','work'],tower:['tower'],guild:['guild'],hunter:['hunter','wardrobe','equipment','inventory','forge','classes','mastery','skills','character'],chat:['chat'],misc:['misc','catalog','lavka','auction','events','bestiary','secrets','settings','admin','autobattle'],home:['home']};
   function activeTab(){for(const [t,list] of Object.entries(GROUP))if(list.includes(page))return t;return '';}
   function renderBottomNav(){
     let el=document.getElementById('v4nav');
@@ -6508,7 +6508,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function row(icon,title,right,act,sub){return `<button class="v4-row" ${act?`onclick="${act}"`:''}><span class="v4-row-i">${icon}</span><span class="v4-row-t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${right}</button>`;}
   const val=v=>`<span class="v4-val">${v}<i>▸</i></span>`;
   const sw=on=>`<i class="v4-sw ${on?'on':''}"></i>`;
-  const THEMES=[['monarch','Тень Монарха','Тёмно-фиолетовый с золотом'],['system','Окно Системы','Тёмно-синий с бирюзой и сеткой — системные окна'],['sapphire','Сапфировый рейд','Тёмно-синий, голубые подписи, золотые рамки'],['blood','Кровавая луна','Чёрный с алым и золотом'],['ink','Чернила','Чёрно-белая манга, без цвета'],['emerald','Изумрудный яд','Тёмно-зелёный с кислотным акцентом'],['inferno','Пекло','Угольный с оранжевым пламенем'],['frost','Вечная мерзлота','Холодный графит и лёд'],['sakura','Сакура','Тёмная вишня с розовым'],['mono','Чёрно-белая','Чистый чёрный фон, белые линии рамок'],['imperial','Имперское золото','Чёрный и золото']];
+  const THEMES=[['monarch','Тень Монарха','Тёмно-фиолетовый с золотом'],['system','Окно Системы','Тёмно-синий с бирюзой и сеткой — системные окна'],['sapphire','Сапфировый рейд','Тёмно-синий, голубые подписи, золотые рамки'],['blood','Кровавая луна','Чёрный с алым и золотом'],['ink','Чернила','Чёрно-белая манга, без цвета'],['emerald','Изумрудный яд','Тёмно-зелёный с кислотным акцентом'],['inferno','Пекло','Угольный с оранжевым пламенем'],['frost','Вечная мерзлота','Холодный графит и лёд'],['sakura','Сакура','Тёмная вишня с розовым'],['mono','Чёрно-белая','Чистый чёрный фон, белые линии рамок'],['imperial','Имперское золото','Чёрный и золото'],['dusk','Сумрачная хроника','Тёмная живопись: свечи и туман, у каждого раздела свой арт']];
   const HOMES=[['pictures','С картинками','Большие плитки с артами локаций'],['compact','Компактный','Маленькие иконки, всё на одном экране']];
   const GFX=[['full','Полный','Свечение, размытие, анимации'],['lite','Облегчённый','Без эффектов — телефон меньше греется']];
   const BTNS=[['two','В два ряда','Все кнопки боя видны сразу'],['row','Одним рядом','Кнопки в одну строку с прокруткой']];
@@ -7020,7 +7020,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     return `${window.monarchDefBgCards?monarchDefBgCards(RAR):''}<p class="v4-muted">Фоны профиля — локации врат. Открываются после первого полного прохождения врат.</p><div class="cz-grid two">${GATES.map(g=>{const own=bgUnlocked(g),on=c.bg===g.id;const r=RAR[BG_RAR[g.rank]]||RAR.common;return `<button class="cz-card cz-bgcard ${on?'on':own?'own':'lock'}" style="--rc:${r[1]}" onclick="monarchCzPick('bg','${g.id}')"><span class="cz-rar">${r[0]}</span><i class="cz-bgimg" style="background-image:url('${g.locationImage}')"></i><b>${esc(g.location)}</b><small>${on?'Надето':own?'Надеть':'🔒 Пройдите врата '+g.id}</small></button>`;}).join('')}</div>`;
   }
   function wardrobePage(){
-    const tabs=[['gear','🛡','Гардероб'],['avatar','☻','Аватарки'],['frame','◎','Рамки'],['bg','▣','Фоны'],['title','🎖','Титулы'],['fx','✦','Эффекты']];
+    const tabs=[['gear','👤','Витрина'],['avatar','☻','Аватарки'],['frame','◎','Рамки'],['bg','▣','Фоны'],['title','🎖','Титулы'],['fx','✦','Эффекты']];
     const body={gear:gearTab,avatar:avatarTab,frame:frameTab,bg:bgTab,title:titleTab,fx:fxTab}[tab]||gearTab;
     return `<div class="cz-wrap"><nav class="cz-rail">${tabs.map(([k,i,n])=>`<button class="${tab===k?'on':''}" onclick="monarchCzTab('${k}')"><span>${i}</span>${n}</button>`).join('')}</nav><div class="cz-main">${body()}</div></div>`;
   }
@@ -9901,7 +9901,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
   /* --- замена значков в готовой разметке --- */
   const INLINE={'ϟ':'energy','◉':'gold','📜':'scroll','💎':'vars','💠':'crystal','🧪':'potion_hp','🔮':'potion_mp','🌿':'herb','⬢':'core','♛':'premium','🎰':'wheel','🔒':'lock'};
   const LABEL=[
-    ['Охота','hunt'],['Персонажи','chars'],['Полигон','poly'],['Ежедневка','daily'],['Боевая экипировка','bag'],['Сумка','bag'],['Гардероб','wardrobe'],['Навыки','skills'],['Классы','classes'],['Мастерство','mastery'],['Кузница','forge'],['Фарм-зона','farm'],['Работа','work'],['Разрыв измерений','tower'],['Разрыв','tower'],['Аукцион','auction'],['Магазин','shop'],['Гильдия','guild'],['Чат','chat'],['События','events'],['Бестиарий','bestiary'],['Секреты мира','secrets'],['Настройки','settings'],
+    ['Охота','hunt'],['Персонажи','chars'],['Полигон','poly'],['Ежедневка','daily'],['Боевая экипировка','bag'],['Сумка','bag'],['Гардероб','wardrobe'],['Витрина','wardrobe'],['Навыки','skills'],['Классы','classes'],['Мастерство','mastery'],['Кузница','forge'],['Фарм-зона','farm'],['Работа','work'],['Разрыв измерений','tower'],['Разрыв','tower'],['Аукцион','auction'],['Магазин','shop'],['Гильдия','guild'],['Чат','chat'],['События','events'],['Бестиарий','bestiary'],['Секреты мира','secrets'],['Настройки','settings'],
     ['Шлем','helmet'],['Туловище','armor'],['Броня','armor'],['Наплечники','shoulders'],['Перчатки','gloves'],['Штаны','pants'],['Поножи','pants'],['Ботинки','boots'],['Сапоги','boots'],['Оружие','weapon'],['Ожерелье','necklace'],['Амулет','necklace'],['Серьги','earrings'],['Кольцо','ring'],['Браслет','bracelet'],['Пояс','belt'],
     ['Аватарки','avatars'],['Рамки','frames'],['Фоны','backgrounds'],['Титулы','titles'],['Эффекты','effects'],['Облики','looks'],['Хиты','hits'],['Кейсы','cases'],
     ['Золото','gold'],['Кристаллы','crystal'],['Зелья HP','potion_hp'],['Банки MP','potion_mp'],['Камни Варса','vars'],['Свитки','scroll'],['Травы','herb'],['Ядра','core'],['Энергия','energy'],
@@ -10200,8 +10200,8 @@ try{render();}catch(e){console.error(e);}
  function page(){let c=C();return `<section class="panel s12"><h2>Шрифты рангов</h2><p class="v4-muted">Косметическое оформление названия ранга. Выбери стиль и посмотри анимацию.</p><div class="rank-font-grid">${ITEMS.map((it,i)=>`<div class="rank-font-card ${c.rankFont===it[0]?'active':''}"><button onclick="monarchRankFontPick('${it[0]}')"><span class="rf-name">${String(i+1).padStart(2,'0')}. ${it[1]}</span>${sample(it)}<span class="rf-state">${c.rankFont===it[0]?'✓ Надето':'Нажми, чтобы надеть'}</span><small class="v4-muted">${it[3]}</small></button></div>`).join('')}</div></section>`}
  window.monarchRankFontPick=id=>{if(!ITEMS.some(x=>x[0]===id))return;C().rankFont=id;if(typeof save==='function')save();render()};
  const old=window.monarchCzBodies||{},gear=window.monarchCzGearTab;
- const tabs=[['gear','🛡','Гардероб'],['avatar','☻','Аватарки'],['frame','◎','Рамки'],['bg','▣','Фоны'],['title','🎖','Титулы'],['nick','✎','Ник'],['rankfont','Aa','Шрифты рангов'],['fx','✦','Эффекты']];
- const bodies={gear,avatar:old.avatar,frame:old.frame,bg:old.bg,title:old.title,nick:()=>window.monarchNickPage?monarchNickPage():'',rankfont:page,fx:old.fx};
+ const tabs=[['gear','👤','Витрина'],['avatar','☻','Аватарки'],['frame','◎','Рамки'],['bg','▣','Фоны'],['title','🎖','Титулы'],['nick','✎','Ник'],['rankfont','Aa','Шрифты рангов'],['fx','✦','Эффекты']];
+ const bodies={gear:()=>window.monarchShowcase?monarchShowcase():gear(),avatar:old.avatar,frame:old.frame,bg:old.bg,title:old.title,nick:()=>window.monarchNickPage?monarchNickPage():'',rankfont:page,fx:old.fx};
  window.MONARCH_RANK_FONTS=ITEMS;
  window.monarchRankFontTab=window.monarchRankFontTab||'gear';
  window.monarchRankFontTabPick=k=>{if(!bodies[k])return;window.monarchRankFontTab=k;render();window.scrollTo(0,0)};
@@ -10952,7 +10952,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     try{save();}catch(e){}render();};
   const ALL=()=>['nick-fx','nick-col','nick-dark'].concat(fonts().map(x=>x[2]).filter(Boolean));
   function apply(){const c=C(),r=cls(c.nickStyle,c.nickColor);
-    document.querySelectorAll('#top-name,.v4-hhead .v4-name,.cz-head>b').forEach(el=>{el.classList.remove(...ALL());if(c.nickStyle==='none'&&c.nickColor==='style'){el.style.removeProperty('--nc');return;}
+    document.querySelectorAll('.monarch-profile-name').forEach(el=>{if(el.querySelector('.mnk-name'))return;const t=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t){const s=document.createElement('span');s.className='mnk-name';s.textContent=t.textContent.trim();el.insertBefore(s,t);el.insertBefore(document.createTextNode(' '),t);t.remove();}});document.querySelectorAll('#top-name,.v4-hhead .v4-name:not(.monarch-profile-name),.monarch-profile-name>.mnk-name,.cz-head>b,.sc-name,.ch-msg.own .ch-name,.gc-m.me .gc-nm').forEach(el=>{el.classList.remove(...ALL());if(c.nickStyle==='none'&&c.nickColor==='style'){el.style.removeProperty('--nc');return;}
       r.cls.split(' ').forEach(x=>el.classList.add(x));if(r.style)el.style.setProperty('--nc',r.style.slice(5));else el.style.removeProperty('--nc');});}
   window.monarchNickApply=apply;
   let rr=window.render;if(typeof rr==='function'){monarchHook('render',function(__prev){rr=__prev;return function(){const x=rr.apply(this,arguments);try{apply();}catch(e){}return x;};});}
@@ -20609,6 +20609,15 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   }catch(e){console.warn('economy',e);}return r;};});
 })();
 </script>
+<script id="help-bg">
+window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp", "auction": "img/9a868ff0455f.webp", "battle": "img/4cf64295d953.webp", "bestiary": "img/dcafe14e3285.webp", "chars": "img/c1483c26c2af.webp", "classes": "img/fbac2ae7815f.webp", "cook": "img/12eab55a1fe0.webp", "cores": "img/95e5f56b834a.webp", "crystals": "img/6491ad0012c7.webp", "daily": "img/a59f703958ce.webp", "defense": "img/361b3e0978d3.webp", "enchant": "img/c701bc2030a8.webp", "energy": "img/2a967acdd1b9.webp", "farm": "img/12f7cbfcadfe.webp", "forge": "img/cc48685636ac.webp", "gates": "img/0aca35627bba.webp", "gear": "img/b602f4457bf0.webp", "glossary": "img/bc93ff963deb.webp", "guild": "img/05e99b6028c1.webp", "hunt": "img/a1b4e17c6b94.webp", "lore": "img/d2bce783ac2c.webp", "poly": "img/99efcbc53b3b.webp", "premium": "img/e9b6d2c94d6a.webp", "red": "img/3629bf70ec65.webp", "rift": "img/908a8a85ed41.webp", "save": "img/0ec3196204e3.webp", "shop": "img/275eee013f7c.webp", "skills": "img/8870afd604aa.webp", "social": "img/184d4b63dfb6.webp", "start": "img/cdf5c7d55af6.webp", "stats": "img/50761749e4db.webp", "wardrobe": "img/33819c1bef8d.webp", "weapons": "img/51fe8a25b9fc.webp", "wheel": "img/9b4689945745.webp", "work": "img/7f3371fbea7d.webp"};
+</script>
+<style id="help-more-css">
+.hp-hasbg{position:relative;isolation:isolate}
+.hp-hasbg::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hbg) right center/cover no-repeat;opacity:.55;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 35%,#000 75%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 35%,#000 75%)}
+.hp-ch.open.hp-hasbg::before{opacity:.32;background-position:right top;background-size:100% auto;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 220px,transparent 420px);mask-image:linear-gradient(180deg,#000 0,#000 220px,transparent 420px)}
+</style>
 <script id="help-more">
 /* MONARCH — «Помощь»: подробные гайды на каждый класс (из данных механик игры) и новые главы про все системы.
    Главы с тем же id заменяют старые, новые встают в свою группу. */
@@ -20999,6 +21008,16 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
     if(zi<0)list.push(...cls);else list.splice(zi,0,...cls);
     return list;
   };
+  /* фоны тем «Помощи» */
+  function paintBg(){
+    if(!window.HELP_BG)return;
+    document.querySelectorAll('#view .hp-ch').forEach(a=>{if(a.dataset.bg)return;const id=(a.id||'').replace(/^hp-/,'');
+      const k=/^cls\d+$/.test(id)?'_cls':id;const u=HELP_BG[k];if(!u)return;a.dataset.bg=1;a.style.setProperty('--hbg',`url("${u}")`);a.classList.add('hp-hasbg');});
+    const top=document.querySelector('#view .hp-head, #view .hp-hero, #view .hp-top');
+    if(top&&!top.dataset.bg&&HELP_BG._help){top.dataset.bg=1;top.style.setProperty('--hbg',`url("${HELP_BG._help}")`);top.classList.add('hp-hasbg');}
+  }
+  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{if(monarchCurPage()==='help')paintBg();}catch(e){}return r;};});
+  window.monarchHelpPaintBg=paintBg;
   window.monarchHelpSteps=function(S){
     let my=null;try{my=classChapters().find(c=>c.cn===state.className);}catch(e){}
     const add=[['🛡','Защита','defense'],['⚖','Аукцион','auction'],['✧','Заточка','forge']];
@@ -21006,6 +21025,9 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
     return (my?[['♟','Мой класс',my.id]]:[]).concat(base,add);
   };
 })();
+</script>
+<script id="echo-img">
+window.ECHO_IMG={"e1": "img/6d2000740b1b.webp", "e2": "img/c3291ea0cc6f.webp", "e3": "img/b570a2eb06b2.webp", "e4": "img/27f0f1b41bb1.webp", "e5": "img/77da8a7ab4d1.webp", "e6": "img/ded849f48b22.webp", "e7": "img/dbd2033f7c8c.webp", "ench": "img/e78561f7417b.webp"};
 </script>
 <style id="enchant-css">
 .fg-tabs .fg-tab{padding:10px 6px;font-size:13px}
@@ -21344,6 +21366,10 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
 .gs-stats span{padding:4px 8px;border-radius:8px;border:1px solid #3a2f63;background:#0f0c1e;color:#cfc6f5;font-size:12px}
 .gs-stats b{color:#fff}
 .gs-stats .gs-en{border-color:#1d8a80;color:#5ff0dc;background:rgba(40,200,180,.12)}
+#v4nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+#v4nav button span{font-size:clamp(8px,2.5vw,10.5px)}
+#v4nav img.nav-img[src*="data:"],#v4nav img.nav-img{object-fit:contain}
+#v4nav button:nth-child(5) img.nav-img{border-radius:50%}
 </style>
 <script id="guild-v1">
 /* MONARCH — гильдии (этап 1, сервер: Яндекс Облако).
@@ -21438,8 +21464,8 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
   setInterval(()=>{if(onPage()&&!document.hidden&&G.itab!=='chat')load(false);},30000);
   const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
   function chatHtml(){const my=G.data&&G.data.me&&G.data.me.uid;
-    return G.chat.length?G.chat.map(m=>`<div class="gc-m ${m.uid===my?'me':''}"><b>${ROLE[m.role]?ROLE[m.role][0]:''} ${E(m.name)}<i>${hm(m.ts)}</i></b><p>${E(m.text)}</p></div>`).join(''):'<p class="gd-empty">Сообщений пока нет. Напиши первым!</p>';}
-  function paintChat(){const box=document.getElementById('gc-list');if(!box)return;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHtml();if(atBottom||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1;}}
+    return G.chat.length?G.chat.map(m=>`<div class="gc-m ${m.uid===my?'me':''}"><b>${ROLE[m.role]?ROLE[m.role][0]:''} <span class="gc-nm">${E(m.name)}</span><i>${hm(m.ts)}</i></b><p>${E(m.text)}</p></div>`).join(''):'<p class="gd-empty">Сообщений пока нет. Напиши первым!</p>';}
+  function paintChat(){const box=document.getElementById('gc-list');if(!box)return;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHtml();if(atBottom||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1;}try{window.monarchNickApply&&monarchNickApply();}catch(e){}}
 
   /* ---------- общие части ---------- */
   const embImg=(k,c)=>`<span class="gd-emb ${c||''}">${emb(k)?`<img src="${emb(k)}" alt="">`:'⚑'}</span>`;
@@ -21622,6 +21648,9 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
   }
   monarchV4Register('guild',page_);
   window.openGuild=function(){go('guild');};
+  /* значок вкладки «Гильдия» в нижнем меню: эмблема своей гильдии или знамя */
+  function navIcon(){window.MONARCH_NAV_IMG=window.MONARCH_NAV_IMG||{};const k=state.guildEmblem||'w4';if(emb(k)&&MONARCH_NAV_IMG.guild!==emb(k)){MONARCH_NAV_IMG.guild=emb(k);try{nav();}catch(e){}}}
+  setTimeout(navIcon,500);monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{navIcon();}catch(e){}return r;};});
   if(init)setTimeout(()=>load(true),4000);
 })();
 </script>
@@ -21721,6 +21750,252 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
   }
   window.monarchShelfRun=run;
   monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{run();}catch(e){console.warn('shelf',e);}return r;};});
+})();
+</script>
+<script id="dusk-tiles">
+window.DUSK_TILES={"gates": "img/5d74af9accce.webp", "tower": "img/d0f322b24abe.webp", "defense": "img/9ae1d930eadb.webp", "farm": "img/c141bfa9e072.webp", "work": "img/f651605127d4.webp", "forge": "img/d1def4fbcb13.webp", "hunt": "img/63a84c0afcb4.webp", "catalog": "img/a372f75ae096.webp", "auction": "img/9ec53b3cf76b.webp", "guild": "img/45984d30b46d.webp", "chat": "img/aca2d7bdc15f.webp", "events": "img/7aae0d224628.webp"};
+</script>
+<style id="dusk-css">
+/* Тема «Сумрачная хроника»: тёмная живопись, свечи и туман; у каждого раздела свой арт на фоне */
+body.v4.theme-dusk{--v-bg:#07080f;--v-bg2:#0b0c18;--v-panel:rgba(14,14,28,.80);--v-panel2:rgba(22,20,40,.86);--v-line:#2b2846;--v-line2:#5a4a8a;
+  --v-gold:#e8b960;--v-gold2:#f7dca0;--v-acc:#8a6bd6;--v-acc2:#c9a8ff;--v-txt:#efe9ff;--v-muted:#a29bc0;--v-hp:#ff5a6e;--v-mp:#5aa8ff;
+  --v-xp:linear-gradient(90deg,#8a6bd6,#e8b960);--v-orb:#e8b960;
+  background:radial-gradient(ellipse at 50% -10%,#1c1838 0,transparent 55%),var(--v-bg)!important;background-attachment:fixed!important}
+body.v4.theme-dusk::before{background:linear-gradient(180deg,rgba(7,8,15,.15) 0%,rgba(7,8,15,.10) 40%,rgba(7,8,15,.55) 100%),var(--dusk-bg,none) 80% 62%/cover no-repeat!important;filter:brightness(1.75) saturate(1.15);transition:background-image .4s}
+body.v4.theme-dusk.v4-lite::before{filter:brightness(1.5)}
+body.v4.theme-dusk .panel,body.v4.theme-dusk .v4-box,body.v4.theme-dusk .hp-ch,body.v4.theme-dusk .gd-box{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+body.v4.theme-dusk.v4-lite .panel,body.v4.theme-dusk.v4-lite .v4-box{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.v4.theme-dusk h2,body.v4.theme-dusk .v4-group{color:var(--v-gold2)}
+/* лёгкие «воздушные» панели: сквозь них видно арт раздела */
+body.v4.theme-dusk :is(.panel,.v4-box,.v4-row,.v4-bstat,.s2-pack,.s2-box,.s2-head,.hm-dq,.hm-path,.hm-quick>button,.twr-next,.twr-spire,.twr-more,.gd-box,.gd-hero,.gd-top,.hp-ch,.hp-search,.gear-set-card,.sh-h,.ef-box,.ec-core,.en-cur,.au-card,.df-card,.df-box){
+  background-color:rgba(13,12,26,.50)!important;background-image:linear-gradient(180deg,rgba(255,240,210,.035),rgba(0,0,0,.10))!important;
+  border-color:rgba(232,185,96,.20)!important;box-shadow:0 6px 24px rgba(0,0,0,.25)!important}
+body.v4.theme-dusk :is(.v4-tile,.hm-gate) img{opacity:.92}
+body.v4.theme-dusk :is(h2,h3,b){text-shadow:0 1px 8px rgba(0,0,0,.6)}
+body.v4.theme-dusk .v4-group{color:#e8b960!important;letter-spacing:.14em}
+/* арты и значки в этой теме никогда не перекрашиваются */
+body.v4.theme-dusk{--ic-f:none}
+body.v4.theme-dusk :is(img.mi,.v4-tile,.hm-gate,.v4-gate,.cz-img){filter:none!important}
+
+body.v4.theme-dusk .v4-tile.dusk-tile{background:var(--dimg) center 35%/cover,rgba(13,12,26,.5)!important}
+body.v4.theme-dusk .v4-tile.dusk-tile:before{background:linear-gradient(0deg,rgba(7,8,15,.85),rgba(7,8,15,0) 60%)}
+
+</style>
+<script id="dusk-v1">
+/* Тема «Сумрачная хроника»: фон меняется по разделу (арты из «Помощи») */
+(function(){
+  const MAP={home:'start',gates:'gates',tower:'rift',forge:'forge',catalog:'shop',lavka:'wheel',wardrobe:'wardrobe',inventory:'gear',hunter:'stats',
+    defense:'defense',guild:'guild',auction:'auction',chat:'social',help:'_help',classes:'_cls',hunt:'hunt',farm:'farm',skills:'skills',events:'red',
+    bestiary:'bestiary',work:'work',cook:'cook',poly:'poly',chars:'chars',misc:'glossary',autobattle:'battle',mastery:'skills',settings:'save',energy:'energy'};
+  let cur='';
+  function apply(){
+    const b=document.body;if(!b)return;
+    if(!b.classList.contains('theme-dusk')){if(cur){b.style.removeProperty('--dusk-bg');cur='';}return;}
+    let p='';try{p=monarchCurPage();}catch(e){p=b.dataset.page||'';}
+    const k=MAP[p]||'lore',u=window.HELP_BG&&HELP_BG[k];
+    if(k===cur)return;cur=k;
+    if(u)b.style.setProperty('--dusk-bg',`url("${u}")`);else b.style.removeProperty('--dusk-bg');
+  }
+  /* плитки активностей: в этой теме — воздушные арты */
+  const TILE={'Врата':'gates','Разрыв измерений':'tower','Защита населения':'defense','Фарм-зона':'farm','Работа':'work','Кузница':'forge','Охота':'hunt','Магазин':'catalog','Аукцион':'auction','Гильдия':'guild','Чат':'chat','События':'events'};
+  function tiles(){
+    if(!document.body.classList.contains('theme-dusk')||!window.DUSK_TILES)return;
+    document.querySelectorAll('#view .v4-tile').forEach(t=>{if(t.dataset.dusk)return;const b=t.querySelector('b');const k=TILE[(b?b.textContent:t.textContent).trim()];
+      if(k&&DUSK_TILES[k]){t.style.setProperty('--dimg',`url("${DUSK_TILES[k]}")`);t.dataset.dusk=1;t.classList.add('dusk-tile');}});
+  }
+  window.monarchDuskTiles=tiles;
+  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{apply();tiles();}catch(e){}return r;};});
+  window.monarchDuskApply=apply;setTimeout(apply,300);
+})();
+</script>
+<script id="stallguard-v1">
+/* MONARCH — страховка от «замершего» боя.
+   Иногда HP врага падает до 0 не через обычный удар (тик горения/яда, отражение, армия, эффекты формы),
+   и смерть не обрабатывается: враг стоит с 0 HP, навыки ничего не делают, автобой крутится вхолостую.
+   Если враг с 0 HP держится дольше 1,5 секунды — добиваем его штатно. */
+(function(){
+  const N=v=>Number(v)||0;let seen=null,since=0;
+  setInterval(()=>{
+    try{
+      if(state&&state.gateActive&&!(N(state.enemyHp)>0)){
+        const key=state.stage+':'+state.enemy+':'+(state.selectedGateId||'');
+        if(key!==seen){seen=key;since=Date.now();}
+        else if(Date.now()-since>1500){
+          seen=null;console.warn('MONARCH stall guard: враг с 0 HP, добиваем');
+          const e0=state.enemy,s0=state.stage;
+          try{damageEnemy(1,'Добивание');}catch(e){console.error('stall guard',e);}
+          if(!state.towerGate&&N(state.enemy)<7&&state.gateActive&&state.enemy===e0&&state.stage===s0&&!(N(state.enemyHp)>0)){
+            try{log('Побеждён: '+((currentMonster()||['Монстр'])[0])+'.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();}catch(e){console.error('stall guard 2',e);}
+          }
+          try{save();if(state.gateActive&&state.auto&&typeof monarchAutoOn==='function'&&monarchAutoOn())startAutoTimer();render();}catch(e){}
+        }
+      }else seen=null;
+    }catch(e){}
+  },500);
+})();
+</script>
+<script id="nickfix-v1">
+/* MONARCH — стиль ника применяется после любой перерисовки (главная, чат, гильдейский чат).
+   Некоторые экраны рисуются в обход общего render, поэтому следим за изменениями #view. */
+(function(){
+  let q=0;const run=()=>{q=0;try{window.monarchNickApply&&monarchNickApply();}catch(e){}};
+  const later=()=>{if(!q)q=requestAnimationFrame(run);};
+  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);later();return r;};});
+  const start=()=>{const v=document.getElementById('view')||document.body;new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))later();}).observe(v,{childList:true,subtree:true});later();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<script id="dusk-icons">
+window.DUSK_ICONS={"home": "img/93eb0597e4ae.webp", "gates": "img/385bc233fd57.webp", "tower": "img/c84c3c498023.webp", "hunter": "img/0e1ef56e2c40.webp", "guild": "img/46f266e77b17.webp", "chat": "img/2024153a68d8.webp", "misc": "img/e00f06959c78.webp", "help": "img/87b7f6cb36b5.webp", "helmet": "img/33b9f6d557fc.webp", "armor": "img/7a6334c4d05e.webp", "shoulders": "img/94c3308d10fe.webp", "gloves": "img/910fe6c706cb.webp", "pants": "img/c1f972f2e693.webp", "boots": "img/d146de48aca8.webp", "belt": "img/0f8742365490.webp", "weapon": "img/4963cdf04543.webp", "necklace": "img/bd6bd6c5c154.webp", "earrings": "img/a33f58b101c5.webp", "ring": "img/6396dbc0791a.webp", "bracelet": "img/07291fe05cd9.webp", "wardrobe": "img/f91108760345.webp", "avatars": "img/3a3c215575f4.webp", "frames": "img/9815720411ad.webp", "backgrounds": "img/2442bb182b35.webp", "titles": "img/b195ebb06228.webp", "nick": "img/768e8693d245.webp", "rankfont": "img/b60c85debde1.webp", "effects": "img/3787421e926a.webp", "gold": "img/1208ea22c3d4.webp", "crystal": "img/785cb2bbd13e.webp", "energy": "img/261bca8eb803.webp", "vars": "img/81a28acc6293.webp", "core": "img/90b4f580bbd1.webp", "premium_key": "img/38d0bda978ef.webp", "scroll": "img/baf9c7c6fb8a.webp", "prot_scroll": "img/dafaa45e578c.webp", "safe_scroll": "img/749eb8bd26bc.webp", "fangs": "img/3899da8f8b04.webp", "guild_coin": "img/378be2bb54d3.webp", "potion_hp": "img/b7f83fef8e26.webp", "potion_mp": "img/ca410a0c57af.webp", "hunt": "img/adcba8d5a5dd.webp", "seal": "img/f92139db92a9.webp", "xp": "img/5d52ca31f9f8.webp", "atk": "img/c7e5981a8eca.webp", "def": "img/63294a372810.webp", "crit": "img/402999cbe7cd.webp", "critdmg": "img/e33c4a3acac2.webp", "acc": "img/01b6d7210d34.webp", "spd": "img/729e3fdf89a8.webp", "pen": "img/ee87345695bd.webp", "spi": "img/f9a5b4b1b65c.webp", "vamp": "img/c2c19221b938.webp", "int": "img/a672f233d722.webp", "str": "img/3dcf370ffc66.webp", "agi": "img/83fe11501a49.webp", "vit": "img/64a5e548453a.webp", "wil": "img/7f43e5bba4e9.webp", "regen": "img/c91e881e0a1e.webp", "dodge": "img/86a6d3689174.webp"};
+</script>
+<style id="dusk-icons-css">
+/* значки «Сумрачной хроники»: без перекраски */
+html body.v4.theme-dusk img.dk-ic{filter:none!important}
+html body.v4.theme-dusk #v4nav button img.nav-img.dk-ic{filter:brightness(.72) saturate(.85)!important;border-radius:0!important}
+html body.v4.theme-dusk #v4nav button.on img.nav-img.dk-ic{filter:drop-shadow(0 0 4px rgba(232,185,96,.55))!important}
+html body.v4.theme-dusk #v4nav button img.nav-img.dk-ic{width:clamp(24px,7.4vw,30px)!important;height:clamp(24px,7.4vw,30px)!important}
+html body.v4.theme-dusk img.mi.dk-ic{object-fit:contain}
+</style>
+<script id="dusk-icons-v1">
+/* MONARCH — значки темы «Сумрачная хроника».
+   Только в этой теме: каждый значок игры (img.mi, нижняя панель) заменяется на нарисованный.
+   Без перекраски. В других темах возвращаются прежние значки. */
+(function(){
+  const D=window.DUSK_ICONS||{};
+  /* встроенный механизм тем: свои цветные арты вместо перекраски серых */
+  const pick=ks=>Object.fromEntries(ks.filter(k=>D[k]).map(k=>[k,D[k]]));
+  window.MONARCH_THEME_ART=window.MONARCH_THEME_ART||{};
+  MONARCH_THEME_ART.dusk={nav:pick(['home','gates','tower','hunter','chat','misc']),
+    icons:pick(['wardrobe','avatars','frames','backgrounds','titles','effects','guild','helmet','armor','shoulders','gloves','pants','boots','weapon','necklace','earrings','ring','bracelet','belt',
+      'str','int','vit','agi','def','wil','acc','crit','spd','pen','spi','vamp'])};
+  const DS=new Set(Object.values(D));
+  const on=()=>document.body&&document.body.classList.contains('theme-dusk');
+  let MAP=null;
+  function build(){
+    MAP=new Map();const I=window.MONARCH_ICONS||{},N=window.MONARCH_NAV_IMG||{};
+    for(const k in D){if(I[k])MAP.set(I[k],D[k]);}
+    const alias={settings:'misc'};for(const k in alias)if(I[k]&&D[alias[k]])MAP.set(I[k],D[alias[k]]);
+    for(const k in N){if(D[k]&&N[k]&&k!=='guild')MAP.set(N[k],D[k]);}
+  }
+  /* подписи, у которых в обычных темах значок-символ, а в этой — картинка */
+  const LBL=[['Витрина','wardrobe'],['Ник','nick'],['Шрифты рангов','rankfont'],['Помощь','help'],['Гильдия','guild'],
+    ['Свитки защиты','prot_scroll'],['Свитки сохранности','safe_scroll'],['Клыки','fangs'],['Монеты гильдии','guild_coin'],['Охота','hunt']];
+  const GL=/^[←-⯿☀-➿⌀-⏿■-◿\u{1F000}-\u{1FAFF}️]+$/u;
+  function img(k){const i=document.createElement('img');i.className='mi dk-ic';i.src=D[k];i.alt='';return i;}
+  function swapAll(){
+    if(!MAP)build();const dusk=on();
+    document.querySelectorAll('img.mi,img.nav-img').forEach(el=>{
+      const s=el.getAttribute('src');
+      if(dusk){const n=MAP.get(s);if(n&&n!==s){el.dataset.dkOrig=s;el.setAttribute('src',n);}if(DS.has(el.getAttribute('src'))){el.classList.add('dk-ic');el.classList.remove('mt');}}
+      else{if(el.dataset.dkOrig){el.setAttribute('src',el.dataset.dkOrig);delete el.dataset.dkOrig;}el.classList.remove('dk-ic');}
+    });
+    /* гильдия в нижней панели: в этой теме — знамя, иначе эмблема гильдии */
+    document.querySelectorAll('#v4nav button').forEach(b=>{
+      if(!/monarchV4Tab\('guild'\)/.test(b.getAttribute('onclick')||''))return;const i=b.querySelector('img.nav-img');if(!i)return;
+      if(dusk&&D.guild){if(i.getAttribute('src')!==D.guild){i.dataset.dkOrig=i.getAttribute('src');i.setAttribute('src',D.guild);i.classList.add('dk-ic');}}
+    });
+    if(!dusk){document.querySelectorAll('img.dk-glyph').forEach(i=>{const t=document.createTextNode(i.dataset.g||'');i.replaceWith(t);});return;}
+    /* одиночные символы рядом с подписью */
+    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const list=[];let n;
+    while((n=tw.nextNode())){const t=n.textContent.trim();if(t&&t.length<=4&&GL.test(t))list.push(n);}
+    for(const node of list){
+      const el=node.parentElement;if(!el||el.closest('textarea,input,script,style,.ch-text,.log,.sc-stage'))continue;
+      const host=el.closest('button,a,li,[class*=res],[class*=item],[class*=row],div');if(!host)continue;
+      const t=node.textContent.trim();const label=(host.textContent||'').replace(t,'').replace(/\s+/g,' ').trim();
+      const hit=LBL.find(([l])=>label.startsWith(l));if(!hit||!D[hit[1]])continue;
+      const i=img(hit[1]);i.classList.add('dk-glyph');i.dataset.g=t;node.replaceWith(i);
+    }
+  }
+  let q=0;const later=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;try{swapAll();}catch(e){}});};
+  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);later();return r;};});
+  const start=()=>{new MutationObserver(m=>{if(m.some(x=>x.addedNodes.length))later();}).observe(document.body,{childList:true,subtree:true});new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['class']});later();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
+<style id="showcase-css">
+.sc-wrap{display:flex;flex-direction:column;gap:8px}
+.sc-stage{position:relative;width:100%;height:clamp(440px,70vh,680px);border-radius:18px;overflow:hidden;cursor:pointer;
+  border:1px solid var(--v-line2,#ffffff22);
+  background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--v-acc,#8a6bd6) 35%,transparent),transparent 60%),
+    radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--v-acc,#8a6bd6) 18%,transparent),transparent 70%),
+    linear-gradient(180deg,#0b0c18,#05060c);
+  box-shadow:inset 0 0 60px #000a,0 10px 30px #0008}
+.sc-stage.has-bg{background:var(--sc-bg) center/cover no-repeat}
+body.v4.theme-dusk .sc-stage:not(.has-bg){background:var(--dusk-bg,none) 70% 60%/cover no-repeat,#0b0c18}
+.sc-sky{position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#000a 100%),radial-gradient(ellipse at 50% 70%,#0000 30%,#0007 100%);pointer-events:none}
+.sc-rays{position:absolute;left:50%;top:-20%;width:140%;height:120%;transform:translateX(-50%);pointer-events:none;opacity:.35;
+  background:conic-gradient(from 180deg at 50% 0%,#0000 0deg,color-mix(in srgb,var(--v-acc,#8a6bd6) 40%,transparent) 8deg,#0000 16deg,#0000 30deg,color-mix(in srgb,var(--v-gold,#e8b960) 30%,transparent) 36deg,#0000 44deg,#0000 360deg);
+  filter:blur(6px);mix-blend-mode:screen;animation:sc-rays 9s ease-in-out infinite alternate}
+@keyframes sc-rays{from{transform:translateX(-52%) rotate(-4deg)}to{transform:translateX(-48%) rotate(4deg)}}
+.sc-dust{position:absolute;inset:0;pointer-events:none}
+.sc-dust i{position:absolute;bottom:-10px;width:var(--z);height:var(--z);border-radius:50%;background:color-mix(in srgb,var(--v-gold,#e8b960) 80%,#fff);box-shadow:0 0 8px var(--v-gold,#e8b960);opacity:0;animation:sc-dust 7s linear infinite}
+@keyframes sc-dust{0%{transform:translateY(0);opacity:0}15%{opacity:.8}80%{opacity:.5}100%{transform:translateY(-75vh) translateX(20px);opacity:0}}
+.sc-top{position:absolute;z-index:3;left:0;right:0;top:0;padding:12px 44px 22px 12px;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#000b,#0000)}
+.sc-ava{display:inline-grid;place-items:center;width:56px;height:56px;flex:0 0 56px;overflow:visible}
+.sc-ava .cz-ava{transform:scale(.62);transform-origin:center}
+.sc-id{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.sc-name{font-size:19px;font-weight:900;letter-spacing:.4px;color:#fff;text-shadow:0 2px 8px #000;line-height:1.1}
+.sc-title{font-size:12px;line-height:1.1}
+.sc-id small{color:#d8d2ea;opacity:.85;font-size:11px}
+.sc-hero{position:absolute;left:0;right:0;top:84px;bottom:3%;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+.sc-sprite{position:relative;z-index:2;height:100%;max-width:96%;object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(0 0 14px color-mix(in srgb,var(--v-acc,#8a6bd6) 55%,transparent)) drop-shadow(0 12px 14px #000c);
+  animation:sc-idle 4.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sc-idle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.01)}}
+.sc-floor{position:absolute;z-index:1;bottom:-3%;left:50%;width:66%;height:10%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--v-acc,#8a6bd6) 55%,transparent),#0000 70%);filter:blur(4px);animation:sc-floor 4.2s ease-in-out infinite}
+@keyframes sc-floor{0%,100%{opacity:.9;transform:translateX(-50%) scale(1)}50%{opacity:.6;transform:translateX(-50%) scale(.92)}}
+.sc-hero .monarch-gear-aura.aura-uq{position:absolute!important;left:0;right:0;bottom:0;height:100%!important;z-index:1}
+.sc-hint,.sc-x{position:absolute;top:8px;right:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#0008;color:#fff;font-size:14px;border:1px solid #ffffff33}
+.sc-note{margin:0;text-align:center}
+.sc-ov{position:fixed;inset:0;z-index:9000;background:#000e;display:grid;place-items:center;padding:10px;animation:sc-in .25s ease}
+@keyframes sc-in{from{opacity:0}to{opacity:1}}
+.sc-ov .sc-stage{max-width:520px;max-height:94vh;height:94vh;aspect-ratio:auto;cursor:default}
+.sc-ov .sc-name{font-size:22px}.sc-ov .sc-top{padding-top:16px}.sc-ov .sc-hero{top:96px}
+body.v4.v4-lite .sc-rays,body.v4.v4-lite .sc-dust,body.v4.v4-lite .sc-sprite,body.v4.v4-lite .sc-floor{animation:none!important}
+body.v4.v4-lite .sc-dust{display:none}
+@media (prefers-reduced-motion:reduce){.sc-rays,.sc-dust i,.sc-sprite,.sc-floor{animation:none!important}}
+/* Божественные карточки в гардеробе (рамки, фоны, эффекты…): без анимации, чёрно-белая рамка остаётся */
+.cz-card.dv-g:not(.dv-unk),.cz-card.dv-g:not(.dv-unk).dv-hit{animation:none!important;filter:none!important;transform:none!important}
+.cz-card.dv-g:not(.dv-unk)>.dv-f{animation:none!important;clip-path:none!important}
+.cz-card.dv-g:not(.dv-unk)>.dv-f.f2,.cz-card.dv-g:not(.dv-unk)>.dv-f.f3,.cz-card.dv-g:not(.dv-unk) .dv-pop{display:none!important}
+.cz-card.dv-g:not(.dv-unk)::after{display:none!important}
+.cz-card.dv-g:not(.dv-unk) *{animation-play-state:running}
+.cz-card.dv-g:not(.dv-unk){background:linear-gradient(170deg,#161616,#050505)!important}
+.cz-card.dv-g:not(.dv-unk) b{color:#f2f2f2!important}
+.cz-card.dv-g:not(.dv-unk) small{color:#a9a9a9!important}
+.cz-card.dv-g:not(.dv-unk) .cz-rar{background:#f2f2f2!important;color:#000!important}
+</style>
+<script id="showcase-v1">
+/* MONARCH — Витрина: окно в гардеробе, где можно просто полюбоваться своим персонажем.
+   Без слотов брони. Слоты остаются в «Боевой экипировке» (сумке). */
+(function(){
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function bgUrl(){
+    try{const c=state.cosm||{};if(!c.bg||typeof GATES==='undefined')return '';const g=GATES.find(x=>x.id===c.bg);return g&&g.locationImage||'';}catch(e){return '';}
+  }
+  function sprite(){try{return classBattleArt(state.className);}catch(e){return '';}}
+  function dust(n){let h='';for(let i=0;i<n;i++){const l=(i*37+11)%100,d=(i*1.7)%9,s=6+(i*5)%7,z=2+(i%3);h+=`<i style="left:${l}%;animation-delay:-${d.toFixed(1)}s;animation-duration:${s}s;--z:${z}px"></i>`;}return `<span class="sc-dust">${h}</span>`;}
+  function stage(full){
+    const bg=bgUrl(),src=sprite();
+    let title='';try{title=window.monarchCosmTitleHTML?monarchCosmTitleHTML():'';}catch(e){}
+    let ava='';try{ava=window.monarchCosmAva?monarchCosmAva('md',''):'';}catch(e){}
+    let aura='';try{aura=window.monarchUqAuraHTML?monarchUqAuraHTML():'';}catch(e){}
+    return `<div class="sc-stage ${bg?'has-bg':''} ${full?'full':''}" ${bg?`style="--sc-bg:url('${bg}')"`:''} ${full?'':'onclick="monarchShowcaseFull()"'}>
+      <i class="sc-sky"></i><i class="sc-rays"></i>${dust(full?18:12)}
+      <div class="sc-top"><span class="sc-ava">${ava}</span><div class="sc-id"><b class="sc-name">${esc(state.name||'Монарх')}</b><div class="sc-title">${title}</div><small>${esc(state.className||'')} · ур. ${Number(state.level)||1}</small></div></div>
+      <div class="sc-hero">${aura}<i class="sc-floor"></i><img class="sc-sprite" src="${src}" alt=""></div>
+      ${full?'<span class="sc-x">✕</span>':'<span class="sc-hint">⤢</span>'}
+    </div>`;
+  }
+  window.monarchShowcase=function(){
+    return `<div class="sc-wrap">${stage(false)}<p class="v4-muted sc-note">Фон витрины меняется во вкладке «Фоны». Нажми на окно — откроется на весь экран. Вещи надеваются в «Боевой экипировке».</p></div>`;
+  };
+  window.monarchShowcaseFull=function(){
+    document.querySelectorAll('.sc-ov').forEach(e=>e.remove());
+    document.body.insertAdjacentHTML('beforeend',`<div class="sc-ov" onclick="this.remove()">${stage(true)}</div>`);
+    try{window.monarchNickApply&&monarchNickApply();}catch(e){}
+  };
 })();
 </script>
 </body></html>
