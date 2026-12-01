@@ -19053,6 +19053,70 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   document.head.appendChild(st);
 })();
 </script>
+<script id="cloud-v1">
+/* MONARCH · облачные сохранения (только внутри Telegram).
+   Сервер: Яндекс Облако (API Gateway -> Cloud Function -> YDB). Вход проверяется подписью Telegram. */
+(function(){
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const META='monarch_cloud_meta';          // {ts: время последнего изменения на устройстве, synced: ts последней синхронизации, uid}
+  const tg=window.Telegram&&Telegram.WebApp, init=tg&&tg.initData;
+  window.monarchCloud={on:!!init,status:'off',last:0};
+  if(!init)return;
+  const C=window.monarchCloud;C.status='wait';
+  const rd=()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return {}}};
+  const wr=m=>{try{localStorage.setItem(META,JSON.stringify(m))}catch(e){}};
+  const bundle=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^monarch/.test(k)&&k!==META)o[k]=localStorage.getItem(k);}return JSON.stringify({v:1,keys:o});};
+  const lvlOf=b=>{try{const s=JSON.parse(JSON.parse(b).keys.monarch_classes_build05||'{}');return {lv:Number(s.level)||1,xp:Number(s.xp)||0,name:s.heroName||s.name||''};}catch(e){return {lv:1,xp:0}}};
+  const post=(a,body,beacon)=>{body.initData=init;const s=JSON.stringify(body);
+    if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(API+a,new Blob([s],{type:'text/plain'})))return Promise.resolve({ok:true,beacon:true});}catch(e){}}
+    return fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s,keepalive:!!beacon}).then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));};
+  const toast=t=>{try{window.monarchV4Toast?monarchV4Toast(t):null}catch(e){}};
+  const applyCloud=data=>{try{const b=JSON.parse(data);if(!b||!b.keys)return false;
+      for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!(k in b.keys))localStorage.removeItem(k);
+      for(const [k,v] of Object.entries(b.keys))localStorage.setItem(k,v);return true;}catch(e){return false}};
+  const ask=(msg,cb)=>{const btn=[{id:'cloud',type:'default',text:'Из облака'},{id:'local',type:'default',text:'С этого устройства'}];
+    try{tg.showPopup({title:'Какой прогресс оставить?',message:msg,buttons:btn},id=>cb(id||'local'));}catch(e){cb(confirm(msg+'\n\nОК — из облака, Отмена — с этого устройства')?'cloud':'local');}};
+
+  let dirty=false,busy=false;
+  function meta(){const s=window.state||{};return {name:String(s.heroName||s.name||'').slice(0,40),level:Number(s.level)||1,rift:Number(s.riftRecord||s.towerBest)||0};}
+  function push(force,beacon){
+    if(busy&&!beacon)return;const m=rd();const ts=m.ts||Date.now();
+    if(beacon){post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force},true);return;}
+    busy=true;
+    post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force}).then(j=>{busy=false;
+      if(j.ok){const n=rd();n.synced=j.ts||ts;wr(n);dirty=(n.ts||0)>n.synced;C.status='ok';C.last=Date.now();if(!C.told){C.told=1;toast('☁ Прогресс сохраняется в облаке');}}
+      else if(j.code===409){C.status='conflict';resolve(true);}
+      else C.status=j.err==='net'?'net':'err';
+    });
+  }
+  function resolve(fromSave){
+    post('load',{}).then(j=>{
+      if(!j.ok){C.status=j.code===401?'auth':'net';return;}
+      C.uid=j.uid;const m=rd();
+      if(!j.data){C.status='ok';m.uid=j.uid;if(!m.ts)m.ts=Date.now();wr(m);push(true);return;}
+      const cloudTs=j.ts||0,localDirty=(m.ts||0)>(m.synced||0),cl=lvlOf(j.data),lo=lvlOf(bundle());
+      const fresh=lo.lv<=1&&lo.xp<=0;
+      const take=()=>{if(sessionStorage.getItem('mc_rl')==='1'&&!fromSave){C.status='err';return;}
+        if(applyCloud(j.data)){wr({ts:cloudTs,synced:cloudTs,uid:j.uid});sessionStorage.setItem('mc_rl','1');window.save=()=>true;location.reload();}};
+      const keep=()=>{m.uid=j.uid;m.ts=Date.now();wr(m);push(true);};
+      if(m.uid&&m.uid!==j.uid){take();return;}                       // другой аккаунт Telegram на этом устройстве
+      if(fresh&&!m.synced){take();return;}                             // новое устройство — берём облако
+      if(cloudTs<=(m.synced||0)){C.status='ok';m.uid=j.uid;wr(m);if(localDirty)push();return;}
+      if(!localDirty&&m.synced){take();return;}                        // в облаке новее, тут без изменений
+      ask(`В облаке: ур. ${cl.lv}. На этом устройстве: ур. ${lo.lv}.`,id=>id==='cloud'?take():keep());
+    });
+  }
+  // отметка изменений на каждом сохранении игры
+  try{monarchHook('save',prev=>function(){const r=prev.apply(this,arguments);const m=rd();m.ts=Date.now();wr(m);dirty=true;return r;});}catch(e){}
+  setInterval(()=>{if(dirty&&C.status==='ok')push();},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&C.status==='ok')push(false,true);});
+  window.addEventListener('pagehide',()=>{if(dirty&&C.status==='ok')push(false,true);});
+  try{tg.onEvent&&tg.onEvent('viewportChanged',()=>{});}catch(e){}
+  setTimeout(()=>{sessionStorage.removeItem('mc_rl');},15000);
+  resolve(false);
+  window.monarchCloudSyncNow=()=>{if(C.status==='ok'||C.status==='net'){C.status='ok';push(true);toast('☁ Сохраняю в облако…');}else resolve(false);};
+})();
+</script>
 <style id="clsname-css">
 #view .cls-info>b .cls-dash{font-size:0}
 #view .cls-info>b .cls-sub{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:.02em;color:#ddd2ff;opacity:.92}
