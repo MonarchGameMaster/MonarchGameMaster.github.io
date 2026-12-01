@@ -20295,7 +20295,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:init},b||{}))})
     .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
   const FEE=.05,MAX_LOTS=10;
-  const RAR=()=>window.MONARCH_RARITIES||[];
+  const RAR=()=>typeof MONARCH_RARITIES!=='undefined'?MONARCH_RARITIES:[];
   const rarName=t=>(RAR()[Math.max(0,N(t)-1)]||['Обычная','#b8c0cc'])[0];
   const rarCol=t=>(RAR()[Math.max(0,N(t)-1)]||['','#b8c0cc'])[1];
   const STAT={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Крит',HST:'Скорость',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
@@ -20839,7 +20839,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
    f:[['ul',['В сообщениях видны аватар с рамкой, ник, уровень и титул; можно отвечать на сообщения.','🟢 Число рядом с зелёной точкой на главной — сколько игроков сейчас в игре.','«События» — счётчики закрытых Красных врат, достижения (сворачиваются) и история, откуда они берутся.']],
     ['go',['Открыть чат',"monarchV4Tab('chat')"]]]},
 
-  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Создание, вступление, роли, вклад, уровни, чат',
+  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Создание, вступление, роли, вклад, уровни, склад, чат',
    s:'Гильдия — команда выживших с общей казной, уровнем, чатом и журналом. Вступить можно с любого уровня (если гильдия не требует больше), основать свою — с 15 уровня за ◉ 200 000. Работает в игре через Telegram.',
    c:['основать: ур. 15 · ◉ 200 000','уровни 1–20','до 50 участников'],
    f:[['h','Где найти'],
@@ -20854,12 +20854,17 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
     ['h','Уровень гильдии и вклад'],
     ['ul',['Опыт гильдии дают вклады и ежедневные отметки участников. Уровни от 1 до 20.','Мест для участников: 12 на 1 уровне и +2 за каждый уровень (на 20 уровне — 50).','Вклад золотом: от ◉ 1 000. Каждая 1 000 золота = 20 опыта гильдии и 1 🪙 монета гильдии.','Вклад ядрами монстров: каждое ядро = 10 опыта гильдии, каждые 2 ядра = 1 🪙.','«Отметиться в гильдии» раз в день: +15 опыта гильдии и +5 🪙 тебе.','Вложенное уходит в казну гильдии и обратно не возвращается. В списке участников видно, кто сколько вложил.']],
     ['t',[['Ур. 1 → 2','1 000 опыта'],['Ур. 5 → 6','≈ 11 200 опыта'],['Ур. 10 → 11','≈ 31 600 опыта'],['Ур. 19 → 20','≈ 82 800 опыта']]],
+    ['h','📦 Склад гильдии'],
+    ['p','Общий склад: участники кладут туда то, что пригодится другим, а офицеры и Глава раздают. Вкладка «📦 Склад» внутри гильдии.'],
+    ['ol',['«📥 Положить» → «Вещи»: нажми на вещь из сумки. Надетые и закреплённые 🔒 не показываются.','«📥 Положить» → «Ресурсы»: укажи количество и нажми «Положить». Можно класть золото, камни Варса, свитки (заточки, защиты, от уничтожения), ядра монстров, клыки, мясо и готовые блюда.','Взять: вкладка «Вещи» → нажми на вещь → «📤 Взять в сумку». В «Ресурсах» — укажи количество и «Взять».','«Журнал» склада: кто что положил и кто что взял, с датой и временем.']],
+    ['t',[['Мест для вещей','25 на 1 уровне гильдии, +5 за уровень (на 20 уровне — 120)'],['Ресурсы','без ограничения по количеству'],['👑 Глава и ⚜ Заместители','берут сколько угодно'],['🎖 Офицеры','до 10 раз в день'],['Участники','до 3 раз в день — только если Глава включил «Участники могут брать»']]],
+    ['ul',['Положенное на склад становится общим и обратно «своим» не считается.','✨ Эхо вещей положить нельзя — оно привязано к тебе.','Если двое одновременно берут одну вещь, её получит первый, второму придёт «Уже неактуально».','Вклад в казну (на «Обзоре») — это другое: он даёт опыт гильдии и монеты, но забрать его нельзя.']],
     ['h','Чат и журнал'],
     ['ul',['Вкладка «Чат» — сообщения видят только участники гильдии. Обновляется сам каждые несколько секунд.','«Журнал» на вкладке «Обзор»: кто вступил, кто ушёл, вклады, новые уровни, смена ролей.','Зелёная точка у участника — он сейчас в игре.']],
     ['h','Уйти или распустить'],
     ['ul',['«Управление» → «Покинуть гильдию». Вклад и монеты гильдии не возвращаются.','Глава не может уйти, пока в гильдии есть другие участники: сначала передай главенство.','Если Глава остался один, кнопка превращается в «Распустить гильдию» — гильдия и казна исчезнут навсегда.']],
     ['h','Скоро'],
-    ['ul',['Склад гильдии с журналом: вещи, оружие, украшения, еда, золото, камни Варса, свитки.','Постройки: Зал, Склад, Алтарь, Сокровищница. Бафы для всех участников.','Лавка гильдии за 🪙 монеты гильдии.','Мировой босс два раза в день — один на всех игроков. Гильдейский босс — в планах.']],
+    ['ul',['Постройки: Зал, Склад, Алтарь, Сокровищница. Бафы для всех участников.','Лавка гильдии за 🪙 монеты гильдии.','Мировой босс два раза в день — один на всех игроков. Гильдейский босс — в планах.']],
     ['tip','Копи 🪙 монеты гильдии уже сейчас — они понадобятся в лавке гильдии.'],
     ['go',['Открыть гильдии',"go('guild')"]]]},
 
@@ -21314,6 +21319,31 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
 .gd-log:first-of-type{border-top:0}
 .gd-log i{display:block;font-style:normal;color:#8d86ad;font-size:10.5px}
 .gd-roles{display:flex;flex-direction:column;gap:5px;color:#cfc6f5;font-size:12.5px;margin-bottom:4px}
+
+.gs-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gs-top b{display:block;color:#fff;font-size:15px}
+.gs-top small{display:block;color:#a99bd8;font-size:12px;margin-top:2px}
+.gs-perm{margin:6px 0}
+.gs-tabs{margin-top:6px}
+.gs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.gs-it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#0f0c1e),#0b0918);color:#fff;min-width:0}
+.gs-it img{width:58px;height:58px;object-fit:contain}
+.gs-it b{font-size:11px;line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gs-it small{font-size:10px;color:#a99bd8}
+.gs-res{display:grid;grid-template-columns:1fr 84px auto;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #ffffff0d}
+.gs-res:first-child{border-top:0}
+.gs-res span{color:#e6e0ff;font-size:13px;font-weight:700}
+.gs-res span b{display:block;color:#ffd76a;font-size:12px}
+.gs-res input{min-width:0;padding:8px;border-radius:9px;border:1px solid #2f2a55;background:#0b0918;color:#fff;font-size:13px}
+.gs-put{max-height:52vh;overflow-y:auto;margin-top:4px}
+.gs-dh{display:flex;gap:12px;align-items:center}
+.gs-dh img{width:72px;height:72px;object-fit:contain;border-radius:12px;border:2px solid var(--c);background:#0b0918}
+.gs-dh b{display:block;color:#fff;font-size:16px}
+.gs-dh small{display:block;font-size:12px;color:#a99bd8}
+.gs-stats{display:flex;flex-wrap:wrap;gap:5px}
+.gs-stats span{padding:4px 8px;border-radius:8px;border:1px solid #3a2f63;background:#0f0c1e;color:#cfc6f5;font-size:12px}
+.gs-stats b{color:#fff}
+.gs-stats .gs-en{border-color:#1d8a80;color:#5ff0dc;background:rgba(40,200,180,.12)}
 </style>
 <script id="guild-v1">
 /* MONARCH — гильдии (этап 1, сервер: Яндекс Облако).
@@ -21334,7 +21364,7 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
   const RANK={leader:4,deputy:3,officer:2,member:1};
   const ERR={lvl:'Нужен '+CREATE_LVL+' уровень',name:'Название: от 3 до 20 символов',tag:'Тег: 2–4 буквы или цифры',emblem:'Выбери эмблему',taken:'Такое название или тег уже заняты',
     in_guild:'Ты уже в гильдии',minlvl:'Твой уровень ниже требования гильдии',apps_max:'Не больше 5 заявок одновременно',full:'В гильдии нет мест',rights:'Недостаточно прав',
-    leader:'Сначала передай главенство другому участнику',limit:'Лимит на эту роль уже занят',gone:'Уже неактуально',done:'Сегодня уже отмечался',small:'Минимум ◉ 1 000 или 1 ядро',
+    leader:'Сначала передай главенство другому участнику',store_full:'На складе нет мест',st_rights:'Брать со склада тебе пока нельзя',st_limit:'Лимит на сегодня исчерпан',st_qty:'На складе столько нет',rkey:'Это нельзя положить на склад',item_big:'Вещь слишком большая',limit:'Лимит на эту роль уже занят',gone:'Уже неактуально',done:'Сегодня уже отмечался',small:'Минимум ◉ 1 000 или 1 ядро',
     net:'Нет связи с сервером',no_guild:'Гильдия не найдена',server:'Ошибка сервера, попробуй ещё раз'};
   const err=j=>T(ERR[j&&j.err]||'Не получилось');
   const EG=[['b','Звери'],['d','Тьма'],['m','Мифические'],['n','Магия и природа'],['s','Стихии и небо'],['w','Оружие и знаки']];
@@ -21356,7 +21386,7 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
 
   /* ---------- действия ---------- */
   window.monarchGuildTab=t=>{G.tab=t;if(t==='find'&&!G.list)loadList();render();};
-  window.monarchGuildITab=t=>{G.itab=t;if(t==='chat'){G.chat=[];G.chatAt=0;pollChat();}render();};
+  window.monarchGuildITab=t=>{G.itab=t;if(t==='chat'){G.chat=[];G.chatAt=0;pollChat();}if(t==='store')loadStore();render();};
   window.monarchGuildSearch=v=>{G.q=v;clearTimeout(G._qt);G._qt=setTimeout(loadList,350);};
   window.monarchGuildForm=(k,v)=>{G.form[k]=v;if(k==='emblem'||k==='open')render();};
   window.monarchGuildEG=k=>{G.egOpen[k]=!G.egOpen[k];render();};
@@ -21451,9 +21481,10 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
       <div class="gd-xp"><i style="width:${pct}%"></i><span>Ур. ${g.lvl}${g.max?' · максимум':` · ${F(g.xp)} / ${F(g.need)}`}</span></div>
       <small>👥 ${g.members}/${g.cap} · казна ◉ ${F(g.bank)} · 🔴 ${F(g.cores)}</small></div></section>
       <div class="gd-coins">🪙 Монеты гильдии: <b>${F(me.coins)}</b> · вклад: <b>${F(me.contrib)}</b></div>`;
-    const tabs=`<div class="gd-tabs">${[['overview','Обзор'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
+    const tabs=`<div class="gd-tabs">${[['overview','Обзор'],['store','📦 Склад'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
     let body='';
-    if(G.itab==='members'){
+    if(G.itab==='store'){body=storeView(d);}
+    else if(G.itab==='members'){
       const M=(d.members||[]).slice().sort((a,b)=>(RANK[b.role]-RANK[a.role])||(b.contrib-a.contrib));
       body=`<section class="gd-box">${M.map(m=>`<button class="gd-mem" onclick="monarchGuildMember(${m.uid})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(m.cls):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>`).join('')}</section>`;
       if(G.sheet!=null){const t=(d.members||[]).find(m=>m.uid===G.sheet);if(t){const tr=RANK[t.role]||1,acts=[];
@@ -21490,10 +21521,96 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
           <div class="gd-q">${[1000,10000,50000,100000].map(v=>`<button onclick="monarchGuildQuick('gd-gold',${v})">${F(v)}</button>`).join('')}</div>
           <div class="gd-don"><span>🔴 Ядра <small>есть ${F(state.monsterCores)}</small></span><input id="gd-cores" type="number" min="1" placeholder="от 1"><button onclick="monarchGuildDonate('cores')">Внести</button></div>
           <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии пригодятся в лавке гильдии (скоро).</p></section>
-        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📦','Склад','вещи, золото, камни, свитки · с журналом'],['🏛','Постройки','Зал, Склад, Алтарь, Сокровищница'],['✨','Бафы','усиления для всех участников'],['🐉','Мировой босс','2 раза в день, один на всех'],['🛒','Лавка гильдии','за 🪙 монеты гильдии'],['👹','Босс гильдии','в планах']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
+        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['🏛','Постройки','Зал, Склад, Алтарь, Сокровищница'],['✨','Бафы','усиления для всех участников'],['🐉','Мировой босс','2 раза в день, один на всех'],['🛒','Лавка гильдии','за 🪙 монеты гильдии'],['👹','Босс гильдии','в планах']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
         <section class="gd-box"><div class="gd-h">Журнал</div>${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</section>`;
     }
     return top+tabs+body;
+  }
+
+  /* ---------- склад гильдии ---------- */
+  const H=()=>{const h=state.hunt||(state.hunt={});h.meat=h.meat||{};h.dishes=h.dishes||{};return h;};
+  const RES=[
+    ['gold','◉','Золото',()=>N(state.gold),v=>state.gold=v],
+    ['vars','💎','Камни Варса',()=>N(state.varsStones),v=>state.varsStones=v],
+    ['skillScrolls','📜','Свитки заточки навыков',()=>N(state.skillScrolls),v=>state.skillScrolls=v],
+    ['protScrolls','🛡','Свитки защиты',()=>N(state.protScrolls),v=>state.protScrolls=v],
+    ['safeScrolls','🔰','Свитки от уничтожения',()=>N(state.safeScrolls),v=>state.safeScrolls=v],
+    ['monsterCores','🔴','Ядра монстров',()=>N(state.monsterCores),v=>state.monsterCores=v],
+    ['fangs','🦷','Клыки',()=>N(H().fangs),v=>H().fangs=v],
+    ['meat_game','🍖','Дичь',()=>N(H().meat.game),v=>H().meat.game=v],
+    ['meat_bird','🍗','Птица',()=>N(H().meat.bird),v=>H().meat.bird=v],
+    ['meat_beast','🥩','Мясо твари',()=>N(H().meat.beast),v=>H().meat.beast=v],
+    ['meat_alpha','🍖','Мясо Альфы',()=>N(H().meat.alpha),v=>H().meat.alpha=v]];
+  const dishes=()=>{try{return (window.HUNT_DATA&&HUNT_DATA.DISHES||[]).map(d=>['dish_'+d.k,d.em||'🍲',d.n,()=>N(H().dishes[d.k]),v=>H().dishes[d.k]=v]);}catch(e){return [];}};
+  const allRes=()=>RES.concat(dishes());
+  const resOf=k=>allRes().find(r=>r[0]===k);
+  const rarCol=t=>((typeof MONARCH_RARITIES!=='undefined'?MONARCH_RARITIES:[])[Math.max(0,N(t)-1)]||['','#b8c0cc'])[1];
+  const rarName=t=>((typeof MONARCH_RARITIES!=='undefined'?MONARCH_RARITIES:[])[Math.max(0,N(t)-1)]||['Обычная'])[0];
+  const art=x=>{try{return (typeof monarchItemArt==='function'?monarchItemArt(x):'')||x.image||'';}catch(e){return x.image||'';}};
+  const pinned=()=>new Set([...(Array.isArray(state.pinnedGear)?state.pinnedGear:[]),...(Array.isArray(state.pinnedGearIds)?state.pinnedGearIds:[])].map(String));
+  function loadStore(){post('g_store').then(j=>{if(j.ok){G.store=j;}else err(j);rr();});}
+  window.monarchGuildSTab=t=>{G.stab=t;render();};
+  window.monarchGuildPut=k=>{G.put=k;G.putTab=G.putTab||'gear';render();};
+  window.monarchGuildPutTab=t=>{G.putTab=t;render();};
+  window.monarchGuildPutGear=function(id){
+    const bag=state.gearBag||[],i=bag.findIndex(x=>x.id===id);if(i<0)return;const it=bag[i];
+    if(Object.values(state.equippedGear||{}).map(String).includes(String(id))){T('Сначала сними вещь');return;}
+    if(pinned().has(String(id))){T('Вещь закреплена 🔒');return;}
+    if(!confirm('Положить на склад гильдии «'+it.name+'»?'))return;
+    bag.splice(i,1);save();render();
+    post('g_st_put',{kind:'gear',item:it}).then(j=>{if(!j.ok){bag.splice(Math.min(i,bag.length),0,it);save();err(j);render();return;}
+      log('📥 На склад гильдии: '+it.name+'.');T('Положено на склад');loadStore();});
+  };
+  window.monarchGuildPutRes=function(k){
+    const r=resOf(k);if(!r)return;const inp=document.getElementById('gp-'+k);const n=Math.floor(N(inp&&inp.value));
+    if(n<1){T('Укажи количество');return;}if(r[3]()<n){T('У тебя столько нет');return;}
+    r[4](r[3]()-n);save();render();
+    post('g_st_put',{kind:'res',rkey:k,qty:n,name:r[2]}).then(j=>{if(!j.ok){r[4](r[3]()+n);save();err(j);render();return;}
+      log('📥 На склад гильдии: '+r[2]+' ×'+F(n)+'.');T('Положено: '+r[2]+' ×'+F(n));loadStore();});
+  };
+  window.monarchGuildTake=function(id){
+    const S=G.store;if(!S)return;const x=(S.items||[]).concat(S.res||[]).find(i=>i.id===id);if(!x)return;let qty=1;
+    if(x.kind==='gear'){if((state.gearBag||[]).length>=140){T('Сумка заполнена');return;}}
+    else{const inp=document.getElementById('gt-'+x.rkey);qty=Math.floor(N(inp&&inp.value));if(qty<1){T('Укажи количество');return;}}
+    post('g_st_take',{id,qty}).then(j=>{if(!j.ok){err(j);loadStore();return;}const t=j.took;
+      if(t.kind==='gear'){let it={};try{it=JSON.parse(t.data)||{};}catch(e){}it.id='gst_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        state.gearBag=state.gearBag||[];state.gearBag.unshift(it);log('📤 Со склада гильдии: '+t.name+'.');T('Взято: '+t.name);}
+      else{const r=resOf(t.rkey);if(r)r[4](r[3]()+N(t.qty));log('📤 Со склада гильдии: '+t.name+' ×'+F(t.qty)+'.');T('Взято: '+t.name+' ×'+F(t.qty));}
+      save();G.detail=null;loadStore();});
+  };
+  window.monarchGuildSOpen=function(v){post('g_st_set',{sopen:v}).then(j=>{if(!j.ok){err(j);return;}T(v?'Участники могут брать':'Брать могут только офицеры и выше');loadStore();});};
+  window.monarchGuildDetail=id=>{G.detail=id;render();};
+  const STAT={STR:'Сила',INT:'Интеллект',VIT:'Выносливость',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Крит',HST:'Скорость',PEN:'Пробитие',SPR:'Дух',VAMP:'Вампиризм'};
+  function storeView(d){
+    const S=G.store,me=d.me,rk=RANK[me.role]||1;
+    if(!S)return '<section class="gd-box"><p class="gd-empty">Загрузка склада…</p></section>';
+    const lim=S.wd.limit,canTake=lim!==0&&(lim<0||S.wd.used<lim);
+    const st=G.stab||'items';
+    const top=`<section class="gd-box gs-top"><div><b>📦 Склад гильдии</b><small>Вещей ${S.used}/${S.slots} · брать сегодня: ${lim<0?'без ограничений':lim===0?'нельзя':S.wd.used+' из '+lim}</small></div>
+      <button class="gd-sm" onclick="monarchGuildPut('open')">📥 Положить</button></section>
+      ${me.role==='leader'?`<div class="gd-seg gs-perm"><button class="${S.sopen?'on':''}" onclick="monarchGuildSOpen(true)">Участники могут брать</button><button class="${!S.sopen?'on':''}" onclick="monarchGuildSOpen(false)">Только офицеры+</button></div>`:''}
+      <div class="gd-tabs gs-tabs">${[['items','Вещи · '+S.items.length],['res','Ресурсы · '+S.res.length],['log','Журнал']].map(([k,n])=>`<button class="${st===k?'on':''}" onclick="monarchGuildSTab('${k}')">${n}</button>`).join('')}</div>`;
+    let body='';
+    if(st==='log')body=`<section class="gd-box">${(S.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Журнал пуст</p>'}</section>`;
+    else if(st==='res')body=`<section class="gd-box">${S.res.length?S.res.map(x=>{const r=resOf(x.rkey);return `<div class="gs-res"><span>${r?r[1]:'•'} ${E(x.name)}<b>${F(x.qty)}</b></span>${canTake?`<input id="gt-${x.rkey}" type="number" min="1" max="${x.qty}" value="${Math.min(x.qty,x.rkey==='gold'?10000:10)}"><button class="gd-sm" onclick="monarchGuildTake('${x.id}')">Взять</button>`:''}</div>`;}).join(''):'<p class="gd-empty">Ресурсов нет</p>'}</section>`;
+    else body=`<section class="gd-box">${S.items.length?`<div class="gs-grid">${S.items.map(x=>{let it={};try{it=JSON.parse(x.data)||{};}catch(e){}const a=art(it);
+        return `<button class="gs-it" style="--c:${rarCol(x.tier)}" onclick="monarchGuildDetail('${x.id}')">${a?`<img src="${E(a)}" alt="">`:'▣'}<b>${E(x.name)}</b><small>ур. ${x.lvl}${it.upgrade?' · +'+it.upgrade:''}</small></button>`;}).join('')}</div>`:'<p class="gd-empty">Склад пуст. Нажми «📥 Положить».</p>'}</section>`;
+    if(G.detail){const x=S.items.find(i=>i.id===G.detail);if(x){let it={};try{it=JSON.parse(x.data)||{};}catch(e){}
+      const cs=Object.entries(it.coreStats||{}).map(([k,v])=>`<span>${STAT[k]||k} <b>+${F(Math.round(N(v)*(1+N(it.upgrade)*.08)))}</b></span>`).join('');
+      const af=(it.affixes||[]).map(a=>`<span>${E(a.name)} <b>${a.unit==='x'?'×'+a.value:a.value+'%'}</b></span>`).join('');
+      const en=it.ench&&window.monarchEnchText?`<span class="gs-en">${E(monarchEnchText(it))}</span>`:'';
+      body+=`<div class="gd-ov" onclick="monarchGuildDetail(null)"></div><div class="gd-sheet"><div class="gs-dh" style="--c:${rarCol(x.tier)}">${art(it)?`<img src="${E(art(it))}" alt="">`:''}<div><b>${E(x.name)}</b><small style="color:${rarCol(x.tier)}">${rarName(x.tier)}</small><small>ур. ${x.lvl}${it.upgrade?' · заточка +'+it.upgrade:''} · положил ${E(x.by)}</small></div></div>
+        <div class="gs-stats">${cs}${af}${en}</div>
+        ${canTake?`<button onclick="monarchGuildTake('${x.id}')">📤 Взять в сумку</button>`:`<p class="gd-empty">${lim===0?'Брать со склада могут офицеры и выше'+(rk===1?' (или участники, если Глава разрешит)':''):'Лимит на сегодня исчерпан'}</p>`}
+        <button class="gd-x" onclick="monarchGuildDetail(null)">Закрыть</button></div>`;}}
+    if(G.put){const pt=G.putTab||'gear';const eq=new Set(Object.values(state.equippedGear||{}).map(String)),pin=pinned();
+      const bag=(state.gearBag||[]).filter(x=>!eq.has(String(x.id))&&!pin.has(String(x.id)));
+      const inner=pt==='gear'?(bag.length?`<div class="gs-grid">${bag.map(x=>{const a=art(x);return `<button class="gs-it" style="--c:${x.color||rarCol(x.tier)}" onclick="monarchGuildPutGear('${x.id}')">${a?`<img src="${E(a)}" alt="">`:'▣'}<b>${E(x.name)}</b><small>ур. ${N(x.levelReq||x.level)}${x.upgrade?' · +'+x.upgrade:''}</small></button>`;}).join('')}</div>`:'<p class="gd-empty">Нет подходящих вещей. Надетые и закреплённые 🔒 не показываются.</p>')
+        :allRes().filter(r=>r[3]()>0).map(r=>`<div class="gs-res"><span>${r[1]} ${E(r[2])}<b>есть ${F(r[3]())}</b></span><input id="gp-${r[0]}" type="number" min="1" max="${r[3]()}" value="${Math.min(r[3](),r[0]==='gold'?10000:10)}"><button class="gd-sm" onclick="monarchGuildPutRes('${r[0]}')">Положить</button></div>`).join('')||'<p class="gd-empty">Ресурсов нет</p>';
+      body+=`<div class="gd-ov" onclick="monarchGuildPut(null)"></div><div class="gd-sheet"><b>📥 Положить на склад</b><small>Положенное становится общим: его смогут взять другие участники по своим правам. Эхо вещей положить нельзя — оно привязано к тебе.</small>
+        <div class="gd-seg"><button class="${pt==='gear'?'on':''}" onclick="monarchGuildPutTab('gear')">Вещи</button><button class="${pt==='res'?'on':''}" onclick="monarchGuildPutTab('res')">Ресурсы</button></div>
+        <div class="gs-put">${inner}</div><button class="gd-x" onclick="monarchGuildPut(null)">Закрыть</button></div>`;}
+    return top+body;
   }
 
   function page_(){
