@@ -5264,7 +5264,7 @@ const MONARCH_MONSTER_ART={
 };
 MONARCH_MONSTER_ART['Владыка Бездны · Демон']=MONARCH_MONSTER_ART['Князь демонов'];MONARCH_MONSTER_ART['Демон-кровопийца']=MONARCH_MONSTER_ART['Демон-крушитель'];MONARCH_MONSTER_ART['Кровавая суккуба']=MONARCH_MONSTER_ART['Адский маг'];MONARCH_MONSTER_ART['Пёс преисподней']=MONARCH_MONSTER_ART['Адский бес'];MONARCH_MONSTER_ART['Адский гончий']=MONARCH_MONSTER_ART['Адский бес'];MONARCH_MONSTER_ART['Демон-воитель']=MONARCH_MONSTER_ART['Демон-крушитель'];MONARCH_MONSTER_ART['Демон-верховный жрец']=MONARCH_MONSTER_ART['Адский маг'];MONARCH_MONSTER_ART['Архидемон-колдун']=MONARCH_MONSTER_ART['Адский маг'];MONARCH_MONSTER_ART['Демон-архон']=MONARCH_MONSTER_ART['Князь демонов'];MONARCH_MONSTER_ART['Пепельный дрейк']=MONARCH_MONSTER_ART['Драконье отродье'];MONARCH_MONSTER_ART['Крылатый виверн']=MONARCH_MONSTER_ART['Пустотная виверна'];MONARCH_MONSTER_ART['Дракон-пиромант']=MONARCH_MONSTER_ART['Дракон-магистр'];MONARCH_MONSTER_ART['Страж древнего гнезда']=MONARCH_MONSTER_ART['Драконий полководец'];MONARCH_MONSTER_ART['Древний дракон']=MONARCH_MONSTER_ART['Полудракон-архонт'];
 function monarchMonsterArtMarkup(name){
- const key=String(name||'').replace(/\s*·\s*Страж этажа$/i,'').trim();
+ const key=String(name||'').replace(/\s*·\s*Страж (?:этажа|измерения)$/i,'').trim();
  const faction=typeof currentMonsterFactionKey==='function'?currentMonsterFactionKey():'';
  const src=(key==='Владыка Бездны'&&faction==='demons'&&MONARCH_MONSTER_ART['Владыка Бездны · Демон'])||MONARCH_MONSTER_ART[key];
  return src?`<img class="battle-enemy-art" src="${src}" alt="" aria-label="${esc(key)}" loading="eager" decoding="async" onerror="this.style.display='none'">`:`<div class="battle-enemy-sprite" role="img" aria-label="${esc(name)}"></div>`;
@@ -6631,7 +6631,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
 
   /* ---------- учёт побед (для аватарок и титулов) ---------- */
   function recordKill(name,boss){
-    const k=String(name||'').replace(/\s*·\s*Страж этажа$/i,'').trim();if(!k)return;
+    const k=String(name||'').replace(/\s*·\s*Страж (?:этажа|измерения)$/i,'').trim();if(!k)return;
     state.kills[k]=(state.kills[k]||0)+1;state.killTotal=(state.killTotal||0)+1;if(boss)state.bossKills=(state.bossKills||0)+1;
   }
   
@@ -9508,7 +9508,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
    if(item.slot==='weapon'){item.weaponType=item.weaponType||MONARCH_WEAPON_TYPES[Math.floor(Math.random()*MONARCH_WEAPON_TYPES.length)];}
    else if(MONARCH_ARMOR_SLOTS.includes(item.slot)){item.gearType=item.gearType||MONARCH_ARMOR_TYPES[Math.floor(Math.random()*MONARCH_ARMOR_TYPES.length)][0];item.armorType=item.gearType;item.visualVariant=item.visualVariant||1;}
    else if(MONARCH_JEWEL_TYPES.includes(item.slot)){item.jewelryType=item.slot;item.visualVariant=item.visualVariant||1;}
-   item.image=shopImageForItem(item);
+   item.image=shopImageForItem(item);if(item.slot==='weapon'&&window.monarchWeaponRemake)monarchWeaponRemake(item);
    item.shopPrice=Math.max(80,Math.round((item.levelReq*45+120)*Math.pow(1.85,item.tier-1)));
    item.shopStockId=i;out.push(item);
   }
@@ -9991,7 +9991,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
       <button class="s2-lavka" onclick="go('lavka')"><span class="s2-lv-ico">${I('lavka','🚪')}</span><span><b>Потайная лавка</b><small>кейсы, облики, аватарки, рамки, фоны, титулы, эффекты</small></span><i>›</i></button></section>`;
   }
   /* ---------- Кристаллы ---------- */
-  const PACKS=[[500,100,false],[2700,250,true],[5600,500,true],[12000,1000,true],[32000,2500,true],[33000,5000,'sale']];
+  const PACKS=[[500,100,false],[2700,250,true],[5600,500,true],[12000,1000,true],[32000,2500,true],[70000,5000,'sale']];
   function crystals(){
     state.crystalFirst=state.crystalFirst||{};
     return `<section class="s2-box"><p class="s2-note">✦ Первая покупка каждого набора: кристаллы ×2, набор за 5000 ★ — скидка 20%</p>
@@ -19076,6 +19076,10 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
 /* полноэкранный режим в Telegram: отступы под системные кнопки Telegram и вырез экрана */
 html.tg-fs body{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))!important}
 html.tg-fs #mobile,html.tg-fs nav.mobile,html.tg-fs .mobile-nav{padding-bottom:var(--tg-safe-area-inset-bottom,0px)!important}
+
+/* каталог админки: прокрутка списка и отступ от кнопок Telegram */
+#admin-catalog .adc-body{min-height:0!important;overscroll-behavior:contain}
+#admin-catalog .adc-panel{height:100%!important;min-height:0;padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));padding-bottom:var(--tg-safe-area-inset-bottom,0px);box-sizing:border-box}
 </style>
 <script id="tgfs">
 /* Telegram: «Полный экран» через Telegram.WebApp (обычный requestFullscreen в Telegram не работает). */
@@ -19247,10 +19251,10 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
       <p class="pm-note">Премиум-класс: уникальная механика и +5% ко всему урону. Открывается один раз — навсегда.</p>
       <div class="pm-btns">
         <button class="pm-key ${k?'':'off'}" ${k?`onclick="monarchPremKey('${E(n)}')"`:''}>🗝 Открыть ключом <b>${k?'(у тебя '+k+')':'— нет ключей'}</b></button>
-        <button class="off">⭐ За Telegram Stars <b>скоро</b></button>
+        <button onclick="document.getElementById('pm-ov').remove();state.caseTab=4;go('lavka')">🎰 Рулетка «Монаршья» <b>шанс ${(window.monarchWheelClassChance?monarchWheelClassChance():1).toFixed(2).replace('.',',')}%</b></button>
         <button onclick="monarchTryClass('${E(n)}')">🎯 Попробовать на Полигоне <b>бесплатно</b></button>
         ${adm?`<button onclick="monarchPremGrant('${E(n)}')">♛ Выдать себе (админ)</button>`:''}
-      </div><p class="pm-hint">Ключи выпадают в колесе удачи и на событиях.</p></div>`;
+      </div><p class="pm-hint">Ключ собирается из 100 частей: они падают в рулетке и в Защите населения. В «Монаршьей» рулетке класс может выпасть сразу.</p></div>`;
     document.body.appendChild(ov);};
   window.monarchPremKey=function(n){const k=Number(state.premiumClassTokens)||0;if(k<1)return;state.premiumClassTokens=k-1;own().push(n);save();
     const o=document.getElementById('pm-ov');if(o)o.remove();try{monarchV4Toast&&monarchV4Toast('♛ Класс открыт навсегда!');}catch(e){}window.__clsFree=1;try{selectClass(n);}finally{window.__clsFree=0;}};
@@ -19537,7 +19541,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
 })();
 </script>
 <style id="defense-css">
-.df-page{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.df-page{position:relative;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
 .df-head b{display:block;font-size:20px;letter-spacing:.3px}.df-head small{color:var(--v-muted,#a99bd0);font-size:12px}
 .df-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .df-pill{background:color-mix(in srgb,var(--v-panel,#140f26) 90%,transparent);border:1px solid color-mix(in srgb,var(--v-acc,#7b3bff) 35%,#2a2148);border-radius:12px;padding:7px 9px;min-width:0}
@@ -19570,8 +19574,8 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
 .df-legend span{font-size:10.5px;background:#120c22;border:1px solid #3b2f63;border-radius:8px;padding:3px 8px}
 .df-legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
 .df-legend .t1{--c:#4fb3ff}.df-legend .t2{--c:#c07bff}.df-legend .t3{--c:#ff9b3d}.df-legend .cap{--c:#ff4d5e}
-.df-ov{position:fixed;inset:0;z-index:9000;background:#0009}
-.df-sheet{position:fixed;z-index:9001;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:linear-gradient(#1a1233,#0e0a1d);border-top:1px solid #5a3fa0;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + var(--tg-safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;animation:dfup .25s ease-out}
+.df-ov{position:fixed;inset:0;z-index:100000;background:#0009}
+.df-sheet{position:fixed;z-index:100001;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:linear-gradient(#1a1233,#0e0a1d);border-top:1px solid #5a3fa0;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + var(--tg-safe-area-inset-bottom,0px));max-height:calc(100% - 60px - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:dfup .25s ease-out}
 @keyframes dfup{from{translate:0 40px;opacity:0}}
 .df-grab{width:40px;height:4px;border-radius:2px;background:#5a4f80;margin:0 auto 10px}
 .df-sh{display:flex;gap:12px;align-items:center}.df-sh b{font-size:17px}.df-sh small{display:block;font-size:11.5px;font-weight:700}
@@ -19967,7 +19971,7 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
   const IMG=k=>(window.WHEEL_IMG&&WHEEL_IMG[k])||'';
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const W=()=>window.MONARCH_WHEELS||[];
-  const PITY_STEP=.05,PITY_MAX=3,BASE=.3;
+  const PITY_STEP=.15,PITY_MAX=5,BASE=1;
   function artKey(it){const n=String(it[1]);
     if(/ПРЕМИУМ-КЛАСС/i.test(n))return 'classkey';
     if(/Части ключа/i.test(n))return 'keypart';
@@ -19990,7 +19994,7 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
     return kind==='rl'?`<div class="rl-cell wc wc-${r}">${pic}<small>${E(it[1])}</small></div>`:`<div class="wc wc-${r}">${pic}<small>${E(it[1])}</small></div>`;};
   window.monarchWheelPrize=function(it,txt,w){const tot=w.items.reduce((s,x)=>s+x[2],0),k=artKey(it),img=IMG(k),r=rar(it,tot);
     return `<div class="rl-prize wcp wc-${r} ${r==='l'||r==='jp'?'big':''}">${img?`<i class="wc-art" style="background-image:url('${img}')"></i>`:`<span>${it[0]}</span>`}<b>${E(txt)}</b></div>`;};
-  /* шанс премиум-класса: 0,3% + 0,05% за каждую крутку за ◆ (до 3%), сбрасывается при выигрыше */
+  /* шанс премиум-класса: 1% + 0,15% за каждую крутку за ◆ (до 6%), сбрасывается при выигрыше */
   const pity=()=>Math.min(PITY_MAX,N(state.wheelPity));
   window.monarchWheelClassChance=()=>BASE+pity();
   window.monarchWheelRoll=function(w,pick){
@@ -20001,6 +20005,8 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
     else it=pick(w);
     if(it===jp)state.wheelPity=0;else state.wheelPity=Math.min(PITY_MAX,Math.round((pity()+PITY_STEP)*100)/100);
     return it;};
+  /* в списке шансов — тот же базовый 1% */
+  for(const w of W()){const jp=w.items.find(x=>/ПРЕМИУМ-КЛАСС/i.test(x[1]));if(jp)jp[2]=BASE;}
   /* части ключа в рулетках за ◆ */
   const kp=n=>()=>{if(window.monarchAddKeyParts)monarchAddKeyParts(n);else state.keyParts=N(state.keyParts)+n;return 'Части ключа ×'+n;};
   const ADD={w3:[['🗝','Части ключа ×5',6,kp(5)]],w4:[['🗝','Части ключа ×5',8,kp(5)]],w5:[['🗝','Части ключа ×10',6,kp(10)]]};
@@ -20122,6 +20128,96 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
   window.monarchBuyCrystals=function(i){if(i==null){T('Оплата картой появится на сайте игры');return;}monarchBuyStars('c'+i);};
   /* при входе забираем покупки, которые могли не дойти (оплатил и закрыл игру) */
   if(init)setTimeout(()=>claim(1),4000);
+})();
+</script>
+<script id="weapon-img">
+window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c8.webp", "sword3": "img/86671ce4771b.webp", "sword4": "img/772d20f23593.webp", "sword5": "img/b4f3b4795494.webp", "sword6": "img/04f692fc25fb.webp", "shield1": "img/5e0243581e9d.webp", "shield2": "img/4cc7d42e6721.webp", "shield3": "img/bf4575978564.webp", "shield4": "img/33001e838284.webp", "shield5": "img/16f35595671e.webp", "shield6": "img/9c6ceaeb9715.webp", "staff1": "img/3ae283c7dfe3.webp", "staff2": "img/b79d7532e689.webp", "staff3": "img/7f61da40ee05.webp", "staff4": "img/64a969ffbffb.webp", "staff5": "img/c25375c694e1.webp", "staff6": "img/6b3ac94af77e.webp", "dagger1": "img/c6e0e2ec9e3f.webp", "dagger2": "img/5a1061a96f31.webp", "dagger3": "img/a04c645b8ad3.webp", "dagger4": "img/5f582095cea6.webp", "dagger5": "img/ded93a9ad273.webp", "dagger6": "img/f12ab61e985f.webp", "spear1": "img/c94c361a2a16.webp", "spear2": "img/ad6938bec2c9.webp", "spear3": "img/2068bb11c945.webp", "spear4": "img/8a5378f5bfca.webp", "spear5": "img/a03230db1c6b.webp", "spear6": "img/a524560098ef.webp", "bow1": "img/3db81f045989.webp", "bow2": "img/7661f65c6546.webp", "bow3": "img/20a2be17976c.webp", "bow4": "img/902afef3cfb3.webp", "bow5": "img/a4aa355d29e9.webp", "bow6": "img/5198e6ca30d9.webp", "knuckle1": "img/c46419095b79.webp", "knuckle2": "img/a0a6e371c9d6.webp", "knuckle3": "img/a25040450dbf.webp", "knuckle4": "img/dbf153cb52c2.webp", "knuckle5": "img/551e2b425f1f.webp", "knuckle6": "img/b054db6eacd2.webp"};</script>
+<script id="weapons-v1">
+/* MONARCH — расширенный арсенал: 42 оружия (7 типов × 6), у каждого свой арт и порог уровня.
+   Новые оружия выпадают по уровню предмета; старые 9 именных остаются. Редкость — только цвет рамки. */
+(function(){
+  const N=v=>Number(v)||0;
+  const LV=[1,12,28,48,72,95];
+  const W={
+    sword:['Меч новобранца','Клинок Ночной стражи','Меч Разлома','Клинок Пепельного рыцаря','Меч Монарха','Клинок Падения'],
+    shield:['Меч и щит ополченца','Страж ворот','Бастион Ассоциации','Эгида Последнего рубежа','Цитадель Божеств','Щит Пожирателя миров'],
+    staff:['Посох ученика','Посох Лунного шёпота','Посох Бури','Посох Фрактала','Скипетр Небесной Цитадели','Посох Ночи Падения'],
+    dagger:['Ножи выжившего','Кинжалы Тени','Клыки Гадюки','Багровые Жала','Кинжалы Безмолвной луны','Клыки Пустоты'],
+    spear:['Копьё дозорного','Пика Северного ветра','Глефа Разрыва','Копьё Драконьего зуба','Копьё Небесного суда','Копьё Божеств'],
+    bow:['Охотничий лук','Лук Серебряной лани','Лук Бури','Лук Кровавой луны','Лук Звездопада','Лук Разорванного неба'],
+    knuckle:['Перчатки уличного бойца','Железные кулаки','Кулаки Грома','Когти Зверя','Длани Титана','Кулаки Фрактала']
+  };
+  const TYPE_RU={sword:'Меч',shield:'Меч и щит',staff:'Посох',dagger:'Парные кинжалы',spear:'Копьё',bow:'Лук',knuckle:'Боевые перчатки'};
+  const BY_NAME={};for(const [t,arr] of Object.entries(W))arr.forEach((n,i)=>BY_NAME[n]={t,i,key:t+(i+1),lvl:LV[i]});
+  window.MONARCH_WEAPONS2={W,LV,BY_NAME,TYPE_RU};
+  const IMG=k=>(window.WEAPON_IMG&&WEAPON_IMG[k])||'';
+  const anchor=t=>t==='staff'||t==='catalyst'?'INT':(t==='dagger'||t==='bow')?'AGI':'STR';
+  /* картинка: новое оружие — по имени */
+  const art0=window.monarchItemArt;
+  if(typeof art0==='function')window.monarchItemArt=function(x){try{const w=x&&BY_NAME[x.name];if(w){const s=IMG(w.key);if(s)return s;}}catch(e){}return art0.apply(this,arguments);};
+  /* выпадение: новое оружие вместо безымянного «Клинок Выжившего» */
+  const TYPES=Object.keys(W),LEGACY=['axe','scythe','catalyst'];
+  function remake(item){
+    if(!item||item.slot!=='weapon'||item._w2||item.uniqueVisual)return item;
+    const pool=TYPES.concat(LEGACY),t=pool[Math.floor(Math.random()*pool.length)];
+    item._w2=1;
+    if(LEGACY.includes(t)){const oA=item.stat||anchor(item.weaponType),nA=anchor(t),suf=String(item.name||'').split(' ').slice(-1)[0]||'Разлома';
+      item.weaponType=t;item.name={axe:'Секира',scythe:'Коса',catalyst:'Катализатор'}[t]+' '+suf;
+      try{item.image=monarchGearAsset(item);}catch(e){}
+      if(item.coreStats&&oA!==nA&&item.coreStats[oA]!=null){item.coreStats[nA]=N(item.coreStats[nA])+N(item.coreStats[oA]);delete item.coreStats[oA];}
+      if(oA!==nA)item.stat=nA;return item;}
+    const L=Math.max(1,N(item.levelReq||item.level||state.level));
+    let i=0;for(let k=0;k<LV.length;k++)if(L>=LV[k])i=k;
+    if(i>0&&Math.random()<.35)i--;                     /* иногда — оружие ступенью ниже */
+    const oldA=item.stat||anchor(item.weaponType),newA=anchor(t);
+    item.weaponType=t;item.name=W[t][i];item.weaponTier=i+1;item.image=IMG(t+(i+1))||item.image;
+    if(item.coreStats&&oldA!==newA&&item.coreStats[oldA]!=null){item.coreStats[newA]=N(item.coreStats[newA])+N(item.coreStats[oldA]);delete item.coreStats[oldA];}
+    if(oldA!==newA)item.stat=newA;
+    if(t==='shield'){item.coreStats=item.coreStats||{};item.coreStats.DEF=N(item.coreStats.DEF)+Math.max(1,Math.round(N(item.value||item.coreStats[newA])*.5));}
+    return item;
+  }
+  const mk=window.monarchNewItem;
+  if(typeof mk==='function')window.monarchNewItem=function(){return remake(mk.apply(this,arguments));};
+  window.monarchWeaponRemake=remake;
+  /* витрина магазина, созданная до обновления: оружие в ней тоже новое */
+  try{(state.shopRefreshItems||[]).forEach(x=>{if(x&&x.slot==='weapon'&&!x._w2){remake(x);}});}catch(e){}
+  /* каталог админки: новые оружия тоже */
+  try{const ws=MONARCH_SLOTS.find(s=>s[0]==='weapon');if(ws)for(const [t,arr] of Object.entries(W))arr.forEach(n=>{if(!ws[3].includes(n)){ws[2].push(t);ws[3].push(n);}});}catch(e){}
+  /* подпись типа в карточке предмета */
+  try{if(window.MONARCH_ART_NAMED)for(const [n,w] of Object.entries(BY_NAME))MONARCH_ART_NAMED[n]='weapon:'+(w.t==='shield'?'sword':w.t==='knuckle'?'knuckle':w.t);}catch(e){}
+})();
+</script>
+<style id="online-css">
+#v4-online{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:4px 10px 4px 8px;border-radius:999px;background:#0e1a14cc;border:1px solid #2f7a4d;color:#c9f5d8;font-size:12px;font-weight:600;width:max-content;max-width:100%}
+#v4-online i{width:8px;height:8px;border-radius:50%;background:#3ee07a;box-shadow:0 0 0 0 #3ee07a99;animation:onPulse 2s infinite}
+#v4-online b{color:#fff}#v4-online small{color:#8fc3a2;font-weight:500}
+@keyframes onPulse{0%{box-shadow:0 0 0 0 #3ee07a88}70%{box-shadow:0 0 0 7px #3ee07a00}100%{box-shadow:0 0 0 0 #3ee07a00}}
+</style>
+<script id="online-v1">
+/* MONARCH — счётчик игроков онлайн: зелёный кружок и число на главной.
+   В Telegram игра раз в минуту отмечается на сервере (кто был за последние 3 минуты — онлайн). */
+(function(){
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
+  const O=window.monarchOnline={n:null,total:null,day:null};
+  const F=n=>Math.round(Number(n)||0).toLocaleString('ru-RU');
+  function tick(){
+    if(document.visibilityState==='hidden')return;
+    const p=init?fetch(API+'hb',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:init})})
+                :fetch(API+'online',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    p.then(r=>r.json()).then(j=>{if(!j||!j.ok)return;O.n=j.online;if(j.total!=null){O.total=j.total;O.day=j.day;}paint();}).catch(()=>{});
+  }
+  function paint(){
+    try{if(typeof page==='undefined'||page!=='home'||O.n==null)return;
+      const host=document.querySelector('#view .v4-res');if(!host)return;
+      let el=document.getElementById('v4-online');
+      const html=`<i></i><b>${F(Math.max(1,O.n))}</b> онлайн${O.total!=null?` <small>· всего ${F(O.total)} · за сутки ${F(O.day)}</small>`:''}`;
+      if(!el){el=document.createElement('div');el.id='v4-online';host.parentNode.insertBefore(el,host);}
+      if(el.innerHTML!==html)el.innerHTML=html;}catch(e){}
+  }
+  if(typeof monarchHook==='function')monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);paint();return r;});
+  setTimeout(tick,2500);setInterval(tick,60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();});
 })();
 </script>
 </body></html>
