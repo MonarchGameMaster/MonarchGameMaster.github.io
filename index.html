@@ -20839,12 +20839,29 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
    f:[['ul',['В сообщениях видны аватар с рамкой, ник, уровень и титул; можно отвечать на сообщения.','🟢 Число рядом с зелёной точкой на главной — сколько игроков сейчас в игре.','«События» — счётчики закрытых Красных врат, достижения (сворачиваются) и история, откуда они берутся.']],
     ['go',['Открыть чат',"monarchV4Tab('chat')"]]]},
 
-  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Скоро: создание, склад, бафы, мировой босс',
-   s:'Гильдии в разработке. Здесь — что в них будет, чтобы ты мог готовиться заранее.',
-   c:['создание — ур. 15','◉ 200 000','в разработке'],
-   f:[['h','Что будет'],
-    ['ul',['Создание гильдии: с 15 уровня за ◉ 200 000. Название, тег и эмблема (почти сотня эмблем на выбор).','Роли: глава, заместители, офицеры, участники.','Уровни гильдии 1–20, вклады участников и Монеты гильдии.','Склад с журналом: вещи, оружие, украшения, еда, золото, камни Варса, свитки. Можно будет вкладывать и ядра монстров.','Гильдейские бафы и постройки: Зал, Склад, Алтарь, Сокровищница.','Гильдейский чат и рейтинги.','Мировой босс два раза в день — один на всех игроков.','Гильдейский босс — в планах.']],
-    ['tip','Копи золото и ядра монстров уже сейчас — они пригодятся для создания гильдии и вкладов.']]},
+  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Создание, вступление, роли, вклад, уровни, чат',
+   s:'Гильдия — команда выживших с общей казной, уровнем, чатом и журналом. Вступить можно с любого уровня (если гильдия не требует больше), основать свою — с 15 уровня за ◉ 200 000. Работает в игре через Telegram.',
+   c:['основать: ур. 15 · ◉ 200 000','уровни 1–20','до 50 участников'],
+   f:[['h','Где найти'],
+    ['p','Главная → «Гильдия» (раздел «Сообщество»). Если ты не в гильдии, увидишь три вкладки: «Найти», «Создать», «Мои заявки».'],
+    ['h','Как вступить'],
+    ['ol',['Вкладка «Найти»: список гильдий, сверху — самые высокие по уровню. Можно искать по названию или тегу.','У каждой гильдии видно уровень, участников «12/14», способ вступления и минимальный уровень.','«Вступить» — если вступление свободное и есть места, ты сразу в гильдии.','«Подать заявку» — если вступление по заявке. Её примет Глава, Заместитель или Офицер. Одновременно можно подать до 5 заявок, отозвать — во вкладке «Мои заявки».','Когда тебя примут, остальные заявки отменятся сами.']],
+    ['h','Как основать свою'],
+    ['ol',['Вкладка «Создать». Сверху видно, хватает ли уровня (15+) и золота (◉ 200 000).','Название — 3–20 символов, тег — 2–4 буквы или цифры (показывается в квадратных скобках: [TEN]). Название и тег должны быть свободны.','Описание, способ вступления (свободное или по заявке) и минимальный уровень.','Эмблема: 96 эмблем в 6 категориях (Звери, Тьма, Мифические, Магия и природа, Стихии и небо, Оружие и знаки). Нажми на категорию, чтобы раскрыть её.','«Основать гильдию» — спишется ◉ 200 000, ты станешь Главой.']],
+    ['h','Роли'],
+    ['t',[['👑 Глава','всё: роли, передача главенства, настройки, заявки, исключение'],['⚜ Заместитель (до 2)','заявки, исключение офицеров и участников, настройки гильдии'],['🎖 Офицер (до 5)','заявки и исключение участников'],['Участник','чат, вклад, ежедневная отметка']]],
+    ['p','Роли меняет Глава: вкладка «Участники» → нажми на участника. Там же «Передать главенство» и «Исключить».'],
+    ['h','Уровень гильдии и вклад'],
+    ['ul',['Опыт гильдии дают вклады и ежедневные отметки участников. Уровни от 1 до 20.','Мест для участников: 12 на 1 уровне и +2 за каждый уровень (на 20 уровне — 50).','Вклад золотом: от ◉ 1 000. Каждая 1 000 золота = 20 опыта гильдии и 1 🪙 монета гильдии.','Вклад ядрами монстров: каждое ядро = 10 опыта гильдии, каждые 2 ядра = 1 🪙.','«Отметиться в гильдии» раз в день: +15 опыта гильдии и +5 🪙 тебе.','Вложенное уходит в казну гильдии и обратно не возвращается. В списке участников видно, кто сколько вложил.']],
+    ['t',[['Ур. 1 → 2','1 000 опыта'],['Ур. 5 → 6','≈ 11 200 опыта'],['Ур. 10 → 11','≈ 31 600 опыта'],['Ур. 19 → 20','≈ 82 800 опыта']]],
+    ['h','Чат и журнал'],
+    ['ul',['Вкладка «Чат» — сообщения видят только участники гильдии. Обновляется сам каждые несколько секунд.','«Журнал» на вкладке «Обзор»: кто вступил, кто ушёл, вклады, новые уровни, смена ролей.','Зелёная точка у участника — он сейчас в игре.']],
+    ['h','Уйти или распустить'],
+    ['ul',['«Управление» → «Покинуть гильдию». Вклад и монеты гильдии не возвращаются.','Глава не может уйти, пока в гильдии есть другие участники: сначала передай главенство.','Если Глава остался один, кнопка превращается в «Распустить гильдию» — гильдия и казна исчезнут навсегда.']],
+    ['h','Скоро'],
+    ['ul',['Склад гильдии с журналом: вещи, оружие, украшения, еда, золото, камни Варса, свитки.','Постройки: Зал, Склад, Алтарь, Сокровищница. Бафы для всех участников.','Лавка гильдии за 🪙 монеты гильдии.','Мировой босс два раза в день — один на всех игроков. Гильдейский босс — в планах.']],
+    ['tip','Копи 🪙 монеты гильдии уже сейчас — они понадобятся в лавке гильдии.'],
+    ['go',['Открыть гильдии',"go('guild')"]]]},
 
   {g:'Сообщество',id:'save',ic:'☁',t:'Сохранение и вход',line:'Облако, несколько устройств',
    s:'Прогресс хранится в облаке и привязан к твоему аккаунту Telegram. Заходи с любого устройства через бота — игра загрузит последнее сохранение.',
@@ -21188,6 +21205,307 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
       const gap=Math.max(0,N(g.level)-N(state.level));if(gap){o.hp*=1+.06*gap;o.atk*=1+.05*gap;}
       return o;}}catch(e){}
     return r;};
+})();
+</script>
+<script id="emblem-img">
+window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp", "b3": "img/73a83ce05789.webp", "b4": "img/e248dff812e0.webp", "b5": "img/a5abb2a98dff.webp", "b6": "img/ebe6f7afa357.webp", "b7": "img/038af009349a.webp", "b8": "img/6555fe1b35a4.webp", "b9": "img/3ec8efa43d53.webp", "b10": "img/22898d96cb2e.webp", "b11": "img/ac5e6de132cb.webp", "b12": "img/59cc895f99cf.webp", "b13": "img/556462a1c17e.webp", "b14": "img/54784dfccace.webp", "b15": "img/bb2f0f0bb2de.webp", "b16": "img/7d25a082dace.webp", "m1": "img/acc7944c0399.webp", "m2": "img/500e956bf760.webp", "m3": "img/f9c0ca9dc4c9.webp", "m4": "img/be2156785d1b.webp", "m5": "img/d03194b6ef0a.webp", "m6": "img/32c21d704f9e.webp", "m7": "img/0edd4f451af3.webp", "m8": "img/75416ed9c307.webp", "m9": "img/807e4d9ad1d6.webp", "m10": "img/60908446aa9c.webp", "m11": "img/f98bc1ab549f.webp", "m12": "img/d60ccafea822.webp", "m13": "img/f992f1d67dc6.webp", "m14": "img/a1c6f6829c15.webp", "m15": "img/8002c3b8871a.webp", "m16": "img/43f9d0fce1b4.webp", "w1": "img/7b21252fbd31.webp", "w2": "img/0a4f3391273c.webp", "w3": "img/45d0e110f6b8.webp", "w4": "img/f1dda9de0217.webp", "w5": "img/ffcb35824db7.webp", "w6": "img/93383f59ff70.webp", "w7": "img/282ef8623afe.webp", "w8": "img/05b9122f2a8a.webp", "w9": "img/11dd0c19e1b7.webp", "w10": "img/d86da156c2fb.webp", "w11": "img/68fd1c5fb81d.webp", "w12": "img/ae0e0aef3ae5.webp", "w13": "img/e34934c7a5f4.webp", "w14": "img/1205044b272b.webp", "w15": "img/bb4c7406e1b7.webp", "w16": "img/7c9403fff12b.webp", "s1": "img/eda370dd3432.webp", "s2": "img/093bad592f4b.webp", "s3": "img/91d8988266bc.webp", "s4": "img/84370fd55b5d.webp", "s5": "img/581457b63cdd.webp", "s6": "img/a5e3f54108cb.webp", "s7": "img/bb70f8de931e.webp", "s8": "img/bb579af4b2f8.webp", "s9": "img/d997bbee16ed.webp", "s10": "img/f89d07e11ecf.webp", "s11": "img/413eaf384ac5.webp", "s12": "img/441b80611f2e.webp", "s13": "img/be9f3b85f217.webp", "s14": "img/24779edc230e.webp", "s15": "img/6e809e1689a8.webp", "s16": "img/1d285a90142c.webp", "d1": "img/e427a8824a11.webp", "d2": "img/c9f28f5b4f19.webp", "d3": "img/b1db98cd5e48.webp", "d4": "img/dd225b2c19d3.webp", "d5": "img/aa779216a52d.webp", "d6": "img/1afed1800ca6.webp", "d7": "img/246ce16f45c7.webp", "d8": "img/3f2d2b6d3b41.webp", "d9": "img/644a2fef595b.webp", "d10": "img/6f85a85be9e5.webp", "d11": "img/adec782b0574.webp", "d12": "img/763bb038d55a.webp", "d13": "img/c73bc802c694.webp", "d14": "img/a62d76b0ffa7.webp", "d15": "img/785119598ce8.webp", "d16": "img/a1b2385ac44f.webp", "n1": "img/3dbdcf293710.webp", "n2": "img/fcf81ca0283c.webp", "n3": "img/65654b8d6bb5.webp", "n4": "img/396c4482e63e.webp", "n5": "img/bf12a4298d74.webp", "n6": "img/4bc440d05be8.webp", "n7": "img/2896778adeeb.webp", "n8": "img/f9e6b90e7e13.webp", "n9": "img/4552b249ffa4.webp", "n10": "img/7f4a214e75c1.webp", "n11": "img/b1add0c80d6f.webp", "n12": "img/03d7a90e75fd.webp", "n13": "img/1c8dfb7bcc04.webp", "n14": "img/198aa4a036d7.webp", "n15": "img/359b204aae4a.webp", "n16": "img/3e95047badf2.webp"};</script>
+<style id="guild-css">
+.gd{padding-bottom:30px}
+.gd-hero{margin:4px 0 10px;padding:16px;border-radius:16px;border:1px solid #4a3a7a;background:radial-gradient(120% 90% at 100% 0%,#3a2470 0%,transparent 60%),linear-gradient(160deg,#1a1430,#0e0b1c)}
+.gd-hero-t b{display:block;font-size:18px;letter-spacing:.12em;color:#ffd76a}
+.gd-hero-t small{display:block;margin-top:6px;color:#bcb3dd;font-size:13px;line-height:1.4}
+.gd-tabs{display:flex;gap:6px;margin:8px 0;overflow-x:auto;scrollbar-width:none}
+.gd-tabs::-webkit-scrollbar{display:none}
+.gd-tabs button{flex:1 0 auto;padding:9px 12px;border-radius:11px;border:1px solid #2f2a55;background:#120f24;color:#cfc6f5;font-weight:700;font-size:13px;white-space:nowrap}
+.gd-tabs button.on{border-color:#8b5cf6;background:linear-gradient(135deg,#3b2475,#1e1640);color:#fff}
+.gd-box{margin:8px 0;padding:12px;border-radius:14px;border:1px solid #2f2a55;background:linear-gradient(180deg,#151129,#0f0c1e)}
+.gd-h{font-size:12px;color:#a99bd8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.gd-empty{color:#8d86ad;text-align:center;font-size:13px;margin:10px 0}
+.gd-mut{display:block;color:#8d86ad;font-size:12px;margin-top:6px;line-height:1.4}
+.gd-d{margin:0 0 8px;color:#e6e0ff;font-size:14px;line-height:1.45;white-space:pre-line}
+.gd-search{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1px solid #2f2a55;background:#0f0c1e}
+.gd-search input{flex:1;background:transparent;border:0;color:#fff;font-size:14px;outline:none}
+.gd-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #ffffff0d}
+.gd-row:first-child{border-top:0}
+.gd-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.gd-rt b{color:#fff;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-rt small{color:#a99bd8;font-size:12px}
+.gd-rt em{color:#8d86ad;font-size:11.5px;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-emb{flex:0 0 auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0b0918;border:1px solid #3a2f63;overflow:hidden}
+.gd-emb img{width:100%;height:100%;object-fit:cover}
+.gd-emb.big{width:76px;height:76px;box-shadow:0 0 18px #8b5cf655}
+.gd-emb.sm{width:34px;height:34px;vertical-align:middle}
+.gd-sm{flex:0 0 auto;padding:8px 11px;border-radius:10px;border:1px solid #8b5cf6;background:linear-gradient(135deg,#5b3bb8,#3b2475);color:#fff;font-weight:700;font-size:12.5px}
+.gd-sm.off,.gd-sm:disabled{opacity:.5;background:#1a1530;border-color:#2f2a55}
+.gd-sm.off2{background:#2a1220;border-color:#6a2a40}
+.gd-req{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.gd-req span{padding:8px;border-radius:10px;border:1px solid #5a2333;background:#1d0e16;color:#ffb3c0;font-size:12.5px;font-weight:700}
+.gd-req span.ok{border-color:#1d6a45;background:#0d2018;color:#7dffa0}
+.gd-req small{display:block;font-weight:500;color:#a99bd8;margin-top:2px}
+.gd-f{display:block;margin:8px 0;color:#bcb3dd;font-size:12.5px;font-weight:700}
+.gd-f input,.gd-f textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid #2f2a55;background:#0b0918;color:#fff;font-size:14px;font-family:inherit}
+.gd-f textarea{min-height:70px;resize:vertical}
+.gd-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.gd-seg button{padding:9px;border-radius:10px;border:1px solid #2f2a55;background:#0b0918;color:#cfc6f5;font-weight:700}
+.gd-seg button.on{border-color:#8b5cf6;background:#2a1d55;color:#fff}
+.gd-cur{display:inline-block;margin-left:6px}
+.gd-ep{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.gd-eg{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;border:1px solid #2f2a55;background:#120f24;color:#e6e0ff;font-weight:700;font-size:13px}
+.gd-eg i{width:8px;height:8px;border-right:2px solid #ffd76a;border-bottom:2px solid #ffd76a;transform:rotate(-45deg);transition:transform .15s}
+.gd-eg.open i{transform:rotate(45deg)}
+.gd-egrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.gd-egrid button{aspect-ratio:1;padding:0;border-radius:50%;border:2px solid transparent;background:#0b0918;overflow:hidden}
+.gd-egrid button img{width:100%;height:100%;object-fit:cover}
+.gd-egrid button.on{border-color:#ffd76a;box-shadow:0 0 10px #ffd76a88}
+.gd-go{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;background:linear-gradient(135deg,#ffcf5a,#ff8a3c);color:#2a1400;font-weight:900;font-size:14.5px}
+.gd-go:disabled{opacity:.45}
+.gd-go.alt{background:#1e1640;color:#e6e0ff;border:1px solid #4a3a7a;font-weight:700}
+.gd-go.warn{background:#2a1220;color:#ffb3c0;border:1px solid #6a2a40;font-weight:700}
+.gd-go.done{background:#0d2018;color:#7dffa0;border:1px solid #1d6a45}
+.gd-top{display:flex;gap:12px;align-items:center;margin:4px 0 6px;padding:14px;border-radius:16px;border:1px solid #4a3a7a;background:radial-gradient(120% 90% at 100% 0%,#3a2470 0%,transparent 60%),linear-gradient(160deg,#1a1430,#0e0b1c)}
+.gd-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.gd-tt b{color:#fff;font-size:17px}
+.gd-tt small{color:#bcb3dd;font-size:12px}
+.gd-role{align-self:flex-start;padding:2px 9px;border-radius:9px;background:#2a1d55;color:#ffd76a;font-size:11.5px;font-weight:700}
+.gd-xp{position:relative;height:18px;border-radius:9px;background:#0b0918;border:1px solid #2f2a55;overflow:hidden}
+.gd-xp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b5cf6,#ffcf5a)}
+.gd-xp span{position:relative;display:block;text-align:center;font-size:11px;line-height:17px;color:#fff;font-weight:700;text-shadow:0 1px 2px #000}
+.gd-coins{text-align:center;color:#cfc6f5;font-size:12.5px;margin:2px 0 4px}
+.gd-coins b{color:#ffd76a}
+.gd-mem{display:flex;align-items:center;gap:10px;width:100%;padding:9px 4px;border:0;border-top:1px solid #ffffff0d;background:transparent;color:inherit;text-align:left}
+.gd-mem:first-child{border-top:0}
+.gd-dot{width:9px;height:9px;border-radius:50%;background:#3a3552;flex:0 0 auto}
+.gd-dot.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+.gd-c{display:flex;flex-direction:column;align-items:flex-end;color:#8d86ad;font-size:10.5px}
+.gd-c b{color:#ffd76a;font-size:13px}
+.gd-ov{position:fixed;inset:0;background:#000a;z-index:100000}
+.gd-sheet{position:fixed;left:0;right:0;bottom:0;z-index:100001;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border:1px solid #4a3a7a;background:#141028;display:flex;flex-direction:column;gap:8px;max-height:80vh;overflow:auto}
+.gd-sheet>b{color:#fff;font-size:17px}
+.gd-sheet>small{color:#a99bd8}
+.gd-sheet button{padding:12px;border-radius:11px;border:1px solid #4a3a7a;background:#1e1640;color:#fff;font-weight:700;font-size:14px}
+.gd-sheet button.warn{background:#2a1220;border-color:#6a2a40;color:#ffb3c0}
+.gd-sheet .gd-x{background:transparent;color:#a99bd8}
+.gd-st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gd-st span{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:#0b0918;color:#8d86ad;font-size:11px}
+.gd-st b{color:#fff;font-size:13px}
+.gd-chat{display:flex;flex-direction:column;gap:8px}
+#gc-list{height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.gc-m{max-width:85%;align-self:flex-start;padding:7px 10px;border-radius:12px 12px 12px 4px;background:#1e1640}
+.gc-m.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:#2f2270}
+.gc-m b{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#ffd76a}
+.gc-m b i{font-style:normal;color:#8d86ad;font-size:10.5px;font-weight:500}
+.gc-m p{margin:2px 0 0;color:#fff;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.gc-in{display:flex;gap:6px}
+.gc-in input{flex:1;padding:11px 12px;border-radius:11px;border:1px solid #2f2a55;background:#0b0918;color:#fff;font-size:14px}
+.gc-in button{width:46px;border-radius:11px;border:0;background:linear-gradient(135deg,#8b5cf6,#5b3bb8);color:#fff;font-size:18px}
+.gd-don{display:grid;grid-template-columns:1.1fr 1fr auto;gap:6px;align-items:center;margin:6px 0}
+.gd-don span{color:#e6e0ff;font-size:13px;font-weight:700}
+.gd-don small{display:block;color:#8d86ad;font-weight:500;font-size:11px}
+.gd-don input{min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #2f2a55;background:#0b0918;color:#fff;font-size:14px}
+.gd-don button{padding:9px 12px;border-radius:10px;border:0;background:linear-gradient(135deg,#ffcf5a,#ff8a3c);color:#2a1400;font-weight:900}
+.gd-q{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+.gd-q button{padding:6px 2px;border-radius:9px;border:1px solid #2f2a55;background:#120f24;color:#cfc6f5;font-size:12px;font-weight:700}
+.gd-soon{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gd-soon span{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;border:1px dashed #3a2f63;background:#0f0c1e;opacity:.85}
+.gd-soon i{font-style:normal;font-size:20px}
+.gd-soon b{color:#e6e0ff;font-size:13px}
+.gd-soon small{color:#8d86ad;font-size:11px;line-height:1.3}
+.gd-log{padding:6px 0;border-top:1px solid #ffffff0d;color:#d8d0f5;font-size:12.5px;line-height:1.4}
+.gd-log:first-of-type{border-top:0}
+.gd-log i{display:block;font-style:normal;color:#8d86ad;font-size:10.5px}
+.gd-roles{display:flex;flex-direction:column;gap:5px;color:#cfc6f5;font-size:12.5px;margin-bottom:4px}
+</style>
+<script id="guild-v1">
+/* MONARCH — гильдии (этап 1, сервер: Яндекс Облако).
+   Без гильдии: поиск, вступление или заявка, создание (с 15 ур. за ◉ 200 000), мои заявки.
+   В гильдии: обзор (ежедневная отметка, вклад золотом и ядрами, журнал), участники и роли, чат, заявки, управление. */
+(function(){
+  if(typeof monarchV4Register!=='function')return;
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
+  const N=v=>Number(v)||0,F=n=>Math.round(N(n)).toLocaleString('ru-RU');
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T=t=>{try{monarchV4Toast(t);}catch(e){}};
+  const meta=()=>({name:String(state.name||'Выживший').slice(0,24),lvl:N(state.level)||1,cls:String(state.className||'')});
+  const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:init,me:meta()},b||{}))})
+    .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
+  const COST=200000,CREATE_LVL=15;
+  const ROLE={leader:['👑','Глава'],deputy:['⚜','Заместитель'],officer:['🎖','Офицер'],member:['','Участник']};
+  const RANK={leader:4,deputy:3,officer:2,member:1};
+  const ERR={lvl:'Нужен '+CREATE_LVL+' уровень',name:'Название: от 3 до 20 символов',tag:'Тег: 2–4 буквы или цифры',emblem:'Выбери эмблему',taken:'Такое название или тег уже заняты',
+    in_guild:'Ты уже в гильдии',minlvl:'Твой уровень ниже требования гильдии',apps_max:'Не больше 5 заявок одновременно',full:'В гильдии нет мест',rights:'Недостаточно прав',
+    leader:'Сначала передай главенство другому участнику',limit:'Лимит на эту роль уже занят',gone:'Уже неактуально',done:'Сегодня уже отмечался',small:'Минимум ◉ 1 000 или 1 ядро',
+    net:'Нет связи с сервером',no_guild:'Гильдия не найдена',server:'Ошибка сервера, попробуй ещё раз'};
+  const err=j=>T(ERR[j&&j.err]||'Не получилось');
+  const EG=[['b','Звери'],['d','Тьма'],['m','Мифические'],['n','Магия и природа'],['s','Стихии и небо'],['w','Оружие и знаки']];
+  const emb=k=>(window.EMBLEM_IMG&&EMBLEM_IMG[k])||'';
+  window.monarchGuildEmblem=emb;
+  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'overview',list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
+    egOpen:{b:true},chat:[],chatAt:0,draft:'',sheet:null,edit:null};
+  const onPage=()=>{try{return monarchCurPage()==='guild';}catch(e){return false;}};
+  const rr=()=>{if(onPage())render();};
+
+  function load(force){
+    if(!init||G.loading)return;if(!force&&Date.now()-G.at<20000&&G.data)return;
+    G.loading=true;post('g_me').then(j=>{G.loading=false;if(!j.ok){G.err=j.err;rr();return;}G.err=null;G.data=j;G.at=Date.now();
+      state.guildTag=j.guild?j.guild.tag:'';state.guildEmblem=j.guild?j.guild.emblem:'';
+      if(!j.guild&&G.tab==='find'&&!G.list)loadList();rr();});
+  }
+  function loadList(){post('g_list',{q:G.q}).then(j=>{G.list=j.ok?j.guilds:[];rr();});}
+  window.monarchGuildReload=()=>load(true);
+
+  /* ---------- действия ---------- */
+  window.monarchGuildTab=t=>{G.tab=t;if(t==='find'&&!G.list)loadList();render();};
+  window.monarchGuildITab=t=>{G.itab=t;if(t==='chat'){G.chat=[];G.chatAt=0;pollChat();}render();};
+  window.monarchGuildSearch=v=>{G.q=v;clearTimeout(G._qt);G._qt=setTimeout(loadList,350);};
+  window.monarchGuildForm=(k,v)=>{G.form[k]=v;if(k==='emblem'||k==='open')render();};
+  window.monarchGuildEG=k=>{G.egOpen[k]=!G.egOpen[k];render();};
+  window.monarchGuildCreate=function(){
+    const f=G.form;if(N(state.level)<CREATE_LVL){T(ERR.lvl);return;}if(N(state.gold)<COST){T('Нужно ◉ '+F(COST));return;}
+    if(!confirm('Основать гильдию «'+f.name+'» ['+f.tag+'] за ◉ '+F(COST)+'?'))return;
+    post('g_create',{name:f.name,tag:f.tag,descr:f.descr,open:f.open,minlvl:f.minlvl,emblem:f.emblem}).then(j=>{
+      if(!j.ok){err(j);return;}state.gold=N(state.gold)-COST;log('🏰 Основана гильдия ['+f.tag+'] '+f.name+'. Потрачено ◉ '+F(COST)+'.');save();T('Гильдия основана!');G.itab='overview';load(true);});
+  };
+  window.monarchGuildJoin=function(gid){post('g_join',{gid}).then(j=>{if(!j.ok){err(j);return;}T(j.joined?'Ты вступил в гильдию!':'Заявка отправлена');G.list=null;load(true);});};
+  window.monarchGuildUnapply=function(gid){post('g_unapply',{gid}).then(()=>{T('Заявка отозвана');load(true);});};
+  window.monarchGuildApp=function(uid,ok){post('g_app',{uid,ok}).then(j=>{if(!j.ok){err(j);}else T(ok?'Принят в гильдию':'Заявка отклонена');load(true);});};
+  window.monarchGuildDaily=function(){post('g_daily').then(j=>{if(!j.ok){err(j);return;}T('Отметка: +'+j.xp+' опыта гильдии · +'+j.coins+' монет');load(true);});};
+  window.monarchGuildDonate=function(kind){
+    const inp=document.getElementById(kind==='gold'?'gd-gold':'gd-cores');const v=Math.floor(N(inp&&inp.value));
+    if(kind==='gold'){if(v<1000){T(ERR.small);return;}if(N(state.gold)<v){T('Не хватает золота');return;}state.gold=N(state.gold)-v;}
+    else{if(v<1){T(ERR.small);return;}if(N(state.monsterCores)<v){T('Не хватает ядер');return;}state.monsterCores=N(state.monsterCores)-v;}
+    save();
+    post('g_donate',kind==='gold'?{gold:v}:{cores:v}).then(j=>{
+      if(!j.ok){if(kind==='gold')state.gold=N(state.gold)+v;else state.monsterCores=N(state.monsterCores)+v;save();err(j);render();return;}
+      log('💰 Вклад в гильдию: '+(kind==='gold'?'◉ '+F(v):'ядра ×'+v)+'. +'+j.xp+' опыта гильдии, +'+j.coins+' монет гильдии.');
+      T('+'+j.xp+' опыта гильдии · +'+j.coins+' монет'+(j.ups&&j.ups.length?' · гильдия — ур. '+j.ups[j.ups.length-1]+'!':''));load(true);});
+  };
+  window.monarchGuildQuick=(id,v)=>{const i=document.getElementById(id);if(i)i.value=v;};
+  window.monarchGuildMember=uid=>{G.sheet=uid;render();};
+  window.monarchGuildClose=()=>{G.sheet=null;render();};
+  window.monarchGuildRole=function(uid,role){
+    if(role==='leader'&&!confirm('Передать главенство? Ты станешь заместителем.'))return;
+    post('g_role',{uid,role}).then(j=>{if(!j.ok){err(j);return;}T('Готово');G.sheet=null;load(true);});};
+  window.monarchGuildKick=function(uid){if(!confirm('Исключить из гильдии?'))return;post('g_kick',{uid}).then(j=>{if(!j.ok){err(j);return;}T('Исключён');G.sheet=null;load(true);});};
+  window.monarchGuildLeave=function(){const d=G.data,alone=d&&d.guild&&d.guild.members<=1&&d.me.role==='leader';
+    if(!confirm(alone?'Распустить гильдию? Это нельзя отменить, казна пропадёт.':'Покинуть гильдию? Вклад и монеты гильдии не вернутся.'))return;
+    post('g_leave').then(j=>{if(!j.ok){err(j);return;}T(j.disbanded?'Гильдия распущена':'Ты покинул гильдию');G.data=null;G.list=null;G.tab='find';load(true);});};
+  window.monarchGuildEditStart=()=>{const g=G.data.guild;G.edit={descr:g.descr||'',open:!!g.open,minlvl:g.minlvl,emblem:g.emblem};render();};
+  window.monarchGuildEditSet=(k,v)=>{G.edit[k]=v;if(k==='emblem'||k==='open')render();};
+  window.monarchGuildEditSave=function(){post('g_edit',G.edit).then(j=>{if(!j.ok){err(j);return;}T('Сохранено');G.edit=null;load(true);});};
+  window.monarchGuildSay=function(){const i=document.getElementById('gc-in');const t=(i&&i.value||'').trim();if(!t)return;i.value='';G.draft='';
+    post('g_say',{text:t}).then(j=>{if(!j.ok){err(j);return;}pollChat();});};
+  window.monarchGuildDraft=v=>{G.draft=v;};
+
+  /* ---------- чат: опрос раз в 4 секунды, пока открыт ---------- */
+  function pollChat(){
+    if(!G.data||!G.data.guild)return;
+    post('g_chat',{after:G.chatAt}).then(j=>{if(!j.ok)return;const m=j.msgs||[];if(!m.length&&G.chatAt)return;
+      const ids=new Set(G.chat.map(x=>x.id));m.forEach(x=>{if(!ids.has(x.id))G.chat.push(x);});G.chat=G.chat.slice(-150);
+      if(G.chat.length)G.chatAt=G.chat[G.chat.length-1].ts;paintChat();});
+  }
+  setInterval(()=>{if(onPage()&&G.itab==='chat'&&!document.hidden)pollChat();},4000);
+  setInterval(()=>{if(onPage()&&!document.hidden&&G.itab!=='chat')load(false);},30000);
+  const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  function chatHtml(){const my=G.data&&G.data.me&&G.data.me.uid;
+    return G.chat.length?G.chat.map(m=>`<div class="gc-m ${m.uid===my?'me':''}"><b>${ROLE[m.role]?ROLE[m.role][0]:''} ${E(m.name)}<i>${hm(m.ts)}</i></b><p>${E(m.text)}</p></div>`).join(''):'<p class="gd-empty">Сообщений пока нет. Напиши первым!</p>';}
+  function paintChat(){const box=document.getElementById('gc-list');if(!box)return;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHtml();if(atBottom||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1;}}
+
+  /* ---------- общие части ---------- */
+  const embImg=(k,c)=>`<span class="gd-emb ${c||''}">${emb(k)?`<img src="${emb(k)}" alt="">`:'⚑'}</span>`;
+  function emblemPicker(cur,fn){
+    return `<div class="gd-ep">${EG.map(([k,n])=>{const open=G.egOpen[k]||cur&&cur[0]===k;
+      return `<button class="gd-eg ${open?'open':''}" onclick="monarchGuildEG('${k}')">${n}<i></i></button>${open?`<div class="gd-egrid">${Array.from({length:16},(_,i)=>k+(i+1)).map(id=>`<button class="${cur===id?'on':''}" onclick="${fn}('emblem','${id}')">${emb(id)?`<img src="${emb(id)}" alt="">`:id}</button>`).join('')}</div>`:''}`;}).join('')}</div>`;
+  }
+  const head=(t,s)=>`<section class="gd-hero"><div class="gd-hero-t"><b>${t}</b><small>${s}</small></div></section>`;
+
+  /* ---------- без гильдии ---------- */
+  function noGuild(d){
+    const apps=(d&&d.apps)||[];
+    const tabs=`<div class="gd-tabs">${[['find','🔍 Найти'],['create','🏰 Создать'],['apps','📨 Мои заявки'+(apps.length?' · '+apps.length:'')]].map(([k,n])=>`<button class="${G.tab===k?'on':''}" onclick="monarchGuildTab('${k}')">${n}</button>`).join('')}</div>`;
+    let body='';
+    if(G.tab==='create'){const f=G.form,okL=N(state.level)>=CREATE_LVL,okG=N(state.gold)>=COST;
+      body=`<section class="gd-box"><div class="gd-req"><span class="${okL?'ok':''}">${okL?'✓':'✗'} Уровень ${CREATE_LVL}+ <small>у тебя ${N(state.level)}</small></span><span class="${okG?'ok':''}">${okG?'✓':'✗'} ◉ ${F(COST)} <small>у тебя ${F(state.gold)}</small></span></div>
+        <label class="gd-f">Название<input maxlength="20" value="${E(f.name)}" placeholder="3–20 символов" oninput="monarchGuildForm('name',this.value)"></label>
+        <label class="gd-f">Тег<input maxlength="4" value="${E(f.tag)}" placeholder="2–4 буквы, например TEN" oninput="monarchGuildForm('tag',this.value)"></label>
+        <label class="gd-f">Описание<textarea maxlength="200" placeholder="Кого ищете, во сколько играете…" oninput="monarchGuildForm('descr',this.value)">${E(f.descr)}</textarea></label>
+        <div class="gd-f">Вступление<div class="gd-seg"><button class="${f.open?'on':''}" onclick="monarchGuildForm('open',true)">Свободное</button><button class="${!f.open?'on':''}" onclick="monarchGuildForm('open',false)">По заявке</button></div></div>
+        <label class="gd-f">Минимальный уровень<input type="number" min="1" max="200" value="${N(f.minlvl)||1}" oninput="monarchGuildForm('minlvl',this.value)"></label>
+        <div class="gd-f">Эмблема <span class="gd-cur">${embImg(f.emblem,'sm')}</span></div>${emblemPicker(f.emblem,'monarchGuildForm')}
+        <button class="gd-go" ${okL&&okG?'':'disabled'} onclick="monarchGuildCreate()">🏰 Основать гильдию · ◉ ${F(COST)}</button></section>`;}
+    else if(G.tab==='apps'){body=`<section class="gd-box">${apps.length?apps.map(a=>`<div class="gd-row">${embImg(a.emblem)}<div class="gd-rt"><b>[${E(a.tag)}] ${E(a.name)}</b><small>ждёт ответа</small></div><button class="gd-sm" onclick="monarchGuildUnapply('${a.gid}')">Отозвать</button></div>`).join(''):'<p class="gd-empty">Заявок нет. Найди гильдию во вкладке «Найти».</p>'}</section>`;}
+    else{const L=G.list;
+      body=`<label class="gd-search">🔍<input type="search" placeholder="Название или тег" value="${E(G.q)}" oninput="monarchGuildSearch(this.value)"></label>
+        <section class="gd-box">${L==null?'<p class="gd-empty">Загрузка…</p>':L.length?L.map(g=>{const applied=apps.some(a=>a.gid===g.gid),full=g.members>=g.cap,low=N(state.level)<g.minlvl;
+          return `<div class="gd-row">${embImg(g.emblem)}<div class="gd-rt"><b>[${E(g.tag)}] ${E(g.name)}</b><small>ур. ${g.lvl} · 👥 ${g.members}/${g.cap} · ${g.open?'свободно':'по заявке'}${g.minlvl>1?' · с '+g.minlvl+' ур.':''}</small>${g.descr?`<em>${E(g.descr)}</em>`:''}</div>
+          <button class="gd-sm ${applied||full||low?'off':''}" ${applied||full||low?'disabled':''} onclick="monarchGuildJoin('${g.gid}')">${applied?'Заявка подана':full?'Мест нет':low?'С '+g.minlvl+' ур.':g.open?'Вступить':'Подать заявку'}</button></div>`;}).join(''):'<p class="gd-empty">Гильдий не найдено. Создай свою!</p>'}</section>`;}
+    return head('ГИЛЬДИИ','Объединяйся с другими выжившими: общая казна, уровни гильдии, чат. Скоро — склад, постройки, бафы и мировой босс.')+tabs+body;
+  }
+
+  /* ---------- в гильдии ---------- */
+  function inGuild(d){
+    const g=d.guild,me=d.me,rk=RANK[me.role]||1,apps=d.apps||[];
+    const pct=g.max?100:Math.min(100,g.xp/Math.max(1,g.need)*100);
+    const top=`<section class="gd-top">${embImg(g.emblem,'big')}<div class="gd-tt"><b>[${E(g.tag)}] ${E(g.name)}</b>
+      <span class="gd-role">${ROLE[me.role][0]} ${ROLE[me.role][1]}</span>
+      <div class="gd-xp"><i style="width:${pct}%"></i><span>Ур. ${g.lvl}${g.max?' · максимум':` · ${F(g.xp)} / ${F(g.need)}`}</span></div>
+      <small>👥 ${g.members}/${g.cap} · казна ◉ ${F(g.bank)} · 🔴 ${F(g.cores)}</small></div></section>
+      <div class="gd-coins">🪙 Монеты гильдии: <b>${F(me.coins)}</b> · вклад: <b>${F(me.contrib)}</b></div>`;
+    const tabs=`<div class="gd-tabs">${[['overview','Обзор'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
+    let body='';
+    if(G.itab==='members'){
+      const M=(d.members||[]).slice().sort((a,b)=>(RANK[b.role]-RANK[a.role])||(b.contrib-a.contrib));
+      body=`<section class="gd-box">${M.map(m=>`<button class="gd-mem" onclick="monarchGuildMember(${m.uid})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(m.cls):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>`).join('')}</section>`;
+      if(G.sheet!=null){const t=(d.members||[]).find(m=>m.uid===G.sheet);if(t){const tr=RANK[t.role]||1,acts=[];
+        if(me.role==='leader'&&t.uid!==me.uid){
+          if(t.role!=='deputy')acts.push(`<button onclick="monarchGuildRole(${t.uid},'deputy')">⚜ Сделать заместителем</button>`);
+          if(t.role!=='officer')acts.push(`<button onclick="monarchGuildRole(${t.uid},'officer')">🎖 Сделать офицером</button>`);
+          if(t.role!=='member')acts.push(`<button onclick="monarchGuildRole(${t.uid},'member')">Сделать участником</button>`);
+          acts.push(`<button onclick="monarchGuildRole(${t.uid},'leader')">👑 Передать главенство</button>`);}
+        if(rk>=2&&rk>tr&&t.uid!==me.uid)acts.push(`<button class="warn" onclick="monarchGuildKick(${t.uid})">⛔ Исключить</button>`);
+        body+=`<div class="gd-ov" onclick="monarchGuildClose()"></div><div class="gd-sheet"><b>${E(t.name)}</b><small>${ROLE[t.role][1]} · ур. ${t.lvl}${t.cls?' · '+E(t.cls):''} · ${t.online?'🟢 в игре':'не в сети'}</small>
+          <div class="gd-st"><span>Вклад<b>${F(t.contrib)}</b></span><span>Монеты<b>${F(t.coins)}</b></span><span>В гильдии с<b>${new Date(t.joined*1000).toLocaleDateString('ru-RU')}</b></span></div>
+          ${acts.join('')||'<p class="gd-empty">Действий нет</p>'}<button class="gd-x" onclick="monarchGuildClose()">Закрыть</button></div>`;}}
+    }else if(G.itab==='chat'){
+      body=`<section class="gd-box gd-chat"><div id="gc-list">${chatHtml()}</div><div class="gc-in"><input id="gc-in" maxlength="300" placeholder="Сообщение гильдии…" value="${E(G.draft)}" oninput="monarchGuildDraft(this.value)" onkeydown="if(event.key==='Enter')monarchGuildSay()"><button onclick="monarchGuildSay()">➤</button></div></section>`;
+      setTimeout(paintChat,0);
+    }else if(G.itab==='apps'){
+      body=`<section class="gd-box">${apps.length?apps.map(a=>`<div class="gd-row"><div class="gd-rt"><b>${E(a.name)}</b><small>ур. ${a.lvl}${a.cls?' · '+E(a.cls):''}</small></div><button class="gd-sm" onclick="monarchGuildApp(${a.uid},true)">Принять</button><button class="gd-sm off2" onclick="monarchGuildApp(${a.uid},false)">✕</button></div>`).join(''):'<p class="gd-empty">Новых заявок нет.</p>'}</section>`;
+    }else if(G.itab==='manage'){
+      const ed=G.edit;
+      body=(rk>=3?(ed?`<section class="gd-box"><label class="gd-f">Описание<textarea maxlength="200" oninput="monarchGuildEditSet('descr',this.value)">${E(ed.descr)}</textarea></label>
+          <div class="gd-f">Вступление<div class="gd-seg"><button class="${ed.open?'on':''}" onclick="monarchGuildEditSet('open',true)">Свободное</button><button class="${!ed.open?'on':''}" onclick="monarchGuildEditSet('open',false)">По заявке</button></div></div>
+          <label class="gd-f">Минимальный уровень<input type="number" min="1" max="200" value="${N(ed.minlvl)||1}" oninput="monarchGuildEditSet('minlvl',this.value)"></label>
+          <div class="gd-f">Эмблема <span class="gd-cur">${embImg(ed.emblem,'sm')}</span></div>${emblemPicker(ed.emblem,'monarchGuildEditSet')}
+          <button class="gd-go" onclick="monarchGuildEditSave()">Сохранить</button></section>`
+        :`<section class="gd-box"><p class="gd-d">${E(g.descr||'Описания нет')}</p><small class="gd-mut">Вступление: ${g.open?'свободное':'по заявке'}${g.minlvl>1?' · с '+g.minlvl+' ур.':''}</small><button class="gd-go alt" onclick="monarchGuildEditStart()">✎ Изменить описание, эмблему и вступление</button></section>`):'')
+        +`<section class="gd-box"><div class="gd-h">Роли</div><div class="gd-roles"><span>👑 Глава — всё, роли и передача главенства</span><span>⚜ Заместитель (до 2) — заявки, исключение, настройки</span><span>🎖 Офицер (до 5) — заявки, исключение участников</span><span>Участник — чат, вклад, отметка</span></div>
+          <button class="gd-go warn" onclick="monarchGuildLeave()">${me.role==='leader'&&g.members<=1?'Распустить гильдию':'Покинуть гильдию'}</button>${me.role==='leader'&&g.members>1?'<small class="gd-mut">Глава не может уйти, пока в гильдии есть другие участники: сначала передай главенство.</small>':''}</section>`;
+    }else{
+      const dn=me.daily;
+      body=`<section class="gd-box">${g.descr?`<p class="gd-d">${E(g.descr)}</p>`:''}
+        <button class="gd-go ${dn?'done':''}" ${dn?'disabled':''} onclick="monarchGuildDaily()">${dn?'✓ Сегодня ты уже отметился':'📅 Отметиться в гильдии · +15 опыта гильдии · +5 🪙'}</button></section>
+        <section class="gd-box"><div class="gd-h">Вклад в казну</div>
+          <div class="gd-don"><span>◉ Золото <small>есть ${F(state.gold)}</small></span><input id="gd-gold" type="number" min="1000" step="1000" placeholder="от 1 000"><button onclick="monarchGuildDonate('gold')">Внести</button></div>
+          <div class="gd-q">${[1000,10000,50000,100000].map(v=>`<button onclick="monarchGuildQuick('gd-gold',${v})">${F(v)}</button>`).join('')}</div>
+          <div class="gd-don"><span>🔴 Ядра <small>есть ${F(state.monsterCores)}</small></span><input id="gd-cores" type="number" min="1" placeholder="от 1"><button onclick="monarchGuildDonate('cores')">Внести</button></div>
+          <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии пригодятся в лавке гильдии (скоро).</p></section>
+        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📦','Склад','вещи, золото, камни, свитки · с журналом'],['🏛','Постройки','Зал, Склад, Алтарь, Сокровищница'],['✨','Бафы','усиления для всех участников'],['🐉','Мировой босс','2 раза в день, один на всех'],['🛒','Лавка гильдии','за 🪙 монеты гильдии'],['👹','Босс гильдии','в планах']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
+        <section class="gd-box"><div class="gd-h">Журнал</div>${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</section>`;
+    }
+    return top+tabs+body;
+  }
+
+  function page_(){
+    if(!init)return `<div class="v4-page gd">${head('ГИЛЬДИИ','Гильдии работают в игре, открытой через бота в Telegram.')}<section class="gd-box"><p class="gd-empty">Открой MONARCH через @MonarchGameStartbot, чтобы найти гильдию или создать свою.</p></section></div>`;
+    load(false);
+    const d=G.data;
+    if(!d)return `<div class="v4-page gd">${head('ГИЛЬДИИ',G.err?'Нет связи с сервером. Попробуй ещё раз.':'Загрузка…')}${G.err?'<button class="gd-go" onclick="monarchGuildReload()">Обновить</button>':''}</div>`;
+    return `<div class="v4-page gd">${d.guild?inGuild(d):noGuild(d)}</div>`;
+  }
+  monarchV4Register('guild',page_);
+  window.openGuild=function(){go('guild');};
+  if(init)setTimeout(()=>load(true),4000);
 })();
 </script>
 <style id="shelf-css">
