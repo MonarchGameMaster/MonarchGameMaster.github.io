@@ -19052,4 +19052,24 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   document.head.appendChild(st);
 })();
 </script>
+<style id="clsname-css">
+#view .cls-info>b .cls-dash{font-size:0}
+#view .cls-info>b .cls-sub{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:.02em;color:#ddd2ff;opacity:.92}
+</style>
+<script id="clsname-v1">
+/* Галерея классов: длинное имя «Имя — Титул» показываем как имя крупно + титул мелкой строкой.
+   textContent карточки не меняется (по нему код узнаёт класс). */
+(function(){
+  function fix(root){
+    (root||document).querySelectorAll('#view .cls-info>b').forEach(b=>{
+      if(b.dataset.sp)return;const t=b.textContent,i=t.indexOf(' — ');if(i<0)return;
+      b.dataset.sp=1;const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+      b.innerHTML=e(t.slice(0,i))+'<span class="cls-dash"> — </span><span class="cls-sub">'+e(t.slice(i+3))+'</span>';
+    });
+  }
+  function start(){const v=document.getElementById('view');if(!v)return setTimeout(start,300);
+    new MutationObserver(()=>fix()).observe(v,{childList:true,subtree:true});fix();}
+  start();
+})();
+</script>
 </body></html>
