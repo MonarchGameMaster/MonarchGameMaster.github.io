@@ -16529,8 +16529,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       monarchRespec();
       state.statsV2=1;
       const msg='Характеристики обновлены: теперь их 4 — Сила, Ловкость, Выносливость и Интеллект. Все очки возвращены, распредели их заново во вкладке «Охотник».';
-      try{log(msg);}catch(e){}
-      setTimeout(()=>{try{window.monarchV4Toast&&monarchV4Toast('✦ '+msg);}catch(e){}},1200);
+      if((Number(state.level)||1)>1||(Number(state.xp)||0)>0){try{log(msg);}catch(e){}
+      setTimeout(()=>{try{window.monarchV4Toast&&monarchV4Toast('✦ '+msg);}catch(e){}},1200);}
       save();
     }else sync();
   }catch(e){console.error('MONARCH stats v2',e);}
