@@ -9998,7 +9998,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
       ${PACKS.map(([n,p,x2],i)=>{const first=!state.crystalFirst[i];const sale=x2==='sale'&&first;const price=sale?Math.round(p*.8):p;
         return `<div class="s2-pack"><div>${I('crystal','◆')}<b>${F(n)}</b><small>${x2===true&&first?'×2 первый раз':sale?'−20% первый раз':'кристаллов'}</small></div>
         <button class="s2-buy" onclick="monarchBuyCrystals(${i})"><b>Купить</b><span>${sale?`<s>${p}</s> `:''}${price} ★</span></button></div>`;}).join('')}
-      <p class="s2-foot">Оплата: Telegram Stars, картой или через СБП — подключится при запуске в Telegram.</p></section>`;
+      <p class="s2-foot">Оплата звёздами Telegram (★). Покупка зачисляется сразу после оплаты.</p></section>`;
   }
   window.monarchBuyCrystals=function(){T('Оплата появится после запуска игры в Telegram');};
   /* ---------- Премиум ---------- */
@@ -10011,7 +10011,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
       ${PERKS.map(([i,t])=>`<div class="s2-perk"><span>${i}</span>${esc(t)}</div>`).join('')}
       <div class="s2-status ${act?'on':''}">${act?`♛ Активен до ${new Date(until).toLocaleDateString('ru-RU')}`:state.premium?'♛ Премиум активен':'Премиум не активен'}</div>
       <h4 class="s2-h">За кристаллы</h4><div class="s2-grid3">${PREM_CR.map(([d,p])=>`<button class="s2-cr" onclick="monarchBuyPremium(${d},${p})"><b>${d} ${d===1?'день':d<5?'дня':'дней'}</b><span>${I('crystal','◆')}${F(p)}</span></button>`).join('')}</div>
-      <h4 class="s2-h">За звёзды</h4>${PREM_ST.map(([m,p,s])=>`<div class="s2-row"><button class="s2-gold" onclick="monarchBuyCrystals()"><small>${act?'Продлить':'Купить'} на</small><b>${m} ${m===1?'месяц':m<5?'месяца':'месяцев'}</b><span>${p} ★ ${s?`<i>−${s}%</i>`:''}</span></button><button class="s2-card" onclick="monarchBuyCrystals()">💳 Картой</button></div>`).join('')}
+      <h4 class="s2-h">За звёзды</h4>${PREM_ST.map(([m,p,s])=>`<div class="s2-row"><button class="s2-gold" onclick="monarchBuyStars('p${m}')"><small>${act?'Продлить':'Купить'} на</small><b>${m} ${m===1?'месяц':m<5?'месяца':'месяцев'}</b><span>${p} ★ ${s?`<i>−${s}%</i>`:''}</span></button><button class="s2-card" onclick="monarchBuyCrystals()">💳 Картой</button></div>`).join('')}
       <p class="s2-foot">★ Звёзды — разовая оплата, срок прибавляется к текущему премиуму.</p></section>`;
   }
   window.monarchBuyPremium=function(d,p){
@@ -20083,6 +20083,45 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
       if(v!=='ok')return;if(N(state.premiumCurrency)<pr){T('Нужно ◆ '+F(pr));return;}
       run(pr);});}catch(e){}
   };
+})();
+</script>
+<script id="pay-v1">
+/* MONARCH — покупки за Telegram Stars. Счёт выставляет сервер (цена и бонусы считаются там),
+   после оплаты Telegram сообщает серверу, а игра забирает покупку через /claim. */
+(function(){
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const N=v=>Number(v)||0,F=n=>Math.round(N(n)).toLocaleString('ru-RU');
+  const T=t=>{try{monarchV4Toast(t);}catch(e){}};
+  const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
+  const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:init},b||{}))})
+    .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
+  let busy=false;
+  function apply(gs){
+    const done=new Set(Array.isArray(state.payApplied)?state.payApplied:[]);let got=[];
+    for(const g of gs||[]){if(!g||done.has(g.id))continue;done.add(g.id);
+      if(g.kind==='gems'){state.premiumCurrency=N(state.premiumCurrency)+N(g.amount);got.push('◆ '+F(g.amount));
+        const i=Number(String(g.item).slice(1));if(!isNaN(i)){state.crystalFirst=state.crystalFirst||{};state.crystalFirst[i]=1;}}
+      else if(g.kind==='prem'){const now=Date.now();state.premiumUntil=Math.max(now,N(state.premiumUntil))+N(g.amount)*86400000;state.premiumTimed=true;state.premium=true;got.push('♛ премиум +'+g.amount+' дн.');}
+    }
+    if(got.length){state.payApplied=[...done].slice(-400);log('💳 Покупка зачислена: '+got.join(', ')+'.');save();render();T('✅ Зачислено: '+got.join(', '));}
+    return got.length;
+  }
+  function claim(tries){
+    if(!init)return;
+    post('claim').then(j=>{if(j.ok&&apply(j.grants))return;if(tries>0)setTimeout(()=>claim(tries-1),2500);});
+  }
+  window.monarchPayClaim=()=>claim(0);
+  window.monarchBuyStars=function(item){
+    if(!init||!tg.openInvoice){T('Оплата звёздами работает в игре внутри Telegram');return;}
+    if(busy)return;busy=true;T('Открываю оплату…');
+    post('invoice',{item}).then(j=>{busy=false;
+      if(!j.ok){T(j.err==='pay_off'?'Оплата скоро заработает':'Не удалось открыть оплату, попробуй ещё раз');return;}
+      try{tg.openInvoice(j.link,st=>{if(st==='paid'){T('Оплата прошла! Зачисляю…');claim(8);}else if(st==='failed')T('Оплата не прошла');});}catch(e){T('Не удалось открыть оплату');}
+    });
+  };
+  window.monarchBuyCrystals=function(i){if(i==null){T('Оплата картой появится на сайте игры');return;}monarchBuyStars('c'+i);};
+  /* при входе забираем покупки, которые могли не дойти (оплатил и закрыл игру) */
+  if(init)setTimeout(()=>claim(1),4000);
 })();
 </script>
 </body></html>
