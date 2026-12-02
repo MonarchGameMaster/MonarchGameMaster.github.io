@@ -4699,7 +4699,7 @@ function damageEnemy(dmg,label){
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
- if(lethal){let m=currentMonster();state.gold+=Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1));state.xp+=Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1));log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;state.hp=state.maxHp;state.mp=state.maxMp;log('После победы HP и MP полностью восстановлены.');if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}
+ if(lethal){let m=currentMonster();state.gold+=Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1));state.xp+=Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1));log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;state.hp=state.maxHp;state.mp=Math.min(state.maxMp,state.mp+Math.round(state.maxMp*.3));log('После победы HP восстановлено, MP +30%.');if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}
  save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('enemy','shake');spawnCombatNumber('enemy',dmg,lethal?'lethal':(crit||/крит/i.test(label))?'critical':'normal',affinity.type)},40);
 
 }
@@ -12780,7 +12780,9 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
 /* MONARCH — откаты навыков в ходах и общий приём «Прикрыться щитом» (бой во вратах) */
 (function(){
   const N=v=>Number(v)||0;
-  const ULT_CD=4,SHIELD_CD=2;
+  const SHIELD_CD=2;
+  const ultCd=()=>{try{const c=classInfo(state.className);return (c.premium||c.secret)?5:4;}catch(e){return 4;}};
+  window.monarchUltCd=ultCd;
   const tick=()=>N(state.cdTick);
   const inSide=()=>!!(state&&(state.towerBattleActive||state.farmBattleActive));
   const inAny=()=>!!(state&&(state.gateActive||inSide()));
@@ -12795,15 +12797,15 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   window.monarchSetCd=(key,n)=>setCd(key,n,tick());
 
   function skillDef(name){try{return classInfo(state.className).skills.find(x=>x[0]===name)||null;}catch(e){return null;}}
-  /* откат по силе навыка: множитель <1,5 — 1 ход, <2,3 — 2 хода, сильнее — 3 хода;
-     навыки без урона (защита, лечение, усиление) — 2 хода, оглушения — 3 хода (оглушение с уроном — не меньше 2) */
+  /* откат по силе навыка: множитель до ×1,6 — 2 хода, сильнее — 3 хода;
+     навыки без урона (защита, лечение, усиление) и контроль — 3 хода. Ультимейт — 4 хода, у премиум-классов — 5 */
   function baseCd(c,f,def){
     if(!def)return 0;
     const mult=N(def[2]);let sp=null;try{sp=window.monarchSkillSpec&&monarchSkillSpec(c,f,def[0]);}catch(e){}
     const r=sp&&sp.r,cc=r==='cc'||!!(sp&&(sp.x||[]).includes('cc'));
-    if(mult<=0)return r==='cc'?3:2;
-    let n=mult<1.5?1:mult<2.3?2:3;
-    if(r==='cc')n=Math.max(n,3);else if(cc)n=Math.max(n,2);
+    if(mult<=0)return 3;
+    let n=mult<1.6?2:3;
+    if(r==='cc'||cc)n=3;
     return n;
   }
   window.monarchSkillCdBase=baseCd;
@@ -12850,9 +12852,9 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
       if(!state.gateActive||state.className==='Наёмник')return uu.apply(this,arguments);
       const left=remaining('__ult');
       if(left>0){log('⏳ Ультимейт будет готов через '+left+' '+cdWord(left)+'.');save();render();return;}
-      const t0=tick(),mp0=state.mp,ok0=mp0>=(Number(ULTIMATE_MANA_COST)||0);
+      const t0=tick(),mp0=state.mp,ok0=mp0>=(Number(ULTIMATE_MANA_COST)||0),e0=state.enemy,s0=state.stage,h0=N(state.enemyHp);
       const r=uu.apply(this,arguments);
-      if(state.mp<mp0||(ok0&&!state.gateActive))setCd('__ult',ULT_CD,t0);
+      if(state.mp<mp0||(ok0&&(!state.gateActive||state.enemy!==e0||state.stage!==s0||N(state.enemyHp)<h0)))setCd('__ult',ultCd(),t0);
       try{save();render();}catch(e){}
       return r;
     };});
@@ -12908,7 +12910,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
       if(!active()||!ult||label!==ult)return fn.apply(this,arguments);
       const left=remaining('__ult');
       if(left>0){log('⏳ Ультимейт будет готов через '+left+' '+cdWord(left)+'.');save();render();return;}
-      const t0=tick(),mp0=state.mp,ok0=mp0>=(Number(mana)||0);const r=fn.apply(this,arguments);if(state.mp<mp0||(ok0&&!active()))setCd('__ult',ULT_CD,t0);return r;
+      const t0=tick(),mp0=state.mp,ok0=mp0>=(Number(mana)||0);const r=fn.apply(this,arguments);if(state.mp<mp0||ok0)setCd('__ult',ultCd(),t0);return r;
     };
   }
   if(typeof towerPlayerStrike==='function'){monarchHook('towerPlayerStrike',function(__prev){return sideUltWrap(__prev,()=>!!state.towerBattleActive);});window.towerPlayerStrike=towerPlayerStrike;}
@@ -12974,7 +12976,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   /* цена навыка — доля ожидаемого запаса маны уровня по силе навыка (как откаты):
      без урона / до ×1,5 — 36%, до ×2,3 и оглушения — 45%, сильнее — 56%; ультимейт 50%;
      восстановление 28% максимальной маны за ход: 2 хода обычной атаки ≈ сильный навык. Банки HP раз в 3 хода, маны раз в 2 */
-  const DEF={costLow:0.36,costMid:0.45,costHigh:0.56,ultCostPct:0.50,manaRegen:0.28,hpPotEvery:3,mpPotEvery:2};
+  const DEF={costLow:0.36,costMid:0.45,costHigh:0.56,ultCostPct:0.50,manaRegen:0.12,hpPotEvery:3,mpPotEvery:2};
   for(const k in DEF)if(B[k]===undefined)B[k]=DEF[k];
   const lv=()=>Math.max(1,N(state&&state.level));
   const expMp=()=>250+18*(lv()-1);
@@ -16302,7 +16304,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     if(!fight())return prev.apply(this,arguments);
     const t=TG(),g0=N(state.gold),x0=N(state.xp),lv0=N(state.level),hp0=N(state.hp),mp0=N(state.mp),
           k0=state.daily&&state.daily.p?N(state.daily.p.kills):null;
-    const L=window.log,F=function(m){if(/^После победы HP и MP полностью восстановлены|^Побеждён: .*Получены золото и опыт/.test(String(m)))return;return L.apply(this,arguments);};
+    const L=window.log,F=function(m){if(/^После победы HP|^Побеждён: .*Получены золото и опыт/.test(String(m)))return;return L.apply(this,arguments);};
     let r;window.log=F;window.__riftInDmg=(window.__riftInDmg||0)+1;try{r=prev.apply(this,arguments);}finally{window.__riftInDmg--;if(window.log===F)window.log=L;}
     if(TG()===t&&t.ready&&!t.done&&(N(state.enemy)!==N(t.last)||!state.gateActive)){
       /* убийство во «вратах» — убираем награду за моба врат, платит только Разрыв */
@@ -17636,12 +17638,13 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     ['go',['Открыть врата',"go('gates')"]]]},
 
   {g:'Врата и бой',id:'battle',ic:'⚔',t:'Как идёт бой',line:'Ходы, мана, откаты, щит, автобой',
-   s:'Бой пошаговый: ты действуешь — враг отвечает. После каждого ответа врага возвращается 28% маны. Сильные навыки и ульта уходят на откат на несколько ходов.',
-   c:['мана +28% за ход','ульта — откат 4 хода','форма — откат 5 ходов'],
+   s:'Бой пошаговый: ты действуешь — враг отвечает. После каждого ответа врага возвращается 12% маны, за победу над монстром +30%. Сильные навыки и ульта уходят на откат на несколько ходов.',
+   c:['мана +12% за ход','ульта — откат 4–5 ходов','форма — откат 5 ходов'],
    f:[['h','Твой ход'],
     ['ul',['Атака — бесплатно, без отката.','Навык — тратит ману. Цена зависит от силы навыка: 36%, 45% или 56% запаса маны твоего уровня. Ульта — 50%.','Щит («Прикрыться щитом») — следующий удар врага блокируется полностью. Откат 2 хода.','Зелье HP (+30% HP) — раз в 3 хода. Банка MP (+45% MP) — раз в 2 хода.']],
     ['h','Откаты'],
-    ['t',[['Навык до ×1,5 урона','1 ход'],['до ×2,3','2 хода'],['сильнее','3 хода'],['без урона (лечение, защита)','2 хода'],['оглушение','3 хода'],['ульта','4 хода'],['смена формы','5 ходов']]],
+    ['t',[['Навык до ×1,6 урона','2 хода'],['сильнее','3 хода'],['без урона (лечение, защита, усиление)','3 хода'],['оглушение и контроль','3 хода'],['ульта','4 хода, у премиум-классов 5'],['смена формы','5 ходов']]],
+    ['p','Мана — запас на весь этап: за ход возвращается 12%, за победу над монстром +30%, полностью — только после этапа. Береги её для сильных навыков и пей банки MP.'],
     ['p','Откаты продолжают идти между боями, поэтому ульта не «обнуляется» при переходе к следующему монстру.'],
     ['h','Криты и промахи'],
     ['ul',['Твой крит: 5% + 0,4% за пункт «Крит» (до 75%). Урон крита ×1,8 и +1% за пункт.','Враг уворачивается с шансом 5% (страж 8%), «Точность» уменьшает этот шанс.','Крит врага: 10% (страж 15%), урон ×1,5. «Воля» уменьшает шанс.']],
@@ -18686,7 +18689,7 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
   monarchHook('damageEnemy',function(prev){return function(){
     if(!fight())return prev.apply(this,arguments);
     const t=HF(),hp0=N(state.hp),mp0=N(state.mp);
-    const L=window.log,F=function(m){if(/^После победы HP и MP полностью восстановлены/.test(String(m)))return;return L.apply(this,arguments);};
+    const L=window.log,F=function(m){if(/^После победы HP/.test(String(m)))return;return L.apply(this,arguments);};
     let r;window.log=F;t.busy=(t.busy||0)+1;try{r=prev.apply(this,arguments);}finally{t.busy--;if(window.log===F)window.log=L;}
     if(HF()===t&&t.ready&&!t.done&&(N(state.enemy)!==N(t.last)||!state.gateActive)){state.hp=Math.max(1,hp0);state.mp=mp0;if(!state.gateActive&&N(state.hp)<=0)lose('defeat');else win();}
     return r;};});
@@ -19782,10 +19785,14 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
     if(!m)m=['Порождение прорыва','👹',300,30,L];
     let label='Порождение прорыва';try{if(fac)label=monarchMemberLabel(fac,m);}catch(e){}
     let fk='';try{fk=Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===fac)||'';}catch(e){}
-    const mul=1.3*(ty.hard||1)*(1+.3*t.i/Math.max(1,t.n-1))*(boss?1.25:1);
+    /* враги обороны слабее монстров врат, но не «на один удар»: HP ≈ 70% среднего моба врат 1-го этапа (×1,28), атака ≈ 75%;
+       к концу угрозы крепчают на 30%, Страж Разрыва — ×1,6 HP */
+    const prog=(ty.hard||1)*(1+.3*t.i/Math.max(1,t.n-1)),ref=gateRef(g);
+    const hp=ref?ref.hp*1.28*.7*prog*(boss?1.6:1):N(m[2])*1.3*prog*(boss?1.25:1);
+    const atk=ref?ref.atk*.75*prog*(boss?1.25:1):N(m[3])*1.3*prog*(boss?1.25:1);
     const c=city(t.cid),dn=dist(c,t.did)[1];
     const tag=tagOf(t);
-    return {gid:g.id,m:[m[0],m[1]||'👹',Math.round(N(m[2])*mul),Math.round(N(m[3])*mul),N(m[4])||L,label+' · '+c.name+', '+dn+' · '+tag,!!boss],fk,rk:m[5]||''};
+    return {gid:g.id,m:[m[0],m[1]||'👹',Math.round(hp),Math.round(atk),N(m[4])||L,label+' · '+c.name+', '+dn+' · '+tag,!!boss],fk,rk:m[5]||''};
   }
   function tagOf(t){const ty=TYPES[t.kind];if(t.kind==='siege'&&t.i===t.n-1)return 'Страж Разрыва';
     if(N(ty.waves)<=1)return 'Враг '+(t.i+1)+'/'+t.n;const w=Math.floor(t.i/ty.per)+1,j=t.i%ty.per+1;return 'Волна '+w+'/'+ty.waves+' · враг '+j+'/'+ty.per;}
@@ -19794,7 +19801,14 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
   function vgate(){const t=DF(),g=GATES.find(x=>x.id===t.foe.gid)||GATES[0],c=city(t.cid);
     return Object.assign({},g,{name:'Защита населения',location:'Защита · '+c.name+' · '+dist(c,t.did)[1],locationImage:IMG('loc_'+t.cid)||IMG(t.cid)||g.locationImage,defFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
-  wrap('currentMonster',prev=>function(){return fight()?DF().foe.m.slice():prev.apply(this,arguments);});
+  let baseMonster=null;
+  wrap('currentMonster',prev=>{baseMonster=prev;return function(){return fight()?DF().foe.m.slice():prev.apply(this,arguments);};});
+  /* средний обычный монстр врат g (без стража): по нему считаем силу врагов обороны */
+  function gateRef(g){const sv={gid:state.selectedGateId,st:state.stage,en:state.enemy,rg:state.redGate};let hp=0,atk=0,n=0;
+    try{state.selectedGateId=g.id;state.stage=1;if(state.redGate)delete state.redGate;
+      for(let e=0;e<6;e++){state.enemy=e;const m=baseMonster?baseMonster():null;if(m&&!m[6]){hp+=N(m[2]);atk+=N(m[3]);n++;}}}catch(e){}
+    finally{state.selectedGateId=sv.gid;state.stage=sv.st;state.enemy=sv.en;if(sv.rg)state.redGate=sv.rg;}
+    return n?{hp:hp/n,atk:atk/n}:null;}
   wrap('gateLocationName',prev=>function(){return fight()?'Защита населения':prev.apply(this,arguments);});
   wrap('currentMonsterFactionKey',prev=>function(){if(!fight())return prev.apply(this,arguments);const f=DF().foe;return f.rk||f.fk||prev.apply(this,arguments);});
   monarchHook('gateDifficultyPower',function(prev){return function(){return fight()?1:prev.apply(this,arguments);};});
@@ -19828,11 +19842,15 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
     view.sheet=null;
     if(!launch()){const t=DF();state.defFight=null;restore(t);d.alarm=Math.min(AMAX,d.alarm+1);T('Твари отступили сами');save();render();}
   };
-  function win(){const t=DF();if(!t||t.fd)return;t.fd=1;end();t.i++;
-    if(t.i<t.n){const wv=waveEnd(t),hr=wv?.35:.12;state.hp=Math.min(N(state.maxHp),N(state.hp)+Math.floor(N(state.maxHp)*hr));state.mp=Math.min(N(state.maxMp),N(state.mp)+Math.floor(N(state.maxMp)*hr));if(wv)log('🛡 Волна отбита! Передышка: +35% HP и MP.');
-      t.between=1;page='defense';save();render();
-      setTimeout(()=>{const x=DF();if(x&&x.between){if(!launch()){lose('retreat');}}},waveEnd(t)?1400:550);return;}
-    finish();}
+  /* все враги угрозы — один бой, как этап во вратах: следующий выходит сразу, без выхода из боя */
+  function win(){const t=DF();if(!t||t.fd)return;t.i++;
+    if(t.i>=t.n){t.fd=1;end();finish();return;}
+    const wv=waveEnd(t),hr=wv?.35:.12;
+    state.hp=Math.min(N(state.maxHp),N(state.hp)+Math.floor(N(state.maxHp)*hr));state.mp=Math.min(N(state.maxMp),N(state.mp)+Math.floor(N(state.maxMp)*hr));
+    t.foe=pickFoe(t);state.enemy=0;t.last=0;state.enemyHp=Math.max(1,N(monsterMaxHp()));state.gateActive=true;
+    log(wv?'🛡 Волна отбита! Передышка: +35% HP и MP. Идёт новая волна.':'🛡 '+tagOf(t)+': '+t.foe.m[0]+'!');
+    if(t.kind==='siege'&&t.i===t.n-1)log('⚠ Из Разрыва выходит Страж: '+t.foe.m[0]+'!');
+    save();}
   function finish(){const t=DF();restore(t);state.defFight=null;state.hp=Math.max(1,N(state.hp));
     const d=D(),c=city(t.cid),x=cityState(c),ty=TYPES[t.kind];
     const saved=Math.round(ty.saved*c.mult*(.85+Math.random()*.3));
@@ -19853,7 +19871,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
   monarchHook('damageEnemy',function(prev){return function(){
     if(!fight())return prev.apply(this,arguments);
     const t=DF(),hp0=N(state.hp),mp0=N(state.mp);
-    const L=window.log,Fl=function(m){if(/^После победы HP и MP полностью восстановлены/.test(String(m)))return;return L.apply(this,arguments);};
+    const L=window.log,Fl=function(m){if(/^После победы HP/.test(String(m)))return;return L.apply(this,arguments);};
     let r;window.log=Fl;t.busy=(t.busy||0)+1;try{r=prev.apply(this,arguments);}finally{t.busy--;if(window.log===Fl)window.log=L;}
     if(DF()===t&&t.ready&&!t.fd&&(N(state.enemy)!==N(t.last)||!state.gateActive)){state.hp=Math.max(1,hp0);state.mp=mp0;if(!state.gateActive&&N(state.hp)<=0)lose('defeat');else win();}
     return r;};});
@@ -20653,7 +20671,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['h','Виды угроз'],
     ['t',[['⛩ Прорыв','6 врагов подряд · ~600 жителей'],['🌀 Разрыв','3 волны по 5 врагов · ~1 800 жителей · награда ×2,3'],['🏰 Осада','3 волны по 6 врагов + страж Разрыва · ~3 500 жителей · награда ×4'],['☠ Захваченный район','3 волны по 6 усиленных врагов (+35%) · ~2 800 жителей']]],
     ['h','Как идёт бой'],
-    ['ul',['Враги идут один за другим. Над боем написано, какая волна и какой по счёту враг: «Волна 2/3 · враг 4/6».','Между врагами одной волны — короткая пауза и +12% HP и MP.','Между волнами — передышка: +35% HP и MP.','К концу угрозы твари крепчают (последние — примерно на 30% сильнее первых).','Проиграл или ушёл — угроза остаётся, заряд Тревоги потрачен. Награда даётся только за всю угрозу целиком.','Автобой работает как во вратах — удобно для длинных Осад.']],
+    ['ul',['Вся угроза — один бой, как этап во вратах: следующий враг выходит сразу, из боя выходить не нужно. Над боем написано, какая волна и какой по счёту враг: «Волна 2/3 · враг 4/6».','За каждого побеждённого врага +12% HP и MP.','Отбил волну — передышка: +35% HP и MP.','К концу угрозы твари крепчают (последние — примерно на 30% сильнее первых).','Проиграл или ушёл — угроза остаётся, заряд Тревоги потрачен. Награда даётся только за всю угрозу целиком.','Автобой работает как во вратах — удобно для длинных Осад.']],
     ['h','Если не успел'],
     ['p','Каждые 4 часа в каждом открытом городе появляются 3 новые угрозы. Угроза, которую не отбили до следующей волны, захватывает район (в городе может быть захвачено до 2 районов). Захваченный район можно отбить — это отдельная угроза.'],
     ['h','Награда — выбираешь сам'],
@@ -20896,6 +20914,14 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['ul',['На главной всегда видна рамка босса: кто придёт следующим и через сколько, а во время атаки — его HP.','Гильдия → 🏛 Зал → карточка «Мировой босс».','Бестиарий → вкладка «🐉 Мировые боссы»: все колоссы, их фазы и смертельные удары.']],
     ['h','Как идёт рейд'],
     ['ol',['Нажми «В рейд». Каждую минуту стартует новый рейд до 20 человек: 4 пати по 5.','Ход длится 6 секунд. Ходит одна пати по очереди, во всех рейдах сразу. В свой ход — одно действие: атака, ульта или навык. Пропустил — ход сгорел.','Автобой в рейде выключен. Зелья, бафы и свитки бафов работают.','Контроль (оглушение, заморозка, замедление) на босса не действует. Работают урон, кровотечения и стаки — свои стаки ты видишь на арте босса.','Каждый ход босс бьёт 7 случайных героев рейда.']],
+    ['h','Своя пати'],
+    ['ul',['На странице мирового босса нажми «Создать пати» и позови друзей кодом из 5 символов (кнопка «Позвать» отправит его в Telegram).','Друзья вводят код и жмут «Войти». В пати до 5 человек.','Когда босс появится, лидер жмёт «Повести пати в рейд»: все встанут в одну пати одного рейда. Пустые места доберут случайные игроки.','Участникам придёт объявление «Твоя пати в рейде», кнопка «В бой» сразу переносит в сражение.','Без своей пати жми «В рейд» — игра сама соберёт тебе случайную пати.']],
+    ['h','Поддержка пати'],
+    ['p','Лечение и защита в рейде действуют на всю твою пати из 5 человек (не на весь рейд). Защита держится до следующего хода пати.'],
+    ['t',[['✚ Лечение союзников','Целебный лист, Росток жизни, Росток надежды — +12% HP; Живительная волна — +18%; Благословение — +15%; Обратный ход времени — +12%; Тихая молитва — +10%; Росток — +8%; ульта «Цветение Истока» — +30%'],
+      ['🛡 Защита пати','Райский Бастион −60%; Несокрушимая стена −50%; Строй легиона, Панцирь из душ −40%; Щит корней, Чешуя дракона −35%; Дыхание леса, Священная клятва, Зеркало заклинаний, Соты, Саван −30%; Боевой инстинкт −25%'],
+      ['🎯 Провокация','танк принимает на себя все удары босса по своей пати'],
+      ['🏰 Оплот','ульта «Неприступная крепость»: пати −70% урона и переживает даже смертельный удар']]],
     ['h','Смертельный удар'],
     ['p','Раз в 8 ходов босс готовит удар по всем рейдам сразу. За 8 секунд появляется предупреждение: жми «🛡 Щит». Кто не прикрылся — погибает.'],
     ['t',[['Возвращение в рейд','1-й раз ◉ 5 000, 2-й ◉ 15 000, 3-й 100 ◆, дальше нельзя']]],
@@ -20903,9 +20929,15 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['t',[['1. Обычная','100–75% HP: обычные удары'],['2. Ярость','75–50%: удары по героям ×1,5'],['3. Панцирь','на 50%: шкала щита в 15% HP — пока не пробьёте, HP не убывает; урон по боссу −40%'],['4. Агония','последние 25%: удары ×2,5 — без лечения и щитов не выжить']]],
     ['h','Боссы'],
     ['p','Пожиратель Небес, Король Бездны, Матерь Роя, Владыка Затмения и Падший Архидемон приходят по очереди.'],
-    ['h','Награды'],
-    ['p','Забираются кнопкой «Забрать» на экране босса после его ухода или гибели. Если босса добили, базовая награда удваивается.'],
-    ['t',[['Все участники','◉ золото (зависит от уровня), 💎 Камни Варса ×2, 🔴 ядра ×3'],['Топ-10','ещё 💎 ×3'],['Топ-3','ещё 💎 ×5 и 🗝 часть ключа, если участников 5+'],['1 место','ещё 💎 ×8 и 🗝 ×2 при 10+ участниках (×1 при 5+)'],['Участник гильдии','+5 🪙 (+10, если босс повержен)']]],
+    ['h','Награды: 4 рейтинга'],
+    ['p','Забираются кнопкой «Забрать» на экране босса после его ухода или гибели. Откроется экран итогов: первые три места каждого рейтинга выделены золотом, серебром и бронзой. Если босса добили, базовая награда удваивается.'],
+    ['t',[['Все участники','◉ золото, ◆ кристаллы, 💎 Камни Варса, 🔴 ядра, 📜 свитки защиты и сохранения — больше, чем больше твой урон; плюс обычная часть сета: эпическая, легендарная, мифическая или божественная (топ-10% по урону)'],
+      ['⚔ Урон','1 место — божественная часть сета босса, ◆ 50 и 🗝; 2–3 место — мифическая часть сета босса, ◆ 30 и 🗝; 4–10 — ◆ 15, 💎 и легендарная часть сета'],
+      ['👥 Лучшая пати','1 место — каждому в пати мифическая часть сета босса и ◆ 20; 2–3 — мифическая обычная часть сета'],
+      ['🛡 Впитанный урон','1 место — мифическая часть сета босса и ◆ 20; 2–3 — мифическая обычная часть сета'],
+      ['✚ Лечение союзников','1 место — мифическая часть сета босса и ◆ 20; 2–3 — мифическая обычная часть сета'],
+      ['Участник гильдии','+5 🪙 (+10, если босс повержен)']]],
+    ['p','Сеты боссов: «Буря Пожирателя», «Корона Бездны», «Хитин Матери Роя», «Регалии Затмения», «Цепи Архидемона». 8 частей (7 брони + оружие под твой класс), самый сильный бонус комплекта в игре и своя живая рамка у каждого сета. Места дают части сета, только когда в бою достаточно участников.'],
     ['tip','Берите в пати лекарей и танков: в Агонии удары босса по героям становятся в 2,5 раза сильнее. Удары по боссу засчитываются в задание гильдии «Атаковать мирового босса».'],
     ['go',['Открыть Мирового босса',"go('wboss')"]]]},
   {g:'Сообщество',id:'save',ic:'☁',t:'Сохранение и вход',line:'Облако, несколько устройств',
@@ -22123,6 +22155,174 @@ html body.v4.theme-dusk img.mi.dk-ic{object-fit:contain}
 </script>
 <script id="wboss-img">
 window.WBOSS_IMG=Object.assign(window.WBOSS_IMG||{},{"b1p1": "img/00b8a9477a97.webp", "b1p2": "img/96dc32de4ed2.webp", "b1p3": "img/af8ea07fbc4b.webp", "b1p4": "img/fcfa3e9aa7a4.webp", "b2p1": "img/ee94fbce8daf.webp", "b2p2": "img/53d94f961290.webp", "b2p3": "img/1680022f7820.webp", "b2p4": "img/6ff16a03c0f9.webp", "b3p1": "img/616ae845536e.webp", "b3p2": "img/2b57787e45a1.webp", "b3p3": "img/4188d045dd29.webp", "b3p4": "img/5e0dd06a3f64.webp", "b4p1": "img/17e73e03fdc2.webp", "b4p2": "img/ab47c1695dd6.webp", "b4p3": "img/749848b19f11.webp", "b4p4": "img/d2e802071c5a.webp", "b5p1": "img/765edcaf23e4.webp", "b5p2": "img/7649233a24aa.webp", "b5p3": "img/1c0d5f3b4e3a.webp", "b5p4": "img/a82d6e9a4b57.webp", "bx1": "img/d0fe119f6eca.webp", "bx2": "img/ae8a301721f8.webp", "bx3": "img/8ca5b532275b.webp", "bx4": "img/d5f81e68fbc5.webp", "bx5": "img/94b351513837.webp", "ban1": "img/5df2177e757f.webp", "ban2": "img/713725488c90.webp", "ban3": "img/3389ce1f89c7.webp", "ban4": "img/a3ebd55d3af9.webp", "ban5": "img/35d2186ef943.webp"});</script>
+<script id="bossset-img">
+window.BOSSSET_IMG={"sky_helmet": "img/7d4e8f9a8af8.webp", "sky_armor": "img/052134f180e8.webp", "sky_shoulders": "img/b918b8883968.webp", "sky_gloves": "img/1996776c2d68.webp", "sky_pants": "img/b47d6da1da86.webp", "sky_boots": "img/c44edb572ea3.webp", "sky_belt": "img/c28e5dfc4545.webp", "sky_weapon": "img/bf1ffaea767d.webp", "sky_necklace": "img/8187f00d7a47.webp", "sky_earrings": "img/b935f142837d.webp", "sky_ring": "img/cac90690aec5.webp", "sky_bracelet": "img/718928f04acc.webp", "abyss_helmet": "img/9c40c72e0474.webp", "abyss_armor": "img/8d66db1b31af.webp", "abyss_shoulders": "img/e3af908151bf.webp", "abyss_gloves": "img/29b8f5add501.webp", "abyss_pants": "img/ed5ca267bd1f.webp", "abyss_boots": "img/2553789411dd.webp", "abyss_belt": "img/5929f0a2bb0d.webp", "abyss_weapon": "img/a6ce07b0a901.webp", "abyss_necklace": "img/d0205d7b45cf.webp", "abyss_earrings": "img/edf8b9cc0604.webp", "abyss_ring": "img/9798201c2f87.webp", "abyss_bracelet": "img/86fa214c1414.webp", "swarm_helmet": "img/05004809ba55.webp", "swarm_armor": "img/c1c4568556df.webp", "swarm_shoulders": "img/fdd675959454.webp", "swarm_gloves": "img/e4333d0dbbcb.webp", "swarm_pants": "img/e69c14ee0c29.webp", "swarm_boots": "img/3770d16d1e8e.webp", "swarm_belt": "img/b504b508c6d5.webp", "swarm_weapon": "img/f368199b869b.webp", "swarm_necklace": "img/7e7d17399c20.webp", "swarm_earrings": "img/33261afe8443.webp", "swarm_ring": "img/f13d84971c41.webp", "swarm_bracelet": "img/cf0585492ef4.webp", "eclipse_helmet": "img/5ee3d5f575b3.webp", "eclipse_armor": "img/1c7121d9718b.webp", "eclipse_shoulders": "img/f08d94252217.webp", "eclipse_gloves": "img/44f036751152.webp", "eclipse_pants": "img/c8d2c90d9997.webp", "eclipse_boots": "img/3955b6935638.webp", "eclipse_belt": "img/2c8a3756c30b.webp", "eclipse_weapon": "img/9736051932ad.webp", "eclipse_necklace": "img/0a4051f4351d.webp", "eclipse_earrings": "img/690011b3133c.webp", "eclipse_ring": "img/14268b222a49.webp", "eclipse_bracelet": "img/7feeb255f2c2.webp", "sky_sword": "img/32ae2b524e0e.webp", "sky_shield": "img/7ecbffe640bf.webp", "sky_staff": "img/ee6190f69f48.webp", "sky_dagger": "img/c5595ada8fb7.webp", "sky_spear": "img/4cb60eb66def.webp", "sky_bow": "img/2d41fdb96b36.webp", "sky_knuckle": "img/fca1b427adba.webp", "sky_trophy": "img/58e10259fd57.webp", "abyss_sword": "img/be2b25876ac4.webp", "abyss_shield": "img/f93591bd9170.webp", "abyss_staff": "img/58f7adfb8956.webp", "abyss_dagger": "img/1aea3db02a76.webp", "abyss_spear": "img/3a767b08e580.webp", "abyss_bow": "img/d60e69eee021.webp", "abyss_knuckle": "img/776052be232c.webp", "abyss_trophy": "img/aa54a7958c5a.webp", "swarm_sword": "img/ef43655c4a93.webp", "swarm_shield": "img/623b729822e0.webp", "swarm_staff": "img/ce9ff3572942.webp", "swarm_dagger": "img/ba9565775aff.webp", "swarm_spear": "img/16b636665a52.webp", "swarm_bow": "img/e441ba7077f5.webp", "swarm_knuckle": "img/d7e3e6e269d3.webp", "swarm_trophy": "img/86189c55f704.webp", "eclipse_sword": "img/d038786e4104.webp", "eclipse_shield": "img/f80a3b33a1e0.webp", "eclipse_staff": "img/539c5969a9c3.webp", "eclipse_dagger": "img/74a1747faf5c.webp", "eclipse_spear": "img/88788891f54f.webp", "eclipse_bow": "img/fdee520d45bf.webp", "eclipse_knuckle": "img/e57a102beea5.webp", "eclipse_trophy": "img/b0a178641bd0.webp", "demon_helmet": "img/a21c73f34848.webp", "demon_armor": "img/423be7eae7f1.webp", "demon_shoulders": "img/a47150d977b3.webp", "demon_gloves": "img/34dec7f05c89.webp", "demon_pants": "img/77dcb4ead016.webp", "demon_boots": "img/40c5a4433e96.webp", "demon_belt": "img/1afa27f47f90.webp", "demon_weapon": "img/642df99e00a4.webp", "demon_necklace": "img/097d871e58dd.webp", "demon_earrings": "img/f66440eadc07.webp", "demon_ring": "img/9914ba2ca81d.webp", "demon_bracelet": "img/b471c3f6250d.webp", "demon_sword": "img/21d93aedd81f.webp", "demon_shield": "img/6a01641c4446.webp", "demon_staff": "img/f7e4032925a1.webp", "demon_dagger": "img/85635d4033d7.webp", "demon_spear": "img/191af7e57d89.webp", "demon_bow": "img/8cdb69638454.webp", "demon_knuckle": "img/59d0c49007b6.webp", "demon_trophy": "img/a592219848ee.webp"};
+</script>
+<style id="wbset-css">
+/* ---------- рамки сетов мировых боссов: своя живая рамка у каждого ---------- */
+.uq-W1,:is(.cz-slot,.monarch-item,.cz-irow,.adc-card,.cz-card):has(.uq-W1){--c1:#3b82ff;--c2:#e8f1ff;--c3:#ffd36a;--c4:#1e3a8a}
+.uq-W2,:is(.cz-slot,.monarch-item,.cz-irow,.adc-card,.cz-card):has(.uq-W2){--c1:#14d8c4;--c2:#c9fff8;--c3:#0f766e;--c4:#ff7a8a}
+.uq-W3,:is(.cz-slot,.monarch-item,.cz-irow,.adc-card,.cz-card):has(.uq-W3){--c1:#a3ff12;--c2:#fff3a0;--c3:#e8a317;--c4:#3f5d05}
+.uq-W4,:is(.cz-slot,.monarch-item,.cz-irow,.adc-card,.cz-card):has(.uq-W4){--c1:#ffb020;--c2:#fff4cc;--c3:#1a1206;--c4:#ff7a00}
+.uq-W5,:is(.cz-slot,.monarch-item,.cz-irow,.adc-card,.cz-card):has(.uq-W5){--c1:#a855f7;--c2:#f0d9ff;--c3:#d4a24c;--c4:#4c1d95}
+
+.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5){padding:3.5px}
+.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark{overflow:visible}
+.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:before,.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:after{
+  content:'';position:absolute;inset:0;transform:none;width:auto;height:auto;top:0;left:0;border-radius:inherit;pointer-events:none}
+
+/* W1 Буря Пожирателя — молнии бегут по рамке, вспышки, облачная дымка */
+.uq-frame.uq-W1:before{background:conic-gradient(from var(--uqa),#1e3a8a,#3b82ff 18%,#ffffff 20%,#3b82ff 22%,#1e3a8a 45%,#ffd36a 50%,#1e3a8a 55%,#3b82ff 78%,#ffffff 80%,#3b82ff 82%,#1e3a8a);animation:uqspin 1.6s linear infinite}
+.uq-frame.uq-W1:after{background:radial-gradient(circle,#9cc3ff 0,transparent 70%);filter:blur(8px);animation:wbsBolt 3.2s steps(1) infinite}
+.uq-W1 .uq-spark:before{border-radius:12px;box-shadow:0 0 0 1px #dbe8ff99,0 0 12px #6aa6ff;opacity:0;animation:wbsBolt 3.2s steps(1) infinite}
+.uq-W1 .uq-spark:after{inset:-4px;background:
+  linear-gradient(115deg,transparent 44%,#fff 45%,#bcd6ff 46%,transparent 47%) 0 0/100% 100% no-repeat;opacity:0;animation:wbsStrike 3.2s linear infinite;mix-blend-mode:screen}
+@keyframes wbsBolt{0%,100%{opacity:.25}62%{opacity:1}64%{opacity:.2}67%{opacity:.9}70%{opacity:.25}}
+@keyframes wbsStrike{0%,60%{opacity:0}62%{opacity:1}66%{opacity:0}100%{opacity:0}}
+
+/* W2 Корона Бездны — бирюзовые волны и пузыри */
+.uq-frame.uq-W2:before{background:linear-gradient(0deg,#073b3a,#14d8c4 30%,#c9fff8 40%,#0f766e 55%,#14d8c4 80%,#073b3a) 0 0/100% 300%;animation:wbsWave 3.4s linear infinite}
+.uq-frame.uq-W2:after{background:radial-gradient(ellipse at 50% 100%,#14d8c4,transparent 70%);filter:blur(8px);opacity:.8;animation:uqpulse 2.6s ease-in-out infinite}
+.uq-W2 .uq-spark:before{inset:-2px;background:
+  radial-gradient(circle at 20% 100%,#c9fff8 0 1.6px,transparent 2.4px),radial-gradient(circle at 70% 100%,#c9fff8 0 1.2px,transparent 2px),
+  radial-gradient(circle at 45% 100%,#7fffee 0 2px,transparent 2.8px),radial-gradient(circle at 88% 100%,#c9fff8 0 1px,transparent 1.8px);
+  animation:wbsBubble 2.8s linear infinite}
+.uq-W2 .uq-spark:after{background:radial-gradient(circle at 30% 100%,#c9fff8 0 1.3px,transparent 2px),radial-gradient(circle at 60% 100%,#7fffee 0 1.6px,transparent 2.4px);animation:wbsBubble 3.6s linear infinite 1.2s}
+@keyframes wbsWave{to{background-position:0 300%}}
+@keyframes wbsBubble{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-105%);opacity:0}}
+
+/* W3 Хитин Матери Роя — кислотные соты, рой по кругу */
+.uq-frame.uq-W3:before{background:
+  radial-gradient(circle at 50% 50%,transparent 58%,#0000 59%),
+  conic-gradient(from var(--uqa),#3f5d05,#a3ff12,#e8a317,#3f5d05,#a3ff12,#fff3a0,#3f5d05);animation:uqspin 4s linear infinite}
+.uq-frame.uq-W3:after{background:radial-gradient(circle,#a3ff12,transparent 70%);filter:blur(7px);opacity:.7;animation:wbsAcid 1.9s ease-in-out infinite}
+.uq-W3 .uq-spark:before{inset:-1px;border-radius:12px;opacity:.55;mix-blend-mode:screen;
+  background:radial-gradient(circle at 25% 25%,#c6ff4d 0 18%,transparent 19%) 0 0/9px 9px,radial-gradient(circle at 75% 75%,#e8a317 0 18%,transparent 19%) 0 0/9px 9px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:3px;animation:wbsAcid 1.9s ease-in-out infinite}
+.uq-W3 .uq-spark:after{inset:-6px;border-radius:50%;background:
+  radial-gradient(circle at 50% 0,#1a1405 0 1.6px,#a3ff12 2px,transparent 2.8px),radial-gradient(circle at 100% 50%,#1a1405 0 1.4px,#a3ff12 1.8px,transparent 2.6px),
+  radial-gradient(circle at 15% 85%,#1a1405 0 1.5px,#a3ff12 1.9px,transparent 2.7px);animation:uqspinT 2.4s linear infinite}
+@keyframes wbsAcid{0%,100%{opacity:.45;filter:blur(6px)}50%{opacity:1;filter:blur(9px)}}
+@keyframes uqspinT{to{transform:rotate(360deg)}}
+
+/* W4 Регалии Затмения — золотая корона лучей вокруг чёрного диска */
+.uq-frame.uq-W4:before{background:conic-gradient(from var(--uqa),#1a1206,#ffb020 10%,#fff4cc 14%,#ffb020 18%,#1a1206 30%,#1a1206 45%,#ff7a00 55%,#fff4cc 58%,#ff7a00 62%,#1a1206 75%,#1a1206);animation:uqspin 5s linear infinite}
+.uq-frame.uq-W4:after{inset:-7px;border-radius:50%;filter:blur(3px);opacity:.85;
+  background:repeating-conic-gradient(from var(--uqa),#ffcf5a 0 2deg,transparent 2deg 14deg);
+  -webkit-mask:radial-gradient(circle,transparent 52%,#000 56%,transparent 72%);mask:radial-gradient(circle,transparent 52%,#000 56%,transparent 72%);animation:uqspin 12s linear infinite reverse}
+.uq-W4 .uq-spark:before{border-radius:12px;box-shadow:0 0 14px 2px #ffb02088,inset 0 0 10px #ffb02055;animation:wbsCorona 2.4s ease-in-out infinite}
+.uq-W4 .uq-spark:after{inset:-3px;background:radial-gradient(circle at 12% 18%,#fff4cc 0 1.4px,transparent 2px),radial-gradient(circle at 86% 24%,#ffd36a 0 1.2px,transparent 2px),
+  radial-gradient(circle at 78% 86%,#fff4cc 0 1.6px,transparent 2.2px),radial-gradient(circle at 22% 80%,#ffd36a 0 1px,transparent 1.8px);animation:wbsTwinkle 1.8s ease-in-out infinite}
+@keyframes wbsCorona{0%,100%{box-shadow:0 0 10px 1px #ffb02066,inset 0 0 8px #ffb02044}50%{box-shadow:0 0 22px 5px #ffb020aa,inset 0 0 14px #ffb02077}}
+@keyframes wbsTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* W5 Цепи Архидемона — фиолетовое пламя и бегущие звенья цепи */
+.uq-frame.uq-W5:before{background:repeating-conic-gradient(from var(--uqa),#4c1d95 0 7deg,#d4a24c 7deg 9deg,#a855f7 9deg 16deg,#d4a24c 16deg 18deg);animation:uqspin 6s linear infinite}
+.uq-frame.uq-W5:after{background:radial-gradient(ellipse at 50% 100%,#a855f7,transparent 70%);filter:blur(8px);animation:wbsFlame 1.1s ease-in-out infinite alternate}
+.uq-W5 .uq-spark:before{inset:-5px;border-radius:16px;background:
+  radial-gradient(ellipse at 20% 100%,#c084fc 0 3px,transparent 7px),radial-gradient(ellipse at 50% 100%,#e9d5ff 0 2px,transparent 6px),radial-gradient(ellipse at 80% 100%,#a855f7 0 3px,transparent 8px);
+  filter:blur(1px);animation:wbsFire 1.3s ease-in-out infinite}
+.uq-W5 .uq-spark:after{border-radius:12px;box-shadow:0 0 12px #a855f799,inset 0 0 8px #a855f766;animation:wbsFlame 1.1s ease-in-out infinite alternate}
+@keyframes wbsFlame{from{opacity:.55}to{opacity:1}}
+@keyframes wbsFire{0%,100%{transform:translateY(0) scaleY(1);opacity:.7}50%{transform:translateY(-4px) scaleY(1.25);opacity:1}}
+
+body.v4.v4-lite .uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:before,body.v4.v4-lite .uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:after{animation:none}
+@media (prefers-reduced-motion:reduce){.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) *,.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5):before,.uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5):after{animation:none!important}}
+
+/* ---------- итоги мирового босса ---------- */
+.wbt{position:fixed;inset:0;z-index:460;display:flex;align-items:center;justify-content:center;padding:14px;background:#05040ccc;backdrop-filter:blur(4px)}
+.wbt-in{width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:18px;border:1px solid var(--v-line2,#4a3a7a);background:var(--v-panel,#120f24);box-shadow:0 20px 60px #000c}
+.wbt-hero{position:relative;padding:16px 16px 12px;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.wbt-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:0}
+.wbt-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05040cf2,#05040c99 60%,transparent);z-index:0}
+.wbt-hero>*{position:relative;z-index:1}.wbt-hero small{color:#ffcf8a;font-size:10.5px;font-weight:800;letter-spacing:.08em}.wbt-hero b{font-size:20px;color:#fff}
+.wbt-tr{margin:10px 12px;padding:10px;border-radius:14px;background:#ffffff08;border:1px solid var(--v-line,#3a3166)}
+.wbt-tr h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.wbt-tr h4 em{font-style:normal;color:var(--v-gold,#ffd76a)}
+.wbt-row{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:9px;margin:3px 0;font-size:12.5px}
+.wbt-row i{font-style:normal;font-weight:900;text-align:center}
+.wbt-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wbt-row span{font-weight:800}
+.wbt-row.p1{background:linear-gradient(90deg,#ffd76a33,#ffd76a08);border:1px solid #ffd76a77}.wbt-row.p1 i{color:#ffd76a;text-shadow:0 0 8px #ffd76a}
+.wbt-row.p2{background:linear-gradient(90deg,#d7e3f033,#d7e3f008);border:1px solid #c9d6e677}.wbt-row.p2 i{color:#dfe8f2}
+.wbt-row.p3{background:linear-gradient(90deg,#d98a4b33,#d98a4b08);border:1px solid #d98a4b77}.wbt-row.p3 i{color:#f0a568}
+.wbt-me{margin-top:4px;font-size:12px;color:var(--v-muted,#bfb3e8)}.wbt-me b{color:var(--v-txt,#fff)}
+.wbt-got{margin:10px 12px;padding:10px;border-radius:14px;border:1px solid #ffd76a55;background:linear-gradient(180deg,#ffd76a14,transparent)}
+.wbt-got h4{margin:0 0 8px;font-size:13px}.wbt-got .ch{display:flex;flex-wrap:wrap;gap:6px}
+.wbt-got .ch span{padding:4px 9px;border-radius:9px;background:#ffffff10;border:1px solid #ffffff1c;font-size:12px;font-weight:700}
+.wbt-items{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.wbt-items .it{display:flex;align-items:center;gap:7px;padding:5px 8px 5px 5px;border-radius:11px;background:#0006;border:1px solid #ffffff1a;max-width:100%}
+.wbt-items .it img,.wbt-items .it .uq-frame img{width:38px;height:38px;object-fit:contain}
+.wbt-items .it small{display:block;font-size:10px;font-weight:800}.wbt-items .it b{display:block;font-size:11.5px}
+.wbt-close{display:block;width:calc(100% - 24px)!important;margin:6px 12px 14px!important;box-sizing:border-box}
+.wbx-set{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px;justify-items:center}
+.wbx-set .uq-frame img,.wbx-set>img{width:56px;height:56px;object-fit:contain}
+</style>
+<script id="wbset-v1">
+/* MONARCH — сеты мировых боссов (W1–W5): мифическая и божественная редкость, сильнее всех прочих сетов.
+   8 частей: 7 частей брони + оружие под класс. Свой арт (BOSSSET_IMG) и своя живая рамка у каждого сета.
+   Обычные части сетов (эпическая … божественная) — награда всем участникам рейда. */
+(function(){
+  'use strict';
+  const N=v=>Number(v)||0;
+  const SETS=[
+    {id:'W1',ord:0,el:'sky',name:'Буря Пожирателя',src:'wboss',mult:4.5,rar:5,proxy:'Гвардия разлома'},
+    {id:'W2',ord:1,el:'abyss',name:'Корона Бездны',src:'wboss',mult:4.5,rar:5,proxy:'Палач бездны'},
+    {id:'W3',ord:2,el:'swarm',name:'Хитин Матери Роя',src:'wboss',mult:4.5,rar:5,proxy:'Лунный дозор'},
+    {id:'W4',ord:3,el:'eclipse',name:'Регалии Затмения',src:'wboss',mult:4.5,rar:5,proxy:'Страж цитадели'},
+    {id:'W5',ord:4,el:'demon',name:'Цепи Архидемона',src:'wboss',mult:4.5,rar:5,proxy:'Владыка войны'}
+  ];
+  const SLOTS=['helmet','armor','shoulders','gloves','belt','legs','boots','weapon'];
+  const RU={helmet:'Шлем',armor:'Нагрудник',shoulders:'Наплечники',gloves:'Перчатки',belt:'Пояс',legs:'Поножи',boots:'Сапоги',weapon:'Оружие'};
+  const WRU={sword:'Клинок',spear:'Копьё',dagger:'Кинжалы',staff:'Посох',bow:'Лук',knuckle:'Кастеты'};
+  const BYID=Object.fromEntries(SETS.map(s=>[s.id,s]));
+  window.MONARCH_WB_SETS=SETS;
+
+  function register(){
+    const U=window.MONARCH_UNIQUE_SETS;if(!Array.isArray(U))return false;
+    for(const s of SETS)if(!U.some(x=>x.id===s.id))U.push(s);
+    window.MONARCH_UNIQUE_BY_NAME=Object.assign(window.MONARCH_UNIQUE_BY_NAME||{},Object.fromEntries(SETS.map(s=>[s.name,s])));
+    try{for(const s of SETS)if(!MONARCH_ART_BOSS_SETS.includes(s.id))MONARCH_ART_BOSS_SETS.push(s.id);}catch(e){}
+    return true;}
+  if(!register())setTimeout(register,0);
+
+  /* оружие под класс */
+  function weaponType(){const c=String(state.className||'');let m='';try{m=classInfo(c).main;}catch(e){}
+    if(/Лучник/.test(c))return 'bow';if(/Берсерк|Наёмник/.test(c))return 'knuckle';if(/Драконий|Монарх драконов|Жнец/.test(c))return 'spear';
+    if(/Ассасин|Ариэтта|Иллюзионист/.test(c))return 'dagger';if(m==='INT'||/Маг|Целитель|Элдра|Некрос|Архангел|Терний|Носитель/.test(c))return 'staff';return 'sword';}
+
+  /* арт: свой у каждого сета мирового босса */
+  const prevArt=window.monarchItemArt;
+  if(typeof prevArt==='function'){
+    const art=function(x){
+      try{if(x&&x.uniqueSet&&BYID[x.uniqueSet]){const s=BYID[x.uniqueSet],I=window.BOSSSET_IMG||{};
+        const k=x.slot==='legs'?'pants':x.slot==='weapon'?(x.weaponType||'sword'):x.slot;
+        const a=I[s.el+'_'+k]||(x.slot==='weapon'?I[s.el+'_weapon']:'');if(a)return a;}}catch(e){}
+      return prevArt.apply(this,arguments);};
+    window.monarchItemArt=art;try{monarchItemArt=art;}catch(e){}
+  }
+
+  function owned(id){return new Set((state.gearBag||[]).filter(x=>x.uniqueSet===id).map(x=>x.slot));}
+  /* часть сета босса: сначала недостающие */
+  window.monarchWBSetPiece=function(ord,rarIdx){
+    register();const s=SETS.find(x=>x.ord===N(ord))||SETS[0];
+    const have=owned(s.id),miss=SLOTS.filter(x=>!have.has(x)),pool=miss.length?miss:SLOTS,slot=pool[Math.floor(Math.random()*pool.length)];
+    const base=slot==='weapon'?'helmet':slot;
+    const it=window.monarchUniquePiece&&monarchUniquePiece(s.id,base,rarIdx);if(!it)return null;
+    it.value=Math.max(1,Math.floor(N(it.value)*2.2/1.25));          // сильнее сетов старых мировых боссов (×1,6) и всех прочих
+    it.uniqueSource='wboss';it.wbSet=s.ord;
+    if(slot==='weapon'){const wt=weaponType();it.slot='weapon';it.slotName='Оружие';it.weaponType=wt;it.value=Math.floor(it.value*1.55);it.name=s.name+' · '+(WRU[wt]||'Оружие');}
+    else{it.slot=slot;it.slotName=RU[slot];it.name=s.name+' · '+RU[slot];}
+    it.id='wbset_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+    try{if(typeof ensureItemStats==='function')ensureItemStats(it);}catch(e){}
+    if(typeof monarchGive==='function')monarchGive(it,'мировой босс');else (state.gearBag=state.gearBag||[]).unshift(it);
+    return it;};
+  /* обычная часть сета нужной редкости (3 эпическая … 6 божественная) */
+  window.monarchWBSetPart=function(rarIdx){
+    const R=(typeof MONARCH_RARITIES!=='undefined'?MONARCH_RARITIES:[]);const rar=R[Math.max(0,Math.min(R.length-1,N(rarIdx)))];let it=null;
+    for(let i=0;i<14;i++){const x=monarchNewItem(rar);if(x&&x.gearType&&x.setName){it=x;break;}it=it||x;}
+    if(!it)return null;monarchGive(it,'мировой босс');return it;};
+  window.monarchWBSetInfo=()=>SETS.map(s=>({id:s.id,ord:s.ord,name:s.name,el:s.el,have:owned(s.id).size,of:SLOTS.length}));
+})();
+</script>
 <style id="wboss-css">
 .wb{padding-bottom:30px}
 .wb-hero{position:relative;display:flex;align-items:center;gap:12px;margin:8px 0;padding:14px;border-radius:16px;border:1px solid #7a3a5a;
@@ -22349,6 +22549,35 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 .wbr-art>.il-fx-s{inset:0;z-index:6}
 .wbr-art>.il-combo{z-index:7}
 .wbr-art>.il-fx-burst,.wbr-art>.il-fx-volley,.wbr-art>.il-fx-spot{z-index:5}
+/* поддержка пати */
+.wbr-p>i u{display:inline-block;margin-left:5px;padding:0 6px;border-radius:7px;font-size:9.5px;font-style:normal;text-decoration:none;font-weight:800;vertical-align:1px}
+.wbr-p>i u.g{background:#4da3ff2a;color:#9fd0ff}.wbr-p>i u.b{background:#ffc24a2a;color:#ffd98a}.wbr-p>i u.t{background:#ff8a3d2a;color:#ffb37a}
+.wbr-t.tn{box-shadow:0 0 0 1.5px #ff8a3d,0 0 10px #ff8a3d66}
+.wbr-t.healed{animation:wbrHeal 1.4s ease-out}
+@keyframes wbrHeal{0%{box-shadow:0 0 0 2px #6fe39a,0 0 18px #6fe39a}100%{box-shadow:0 0 0 0 transparent}}
+.wbr-my small{color:var(--v-muted,#bfb3e8);font-size:11.5px}
+.wbr-p>i u{display:block;margin:3px auto 0;width:max-content;padding:0 5px;font-size:9px;line-height:14px}
+/* своя пати */
+.wb-pty .wb-h small{float:right;color:var(--v-muted,#bfb3e8);font-weight:600}
+.wb-prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wb-prow input{width:92px;padding:9px 10px;border-radius:10px;border:1px solid var(--v-line,#3a3166);background:#0006;color:var(--v-txt,#fff);font:800 15px/1 ui-monospace,monospace;letter-spacing:.18em;text-align:center}
+.wb-btn.sm{width:auto;padding:9px 14px;font-size:13px;margin:0}.wb-btn.ghost{background:#ffffff12;border:1px solid var(--v-line,#3a3166)}
+.wb-code{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:8px 10px;border-radius:12px;background:#0005;border:1px dashed var(--v-line2,#4a3a7a)}
+.wb-code span{color:var(--v-muted,#bfb3e8);font-size:12px}.wb-code b{flex:1;font:900 20px/1 ui-monospace,monospace;letter-spacing:.22em;color:var(--v-gold,#ffd76a)}
+.wb-code button{padding:6px 9px;border-radius:9px;border:1px solid var(--v-line,#3a3166);background:#ffffff10;color:var(--v-txt,#fff);font-size:11.5px;font-weight:700}
+.wb-pms{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px}
+.wb-pm{position:relative;min-height:58px;padding:6px 5px;border-radius:10px;background:#ffffff0c;border:1px solid var(--v-line,#3a3166);overflow:hidden}
+.wb-pm.me{border-color:var(--v-gold,#ffd76a)}.wb-pm.empty{display:grid;place-items:center;border-style:dashed;opacity:.55}
+.wb-pm.empty i{font-style:normal;font-size:18px;color:var(--v-muted,#bfb3e8)}
+.wb-pm b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-pm small{display:block;font-size:9.5px;color:var(--v-muted,#bfb3e8);line-height:1.25;overflow:hidden;max-height:24px}
+.wb-pm em{display:block;margin-top:3px;font-style:normal;font-size:9.5px;color:#7de3a0;font-weight:800}
+.wb-pm button{position:absolute;top:2px;right:2px;width:18px;height:18px;padding:0;border:0;border-radius:6px;background:#ff2d5533;color:#ff9db0;font-size:10px}
+.wb-link{display:block;margin:8px auto 0;border:0;background:none;color:var(--v-muted,#bfb3e8);font-size:12px;text-decoration:underline}
+.wb-pm small{white-space:nowrap;text-overflow:ellipsis;max-height:none}
+.wb-pm b{padding-right:2px}
+.wb-pm button{top:auto;bottom:3px;right:3px}
+.wb-code b{font-size:18px;letter-spacing:.16em}
 </style>
 <script id="wboss-v1">
 /* MONARCH — Мировой босс: рейды по 20 человек (4 пати по 5).
@@ -22372,11 +22601,20 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   const STRK=['Падение Небес','Зов Бездны','Рой-Пожиратель','Полное Затмение','Печать Преисподней'];
   const LORE=['Тварь размером с квартал, что глотает облака над городами.','Древний властелин глубин, поднявшийся из самой глубокой трещины.','Мать бесчисленных порождений: пока она жива, Разрывы не закроются.','Тень, что закрывает солнце. Там, где она проходит, наступает Ночь.','Князь, низвергнутый Божествами в Разрыв. Цепи Печатей ещё на нём, и с каждым появлением они слабеют.'];
   const REV=[['gold',5000],['gold',15000],['crys',100]];
+  /* поддержка своей пати в рейде: навык → [вид, сила %]; действует до следующего хода пати */
+  const SUPN={'Целебный лист':['heal',12],'Росток жизни':['heal',12],'Живительная волна':['heal',18],'Росток надежды':['heal',12],'Благословение':['heal',15],
+    'Обратный ход времени':['heal',12],'Тихая молитва':['heal',10],'Росток':['heal',8],
+    'Щит корней':['guard',35],'Дыхание леса':['guard',30],'Строй легиона':['guard',40],'Панцирь из душ':['guard',40],'Несокрушимая стена':['guard',50],
+    'Чешуя дракона':['guard',35],'Райский Бастион':['guard',60],'Священная клятва':['guard',30],'Боевой инстинкт':['guard',25],'Зеркало заклинаний':['guard',30],
+    'Соты':['guard',30],'Саван':['guard',30],'Провокация':['taunt',0]};
+  const SUPU={'Цветение Истока':['heal',30],'Неприступная крепость':['bulwark',70]};
+  const SUPT={heal:'✚ лечит пати',guard:'🛡 защищает пати',taunt:'🎯 принимает удары пати на себя',bulwark:'🏰 Оплот: пати под защитой, даже от смертельного удара'};
+  const supAct=(T,L)=>((L||W.live||{}).sup||[]).filter(e=>e.k!=='heal'&&N(e.t)<T&&T<=N(e.t)+N(e.n||4));
   const PH=['','Обычная','Ярость','Панцирь','Агония'],PHX=[0,1,1.5,1,2.5];
   const PHT=['','','Босс в ярости! Удары сильнее в 1,5 раза','Босс покрылся панцирем! Пробейте щит — урон снижен на 40%','Агония! Удары в 2,5 раза сильнее — держитесь вместе, лечите и прикрывайте'];
   const bLeft=x=>x?(x.hpLeft!=null?N(x.hpLeft):Math.max(0,N(x.hp)-N(x.dmg))):0;
   const pool=x=>bLeft(x)+N(x&&x.shield);
-  const ERR={wb_closed:'Босс уже ушёл',wb_dead:'Босс уже повержен',wb_tries:'Ты уже был в рейде за это появление',wb_running:'Награду можно забрать, когда твой рейд закончится',
+  const ERR={wb_pin:'Ты уже в пати',wb_pcode:'Пати с таким кодом нет',wb_pfull:'В пати уже 5 человек',wb_pleader:'Это может только лидер пати',wb_soon:'Мировой босс скоро появится в игре',wb_closed:'Босс уже ушёл',wb_dead:'Босс уже повержен',wb_tries:'Ты уже был в рейде за это появление',wb_running:'Награду можно забрать, когда твой рейд закончится',
     wb_claimed:'Награда уже получена',wb_turn:'Сейчас не ход твоей пати',wb_youdead:'Ты пал — вернись в рейд',wb_norev:'Возвращений больше нет',wb_alive:'Ты и так в строю',
     wb_shield:'Щит уже не успеть поднять',wb_over:'Рейд закончился',net:'Нет связи с сервером',server:'Ошибка сервера, попробуй ещё раз'};
   const err=j=>T_(ERR[j&&j.err]||'Не получилось');
@@ -22401,8 +22639,9 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   const fmt=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return h?h+' ч '+m+' мин':m?m+' мин '+s+' с':s+' с';};
   const hm=t=>new Date(t*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   function load(force){
-    if(SOON||!init||W.loading)return;if(!force&&W.d&&Date.now()-W.at<20000)return;
-    W.loading=true;post('wb_state').then(j=>{W.loading=false;if(!j.ok)return;W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();
+    if(SOON||!init||W.loading)return;if(!force&&W.d&&Date.now()-W.at<((W.d.party&&W.d.cur)?5000:20000))return;
+    W.loading=true;post('wb_state',{me:{name:state.name||'',lvl:N(state.level),cls:state.className||''}}).then(j=>{W.loading=false;if(!j.ok)return;W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();
+      try{autoEnter();}catch(e){}
       try{if(typeof page!=='undefined'&&(page==='wboss'||page==='home'))render();}catch(e){}});
   }
   window.monarchWBReload=()=>load(true);
@@ -22451,24 +22690,44 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     page='battle';save();render();return true;}
 
   /* вход в рейд */
-  window.monarchWBJoin=function(){
+  window.monarchWBJoin=function(withParty){
     if(SOON){T_('Мировой босс скоро появится в игре');return;}
     const c=W.d&&W.d.cur;if(!c){T_('Сейчас босса нет');return;}
     if(c.killed){T_(ERR.wb_dead);return;}if(c.joined){T_(ERR.wb_tries);return;}
     if(state.gateActive||state.towerBattleActive||state.farmBattleActive||R()||(window.monarchDefFightActive&&monarchDefFightActive())){T_('Сначала заверши бой');return;}
     if(W.joining)return;W.joining=true;
-    post('wb_join',{id:c.id}).then(j=>{W.joining=false;if(!j.ok){err(j);load(true);return;}
+    post('wb_join',{id:c.id,party:withParty?1:0}).then(j=>{W.joining=false;if(!j.ok){err(j);load(true);return;}
+      if(N(j.with)>1)log('👥 Ты повёл свою пати в рейд: '+N(j.with)+' героя в одном блоке.');
+      enterRaid(c,j);});
+  };
+  function busyFight(){return !!(state.gateActive||state.towerBattleActive||state.farmBattleActive||R()||(window.monarchDefFightActive&&monarchDefFightActive()));}
+  function enterRaid(c,j){
+      document.querySelectorAll('.wb-ann').forEach(x=>x.remove());
       const snap={stage:N(state.stage),enemy:N(state.enemy),enemyHp:N(state.enemyHp),redGate:state.redGate||null,autoRun:!!state.autoRun,gid:state.selectedGateId};
       state.wbRaid={id:c.id,ord:N(c.ord),ws:N(c.start),raid:j.raid,slot:j.slot,start:j.start,end:j.start+RT,dmg:0,acted:-1,hitT:-1,snap,
         php:N(state.hp),pmp:N(state.mp),gateRun:window.__gateRun||null};
       state.hp=N(state.maxHp);state.mp=N(state.maxMp);W.res=null;W.live=null;W.turnDmg={};
       log('🐉 Ты в рейде №'+j.raid+', пати '+(Math.floor(j.slot/PARTY)+1)+'. Мировой босс «'+NAMES[N(c.ord)]+'».');
       if(!launch()){const t=R();state.wbRaid=null;restore(t);T_('Не удалось начать бой');save();render();return;}
-      poll();});
-  };
+      poll();}
+  /* лидер повёл пати: участник входит в рейд сам (на странице босса) или по кнопке из объявления */
+  function autoEnter(){const d=W.d,c=d&&d.cur;if(!c||!c.joined||!c.mine||R()||c.killed)return;
+    state.wbDone=state.wbDone&&typeof state.wbDone==='object'?state.wbDone:{};if(state.wbDone[c.id])return;
+    const T=Math.floor((now()/1000-N(c.start))/TURN);if(T>=N(c.mine.start)+RT-2)return;
+    if(typeof page!=='undefined'&&page==='wboss'&&!busyFight()){enterRaid(c,c.mine);return;}
+    if(W.callAt===c.id)return;W.callAt=c.id;
+    const el=document.createElement('div');el.className='wb-ann wb-art';el.dataset.el=ELEM[N(c.ord)]||'';
+    el.innerHTML=`<img class="wb-bg" src="${BAN(N(c.ord))}" alt=""><div><small>👥 ТВОЯ ПАТИ В РЕЙДЕ</small><b>${E(NAMES[N(c.ord)])}</b>
+      <span>Лидер повёл пати на мирового босса. Рейд №${N(c.mine.raid)}, пати ${N(c.mine.party)+1}.</span>
+      <p><button onclick="this.closest('.wb-ann').remove();go('wboss')">⚔ В бой</button><button class="x" onclick="this.closest('.wb-ann').remove()">Позже</button></p></div>`;
+    document.body.appendChild(el);}
+  setInterval(()=>{try{if(!SOON&&W.d&&W.d.party&&W.d.cur&&!R())load(false);}catch(e){}},5000);
 
   /* ход своей пати: одно действие, урон — на сервер */
-  function gate(){return function(prev){return function(){
+  function supOf(kind,name){
+    if(kind==='useSkill')return SUPN[name]||null;
+    if(kind==='useUltimate'){let u='';try{u=classInfo(state.className).ult;}catch(e){}return SUPU[u]||null;}return null;}
+  function gate(kind){return function(prev){return function(){
     if(!fight())return prev.apply(this,arguments);
     const t=R(),T=turnN(t);
     if(amDead()){T_('Ты пал. Вернись в рейд, чтобы бить');return;}
@@ -22476,19 +22735,26 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     if(T%4!==myParty(t)){const k=(myParty(t)-T%4+4)%4;T_('Сейчас бьёт пати '+(T%4+1)+'. Твой ход через '+k+' '+(k===1?'ход':'хода'));return;}
     if(t.acted===T){T_('Ты уже ударил в этот ход');return;}
     t.acted=T;t.cur=T;W.turnDmg[T]=N(W.turnDmg[T]);
+    const mp0=N(state.mp),u0=N(state.ultCharge),hp0=N(state.hp),lg=(state.log||[]).length;
     const r=prev.apply(this,arguments);
+    const did=kind==='playerAttack'||N(W.turnDmg[T])>0||N(state.mp)!==mp0||N(state.ultCharge)!==u0||N(state.hp)!==hp0;
+    if(!did&&R()===t){t.acted=-1;return r;}            // навык не сработал (нет маны и т.п.) — ход не сгорает
+    const sp=supOf(kind,arguments[0]);W.sup=W.sup||{};if(sp)W.sup[T]={k:sp[0],v:sp[1]};
     setTimeout(()=>send(T),1300);
     return r;};};}
-  ['playerAttack','useSkill','useUltimate'].forEach(n=>{try{monarchHook(n,gate());}catch(e){}});
+  ['playerAttack','useSkill','useUltimate'].forEach(n=>{try{monarchHook(n,gate(n));}catch(e){}});
   function send(T){const t=R();if(!t)return;const d=Math.round(N(W.turnDmg[T]));
     const pc=N(state.maxHp)?Math.round(N(state.hp)/N(state.maxHp)*100):0;
-    post('wb_act',{id:t.id,t:T,dmg:d,hp:pc}).then(j=>{const x=R();if(!x)return;
+    const sup=W.sup&&W.sup[T];
+    post('wb_act',Object.assign({id:t.id,t:T,dmg:d,hp:pc},sup?{sup}:{})).then(j=>{const x=R();if(!x)return;
+      if(j.ok&&sup){if(sup.k==='heal')log(N(j.healed)?'✚ Ты лечишь пати: союзники +'+sup.v+'% HP.':'✚ Лечение: в пати некого лечить.');
+        else log((sup.k==='guard'?'🛡 Защита пати: удары босса по твоей пати −'+sup.v+'%':sup.k==='taunt'?'🎯 Провокация: удары босса по твоей пати примешь ты':'🏰 Оплот: пати −'+sup.v+'% урона и защищена от смертельного удара')+' до следующего хода пати.');}
       if(j.ok){x.dmg=N(x.dmg)+N(j.got!=null?j.got:j.dmg);if(W.live)['hp','dmg','hpLeft','phase','shield','shieldMax'].forEach(k=>{if(j[k]!=null)W.live[k]=j[k];});if(j.killed)log('💥 Ты нанёс последний удар Мировому боссу!');}
       else if(j.err!=='net')err(j);paint();});}
   monarchHook('damageEnemy',function(prev){return function(){
     if(!fight())return prev.apply(this,arguments);
     const t=R(),h0=N(state.enemyHp);let r;
-    const L=window.log,Fl=function(m){if(/^После победы HP и MP/.test(String(m)))return;return L.apply(this,arguments);};
+    const L=window.log,Fl=function(m){if(/^После победы HP/.test(String(m)))return;return L.apply(this,arguments);};
     try{window.log=Fl;r=prev.apply(this,arguments);}finally{if(window.log===Fl)window.log=L;}
     const d=Math.max(0,h0-N(state.enemyHp));if(t.cur!=null)W.turnDmg[t.cur]=N(W.turnDmg[t.cur])+d;
     state.enemyHp=BIG;state.enemy=0;if(!state.gateActive&&R()&&!t.fd)state.gateActive=true;
@@ -22508,13 +22774,25 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     try{const fl=document.querySelector('.wbr-fl');if(fl){const el=document.createElement('i');el.className=/crit/.test(String(type))?'c':'';el.textContent='-'+F(value);
       el.style.left=(15+Math.random()*65)+'%';fl.appendChild(el);setTimeout(()=>el.remove(),1100);}}catch(e){}};});}catch(e){}
 
+  function applySup(L){const t=R();if(!t)return;t.supSeen=t.supSeen||{};
+    for(const e of (L.sup||[])){const key=e.t+':'+e.uid+':'+e.k;if(t.supSeen[key])continue;t.supSeen[key]=1;
+      const mine=N(e.slot)===N(t.slot);if(mine)continue;
+      if(e.k==='heal'){if(amDead())continue;const h=Math.round(N(state.maxHp)*N(e.v)/100);state.hp=Math.min(N(state.maxHp),N(state.hp)+h);
+        log('✚ '+e.name+' лечит пати: +'+F(h)+' HP.');t.healFx=Date.now();}
+      else log((e.k==='guard'?'🛡 '+e.name+' защищает пати: удары босса −'+N(e.v)+'%':e.k==='taunt'?'🎯 '+e.name+' принимает удары босса по пати на себя':'🏰 '+e.name+' ставит Оплот: пати −'+N(e.v)+'% урона и защищена от смертельного удара')+' до следующего хода пати.');}
+    const keys=Object.keys(t.supSeen);if(keys.length>60)keys.slice(0,keys.length-60).forEach(k=>delete t.supSeen[k]);}
+
   /* удар босса по 7 целям */
   function bossHits(){const t=R(),L=W.live;if(!t||!L||!fight())return;
     const T=N(L.T);if(T<=N(t.hitT)||T<t.start||T>=t.end||amDead())return;
-    t.hitT=T;if(!(L.targets||[]).includes(N(t.slot)))return;
+    t.hitT=T;const n=(L.targets||[]).filter(s=>N(s)===N(t.slot)).length;if(!n)return;
     if(window.__monarchShieldOn){log('🛡 '+NAMES[t.ord]+' бьёт в щит — урон заблокирован.');return;}
-    const ph=N(L.phase)||1,dmg=Math.max(1,Math.min(Math.round(N(state.maxHp)*.6),Math.round(N(state.maxHp)*(.10+Math.random()*.07)*PHX[ph])));
-    state.hp=Math.max(0,N(state.hp)-dmg);log('🐉 '+NAMES[t.ord]+' бьёт тебя: −'+F(dmg)+' HP.');
+    const g=Math.max(0,...supAct(T,L).filter(e=>e.k==='guard'||e.k==='bulwark').map(e=>N(e.v)));
+    const ph=N(L.phase)||1;let dmg=0;
+    for(let i=0;i<n;i++)dmg+=Math.max(1,Math.min(Math.round(N(state.maxHp)*.6),Math.round(N(state.maxHp)*(.10+Math.random()*.07)*PHX[ph])));
+    if(g)dmg=Math.max(1,Math.round(dmg*(1-g/100)));
+    state.hp=Math.max(0,N(state.hp)-dmg);W.tk=N(W.tk)+dmg/Math.max(1,N(state.maxHp))*100;
+    log('🐉 '+NAMES[t.ord]+(n>1?' бьёт тебя ×'+n+' (ты прикрываешь пати)':' бьёт тебя')+': −'+F(dmg)+' HP'+(g?' (защита пати −'+g+'%)':'')+'.');
     try{autoPotions();}catch(e){}
     try{const el=document.querySelector('.wbr-t.me');if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),600);}}catch(e){}
   }
@@ -22537,6 +22815,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 
   function finish(why){const t=R();if(!t||t.fd)return;t.fd=1;
     const L=W.live||{},fs=(L.fighters||[]).slice().sort((a,b)=>b.dmg-a.dmg),me=fs.findIndex(f=>f.me);
+    state.wbDone=state.wbDone&&typeof state.wbDone==='object'?state.wbDone:{};state.wbDone[t.id]=1;
     stopEngine();restore(t);state.wbRaid=null;state.hp=Math.max(1,N(t.php));state.mp=N(t.pmp);
     W.res={why,dmg:N(t.dmg),place:me+1,of:fs.length,raid:t.raid,killed:!!N(L.killed)};
     log('🐉 Рейд №'+t.raid+' окончен: твой урон '+F(t.dmg)+(me>=0?', '+(me+1)+' место из '+fs.length:'')+'.');
@@ -22546,14 +22825,15 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   let busy=false;
   function poll(){const t=R();if(!t||busy)return;busy=true;
     const pc=N(state.maxHp)?Math.round(N(state.hp)/N(state.maxHp)*100):0;
-    const b={id:t.id};if(!amDead())b.hp=pc;
+    const b={id:t.id};if(!amDead())b.hp=pc;const tk=Math.min(450,Math.floor(N(W.tk)));if(tk>0)b.tk=tk;
     post('wb_live',b).then(j=>{busy=false;const x=R();if(!x)return;
       if(!j.ok){if(j.err==='wb_closed'||j.err==='wb_nojoin')finish('closed');return;}
+      if(tk>0)W.tk=Math.max(0,N(W.tk)-tk);
       const prevT=W.live?N(W.live.T):null;
       W.off=N(j.now)*1000-Date.now()+500;
       if(prevT==null||N(j.T)!==prevT){if(x.turnBase!=null&&prevT!=null)x.lastTurnDmg=Math.max(0,N(x.turnBase)-pool(j));x.turnBase=pool(j);}
       const ph0=W.live?N(W.live.phase):0;if(ph0&&N(j.phase)>ph0){x.phaseMsg={ph:N(j.phase),at:Date.now()};log('🐉 Фаза '+N(j.phase)+': '+PH[N(j.phase)]+'. '+PHT[N(j.phase)]);}
-      W.live=j;bossHits();
+      W.live=j;applySup(j);bossHits();
       if(N(j.dead)&&!x.deadSeen){x.deadSeen=1;state.hp=0;log('☠ Ты пал в рейде.');}
       if(N(j.killed)||N(j.T)>=x.end){finish(N(j.killed)?'kill':'end');return;}
       paint();});}
@@ -22564,12 +22844,14 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   /* ---------- экран рейда (вместо арены) ---------- */
   function tile(f,T){const pc=Math.max(0,Math.min(100,N(f.hp)));const dead=N(f.dead)||pc<=0;
     const tg=!dead&&W.live&&(W.live.targets||[]).includes(N(f.slot))&&T%STRIKE;
-    return `<div class="wbr-t ${dead?'dead':''} ${f.me?'me':''} ${tg?'tg':''} ${f.on===false&&!dead?'off':''}"><b>${dead?'☠ ':''}${f.me?'Вы':E(f.name)}${f.sh?' 🛡':''}</b><i class="wbr-th"><em style="width:${dead?0:pc}%"></em></i><span>${F(f.dmg)}</span></div>`;}
+    const tn=!dead&&supAct(T).some(e=>e.k==='taunt'&&N(e.slot)===N(f.slot));
+    return `<div class="wbr-t ${dead?'dead':''} ${f.me?'me':''} ${tg?'tg':''} ${tn?'tn':''} ${f.me&&R()&&Date.now()-N(R().healFx)<1600?'healed':''} ${f.on===false&&!dead?'off':''}"><b>${tn?'🎯 ':''}${dead?'☠ ':''}${f.me?'Вы':E(f.name)}${f.sh?' 🛡':''}</b><i class="wbr-th"><em style="width:${dead?0:pc}%"></em></i><span>${F(f.dmg)}</span></div>`;}
   function bodyHTML(){const t=R();if(!t)return '';const L=W.live,T=turnN(t),ord=t.ord;
     const hp=N(L?L.hp:0),left=bLeft(L),pct=hp?left/hp*100:100,ph=N(L&&L.phase)||1,sh=N(L&&L.shield),shm=N(L&&L.shieldMax);
     const fs=(L&&L.fighters)||[{name:state.name,slot:t.slot,hp:100,dmg:0,me:true}];
     const parties=[0,1,2,3].map(p=>{const m=fs.filter(f=>Math.floor(N(f.slot)/PARTY)===p).sort((a,b)=>a.slot-b.slot);
-      return `<div class="wbr-p ${T>=t.start&&T%4===p?'act':''} ${p===myParty(t)?'mine':''}"><i>Пати ${p+1}</i><div>${m.map(f=>tile(f,T)).join('')||'<small>свободно</small>'}</div></div>`;}).join('');
+      const fx=p===myParty(t)?supAct(T).map(e=>e.k==='guard'?`<u class="g">🛡 −${N(e.v)}%</u>`:e.k==='bulwark'?`<u class="b">🏰 Оплот</u>`:e.k==='taunt'?`<u class="t">🎯</u>`:'').join(''):'';
+      return `<div class="wbr-p ${T>=t.start&&T%4===p?'act':''} ${p===myParty(t)?'mine':''}"><i>Пати ${p+1}${fx}</i><div>${m.map(f=>tile(f,T)).join('')||'<small>свободно</small>'}</div></div>`;}).join('');
     const sorted=fs.slice().sort((a,b)=>b.dmg-a.dmg),place=sorted.findIndex(f=>f.me)+1;
     return `<div class="wbr-boss"><div class="wbr-art-slot" data-o="${ord}" data-ph="${ph}"></div><div class="wbr-fl"></div>
         <div class="wbr-bn"><b>${E(NAMES[ord])}</b><small class="wbr-ph ph${ph}">Фаза ${ph}/4 · ${PH[ph]}</small>
@@ -22577,7 +22859,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
         <small>Урон всех рейдов за ход: <b>${F(t.lastTurnDmg||0)}</b></small>${W.fx?`<div class="wbr-fx"><em>Твои эффекты на боссе:</em>${W.fx}</div>`:''}</div></div>
       <div class="wbr-st" id="wbrSt"></div>
       <div class="wbr-ps">${parties}</div>
-      <div class="wbr-my">Твой урон: <b>${F(t.dmg)}</b> · место в рейде: <b>${place||'—'} из ${fs.length}</b></div>
+      <div class="wbr-my">Твой урон: <b>${F(t.dmg)}</b> · место в рейде: <b>${place||'—'} из ${fs.length}</b>${L&&L.st&&(N(L.st.heal)||N(L.st.tk))?`<br><small>✚ вылечено ${F(L.st.heal)}% HP союзников · 🛡 впитано ${F(L.st.tk)}% HP</small>`:''}</div>
       <div class="wbr-ov" id="wbrOv"></div>`;}
   function paint(){const v=document.getElementById('view');if(!v||!fight()||page!=='battle')return;
     let box=v.querySelector('.wbr');const st=v.querySelector('.battle-stage');
@@ -22611,8 +22893,8 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     let o='';
     if(amDead()){const n=W.live?N(W.live.revs):0;const rv=REV[n];
       o=`<div class="wbr-dead"><b>☠ Ты пал в рейде</b>${rv?`<button class="wbr-rev" onclick="monarchWBRevive()">Вернуться в рейд · ${rv[0]==='gold'?'◉ '+F(rv[1]):rv[1]+' ◆'} (${n+1}/3)</button>`:'<small>Возвращений больше нет. Твой урон уже засчитан.</small>'}</div>`;}
-    else if(k>t.start&&k<=t.end&&secs<=WARN&&secs>0){const ok=t.sh===k;
-      o=`<div class="wbr-warn ${ok?'safe':''}"><b>⚠ ${E(NAMES[t.ord])} готовит «${E(STRK[t.ord])}»!</b><small>${ok?'Ты под щитом — удар тебя не убьёт':'Прикройся щитом, иначе погибнешь'}</small>
+    else if(k>t.start&&k<=t.end&&secs<=WARN&&secs>0){const bw=supAct(k).find(e=>e.k==='bulwark');const ok=t.sh===k||!!bw;
+      o=`<div class="wbr-warn ${ok?'safe':''}"><b>⚠ ${E(NAMES[t.ord])} готовит «${E(STRK[t.ord])}»!</b><small>${t.sh===k?'Ты под щитом — удар тебя не убьёт':bw?'🏰 Оплот '+E(bw.name)+' прикрывает твою пати — удар тебя не убьёт':'Прикройся щитом, иначе погибнешь'}</small>
         <div class="wbr-cd">${Math.ceil(secs)}</div><button class="wbr-shield ${ok?'on':''}" onclick="monarchWBShield()">${ok?'🛡 Щит поднят':'🛡 Щит'}</button></div>`;}
     if(!o&&t.phaseMsg&&Date.now()-t.phaseMsg.at<3500){const p=t.phaseMsg.ph;o=`<div class="wbr-phase ph${p}"><b>Фаза ${p}: ${PH[p]}</b><small>${PHT[p]}</small></div>`;}
     if(ov&&ov.dataset.k!==o){ov.innerHTML=o;ov.dataset.k=o;}
@@ -22631,13 +22913,35 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 
   /* ---------- награды ---------- */
   window.monarchWBClaim=function(id){
-    post('wb_claim',{id}).then(j=>{if(!j.ok){err(j);load(true);return;}
+    if(W.claiming)return;W.claiming=1;
+    post('wb_claim',{id}).then(j=>{W.claiming=0;if(!j.ok){err(j);load(true);return;}
       const r=j.reward||{};state.gold=N(state.gold)+N(r.gold);state.varsStones=N(state.varsStones)+N(r.vars);state.monsterCores=N(state.monsterCores)+N(r.cores);
       if(N(r.keys))state.keyParts=N(state.keyParts)+N(r.keys);
-      const got=['◉ '+F(r.gold),'💎 ×'+N(r.vars),'🔴 ×'+N(r.cores)].concat(N(r.keys)?['🗝 ×'+N(r.keys)]:[]).concat(N(j.coins)?['🪙 ×'+N(j.coins)]:[]);
-      log('🐉 Награда за Мирового босса: '+j.rank+' место из '+N(j.players)+(j.killed?', босс повержен':'')+'. Получено: '+got.join(', ')+'.');
-      W.claimed={rank:j.rank,players:j.players,killed:j.killed,got};save();T_('Награда получена!');load(true);render();});
+      if(N(r.crys))state.premiumCurrency=N(state.premiumCurrency)+N(r.crys);
+      if(N(r.prot))state.protScrolls=N(state.protScrolls)+N(r.prot);
+      if(N(r.safe))state.safeScrolls=N(state.safeScrolls)+N(r.safe);
+      const items=[];
+      for(const ri of (r.boss||[])){try{const it=window.monarchWBSetPiece&&monarchWBSetPiece(N(j.ord),N(ri));if(it)items.push(it);}catch(e){console.error(e);}}
+      for(const ri of (r.parts||[])){try{const it=window.monarchWBSetPart&&monarchWBSetPart(N(ri));if(it)items.push(it);}catch(e){console.error(e);}}
+      const got=['◉ '+F(r.gold),'💎 ×'+N(r.vars),'🔴 ×'+N(r.cores)].concat(N(r.crys)?['◆ ×'+N(r.crys)]:[]).concat(N(r.prot)?['📜 защита ×'+N(r.prot)]:[])
+        .concat(N(r.safe)?['📜 сохранение ×'+N(r.safe)]:[]).concat(N(r.keys)?['🗝 ×'+N(r.keys)]:[]).concat(N(j.coins)?['🪙 ×'+N(j.coins)]:[]);
+      log('🐉 Награда за мирового босса «'+NAMES[N(j.ord)]+'»: '+j.rank+' место по урону из '+N(j.players)+(j.killed?', босс повержен':'')+'. Получено: '+got.join(', ')+(items.length?', снаряжение ×'+items.length:'')+'.');
+      W.claimed={rank:j.rank,players:j.players,killed:j.killed,got};save();showTotals(j,got,items);load(true);render();});
   };
+  /* итоги: 4 рейтинга, первые три места выделены, моя награда */
+  const TRK=[['dmg','⚔ Урон',v=>F(v)],['party','👥 Лучшая пати',v=>F(v)],['tk','🛡 Впитанный урон',v=>F(v)+'% HP'],['heal','✚ Лечение союзников',v=>F(v)+'% HP']];
+  function showTotals(j,got,items){
+    document.querySelectorAll('.wbt').forEach(x=>x.remove());
+    const B=j.board||{},T=j.tracks||{},o=N(j.ord);
+    const tr=TRK.map(([k,nm,fv])=>{const L=B[k]||[],me=T[k]||{};
+      const rows=L.map((x,i)=>`<div class="wbt-row p${i+1}"><i>${['🥇','🥈','🥉'][i]}</i><b>${E(x.name)}</b><span>${fv(x.v)}</span></div>`).join('')||'<div class="wbt-me">Никто не отличился</div>';
+      return `<div class="wbt-tr"><h4>${nm}${N(me.rank)?`<em>${N(me.rank)} место из ${N(me.of)}</em>`:''}</h4>${rows}${N(me.rank)>3?`<div class="wbt-me">Ты: <b>${N(me.rank)} место</b> · ${fv(N(me.v))}</div>`:''}</div>`;}).join('');
+    const it=items.map(x=>{let v='';try{v=monarchItemVisual(x);}catch(e){}return `<div class="it">${v}<span><small style="color:${x.color||'#fff'}">${E(x.rarity||'')}</small><b>${E(x.name)}</b></span></div>`;}).join('');
+    const el=document.createElement('div');el.className='wbt';
+    el.innerHTML=`<div class="wbt-in"><div class="wbt-hero"><img src="${BAN(o)}" alt=""><small>ИТОГИ МИРОВОГО БОССА${j.killed?' · ПОВЕРЖЕН':''}</small><b>${E(NAMES[o])}</b></div>
+      ${tr}<div class="wbt-got"><h4>🎁 Твоя награда</h4><div class="ch">${got.map(g=>`<span>${E(g)}</span>`).join('')}</div>${it?`<div class="wbt-items">${it}</div>`:''}</div>
+      <button class="wb-btn wbt-close" onclick="this.closest('.wbt').remove()">Забрать</button></div>`;
+    el.addEventListener('click',e=>{if(e.target===el)el.remove();});document.body.appendChild(el);}
 
   /* ---------- экран босса ---------- */
   function soonHTML(){const o=Math.floor(Date.now()/864e5)%NAMES.length;
@@ -22645,10 +22949,41 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <section class="wb-box wb-soon"><b>🐉 Скоро</b><p>Пять колоссов уже на подходе. Скоро они начнут нападать дважды в день, и сразиться с ними можно будет только вместе: рейдами по 20 героев.</p>
         <ul class="wb-ul"><li>4 пати по 5 героев, 40 ходов, урон всех рейдов складывается.</li><li>Раз в 8 ходов смертельный удар по всем рейдам: спасёт только щит.</li><li>4 фазы босса: Ярость, Панцирь со шкалой щита и Агония.</li><li>Уникальные сеты боссов мифической редкости и выше.</li></ul>
         <button class="wb-btn" onclick="go('bestiary');setTimeout(()=>window.monarchWBBx&&monarchWBBx(null),60)">☠ Посмотреть боссов в бестиарии</button></section></div>`;}
+  /* ---------- своя пати из 5 ---------- */
+  function partyHTML(d){const P=d.party,c=d.cur;
+    if(!P)return `<section class="wb-box wb-pty"><div class="wb-h">👥 Своя пати</div>
+      <p class="wb-mut">Собери пати до 5 человек заранее: лидер поведёт всех в рейд одной кнопкой, и вы встанете в одну пати. Без своей пати игра соберёт тебе случайную.</p>
+      <div class="wb-prow"><button class="wb-btn sm" onclick="monarchWBP('new')">Создать пати</button>
+      <input id="wbCode" maxlength="5" placeholder="КОД" autocomplete="off" oninput="this.value=this.value.toUpperCase()"><button class="wb-btn sm ghost" onclick="monarchWBP('join')">Войти</button></div></section>`;
+    const ms=P.members||[],lead=P.leader;
+    const slots=Array.from({length:PARTY},(_,i)=>{const m=ms[i];if(!m)return `<div class="wb-pm empty"><i>+</i><small>свободно</small></div>`;
+      return `<div class="wb-pm ${m.me?'me':''}"><b>${m.leader?'👑 ':''}${E(m.me?'Вы':m.name)}</b><small>ур. ${F(m.lvl)}</small><small>${E(m.cls||'—')}</small>${m.joined&&c?'<em>в рейде</em>':''}
+        ${lead&&!m.me?`<button onclick="monarchWBP('kick',${N(m.uid)})" title="Исключить">✕</button>`:''}</div>`;}).join('');
+    const canGo=c&&!c.killed&&!c.joined&&lead&&c.end*1000-now()>60000;
+    return `<section class="wb-box wb-pty"><div class="wb-h">👥 Своя пати <small>${ms.length}/${PARTY}</small></div>
+      <div class="wb-code"><span>Код</span><b>${E(P.code)}</b><button onclick="monarchWBP('copy')">Скопировать</button><button onclick="monarchWBP('share')">Позвать</button></div>
+      <div class="wb-pms">${slots}</div>
+      ${c?(lead?`<button class="wb-btn" ${canGo?'':'disabled'} onclick="monarchWBJoin(1)">👥 Повести пати в рейд</button>`:`<p class="wb-mut">${c.joined?'Ты уже в рейде за это появление.':'Ждём лидера: когда он поведёт пати, ты войдёшь в рейд вместе со всеми.'}</p>`)
+        :`<p class="wb-mut">Когда появится босс, лидер поведёт всю пати в рейд одной кнопкой.</p>`}
+      <button class="wb-link" onclick="monarchWBP('leave')">${lead&&ms.length>1?'Выйти (лидером станет следующий)':'Выйти из пати'}</button></section>`;}
+  window.monarchWBP=function(op,arg){
+    const P=W.d&&W.d.party;
+    if(op==='copy'||op==='share'){if(!P)return;const txt='Вступай в мою пати на мирового босса в MONARCH! Код: '+P.code;
+      if(op==='copy'){try{navigator.clipboard.writeText(P.code);T_('Код '+P.code+' скопирован');}catch(e){T_('Код: '+P.code);}return;}
+      const url='https://t.me/share/url?url='+encodeURIComponent('https://t.me/MonarchGameStartbot')+'&text='+encodeURIComponent(txt);
+      try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else open(url,'_blank');}catch(e){}return;}
+    if(op==='leave'&&!confirm('Выйти из пати?'))return;
+    const body={me:{name:state.name||'',lvl:N(state.level),cls:state.className||''}};
+    if(op==='join'){const v=(document.getElementById('wbCode')||{}).value||'';if(v.trim().length<5){T_('Введи код из 5 символов');return;}body.code=v.trim();}
+    if(op==='kick')body.uid=arg;
+    if(W.pBusy)return;W.pBusy=1;
+    post({new:'wb_pnew',join:'wb_pjoin',leave:'wb_pleave',kick:'wb_pkick'}[op],body).then(j=>{W.pBusy=0;if(!j.ok){err(j);return;}
+      if(W.d)W.d.party=j.party||null;if(op==='new')T_('Пати создана — позови друзей кодом');if(op==='join')T_('Ты в пати!');render();});};
+
   function page_(){
     if(SOON)return soonHTML();
     load(false);
-    const d=W.d;
+    const d=W.d;if(d&&d.cur&&d.cur.joined&&d.cur.mine&&!R())setTimeout(()=>{try{autoEnter();}catch(e){}},0);
     if(!init)return `<div class="wb"><section class="wb-box"><p class="wb-mut">Мировой босс работает в игре через Telegram.</p></section></div>`;
     if(!d)return `<div class="wb"><section class="wb-box"><p class="wb-mut">Загрузка…</p></section></div>`;
     const c=d.cur,o=c?N(c.ord):N(d.next.ord);
@@ -22667,7 +23002,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
         <small class="wbr-ph ph${N(c.phase)||1}">Фаза ${N(c.phase)||1}/4 · ${PH[N(c.phase)||1]}${N(c.shield)?' · 🛡 щит '+F(c.shield):''}</small>
         <div class="wb-bar"><i style="width:${pct.toFixed(2)}%"></i><span>${F(left)} / ${F(c.hp)}</span></div>
         <div class="wb-nums"><span>Участников<b>${F(c.players)}</b></span><span>Твой урон<b>${F(c.myDmg)}</b></span><span>Заход<b>${c.joined?'1 / 1':'0 / 1'}</b></span></div>
-        ${R()?`<button class="wb-btn" onclick="go('battle')">⚔ Вернуться к бою</button>`:`<button class="wb-btn" ${can?'':'disabled'} onclick="monarchWBJoin()">⚔ В рейд${can?' · старт через '+sNext+' с':''}</button>`}
+        ${R()?`<button class="wb-btn" onclick="go('battle')">⚔ Вернуться к бою</button>`:`<button class="wb-btn" ${can?'':'disabled'} onclick="monarchWBJoin()">⚔ ${d.party?'В рейд одному':'В рейд'}${can?' · старт через '+sNext+' с':''}</button>`}
         ${c.joined&&!R()?'<p class="wb-mut">Ты уже сражался в рейде за это появление. Следующий шанс — в следующее появление босса.</p>':''}</section>
         <section class="wb-box"><div class="wb-h">Рейтинг урона</div>${c.top.length?c.top.map((x,i)=>`<div class="wb-top ${x.me?'me':''}"><i>${i+1}</i><b>${E(x.name)}</b><span>${F(x.dmg)}</span></div>`).join(''):'<p class="wb-mut">Пока никто не ударил. Будь первым!</p>'}</section>`;}
     else{const st=N(d.next.start)*1000-now();
@@ -22677,9 +23012,10 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <li>Нажми «В рейд» — каждую минуту стартует новый рейд до 20 человек: 4 пати по 5. Рейд длится ${RT} ходов, заход — один за появление.</li>
       <li>Ход — ${TURN} секунд. В каждый ход бьёт одна пати по очереди, во всех рейдах сразу. В свой ход — одно действие: атака, ульта или навык. Пропустил — ход сгорел. Автобоя в рейде нет.</li>
       <li>Каждый ход босс бьёт 7 случайных игроков рейда. Раз в ${STRIKE} ходов он готовит смертельный удар по всем рейдам: за ${WARN} секунд появится предупреждение — жми «🛡 Щит», иначе погибнешь.</li>
+      <li>Поддержка пати: лечащие навыки лечат всех живых союзников по пати, защитные снижают урон босса по всей пати до её следующего хода. «Провокация» танка забирает удары по пати на себя, а ульта «Неприступная крепость» ставит Оплот: пати получает −70% урона и переживает даже смертельный удар.</li>
       <li>Павший может вернуться в рейд: 1-й раз за ◉ 5 000, 2-й за ◉ 15 000, 3-й за 100 ◆. Дальше — только смотреть.</li>
-      <li>Награда по месту в рейтинге урона: золото, Камни Варса и ядра всем, топ-10 — больше Камней, топ-3 — части ключа премиум-класса (если участников 5+). Если босса добили — награды вдвое больше.</li></ul></section>`;
-    return `<div class="wb">${hero}${res}${claims}${main}${rules}</div>`;
+      <li>4 рейтинга наград: урон, лучшая пати, впитанный урон и лечение союзников. Всем — золото, ◆, Камни Варса, ядра, свитки защиты и обычная часть сета (от эпической до божественной, чем больше урона — тем выше). Лучшим — части уникального сета босса мифической и божественной редкости, топ-3 по урону — ещё и части ключа. Если босса добили — награды вдвое больше.</li></ul></section>`;
+    return `<div class="wb">${hero}${res}${claims}${main}${partyHTML(d)}${rules}</div>`;
   }
   monarchV4Register('wboss',page_);
 
@@ -22693,7 +23029,9 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <section class="wbx-box"><h4>Фазы боя</h4><div class="wbx-ph">${[1,2,3,4].map(p=>`<div class="ph${p}"><img src="${IMG(o,p)}" alt=""><b>${p}. ${PH[p]}</b><small>${PHD[p]}</small></div>`).join('')}</div></section>
       <section class="wbx-box"><h4>Как встретить</h4><p>Мировые боссы приходят по очереди каждый день в 13:00 и 20:00 по Москве и держатся 1 час. Рейд: 20 героев, 4 пати по 5, 40 ходов. Контроль (оглушение, заморозка, замедление) на мировых боссов не действует: только урон, кровотечения и стаки.</p>
         <button class="wb-btn" onclick="go('wboss')">🐉 К мировому боссу</button></section>
-      <section class="wbx-box"><h4>Трофеи</h4><p>Уникальный сет босса мифической редкости и выше. Достаётся лучшим бойцам рейда. Скоро.</p></section>`;}
+      <section class="wbx-box"><h4>Трофеи · сет «${E(((window.MONARCH_WB_SETS||[])[o]||{}).name||'')}»</h4>
+        <div class="wbx-set">${['helmet','armor','shoulders','gloves','belt','legs','boots','weapon'].map(sl=>{let v='';try{v=monarchItemVisual({uniqueSet:'W'+(o+1),slot:sl,weaponType:'sword',name:sl,color:'#ff657f'});}catch(e){}return v;}).join('')}</div>
+        <p>8 частей мифической и божественной редкости: самый сильный сет в игре, со своей живой рамкой. Части достаются лучшим по урону во всём мире, лучшей пати, лучшему танку и лучшему лекарю.</p></section>`;}
     return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Мировые боссы</h3><span class="muted">${NAMES.length} колоссов · ${SOON?'скоро в игре':'приходят по очереди'}</span></div>
       <p class="muted" style="margin:6px 0 12px">Колоссы, которых в одиночку не одолеть. Каждый день в 13:00 и 20:00 по Москве один из них нападает на все рейды разом.</p>
       <div class="wbx-grid">${NAMES.map((n,o)=>`<button class="wbx-card el-${ELEM[o]}" onclick="monarchWBBx(${o})"><img src="${BXI(o)}" alt=""><span><small>${ELN[o]}</small><b>${E(n)}</b></span></button>`).join('')}</div></div></section>`;}
