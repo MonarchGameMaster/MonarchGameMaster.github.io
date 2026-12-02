@@ -5570,6 +5570,7 @@ monarchCore('factionDamageResult',factionDamageResult);window.factionDamageResul
   return Math.max(1,Math.round((baseByStat[stat]||(0.6+lv*0.3))*tierScale*slotMult));
 }
  function ensureItemStats(item){
+  if(item&&item.adminCustom&&item.stats&&typeof item.stats==='object'){if(!item._admRe&&window.monarchRefixAdminItem)monarchRefixAdminItem(item);item._v627=true;return item;}
   if(!item||item._v627)return item;item._v627=true;
   const t=Math.max(1,Math.min(7,Number(item.tier)||1));
   const isJewelry=['ring','necklace','earrings','bracelet'].includes(item.slot);
@@ -5822,7 +5823,9 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
     return item;
   }
   window.monarchFixAdminItem=fixAdminItem;
-  (state.gearBag||[]).forEach(fixAdminItem);
+  const refix=it=>{if(it&&it.adminCustom&&it.stats&&typeof it.stats==='object'&&!it._admRe){delete it._adminV3644;fixAdminItem(it);if(it.stat&&Number(it.value)>0){it.coreStats=Object.assign({[it.stat]:Number(it.value)},it.coreStats||{});}it._admRe=1;it._v627=true;}return it;};
+  window.monarchRefixAdminItem=refix;
+  (state.gearBag||[]).forEach(fixAdminItem);(state.gearBag||[]).forEach(refix);
 })();
 </script>
 <script>'use strict';
@@ -22869,6 +22872,8 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 .wb-pm b{padding-right:2px}
 .wb-pm button{top:auto;bottom:3px;right:3px}
 .wb-code b{font-size:18px;letter-spacing:.16em}
+.wbr-adm{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0;font-size:12px;color:var(--v-muted,#bfb3e8)}
+.wbr-adm button{padding:4px 10px;border-radius:8px;border:1px dashed var(--v-line2,#4a3a7a);background:#ffffff0c;color:var(--v-txt,#fff);font-weight:800;font-size:12px}
 </style>
 <script id="wboss-v1">
 /* MONARCH — Мировой босс: рейды по 20 человек (4 пати по 5).
@@ -22940,6 +22945,8 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   window.monarchWBReload=()=>load(true);
   /* права администрации приходят с сервера чуть позже запуска: как только пришли — перерисовать и загрузить босса */
   (function(){let was=isAdm();setInterval(()=>{const a=isAdm();if(a&&!was){was=true;try{load(true);render();}catch(e){}}},700);})();
+  window.monarchWBTestPh=function(f){if(!isAdm())return;
+    post('wb_testph',{phase:f}).then(j=>{if(!j.ok){T_('Не получилось: '+(j.err||''));return;}W.d=j;W.at=Date.now();T_('Тестовый босс: фаза '+f+' · '+PH[f]);render();});};
   window.monarchWBTest=function(o){if(!isAdm())return;if(R()){T_('Сначала заверши рейд');return;}
     post('wb_test',{ord:o}).then(j=>{if(!j.ok){T_('Не получилось: '+(j.err||''));return;}W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();T_('Тестовый босс появился: «'+NAMES[o]+'»');render();});};
 
@@ -23154,6 +23161,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
         <div class="wbr-bn"><b>${E(NAMES[ord])}</b><small class="wbr-ph ph${ph}">Фаза ${ph}/4 · ${PH[ph]}</small>
         ${sh>0?`<div class="wbr-sh"><i style="width:${(sh/Math.max(1,shm)*100).toFixed(2)}%"></i><span>🛡 Щит ${F(sh)} / ${F(shm)}</span></div>`:''}<div class="wbr-hp"><i style="width:${pct.toFixed(2)}%"></i><span>${hp?F(left)+' / '+F(hp):'…'}</span></div>
         <small>Урон всех рейдов за ход: <b>${F(t.lastTurnDmg||0)}</b></small>${W.fx?`<div class="wbr-fx"><em>Твои эффекты на боссе:</em>${W.fx}</div>`:''}</div></div>
+      ${isAdm()&&String(t.id).startsWith('TEST-')?`<div class="wbr-adm">🧪 ${[1,2,3,4].map(f=>`<button onclick="monarchWBTestPh(${f})">Ф${f}</button>`).join('')}</div>`:''}
       <div class="wbr-st" id="wbrSt"></div>
       <div class="wbr-ps">${parties}</div>
       <div class="wbr-my">Твой урон: <b>${F(t.dmg)}</b> · место в рейде: <b>${place||'—'} из ${fs.length}</b>${L&&L.st&&(N(L.st.heal)||N(L.st.tk))?`<br><small>✚ вылечено ${F(L.st.heal)}% HP союзников · 🛡 впитано ${F(L.st.tk)}% HP</small>`:''}</div>
@@ -23313,7 +23321,8 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <li>Павший может вернуться в рейд: 1-й раз за ◉ 5 000, 2-й за ◉ 15 000, 3-й за 100 ◆. Дальше — только смотреть.</li>
       <li>4 рейтинга наград: урон, лучшая пати, впитанный урон и лечение союзников. Всем — золото, ◆, Камни Варса, ядра, свитки защиты и обычная часть сета (от эпической до божественной, чем больше урона — тем выше). Лучшим — части уникального сета босса мифической и божественной редкости, топ-3 по урону — ещё и части ключа. Если босса добили — награды вдвое больше.</li></ul></section>`;
     const adm=isAdm()?`<section class="wb-box wb-adm"><div class="wb-h">🧪 Администрация</div><p class="wb-mut">Тестовый босс появится сразу, его видишь только ты (и другие админы). HP ${F(60000)}. Первый рейд стартует через минуту.</p>
-      <div class="wb-prow">${NAMES.map((n,i)=>`<button class="wb-btn sm ghost" onclick="monarchWBTest(${i})">${E(n)}</button>`).join('')}</div></section>`:'';
+      <div class="wb-prow">${NAMES.map((n,i)=>`<button class="wb-btn sm ghost" onclick="monarchWBTest(${i})">${E(n)}</button>`).join('')}</div>
+      ${c&&String(c.id).startsWith('TEST-')?`<p class="wb-mut" style="margin-top:10px">Перевести тестового босса в фазу (можно прямо во время рейда):</p><div class="wb-prow">${[1,2,3,4].map(f=>`<button class="wb-btn sm ghost" onclick="monarchWBTestPh(${f})">${f}. ${PH[f]}</button>`).join('')}</div>`:''}</section>`:'';
     return `<div class="wb">${hero}${res}${claims}${main}${partyHTML(d)}${adm}${rules}</div>`;
   }
   monarchV4Register('wboss',page_);
@@ -23428,6 +23437,11 @@ body.v4.v4-lite .sc-dust{display:none}
 .cz-card.dv-g:not(.dv-unk) b{color:#f2f2f2!important}
 .cz-card.dv-g:not(.dv-unk) small{color:#a9a9a9!important}
 .cz-card.dv-g:not(.dv-unk) .cz-rar{background:#f2f2f2!important;color:#000!important}
+/* божественные вещи во всём интерфейсе: без мигания, негатива, тряски и всплывающих «ошибок» — только спокойная ч/б рамка */
+html body :is(.dv-g,.rx-divine,.divine-item,#dvz0),html body :is(.dv-g,.rx-divine,.divine-item,#dvz0).dv-hit{animation:none!important;filter:none!important;transform:none!important}
+html body :is(.dv-g,#dvz0)>.dv-f{animation:none!important;clip-path:none!important}
+html body .dv-g>.dv-f.f2,html body .dv-g>.dv-f.f3,html body .dv-g .dv-pop{display:none!important}
+html body .dv-g::after{display:none!important}
 </style>
 <script id="showcase-v1">
 /* MONARCH — Витрина: окно в гардеробе, где можно просто полюбоваться своим персонажем.
