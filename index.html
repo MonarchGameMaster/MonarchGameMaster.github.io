@@ -7310,7 +7310,7 @@ window.OPLOT_STUN={
     curse:{name:'Проклятый Драконий Щит',btn:'Проклятие',color:'#ff2a4d',passive:'Проклятие дракона',el:'fire',desc:'🔥 Все атаки — урон огнём, урон +25%, вампиризм 6%. Огненный урон по вам −50%. Проклятие сжигает 2% HP за ход врага.',
       skills:[['Драконья ярость',30,2.0],['Пасть проклятия',38,2.4],['Оковы проклятия',40,1.6],['Кровавый натиск',26,1.7],['Чешуя дракона',22,0],['Гнев проклятого',55,3.0]]},
     paradise:{name:'Райский Бастион',btn:'Рай',color:'#ffd56b',passive:'Божественная защита',el:'holy',desc:'✧ Получаемый урон −40%, святой урон по вам −50%. Лечение 4% HP за ход, 15% заблокированного урона → HP. Атака: «Небесная кара» (святой урон).',
-      skills:[['Райский Бастион',45,0],['Небесная кара',34,2.4],['Благословение',30,0],['Священная клятва',25,0],['Священные оковы',40,1.0],['Свет небес',20,0]]},
+      skills:[['Золотой купол',45,0],['Небесная кара',34,2.4],['Благословение',30,0],['Священная клятва',25,0],['Священные оковы',40,1.0],['Свет небес',20,0]]},
     void:{name:'НЕИЗВЕСТНО',btn:'НЕИЗВЕСТНО',color:'#e5e7eb',passive:'Поглощение цвета',el:'shadow',desc:'☾ Все атаки — урон тьмой, урон +60%. Без щита получаемый урон +25%, но урон тьмой по вам −50%. Каждый удар ослабляет следующую атаку врага на 15%.',
       skills:[['Сингулярность',60,3.4],['Касание пустоты',22,1.8],['Горизонт событий',34,2.4],['Поглощение света',28,2.0],['Стазис',40,1.6],['Абсолютное ничто',70,4.0]]}
   };
@@ -7378,7 +7378,7 @@ window.OPLOT_STUN={
       case 'Несокрушимая стена':state.oplotWall=2;log('Несокрушимая стена: следующие 2 атаки врага слабее на 50%.');break;
       case 'Провокация':state.oplotTaunt=1;log('Провокация: враг в ярости — 50% урона его следующей атаки вернётся ему.');break;
       case 'Чешуя дракона':state.oplotScale=2;log('Чешуя дракона: следующие 2 атаки врага слабее на 35%.');break;
-      case 'Райский Бастион':state.oplotDome=3;log('Райский Бастион: золотой купол на 3 хода (−60% урона, +8% HP за ход).');break;
+      case 'Золотой купол':state.oplotDome=3;log('Золотой купол на 3 хода: −60% урона, +8% HP за ход.');break;
       case 'Благословение':H(.2);log('Благословение: +20% HP.');break;
       case 'Священная клятва':state.oplotOath=2;log('Священная клятва: следующие 2 атаки врага слабее на 30%.');break;
       case 'Свет небес':state.mp=Math.min(state.maxMp,state.mp+Math.floor(state.maxMp*.15));log('Свет небес: +15% MP.');break;
@@ -8353,7 +8353,7 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
 (function(){
   const ST={
     rana:{i:'🗡️',n:'Рана',max:1},crack:{i:'🌀',n:'Трещины',max:4},charge:{i:'⚡',n:'Заряд',max:5},taint:{i:'🖤',n:'Порча',max:1},
-    heat:{i:'🔥',n:'Жар',max:3},drain:{i:'⚫',n:'Поглощение',max:4},burn:{i:'🐉',n:'Проклятый огонь',max:1},prison:{i:'⛓️',n:'Заточение',max:2},
+    heat:{i:'🔥',n:'Жар',max:5},drain:{i:'⚫',n:'Поглощение',max:4},burn:{i:'🐉',n:'Проклятый огонь',max:1},prison:{i:'⛓️',n:'Заточение',max:2},
     pocket:{i:'🕳️',n:'Карман',max:1},horizon:{i:'🌌',n:'Горизонт',max:1},miasma:{i:'🌫️',n:'Миазмы',max:1},vigor:{i:'💚',n:'Сила жизни',max:1}
   };
   /* какие навыки копят / взрывают — для меток в подготовке */
@@ -8363,7 +8363,7 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
     'Копьё грома':'⚡+1','Цепная молния':'⚡+1','Разряд прародителя':'⚡+1','Грозовой шаг':'⚡+1','Суд молний':'💥⚡ +25% за стак','Громовой рёв':'💫 ⚡3+ = 2 хода',
     'Клинок пустоты':'🖤 Порча','Пир бездны':'🖤 ×2 лечение','Кара бездны':'💥🖤 +60%',
     'Проклятие немоты':'🌑 Безмолвие','Чёрная страница':'🌑 +40% по немому','Цепи тьмы':'🌑 +1 ход проклятиям',
-    'Солнечная вспышка':'🔥+1','Солнечный ожог':'🔥+1','Падение солнца':'💥🔥 на 3 — ×2',
+    'Солнечная вспышка':'🔥+1','Солнечный ожог':'🔥+2','Корона затмения':'🔥+1','Чёрный протуберанец':'🔥+1','Падение солнца':'💥🔥 3+ — ×2…×2,4',
     'Чумное облако':'☠️+3','Вороны мора':'☠️+2','Гнилостный укус':'☠️+2','Мор':'☠️+4','Миазмы':'🌫️ +30% к взрыву','Чёрная смерть':'💥☠️',
     'Шипастый хлыст':'🩸+1','Кровавый бутон':'🩸+3','Алый вальс':'💥🩸 +8% за стак','Кровавый пир':'💥🩸 → HP','Объятия шипов':'💫 🩸×2 за ход','Шипы увядания':'🥀 −30% врагу',
     'Благословение леса':'✨ +30% / Луч ×2 лечение','Луч жизни':'✨ лечит','Щит корней':'🌿 отражает 20%',
@@ -8391,8 +8391,8 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
     }
     if(c==='Маг'){
       if(f==='warlock'&&label==='Чёрная страница'&&state.mgCurse>0){m*=1.4;log('🌑 Безмолвный враг: Чёрная страница +40%.');}
-      if(f==='eclipse'){if(label==='Солнечная вспышка'||label==='Солнечный ожог')after.push(()=>add('heat'));
-        if(label==='Падение солнца'&&(C().heat||0)>=3){take('heat');m*=2;log('💥 Жар ×3: Падение солнца — двойной урон!');}}
+      if(f==='eclipse'){{const hv={'Солнечная вспышка':1,'Солнечный ожог':2,'Корона затмения':1,'Чёрный протуберанец':1}[label];if(hv)after.push(()=>add('heat',hv));}
+        if(label==='Падение солнца'&&(C().heat||0)>=3){const hh=take('heat'),kk=1.4+0.2*hh;m*=kk;log('💥 Жар ×'+hh+': Падение солнца — урон ×'+String(+kk.toFixed(1)).replace('.',',')+'!');}}
       if(f==='plague'&&label==='Чёрная смерть'&&take('miasma')&&state.mgPlague>0){state.mgPlague=Math.min(16,Math.ceil(state.mgPlague*1.3));log('🌫️ Миазмы усиливают взрыв чумы на 30%.');}
       if(f==='plague'&&label==='Миазмы')after.push(()=>add('miasma'));
     }
@@ -8771,7 +8771,7 @@ monarchCore('monarchSkillIcon',monarchSkillIcon);window.monarchSkillIcon=monarch
     [O,'maw','Пасть проклятия',/Пасть проклятия поглощает/,'Драконья ярость → Пасть проклятия превращает огонь в HP.'],
     [O,'wall','Возмездие стены',/Возмездие стены/,'Несокрушимая стена → Ответный удар из-за щита: +60%.'],
     [O,'prov','Разъярённый враг',/Разъярённый враг открылся/,'Провокация → Сокрушительный натиск по разъярённому врагу: +40%.'],
-    [O,'dome','Суд под куполом',/Суд под куполом/,'Райский Бастион → Небесная кара под куполом: +50%.'],
+    [O,'dome','Суд под куполом',/Суд под куполом/,'Золотой купол → Небесная кара под куполом: +50%.'],
     [O,'oath','Свет под клятвой',/Свет под клятвой/,'Священная клятва → Свет небес дополнительно лечит 12% HP.'],
     [O,'scale','Гнев сквозь чешую',/Гнев сквозь чешую/,'Чешуя дракона → Гнев проклятого: +40%.'],
     [O,'horizon','За горизонтом событий',/За горизонтом событий/,'Горизонт событий → Сингулярность: +50%.'],
@@ -12527,7 +12527,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
     crack:{i:'🌀',n:'Трещины',get:()=>cmb('crack'),max:4,thr:4,resets:1},
     charge:{i:'⚡',n:'Заряд',get:()=>cmb('charge'),max:5,thr:5,resets:1,passive:1},
     taint:{i:'🖤',n:'Порча',get:()=>cmb('taint'),max:1,thr:1,resets:1},
-    heat:{i:'🔥',n:'Жар',get:()=>cmb('heat'),max:3,thr:3,resets:1},
+    heat:{i:'🔥',n:'Жар',get:()=>cmb('heat'),max:5,thr:3,resets:1},
     plague:{i:'☠️',n:'Чума',get:()=>N(state.mgPlague),max:12,thr:10,passive:1},
     bleed:{i:'🩸',n:'Кровотечение',get:()=>N(state.drBleed),max:8,thr:6,resets:1,passive:1},
     drain:{i:'⚫',n:'Поглощение',get:()=>cmb('drain'),max:4,thr:4,resets:1,passive:1},
@@ -12570,7 +12570,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
       base:{'Зеркало заклинаний':{r:'heal',d:'+10% HP'}},
       warlock:{'Проклятие немоты':{r:'debuff',on:()=>N(state.mgCurse)>0,d:'враг −35% ×3'},'Чёрная страница':D({bonus:()=>N(state.mgCurse)>0?30:0,d:'+40% по немому'}),
         'Цепи тьмы':{r:'cc',on:()=>N(state.mgStun)>0,d:'пропуск хода'},'Безликий ужас':{r:'debuff',on:()=>N(state.mgTerror)>0,d:'враг −40% ×2'}},
-      eclipse:{'Солнечная вспышка':b('heat',1),'Солнечный ожог':b('heat',1),'Падение солнца':B('heat',{strict:1}),
+      eclipse:{'Солнечная вспышка':b('heat',1),'Солнечный ожог':b('heat',2),'Корона затмения':b('heat',1),'Чёрный протуберанец':b('heat',1),'Падение солнца':B('heat',{strict:1}),
         'Корона света':{r:'buff',on:()=>N(state.mgEclipseN)%3===2,want:(L)=>S.heat.get()>=3&&L.includes('Падение солнца')?80:-1,d:'след. навык ×2'}},
       plague:{'Чумное облако':b('plague',3),'Вороны мора':b('plague',2),'Гнилостный укус':b('plague',2),'Мор':b('plague',4),'Чёрная смерть':B('plague'),
         'Миазмы':b('plague',1,{x:['debuff'],bonus:()=>S.plague.get()>=8&&!cmb('miasma')?30:0,d:'+30% к взрыву · враг −25%'})}
@@ -12589,7 +12589,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
         'Сокрушительный натиск':D({bonus:()=>N(state.opProv)>0?30:0})},
       curse:{'Драконья ярость':b('burn',1),'Пасть проклятия':B('burn',{d:'🐉 → +10% HP'}),'Оковы проклятия':{r:'cc',x:['dmg'],dmgCc:1,on:()=>N(state.oplotStun)>0,d:'пропуск хода · +30% ×2'},
         'Чешуя дракона':{r:'def',on:()=>N(state.oplotScale)>0,d:'−35% ×2'},'Гнев проклятого':D({bonus:()=>N(state.oplotScale)>0?30:0,d:'+40% под чешуёй'})},
-      paradise:{'Райский Бастион':{r:'def',on:()=>N(state.oplotDome)>0,d:'купол −60% ×3'},'Небесная кара':D({bonus:()=>N(state.oplotDome)>0?30:0,d:'+50% под куполом'}),'Благословение':{r:'heal',d:'+20% HP'},
+      paradise:{'Золотой купол':{r:'def',on:()=>N(state.oplotDome)>0,d:'купол −60% ×3'},'Небесная кара':D({bonus:()=>N(state.oplotDome)>0?30:0,d:'+50% под куполом'}),'Благословение':{r:'heal',d:'+20% HP'},
         'Священная клятва':{r:'def',on:()=>N(state.oplotOath)>0,d:'−30% ×2'},'Священные оковы':{r:'cc',x:['dmg'],dmgCc:1,on:()=>N(state.oplotStun)>0,d:'пропуск хода · +30% ×2'},'Свет небес':{r:'mana',d:'+15% MP'}},
       void:{'Касание пустоты':b('drain',1),'Поглощение света':b('drain',1),'Горизонт событий':b('drain',1,{bonus:()=>cmb('horizon')?0:8,d:'🌌 → Сингулярность +50%'}),
         'Сингулярность':b('drain',1,{bonus:()=>cmb('horizon')?40:0,d:'+50% за 🌌'}),'Стазис':b('drain',1,{x:['cc'],bonus:()=>N(state.oplotStun)>0?0:10}),'Абсолютное ничто':B('drain')}
@@ -13486,8 +13486,8 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
           stacks:[],
           skills:{'Щупальца тьмы':'Чистый урон.','Проклятие немоты':'⬇ 🌑 Безмолвие: 3 атаки врага слабее на 35%.','Чёрная страница':'По 🌑 немому врагу урон +40%.','Пожиратель света':'Чистый урон.','Цепи тьмы':'💫 Враг пропускает ход; продлевает 🌑 Безмолвие и 😱 Ужас на 1 ход.','Безликий ужас':'⬇ 😱 Ужас: 2 атаки врага слабее на 40%.'}},
         eclipse:{lvl:40,passive:['☀ Атаки — урон огнём, урон +40%.','Каждый 3-й навык — «Полное затмение»: урон ×2.','Получаемый урон +10%.'],
-          stacks:[['heat','Копят «Солнечная вспышка» и «Солнечный ожог» (+1 каждый).']],
-          skills:{'Солнечная вспышка':'Урон, 🔥+1.','Корона затмения':'Чистый урон.','Чёрный протуберанец':'Чистый урон.','Падение солнца':'💥 Ровно на 3 🔥 — урон ×2 (жар сгорает). Меньше 3 — обычный удар. Совпадёт с Полным затмением — ×4.','Солнечный ожог':'Урон, 🔥+1.','Корона света':'⬆ Следующий навык гарантированно станет «Полным затмением» (×2).'}},
+          stacks:[['heat','Копят обычная атака (+1), «Солнечная вспышка», «Корона затмения», «Чёрный протуберанец» (+1) и «Солнечный ожог» (+2). Предел — 5.']],
+          skills:{'Солнечная вспышка':'Урон, 🔥+1.','Корона затмения':'Урон, 🔥+1.','Чёрный протуберанец':'Урон, 🔥+1.','Падение солнца':'💥 От 3 🔥 сжигает весь Жар: 3 — ×2, 4 — ×2,2, 5 — ×2,4. Меньше 3 — обычный удар. Совпадёт с Полным затмением — ещё ×2.','Солнечный ожог':'Урон, 🔥+2.','Корона света':'⬆ Следующий навык гарантированно станет «Полным затмением» (×2).'}},
         plague:{lvl:60,passive:['☠ Атаки — урон ядом.','Чума бьёт каждый ход врага сквозь любое сопротивление.'],
           stacks:[['plague','Каждый удар заражает: обычная атака и большинство навыков ☠️+1, «Гнилостный укус» и «Вороны мора» +2, «Чумное облако» +3, «Мор» +4.']],
           dyn:()=>`Урон чумы за ход: ☠️ × ${live(LIVE.plagueTick())} (6 + 0,5 × основная характеристика). На 12 ☠️ — ${live(fmt(LIVE.plagueTick()*12))} за ход.`,
@@ -13517,7 +13517,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
           stacks:[['burn','Ставит «Драконья ярость».']],
           skills:{'Драконья ярость':'Урон и 🐉 Проклятый огонь.','Пасть проклятия':'💥 Поглощает 🐉: урон + ✚ 10% HP.','Оковы проклятия':'Урон, 💫 пропуск хода, ⛓️ 2 удара +30%.','Кровавый натиск':'Чистый урон.','Чешуя дракона':'🛡 2 атаки врага слабее на 35%.','Гнев проклятого':'Под 🛡 Чешуёй урон ×1,4.'}},
         paradise:{lvl:40,passive:['✧ Получаемый урон −40%, святой урон по тебе −50%.','Лечение 4% HP за ход, 15% заблокированного урона → HP.'],stacks:[],
-          skills:{'Райский Бастион':'🛡 Купол на 3 хода: −60% урона, +8% HP за ход.','Небесная кара':'Под куполом урон ×1,5.','Благословение':'✚ +20% HP.','Священная клятва':'🛡 2 атаки врага слабее на 30%.','Священные оковы':'Урон, 💫 пропуск хода, ⛓️ 2 удара +30%.','Свет небес':'💧 +15% MP; под Клятвой ещё ✚ +12% HP.'}},
+          skills:{'Золотой купол':'🛡 Купол на 3 хода: −60% урона, +8% HP за ход.','Небесная кара':'Под куполом урон ×1,5.','Благословение':'✚ +20% HP.','Священная клятва':'🛡 2 атаки врага слабее на 30%.','Священные оковы':'Урон, 💫 пропуск хода, ⛓️ 2 удара +30%.','Свет небес':'💧 +15% MP; под Клятвой ещё ✚ +12% HP.'}},
         void:{lvl:60,passive:['☾ Атаки — урон тьмой, урон +60%. Каждый удар: следующая атака врага слабее на 15%.','Без щита получаемый урон +25%, но урон тьмой по тебе −50%.'],
           stacks:[['drain','Каждый навык (кроме «Абсолютного ничто») и обычная атака дают ⚫+1.'],['horizon','Ставит «Горизонт событий» — следующая Сингулярность +50%.']],
           skills:{'Сингулярность':'Урон, ⚫+1; по 🌌 Горизонту ×1,5.','Касание пустоты':'Урон, ⚫+1.','Горизонт событий':'Урон, ⚫+1 и 🌌.','Поглощение света':'Урон, ⚫+1.','Стазис':'Урон, ⚫+1, 💫 пропуск хода, ⛓️ 2 удара +30%.','Абсолютное ничто':'💥 Тратит все ⚫: +40% за стак (4 ⚫ = ×2,6).'}}
@@ -21024,7 +21024,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
       play:['1–19 ур.: «Целебный лист» и «Росток жизни» держат HP, остальное время — атакуй. Пассивка лечит 2% за ход врага.','С 20 ур. Сердце Леса: почти бессмертная форма — +7% HP за ход, −20% урона, лечение ×1,5. Атаки слабее. Хороша против стражей.','С 40 ур. Шипастая Роза: каждый удар 🩸+1, «Кровавый бутон» +3. «Объятия шипов» оглушает — пока враг опутан, кровотечение бьёт вдвое.','«Алый вальс» бьёт +8% за каждый 🩸 и стаки НЕ тратит. «Кровавый пир» тратит все 🩸 и лечит 4% за каждый.','Лучший приём: держи HP ≥ 80% в Сердце Леса, перейди в Розу — первый удар +40%.'],
       err:['Сразу жать «Кровавый пир» — лучше сначала пару раз «Алый вальс» на полных стаках.','Сидеть в Сердце Леса на слабых монстрах: урон там на 20% ниже.','Формы у Целителя только две (20 и 40 ур.) — на 60 новой не будет.']},
     'Боевой танк':{
-      play:['Принцип: защитный приём открывает окно для сильного удара.','Обычная форма: «Несокрушимая стена» → «Ответный удар» (×1,6). «Провокация» → «Сокрушительный натиск» (×1,4). Оглушение («Адская тюрьма») даёт ⛓️: 2 следующих удара +30%.','С 20 ур. Проклятие: огонь +25% и вампиризм. «Драконья ярость» вешает 🐉 → «Пасть проклятия» тратит её с лечением. «Чешуя дракона» → «Гнев проклятого».','С 40 ур. Рай: самая крепкая форма (−40% урона). «Райский Бастион» → «Небесная кара» ×1,5 под куполом.','С 60 ур. Пустота: тьма +60%, но без щита получаешь на 25% больше. Копи ⚫ всеми навыками, «Горизонт событий» → «Сингулярность», затем «Абсолютное ничто» (+40% за стак).'],
+      play:['Принцип: защитный приём открывает окно для сильного удара.','Обычная форма: «Несокрушимая стена» → «Ответный удар» (×1,6). «Провокация» → «Сокрушительный натиск» (×1,4). Оглушение («Адская тюрьма») даёт ⛓️: 2 следующих удара +30%.','С 20 ур. Проклятие: огонь +25% и вампиризм. «Драконья ярость» вешает 🐉 → «Пасть проклятия» тратит её с лечением. «Чешуя дракона» → «Гнев проклятого».','С 40 ур. Рай: самая крепкая форма (−40% урона). «Золотой купол» → «Небесная кара» ×1,5 под куполом.','С 60 ур. Пустота: тьма +60%, но без щита получаешь на 25% больше. Копи ⚫ всеми навыками, «Горизонт событий» → «Сингулярность», затем «Абсолютное ничто» (+40% за стак).'],
       err:['Жать «Ответный удар» без «Стены» — потеря ×1,6.','Ходить в Пустоте без «Прикрыться щитом» — она хрупкая.','Тратить ⛓️ на слабые навыки: после оглушения бей самым сильным.']},
     'Ассасин':{
       play:['Три маски, у каждой свои стаки. Стаки сгорают при смене маски и смерти врага — выбирай одну маску на бой.','С 20 ур. Тень: все удары копят 🌑. «Исчезновение» (враг промахнётся, следующий удар ×2), затем «Казнь из тени» — +30% за 🌑 и ещё ×2.','С 40 ур. Луна: кровотечение 🩸 тикает каждый ход. Враг ниже 30% HP — урон ×1,5; «Жатва» по такому врагу ×2,4. «Лунный ритуал» лечит, не тратя стаки.','С 60 ур. Яд: копи ☠️ до 10 («Ядовитое облако» +3, веера +2), «Нейротоксин» парализует, «Змеиная казнь» на 10 ☠️ — ×3.','Для стражей лучше всего Яд или Луна: долгий бой, стаки успевают накопиться.'],
@@ -22226,7 +22226,7 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
    профессии, разделы магазина. Эмодзи меняются на картинки только там, где они означают этот предмет. */
 (function(){
   'use strict';
-  let _I=null,_n=0;const I=()=>{const a=window.MONARCH_ICONS2||{},b=window.MONARCH_ICONS3||{};const n=Object.keys(a).length+Object.keys(b).length;if(!_I||n!==_n){_I=Object.assign({},a,b);_n=n;}return _I;};
+  let _I=null,_n=0;const I=()=>{const z=window.MONARCH_ICONS||{},a=window.MONARCH_ICONS2||{},b=window.MONARCH_ICONS3||{},d=window.MONARCH_ICONS4||{};const n=Object.keys(z).length+Object.keys(a).length+Object.keys(b).length+Object.keys(d).length;if(!_I||n!==_n){_I=Object.assign({},z,a,b,d);_n=n;}return _I;};
   /* ---------- ранги врат: медальоны вместо кружков с буквой ---------- */
   (function rankCss(){const R=['d','c','b','a','s','ss','sss'];const st=document.createElement('style');st.id='icons2-rank';
     st.textContent=R.map(k=>I()['rank_'+k]?`.rank-orb.rank-${k}{background:url("${I()['rank_'+k]}") center/contain no-repeat!important;color:transparent!important;text-shadow:none!important;border:0!important;box-shadow:none!important;font-size:0!important;filter:drop-shadow(0 2px 6px #000a)}
@@ -22255,8 +22255,23 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
     ['🗝',el=>has(el,/ключ|Ключ/)?'key_part':null],
     ['🪙',el=>has(el,/гильд|Гильд|монет/)&&!has(el,/Золото/)?'guild_coin':null],
     ['📜',el=>has(el,/уничтож|сохранен/)?'safe_scroll':has(el,/Свиток защиты|Свитки защиты|защита ×/)?'prot_scroll':has(el,/Свит|свит/)?'scrolls':null],
-    ['🛡',el=>has(el,/Свиток защиты|Свитки защиты/)&&!has(el,/Прикрыться щитом|Защита пати/)?'prot_scroll':null],
-    ['⚔',el=>el.closest&&el.closest('.sh-tabs')&&/Снаряжение/.test(el.textContent||'')?'equip':null]
+    ['🛡',el=>has(el,/Свиток защиты|Свитки защиты/)&&!has(el,/Прикрыться щитом|Защита пати/)?'prot_scroll':'def'],
+    ['⚔',el=>el.closest&&el.closest('.sh-tabs')&&/Снаряжение/.test(el.textContent||'')?'equip':'atk'],
+    ['⚡',()=> 'energy'],['ϟ',()=> 'energy'],['💨',()=> 'agi'],
+    ['⏳',()=> 'timer'],['⌛',()=> 'timer'],['⏱',()=> 'timer'],
+    ['🧪',el=>has(el,/ман|Ман|MP/)&&!has(el,/HP|здоров|Зелье HP/)?'potion_mp':'potion_hp'],
+    ['🔮',el=>has(el,/ман|Ман|MP|банк/)?'potion_mp':null],
+    ['💧',el=>has(el,/ман|Ман|MP/)?'potion_mp':null],
+    ['🔒',()=> 'lock'],
+    ['🎯',()=> 'acc'],['💎',el=>has(el,/Варс|варс|камн|Камн/)?'vars':null],['🔱',el=>has(el,/Печат|печат/)?'seal':null],
+    ['🌿',el=>has(el,/Трав|трав/)?'herb':null],['⚒',()=> 'forge'],['🏆',()=> 'wb_trophy'],['🎁',()=> 'cases'],
+    ['👑',el=>has(el,/[Пп]рем/)?'premium':'crown'],
+    /* лист значков 4 (дек. 2026) */
+    ['🃏',()=> 'joker'],['🪞',()=> 'mirror'],['💠',el=>has(el,/[Тт]рещин/)?'crack':null],['⚖',()=> 'scales'],['☠',()=> 'skull'],['💀',()=> 'skull'],
+    ['🔥',()=> 'flame'],['🩸',()=> 'blood'],['❄',()=> 'frost'],['⛓',()=> 'chains'],['🕳',()=> 'void'],['🌀',()=> 'vortex'],['🦷',()=> 'fang'],
+    ['🦇',()=> 'bat'],['🌫',()=> 'mist'],['✨',()=> 'sparkle'],['🧭',()=> 'compass'],
+    ['✂',()=> 'scissors'],['🧵',()=> 'spool'],['🪡',()=> 'needle'],['📍',()=> 'pin'],['🎻',()=> 'violin'],['🎭',()=> 'masks'],['🎎',()=> 'doll'],
+    ['🎩',()=> 'tophat'],['🌹',()=> 'rose'],['🥀',()=> 'wilted'],['🌸',()=> 'blossom'],['🌱',()=> 'sprout'],['🐉',()=> 'dragon'],['🏹',()=> 'bow'],['🐦',()=> 'raven'],['🎒',()=> 'bag']
   ];
   const RE=new RegExp('('+RULES.map(r=>r[0]).join('|')+')\\uFE0F?','u');
   const SKIP='INPUT,TEXTAREA,SCRIPT,STYLE,OPTION';
@@ -23164,9 +23179,21 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>:is(
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control.skill>:is(span:not(.glyph),b){text-align:center!important;justify-self:center}
 /* рейд: строка значков навыка (стаки, взрыв, оглушение, масти) — только картинки, без текста */
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control.skill>em:not(.sk-role),
-html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em.ult-tag{display:flex!important;flex-wrap:nowrap;justify-content:center;align-items:center;gap:2px;font-size:0!important;line-height:0!important;min-height:13px;max-width:100%;overflow:hidden}
+html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em.ult-tag{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px 2px;font-size:9.5px!important;line-height:1.15!important;font-weight:700;font-style:normal;color:var(--v-txt,#efeaff);min-height:13px;max-width:100%;overflow:hidden;white-space:normal;text-align:center}
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em.ult-tag{justify-content:flex-start;grid-column:2}
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em img{width:13px!important;height:13px!important;flex:0 0 auto;margin:0!important;vertical-align:0}
+/* в рейде у Ариэтты (Финал) и Матери Терний — два ряда кукол бьют парой; одиночные дубли навыков снизу прячем */
+html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle-control.skill{display:none!important}
+
+/* стаки классов в рейде: на боссе и на герое (раньше пропадали вместе с ареной) */
+.wbr-fx .cmb{display:inline-flex!important;flex-direction:row!important;align-items:center;height:22px;padding:0 7px;border-radius:9px;gap:3px;background:rgba(10,8,20,.75);border:1px solid rgba(255,255,255,.18);position:relative}
+.wbr-fx .cmb i{font-style:normal;line-height:1}.wbr-fx .cmb b{font-weight:800;color:#fff;line-height:1}
+.wbr-fx .cmb i{font-size:13px}.wbr-fx .cmb i img{width:15px;height:15px}
+.wbr-fx .cmb b{font-size:12.5px}
+.wbr-fx .wbr-none{font-size:11px;color:var(--v-muted,#a99bd8);opacity:.75}
+/* цифры урона над боссом — цвет по типу урона, как во вратах */
+.wbr-fl i.wbn{position:absolute!important;top:55%!important;bottom:auto!important;margin:0!important;transform:none;font-style:normal;font-weight:900;font-size:19px;animation:wbrN 1.1s ease-out forwards!important;white-space:nowrap}
+.wbr-fl i.wbn.c{font-size:23px}
 </style>
 <script id="wboss-v1">
 /* MONARCH — Мировой босс: рейды по 20 человек (4 пати по 5).
@@ -23344,8 +23371,31 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em i
     const did=kind==='playerAttack'||N(W.turnDmg[T])>0||N(state.mp)!==mp0||N(state.ultCharge)!==u0||N(state.hp)!==hp0;
     if(!did&&R()===t){t.acted=-1;return r;}            // навык не сработал (нет маны и т.п.) — ход не сгорает
     const sp=supOf(kind,arguments[0]);W.sup=W.sup||{};if(sp)W.sup[T]={k:sp[0],v:sp[1]};
-    setTimeout(()=>send(T),1300);
+    settle(T);
     return r;};};}
+  /* урон отправляем, когда он перестал расти: второй удар двойной атаки и отложенные удары приходят позже 1,3 с.
+     Сервер принимает ход с опозданием до 1 хода (6 с), поэтому ждём максимум 4,5 с. */
+  function settle(T,ok){const t0=Date.now();let last=-1;
+    const tick=()=>{const v=N(W.turnDmg[T]),el=Date.now()-t0;
+      if(el>=1300&&(v===last||el>=4500)){if(ok&&!ok()){const t=R();if(t&&t.acted===T)t.acted=-1;return;}send(T);return;}last=v;setTimeout(tick,450);};
+    setTimeout(tick,900);}
+  /* парный удар кукол (Ариэтта — Финал, Мать Терний — Сад): выбор навыка в двух рядах.
+     Пара — это действие хода: те же проверки очереди, урон пары уходит на сервер. */
+  function pairGate(fn,busy){return function(){
+    if(!fight())return fn.apply(this,arguments);
+    const t=R(),T=turnN(t);
+    if(amDead()){T_('Ты пал. Вернись в рейд, чтобы бить');return;}
+    if(T<t.start){T_('Рейд ещё не начался');return;}
+    if(own(T)!==myParty(t)){const k=waitK(t,T);T_('Сейчас бьёт пати '+(own(T)+1)+'. Твой ход через '+k+' '+hodW(k));return;}
+    if(t.acted===T){T_('Ты уже ударил в этот ход');return;}
+    const was=window[busy],mp0=N(state.mp);
+    const r=fn.apply(this,arguments);
+    if(!was&&window[busy]){t.acted=T;t.cur=T;W.turnDmg[T]=N(W.turnDmg[T]);settle(T,()=>N(W.turnDmg[T])>0||N(state.mp)!==mp0);}
+    return r;};}
+  (function wrapPairs(n){let ok=0;
+    [['ariettePick','__arPairBusy'],['thornPick','__tgPairBusy']].forEach(([f,b])=>{const o=window[f];if(typeof o==='function'&&!o.__wb){const w=pairGate(o,b);w.__wb=1;window[f]=w;}if(window[f]&&window[f].__wb)ok++;});
+    if(ok<2&&n<40)setTimeout(()=>wrapPairs(n+1),500);})(0);
+
   ['playerAttack','useSkill','useUltimate'].forEach(n=>{try{monarchHook(n,gate(n));}catch(e){}});
   function send(T){const t=R();if(!t)return;const d=Math.round(N(W.turnDmg[T]));
     const pc=N(state.maxHp)?Math.round(N(state.hp)/N(state.maxHp)*100):0;
@@ -23373,10 +23423,10 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em i
   monarchHook('stopGate',function(prev){return function(){if(!fight())return prev.apply(this,arguments);
     if(confirm('Покинуть рейд? Вернуться за это появление уже нельзя.'))finish('leave');};});
   /* цифры урона — только над боссом */
-  try{monarchHook('spawnCombatNumber',function(prev){return function(side,value,type){
+  try{monarchHook('spawnCombatNumber',function(prev){return function(side,value,type,damageType){
     if(!fight())return prev.apply(this,arguments);
     if(side!=='enemy'||!N(value))return;
-    try{const fl=document.querySelector('.wbr-fl');if(fl){const el=document.createElement('i');el.className=/crit/.test(String(type))?'c':'';el.textContent='-'+F(value);
+    try{const fl=document.querySelector('.wbr-fl');if(fl){const el=document.createElement('i');el.className='wbn combat-float '+String(type||'normal')+' type-'+String(damageType||'physical')+(/crit/.test(String(type))?' c':'');el.textContent='-'+F(value);
       el.style.left=(15+Math.random()*65)+'%';fl.appendChild(el);setTimeout(()=>el.remove(),1100);}}catch(e){}};});}catch(e){}
 
   function applySup(L){const t=R();if(!t)return;t.supSeen=t.supSeen||{};
@@ -23463,7 +23513,7 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em i
     return `<div class="wbr-boss"><div class="wbr-art-slot" data-o="${ord}" data-ph="${ph}"></div><div class="wbr-fl"></div>
         <div class="wbr-bn"><b>${E(NAMES[ord])}</b><small class="wbr-ph ph${ph}">Фаза ${ph}/4 · ${PH[ph]}</small>
         ${sh>0?`<div class="wbr-sh"><i style="width:${(sh/Math.max(1,shm)*100).toFixed(2)}%"></i><span>🛡 Щит ${F(sh)} / ${F(shm)}</span></div>`:''}<div class="wbr-hp"><i style="width:${pct.toFixed(2)}%"></i><span>${hp?F(left)+' / '+F(hp):'…'}</span></div>
-        <small>Урон всех рейдов за ход: <b>${F(t.lastTurnDmg||0)}</b></small>${W.fx?`<div class="wbr-fx"><em>Твои эффекты на боссе:</em>${W.fx}</div>`:''}</div></div>
+        <small>Урон всех рейдов за ход: <b>${F(t.lastTurnDmg||0)}</b></small><div class="wbr-fx"><em>Твои эффекты на боссе:</em>${W.fx||'<span class="wbr-none">пока нет</span>'}</div>${W.hfx?`<div class="wbr-fx"><em>На тебе:</em>${W.hfx}</div>`:''}</div></div>
       ${isAdm()&&String(t.id).startsWith('TEST-')?`<div class="wbr-adm">🧪 ${[1,2,3,4].map(f=>`<button onclick="monarchWBTestPh(${f})">Ф${f}</button>`).join('')}</div>`:''}
       <div class="wbr-st" id="wbrSt"></div>
       <div class="wbr-ps">${parties}</div>
@@ -23472,7 +23522,7 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em i
   function paint(){const v=document.getElementById('view');if(!v||!fight()||page!=='battle')return;
     let box=v.querySelector('.wbr');const st=v.querySelector('.battle-stage');
     let mv=null;
-    if(st){const fx=st.querySelector('.battle-side.enemy .battle-effects');W.fx=fx?fx.innerHTML:'';
+    if(st){const cr=sel=>[...st.querySelectorAll(sel)].map(e=>e.innerHTML).join('');W.fx=cr('.battle-side.enemy .cmb-row');W.hfx=cr('.battle-side:not(.enemy) .cmb-row');
       /* эффекты классов на враге (Иллюзионист, Мастер зеркал: паутина трещин, взрыв зеркала) переносим на арт босса */
       const ef=st.querySelector('.battle-side.enemy .battle-figure');
       mv={cr:ef&&ef.querySelector('.il-cracks'),fx:[...(ef?ef.querySelectorAll(':scope>.il-fx-e'):[]),...st.querySelectorAll(':scope>.il-fx-s,:scope>.il-combo,:scope>.il-fx-burst,:scope>.il-fx-spot,:scope>.il-fx-volley')],shake:st.classList.contains('il-shake')};
@@ -23525,7 +23575,7 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em i
     try{const t=R();if(t&&!t.fd&&state.auto){state.auto=false;try{stopAutoTimer();}catch(e){}}}catch(e){}
     if(fight()&&(page==='gates'||page==='wboss'))page='battle';
     const r=prev.apply(this,arguments);
-    try{const on=fight()&&page==='battle';document.body.classList.toggle('wbr-on',on);if(!on){document.body.classList.remove('wbr-mine');const fb=document.getElementById('wbrFab');if(fb)fb.remove();}if(on)paint();}catch(e){console.error(e);}
+    try{const on=fight()&&page==='battle';document.body.classList.toggle('wbr-on',on);document.body.classList.toggle('wbr-duo',on&&!!document.querySelector('#view .ar-duo'));if(!on){document.body.classList.remove('wbr-mine');const fb=document.getElementById('wbrFab');if(fb)fb.remove();}if(on)paint();}catch(e){console.error(e);}
     try{banner();}catch(e){}
     return r;};});
 
@@ -23695,6 +23745,149 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em i
   setInterval(()=>{try{if(!R())load(false);}catch(e){}},300000);
   setTimeout(()=>load(true),4000);
   setInterval(()=>{try{if(!SOONX()&&typeof page!=='undefined'&&page==='wboss'&&!R())render();}catch(e){}},1000);
+})();
+</script>
+<script id="icons4-img">
+window.MONARCH_ICONS4={"joker": "img/06e221fff296.webp", "mirror": "img/40bf651e9055.webp", "crack": "img/c0a056b3d83f.webp", "scales": "img/19b672df4a35.webp", "skull": "img/434c9e736bd7.webp", "flame": "img/3b8a4cc628c7.webp", "blood": "img/ab80cf90664c.webp", "frost": "img/d25a8bf9064c.webp", "chains": "img/5b1dcf9916b9.webp", "void": "img/c8336fde22ef.webp", "vortex": "img/65bf6692d61c.webp", "fang": "img/a87176f2d0f8.webp", "bat": "img/f0e86df2ef74.webp", "mist": "img/ae6bfa4a788a.webp", "sparkle": "img/451230cb66e6.webp", "compass": "img/3b9b9227828f.webp", "scissors": "img/a2000681144f.webp", "spool": "img/76499d418ea2.webp", "needle": "img/f27b56f78534.webp", "pin": "img/75c55ac3e5fc.webp", "violin": "img/d3d7ea233485.webp", "masks": "img/ad7fa6cb4d60.webp", "doll": "img/32d7dad6aab0.webp", "tophat": "img/c81252cd6be0.webp", "rose": "img/5a7d19df984b.webp", "wilted": "img/c22c0807964f.webp", "blossom": "img/329f907ad982.webp", "sprout": "img/5adeaddfabf9.webp", "dragon": "img/0424961eb6e5.webp", "bow": "img/2abac63acaa4.webp", "raven": "img/f0201e312fab.webp", "crown": "img/7967d903f534.webp"};
+</script>
+<script id="arfx-img">
+window.MONARCH_ARFX={"raskroy": "img/b0bf6e4e1747.webp", "bloodlet": "img/15879e128372.webp", "guillotine": "img/4c5c919b2ad8.webp", "buttons": "img/4afe0819af14.webp", "lining": "img/696e94eafe89.webp", "stitch": "img/29152be0c70d.webp", "shadow": "img/f0e42bc3ebf0.webp", "resew": "img/62d04b2140de.webp", "ult_bastion": "img/dc59e0958f79.webp"};
+</script>
+<style id="atkstack-css">
+/* «НЕИЗВЕСТНО»: спрайт крупнее — кончики пальцев чуть ниже чёрной дыры */
+html body #view .battle-stage .battle-figure.oplot-void img{transform:scaleX(-1) scale(1.32)!important;transform-origin:center bottom!important}
+/* купол «Райский Бастион»: без контурной линии вокруг персонажа — только мягкое свечение */
+html body #view .battle-figure.oplot-dome:before{border:0!important;box-shadow:none!important}
+</style>
+<script id="atkstack-v1">
+/* MONARCH — обычная атака копит стак формы (+1) во всех формах со стаками, значок «стак +1» на кнопке атаки;
+   сила обычной атаки учитывает главную характеристику класса (танк на Живучести больше не бьёт «щелчком»). */
+(function(){
+  'use strict';
+  const N=v=>Number(v)||0;
+  const cm=k=>({g:()=>N((state.cmb||{})[k]),s:v=>{state.cmb=state.cmb||{};state.cmb[k]=v;}});
+  const st=k=>({g:()=>N(state[k]),s:v=>{state[k]=v;}});
+  const ob=(o,k)=>({g:()=>N((state[o]||{})[k]),s:v=>{state[o]=state[o]||{};state[o][k]=v;}});
+  const M={
+    'Драконий рыцарь':{f:()=>state.dragonForm||'base',base:[cm('rana'),1,'🗡️'],fire:[cm('crack'),4,'🌀'],lightning:[cm('charge'),5,'⚡'],evil:[cm('taint'),1,'🖤']},
+    'Маг':{f:()=>state.mageForm||'base',eclipse:[cm('heat'),5,'🔥'],plague:[st('mgPlague'),12,'☠️']},
+    'Целитель':{f:()=>state.druidForm||'base',rose:[st('drBleed'),8,'🩸']},
+    'Боевой танк':{f:()=>state.oplotForm||'base',curse:[cm('burn'),1,'🐉'],void:[cm('drain'),4,'⚫']},
+    'Ассасин':{f:()=>state.asForm||'base',shadow:[st('asShade'),3,'🌑'],moon:[st('asBleed'),8,'🩸'],venom:[st('asPoison'),10,'☠️']},
+    'Лучник':{f:()=>state.mbForm||'base',storm:[ob('mb','charge'),5,'⚡'],venom:[ob('mb','poison'),10,'☠️'],void:[ob('mb','rift'),4,'🕳️']},
+    'Наёмник':{f:()=>state.zeroForm||'base',base:[ob('zero','st'),5,'◆'],blade:[ob('zero','st'),5,'◆'],instinct:[ob('zero','st'),5,'◆']},
+    'Падший Архангел':{f:()=>(state.fa||{}).form||'base',holy:[ob('fa','verdict'),6,'✨'],fallen:[ob('fa','fall'),6,'🖤']},
+    'Дракула — Князь Ночи':{f:()=>(state.drk||{}).form||'base',count:[ob('drk','thirst'),6,'❤'],moon:[ob('drk','mark'),6,'🦇']},
+    'Каэль — Принц Вечной Мерзлоты':{f:()=>(state.kael||{}).form||'base',frost:[ob('kael','frost'),6,'❄']}
+  };
+  const cur=()=>{try{const c=M[state&&state.className];return c?(c[c.f()]||null):null;}catch(e){return null;}};
+  window.monarchAtkStack=cur;
+
+  /* +1 стак за обычную атаку, если форма сама его не добавила (и только если удар прошёл) */
+  let hits=0;
+  monarchHook('damageEnemy',function(p){return function(){hits++;return p.apply(this,arguments);};});
+  monarchHook('playerAttack',function(p){return function(){
+    const e=state.gateActive?cur():null,v0=e?e[0].g():0,h0=hits,en=state.enemy,sg=state.stage;
+    const r=p.apply(this,arguments);
+    try{if(e&&hits>h0&&state.gateActive&&state.enemy===en&&state.stage===sg&&e[0].g()<=v0)e[0].s(Math.min(e[1],v0+1));}catch(x){}
+    return r;};});
+
+  /* значок «стак +1» на кнопке атаки */
+  if(typeof monarchViewPart==='function')monarchViewPart(function(root){try{
+    const e=cur();if(!e)return;const b=root.querySelector('.battle-controls .attack');if(!b||b.querySelector('.atk-tag'))return;
+    const t=document.createElement('em');t.className='atk-tag';t.textContent=e[2]+'+1';b.appendChild(t);b.classList.add('has-atk-tag');}catch(x){}});
+
+  /* сила обычной атаки: + главная и вторая характеристики класса */
+  monarchHook('attackDamage',function(p){return function(){const r=p.apply(this,arguments);
+    try{if(state.className==='Наёмник'||!r||!r.d)return r;const ci=classInfo(state.className)||{},cs=k=>N(classStat(k));
+      const base=18+cs('STR')*2+cs('INT')*1.2+(ci.main==='AGI'?cs('AGI')*2:0);
+      const alt=18+cs(ci.main)*2+cs(ci.sub)*1;
+      if(base>0&&alt>base)r.d=Math.floor(r.d*alt/base);}catch(x){}
+    return r;};});
+
+  /* Оплот: в формах со стихией обычная атака показывается цветом стихии (урон уже считается стихией) */
+  monarchHook('spawnCombatNumber',function(p){return function(side,value,type,dt){
+    try{if(side==='enemy'&&state.className==='Боевой танк'&&(!dt||dt==='physical')){const F=window.OPLOT_FORMS||{},f=F[state.oplotForm];if(f&&f.el)dt=f.el;}}catch(x){}
+    return p.call(this,side,value,type,dt);};});
+
+  /* Оплот, Рай: навык «Райский Бастион» переименован в «Золотой купол» — картинка и сохранённые наборы навыков */
+  try{if(window.SKILL_IMG&&SKILL_IMG['Райский Бастион']&&!SKILL_IMG['Золотой купол'])SKILL_IMG['Золотой купол']=SKILL_IMG['Райский Бастион'];}catch(x){}
+  const dome=()=>{try{const fix=a=>Array.isArray(a)?a.map(x=>x==='Райский Бастион'?'Золотой купол':x):a;const L=state.formLoadout||{};
+    for(const k in L)if(/^(Боевой танк|Оплот)/.test(k))L[k]=fix(L[k]);if(/^(Боевой танк|Оплот)/.test(state.className||''))state.skillLoadout=fix(state.skillLoadout);}catch(x){}};
+  dome();monarchHook('startGate',function(p){return function(){dome();return p.apply(this,arguments);};});
+})();
+</script>
+<style id="arfx-css">
+.arfx{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);animation:arfxPop 1.05s ease-out both;will-change:transform,opacity}
+.arfx img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,40,70,.45))}
+.arfx-self img{filter:drop-shadow(0 0 12px rgba(255,120,150,.5))}
+@keyframes arfxPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.06)}}
+.arfx-slash{animation-name:arfxSlash}
+@keyframes arfxSlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(-14deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(3deg)}28%{transform:translate(-50%,-50%) scale(1) rotate(0)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+.arfx-drop{animation-name:arfxDrop}
+@keyframes arfxDrop{0%{opacity:0;transform:translate(-50%,-95%) scale(.9)}14%{opacity:1;transform:translate(-50%,-46%) scale(1.04)}24%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.03)}}
+.arfx-thrust{animation-name:arfxThrust}
+@keyframes arfxThrust{0%{opacity:0;transform:translate(-95%,-50%) scale(.9)}16%{opacity:1;transform:translate(-47%,-50%) scale(1.03)}28%{transform:translate(-50%,-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.03)}}
+.arfx-slam{animation-name:arfxSlam}
+@keyframes arfxSlam{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(.94)}26%{transform:translate(-50%,-50%) scale(1)}74%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.arfx-pin{animation-name:arfxPin}
+@keyframes arfxPin{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}18%{opacity:1;transform:translate(-50%,-52%) scale(1.03)}30%{transform:translate(-50%,-50%) scale(1)}74%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.arfx-guard,.arfx-heal{animation-name:arfxSoft}
+@keyframes arfxSoft{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}22%{opacity:.95;transform:translate(-50%,-50%) scale(1.03)}36%{transform:translate(-50%,-50%) scale(1)}74%{opacity:.95}100%{opacity:0;transform:translate(-50%,-56%) scale(1.02)}}
+</style>
+<script id="arfx-v1">
+/* MONARCH — Ариэтта, «Финал»: картинки ударов кукол. Сначала удар Штопки, затем Пуговки (не одновременно).
+   Эффект ложится на видимую часть моба и подгоняется под его размер; защита и лечение — на Ариэтте.
+   В рейде — на арте босса. При перерисовке экрана анимация продолжается с того же места. */
+(function(){
+  'use strict';
+  const CN='Ариэтта — Маэстро Багровых Нитей';
+  const FX={'Раскрой':['raskroy','e','slash'],'Гильотина':['guillotine','e','drop'],'Кровопускание':['bloodlet','e','slash'],'Подкладка':['lining','p','guard'],
+    'Сквозной стежок':['stitch','e','thrust'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin'],'Перешить':['resew','p','heal']};
+  const DUR=1050,GAP=620;
+  const live=[];let seen=null,init=false,uid=0;
+  function host(side){
+    if(side==='e')return document.querySelector('#view .battle-side.enemy .battle-figure')||document.querySelector('#view .wbr-art');
+    return document.querySelector('#view .battle-side:not(.enemy) .battle-figure');}
+  function target(h,side){
+    const hr=h.getBoundingClientRect();
+    const im=side==='e'?(h.querySelector('img.battle-enemy-art')||h.querySelector('.wa-in img.on')):(h.querySelector('img.battle-class-sprite')||h.querySelector('.ar-giant'));
+    let r=im?im.getBoundingClientRect():hr;if(!r||!r.width)r=hr;
+    const L=Math.max(r.left,hr.left),T=Math.max(r.top,hr.top),R=Math.min(r.right,hr.right),B=Math.min(r.bottom,hr.bottom);
+    const w=Math.max(40,R-L),hh=Math.max(40,B-T);
+    return {x:(L+R)/2-hr.left,y:(T+B)/2-hr.top,w,h:hh};}
+  function put(e){
+    const h=host(e.side);if(!h)return;
+    if(h.querySelector('.arfx[data-id="'+e.id+'"]'))return;
+    const left=e.t0+DUR-Date.now();if(left<=40)return;
+    const t=target(h,e.side);
+    const s=Math.round(Math.max(80,Math.min(t.w*1.2,t.h*1.12,e.side==='e'?360:230)));
+    const el=document.createElement('div');el.className='arfx arfx-'+e.kind+(e.side==='p'?' arfx-self':'');el.dataset.id=e.id;
+    el.style.cssText='left:'+t.x+'px;top:'+t.y+'px;width:'+s+'px;height:'+s+'px;animation-delay:'+(-Math.max(0,Date.now()-e.t0))+'ms';
+    el.innerHTML='<img src="'+e.src+'" alt="">';
+    if(getComputedStyle(h).position==='static')h.style.position='relative';
+    h.appendChild(el);setTimeout(()=>{try{el.remove();}catch(x){}},left+60);}
+  function play(name,delay){
+    const d=FX[name];const src=d&&(window.MONARCH_ARFX||{})[d[0]];if(!src)return;
+    setTimeout(()=>{const e={id:'a'+(++uid),src,side:d[1],kind:d[2],t0:Date.now()};live.push(e);put(e);
+      setTimeout(()=>{const i=live.indexOf(e);if(i>=0)live.splice(i,1);},DUR+80);},delay);}
+  window.monarchArFx=play;
+  monarchHook('render',function(prev){return function(){
+    const r=prev.apply(this,arguments);
+    try{
+      live.forEach(put);
+      const z=state&&state.ar;
+      if(state.className===CN&&z&&typeof page!=='undefined'){
+        const h=z.hist;
+        if(!init){seen=h;init=true;}
+        else if(h!==seen){seen=h;if(page==='battle'&&state.gateActive&&z.lastPair){const [a,b]=String(z.lastPair).split('|');play(a,0);play(b,GAP);}}
+      }
+    }catch(x){}
+    return r;};});
+
+  /* ульта Оплота «Райский Бастион» — своя картинка (навык-купол «Золотой купол» оставляет старую) */
+  try{const I=window.SKILL_IMG;if(I){if(I['Райский Бастион']&&!I['Золотой купол'])I['Золотой купол']=I['Райский Бастион'];
+    const u=(window.MONARCH_ARFX||{}).ult_bastion;if(u)I['Райский Бастион']=u;}}catch(x){}
 })();
 </script>
 <style id="showcase-css">
