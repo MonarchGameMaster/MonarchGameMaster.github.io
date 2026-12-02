@@ -22218,6 +22218,8 @@ i>.mi-e:only-child,span>.mi-e:only-child{width:1.8em;height:1.8em;vertical-align
 h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin-right:.25em}
 .sh-tabs .mi-e{width:1.45em;height:1.45em}
 .mi-e.mi-cls{border-radius:50%;object-fit:cover;object-position:50% 12%;border:1px solid var(--v-line2,#5a4a8a);background:#0008}
+/* мелкие значки эффектов внутри подписей навыков не должны наследовать размер картинки кнопки (Ариэтта: .ar-duo button img = 34px) */
+#view button em img.mi-e,#view button small img.mi-e,#view .ar-tags img.mi-e{width:1.3em!important;height:1.3em!important;border-radius:0!important;object-fit:contain!important;vertical-align:-.3em!important;margin:0 .06em!important;box-shadow:none!important;border:0!important}
 </style>
 <script id="icons2-v1">
 /* MONARCH — новые иконки (дек. 2026): ранги врат, свитки защиты, ядра, ключи, монеты гильдии, тренировка,
@@ -22605,6 +22607,8 @@ html body.v4 .screen-backbar{justify-content:flex-end!important}
 @keyframes mbShard{0%,33%{opacity:0;transform:rotate(var(--r0d))}36%{opacity:1;transform:rotate(var(--r0d))}48%{opacity:1;transform:translate(calc(var(--tx)*.5),calc(var(--ty)*.4)) rotate(calc(var(--r0d) + var(--rt)*.35))}70%{opacity:.9;transform:translate(calc(var(--tx)*.82),calc(var(--ty)*.8)) rotate(calc(var(--r0d) + var(--rt)*.7)) scale(.85)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r0d) + var(--rt))) scale(.6)}}
 .mb-dust{left:50%;top:50%;width:90%;aspect-ratio:1;translate:-50% -50%;background-size:contain;background-repeat:no-repeat;background-position:center;mix-blend-mode:screen;opacity:0;animation:mbDust var(--dur) ease-out both}
 @keyframes mbDust{0%,42%{opacity:0;transform:translateY(0) scale(.8)}58%{opacity:.9;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(28px) scale(1.1)}}
+/* название активной формы больше не «дышит» межбуквенным интервалом: из-за него «Мастер зеркал» перескакивал на 2 строки и весь экран боя прыгал */
+#view .dragon-form-btn.ffx.active>b{animation:none!important;letter-spacing:0!important}
 </style>
 <script id="kbfix-v1">
 (function(){
