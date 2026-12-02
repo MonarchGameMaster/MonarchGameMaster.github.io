@@ -19546,8 +19546,11 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   }
   function resolve(fromSave){
     post('load',{}).then(j=>{
-      if(!j.ok){C.status=j.code===401?'auth':'net';return;}
-      C.uid=j.uid;const m=rd();
+      if(!j.ok){C.status=j.code===401?'auth':'net';
+        /* сбой сервера (502/504/нет сети) — пробуем ещё, с нарастающей паузой */
+        if(j.code!==401){C.retry=(C.retry||0)+1;if(C.retry<=8)setTimeout(()=>{if(C.status!=='ok')resolve(fromSave);},Math.min(30000,1500*Math.pow(2,C.retry-1)));}
+        return;}
+      C.retry=0;C.uid=j.uid;const m=rd();
       if(!j.data){C.status='ok';m.uid=j.uid;if(!m.ts)m.ts=Date.now();wr(m);push(true);return;}
       const cloudTs=j.ts||0,localDirty=(m.ts||0)>(m.synced||0),cl=lvlOf(j.data),lo=lvlOf(bundle());
       const fresh=lo.lv<=1&&lo.xp<=0;
@@ -19563,6 +19566,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   }
   // отметка изменений на каждом сохранении игры
   try{monarchHook('save',prev=>function(){const r=prev.apply(this,arguments);const m=rd();m.ts=Date.now();wr(m);dirty=true;return r;});}catch(e){}
+  setInterval(()=>{if(dirty&&C.status==='net'&&!C.rt){C.rt=1;setTimeout(()=>{C.rt=0;if(C.status==='net'){C.retry=0;resolve(false);}},15000);}},6000);
   setInterval(()=>{if(dirty&&C.status==='ok')push();},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&C.status==='ok')push(false,true);});
   window.addEventListener('pagehide',()=>{if(dirty&&C.status==='ok')push(false,true);});
@@ -20279,10 +20283,14 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   const F=n=>Math.round(Number(n)||0).toLocaleString('ru-RU');
   function tick(){
     if(document.visibilityState==='hidden')return;
-    const p=init?fetch(API+'hb',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:init})})
-                :fetch(API+'online',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-    p.then(r=>r.json()).then(j=>{if(!j||!j.ok)return;O.n=j.online;if(j.total!=null){O.total=j.total;O.day=j.day;}paint();news(j.news);}).catch(()=>{});
+    const q=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:b}).then(r=>r.json());
+    const ok=j=>{O.n=j.online;if(j.total!=null){O.total=j.total;O.day=j.day;}try{localStorage.setItem('monarch_online_last',JSON.stringify({n:O.n,total:O.total,day:O.day}));}catch(e){}paint();news(j.news);};
+    /* «я здесь» не прошёл (сбой сервера) — число берём лёгким запросом и пробуем ещё через 15 с */
+    const fb=()=>q('online','{}').then(j=>{if(j&&j.ok)ok(j);}).catch(()=>{}).then(()=>{clearTimeout(O.rt);O.rt=setTimeout(tick,15000);});
+    (init?q('hb',JSON.stringify({initData:init})):q('online','{}')).then(j=>{if(j&&j.ok)ok(j);else fb();}).catch(fb);
   }
+  /* пока сервер отвечает — показываем последнее известное число */
+  try{const L=JSON.parse(localStorage.getItem('monarch_online_last')||'null');if(L&&L.n!=null){O.n=L.n;O.total=L.total;O.day=L.day;}}catch(e){}
   /* мировые уведомления Системы: когда и какое — решает сервер (случайно), игра только показывает */
   const NEWS_TTL=15*60,SK='monarch_news_seen_v2';let pend=null;
   const seen=()=>{try{const a=JSON.parse(localStorage.getItem(SK)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
