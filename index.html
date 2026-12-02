@@ -23963,6 +23963,11 @@ html body .dv-g::after{display:none!important}
 .sc-skin small{font-size:11px;color:var(--v-muted,#a69db9)}
 .sc-skin button{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--v-line2,#51476d);background:color-mix(in srgb,var(--v-bg,#0e0b18) 80%,transparent);color:var(--v-txt,#f4efff);font-size:22px;line-height:1;cursor:pointer}
 .sc-skin button:active{transform:scale(.92)}
+/* пока ищем границы фигуры — не показываем мелкий вариант (без мигания) */
+.sc-sprite[data-tr="0"]{opacity:0}
+.sc-sprite[data-tr="1"]{opacity:1;transition:opacity .18s ease}
+/* широкие (крылья, дракон) не сжимаем до крохи: фигура крупнее, края крыльев уходят за рамку окна */
+.sc-hero .sc-sprite[data-tr="1"]{max-width:150%;flex-shrink:0}
 </style>
 <script id="showcase-v1">
 /* MONARCH — Витрина: окно в гардеробе, где можно просто полюбоваться своим персонажем.
@@ -23997,6 +24002,36 @@ html body .dv-g::after{display:none!important}
     document.body.insertAdjacentHTML('beforeend',`<div class="sc-ov" onclick="this.remove()">${stage(true)}</div>`);
     try{window.monarchNickApply&&monarchNickApply();}catch(e){}
   };
+})();
+/* витрина: у спрайтов разные прозрачные поля, из-за чего половина героев выглядела мелкой.
+   Один раз находим границы фигуры (по прозрачности), отрезаем пустое и кэшируем — все встают в окно одинаково. */
+(function(){
+  const C=window.__scTrim||(window.__scTrim={}),busy={};
+  function trim(src){return new Promise(res=>{
+    if(C[src])return res(C[src]);
+    if(busy[src])return busy[src].push(res);busy[src]=[res];
+    const done=v=>{C[src]=v;(busy[src]||[]).forEach(f=>f(v));delete busy[src];};
+    const im=new Image();im.decoding='async';
+    im.onload=()=>{try{
+      const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)return done(src);
+      const k=Math.min(1,220/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
+      const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+      for(let y=0;y<h;y++)for(let i=0;i<w;i++){if(d[(y*w+i)*4+3]>28){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}}
+      if(x1<0)return done(src);
+      const pad=2,sx=Math.max(0,(x0-pad)/k),sy=Math.max(0,(y0-pad)/k),sw=Math.min(W,(x1+pad+1)/k)-sx,sh=Math.min(H,(y1+pad+1)/k)-sy;
+      if(sw>W*0.96&&sh>H*0.96)return done(src);           // и так без полей
+      const s=Math.min(1,1100/Math.max(sw,sh)),o=document.createElement('canvas');o.width=Math.round(sw*s);o.height=Math.round(sh*s);
+      o.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,o.width,o.height);
+      let u='';try{u=o.toDataURL('image/webp',0.9);}catch(e){}
+      done(u&&u.startsWith('data:image/webp')?u:o.toDataURL('image/png'));
+    }catch(e){done(src);}};
+    im.onerror=()=>done(src);im.src=src;});}
+  function pass(){document.querySelectorAll('img.sc-sprite:not([data-tr])').forEach(img=>{
+    const src=img.getAttribute('src');img.dataset.tr='0';
+    trim(src).then(u=>{if(img.isConnected&&img.getAttribute('src')===src){if(u!==src)img.src=u;img.dataset.tr='1';}else img.dataset.tr='1';});});}
+  if(typeof monarchHook==='function')monarchHook('render',p=>function(){const r=p.apply(this,arguments);pass();return r;});
+  try{new MutationObserver(()=>pass()).observe(document.body,{childList:true,subtree:true});}catch(e){}
 })();
 </script>
 </body></html>
