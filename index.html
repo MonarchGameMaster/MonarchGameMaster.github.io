@@ -20390,7 +20390,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
     const list=V.lots==null?'<p class="au-empty">Загружаю лоты…</p>':V.lots.length?V.lots.map(lotCard).join(''):'<p class="au-empty">Лотов пока нет. Будь первым — выстави что-нибудь на продажу.</p>';
     const pages=Math.ceil(V.total/30);
     return `<div class="au-filters"><div class="au-chips">${cats.map(([k,n])=>`<button class="${V.cat===k?'on':''}" onclick="monarchAucSet('cat','${k}')">${n}</button>`).join('')}</div>
-      <div class="au-row"><input class="au-q" placeholder="Поиск по названию" value="${E(V.q)}" onchange="monarchAucSet('q',this.value)">
+      <div class="au-row"><input class="au-q" type="search" enterkeyhint="search" placeholder="Поиск по названию" value="${E(V.q)}" onchange="monarchAucSet('q',this.value)" onkeydown="if(event.key==='Enter')this.blur()">
       <select onchange="monarchAucSet('cur',this.value)"><option value="" ${V.cur===''?'selected':''}>Любая валюта</option><option value="gold" ${V.cur==='gold'?'selected':''}>За золото</option><option value="gems" ${V.cur==='gems'?'selected':''}>За кристаллы</option></select>
       <select onchange="monarchAucSet('sort',this.value)"><option value="new" ${V.sort==='new'?'selected':''}>Новые</option><option value="cheap" ${V.sort==='cheap'?'selected':''}>Дешевле</option><option value="dear" ${V.sort==='dear'?'selected':''}>Дороже</option></select></div></div>
       <div class="au-list">${list}</div>
@@ -22377,6 +22377,40 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
       b.setAttribute('onclick',`monarchChatShare('${String(id).replace(/'/g,'')}')`);if(dis)dis.replaceWith(b);else a.appendChild(b);
       const meta=document.querySelector('#monarch-v26-preview .v26-meta');if(meta&&/Продажа пока недоступна/.test(meta.textContent))meta.textContent='Продать или обменять вещь можно через «В чат» → Торговля или на аукционе.';}}catch(e){}
     return r;};
+})();
+</script>
+<style id="kbfix-css">
+/* клавиатура на телефоне: поле ввода всегда над ней */
+body.kb #v4nav{display:none!important}
+body.kb .ch-note{display:none!important}
+body.kb .ch-list,body.kb .chx .ch-list{height:max(120px,calc(var(--vvh,100vh) - 175px))!important}
+body.kb #gc-list{height:max(120px,calc(var(--vvh,100vh) - 150px))!important}
+/* аукцион: поиск на всю ширину отдельной строкой */
+.au-row{flex-wrap:wrap}
+.au-row .au-q{flex:1 1 100%!important;width:100%;min-height:40px;font-size:16px!important;padding:8px 12px 8px 34px!important;background:#140f26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b9a6ff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 11px 50%/16px no-repeat!important;outline:none}
+.au-row .au-q:focus{border-color:#a46bff!important;box-shadow:0 0 0 2px #a46bff44!important}
+.au-row .au-q::-webkit-search-cancel-button{filter:invert(1)}
+.au-row select{flex:1 1 0;min-height:40px}
+</style>
+<script id="kbfix-v1">
+(function(){
+  const TXT=/^(text|search|number|email|tel|url|password|)$/;
+  const isTxt=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&TXT.test(el.type||'')))&&!el.readOnly&&!el.disabled;
+  const vv=window.visualViewport;
+  let cur=null,off=0;
+  function setH(){try{document.documentElement.style.setProperty('--vvh',Math.round(vv?vv.height:innerHeight)+'px');}catch(e){}}
+  function show(){if(!cur||!document.body.contains(cur))return;setH();
+    const box=cur.closest('.ch-input,.gc-in,.au-row')||cur;
+    try{const w=cur.closest('.ch-wrap,.gd-chat');const l=w&&w.querySelector('.ch-list,#gc-list');if(l)l.scrollTop=l.scrollHeight;}catch(e){}
+    try{box.scrollIntoView({block:'end',behavior:'auto'});}catch(e){box.scrollIntoView(false);}
+    // если всё ещё под клавиатурой — докрутим вручную
+    try{const r=box.getBoundingClientRect(),h=vv?vv.height+vv.offsetTop:innerHeight;if(r.bottom>h-6)window.scrollBy(0,r.bottom-h+12);}catch(e){}}
+  document.addEventListener('focusin',e=>{if(!isTxt(e.target))return;clearTimeout(off);cur=e.target;document.body.classList.add('kb');setH();
+    [80,300,600].forEach(t=>setTimeout(show,t));},true);
+  document.addEventListener('focusout',e=>{if(e.target!==cur)return;clearTimeout(off);off=setTimeout(()=>{if(!isTxt(document.activeElement)){cur=null;document.body.classList.remove('kb');setH();}},180);},true);
+  if(vv)vv.addEventListener('resize',()=>{setH();if(cur)show();});
+  try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.onEvent)tg.onEvent('viewportChanged',()=>{setH();if(cur)show();});}catch(e){}
+  setH();
 })();
 </script>
 <script id="chat-bg">
