@@ -21671,7 +21671,7 @@ button.gh-b{cursor:pointer}
       return `<button class="gh-b ${b.lvl?'':'off'}" onclick="monarchGuildBld('${k}')"><img src="${HI('b_'+k)}" alt=""><b>${BD[k][0]}</b><span class="gh-lv">${b.lvl}/${b.max}</span><small>${BD[k][2](b.lvl)}</small>${up&&rk>=3&&g.bank>=b.gold&&g.cores>=b.cores?'<i class="gh-up">▲</i>':''}</button>`;}).join('');
     const bd=d.board||{tasks:[]},bdn=bd.tasks.filter(x=>x.done).length;
     const soon=`<button class="gh-b" onclick="monarchGuildITab('board')"><img src="${HI('b_board')}" alt=""><b>Доска заданий</b><small>выполнено ${bdn} из ${bd.tasks.length} на неделе</small></button>`+
-      `<button class="gh-b" onclick="go('wboss')"><img src="${HI('b_wboss')}" alt=""><b>Мировой босс</b><small>13:00 и 20:00 МСК, один на всех</small></button>`+
+      `<button class="gh-b" onclick="go('wboss')"><img src="${HI('b_wboss')}" alt=""><b>Мировой босс</b><small>скоро</small></button>`+
       `<div class="gh-b soon"><img src="${HI('b_gboss')}" alt=""><b>Босс гильдии</b><small>в планах</small></div>`;
     let sheet='';
     if(G.bsheet&&B[G.bsheet]){const k=G.bsheet,b=B[k],mx=b.lvl>=b.max,has=g.bank>=b.gold&&g.cores>=b.cores;
@@ -22327,6 +22327,28 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 .wbx-ph b{display:block;padding:6px 8px 0;font-size:13px}.wbx-ph small{display:block;padding:2px 8px 8px;color:var(--v-muted,#bfb3e8);font-size:11.5px;line-height:1.35}
 .wbx-ph .ph2 b{color:#ffb37a}.wbx-ph .ph3 b{color:#9fd0ff}.wbx-ph .ph4 b{color:#ff8aa0}
 @media (max-width:420px){.wbx-hero{grid-template-columns:1fr}.wbx-hero img{max-height:340px;object-position:50% 20%}}
+.wb-soon b{display:block;font-size:17px;margin-bottom:6px}.wb-soon p{margin:0 0 8px;color:var(--v-muted,#c9bfe6);font-size:13px;line-height:1.45}
+/* объявление за 40 минут */
+.wb-ann{position:fixed;z-index:450;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;display:flex;align-items:flex-end;
+  min-height:150px;padding:14px;border-radius:16px;overflow:hidden;isolation:isolate;border:1px solid color-mix(in srgb,var(--wa-c,#8b5cf6) 70%,#000);
+  box-shadow:0 10px 40px #000c,0 0 24px color-mix(in srgb,var(--wa-c,#8b5cf6) 40%,transparent);animation:wbAnnIn .5s cubic-bezier(.2,1.4,.4,1);--wa-c:#8b5cf6}
+.wb-ann[data-el=sky]{--wa-c:#7fb4ff}.wb-ann[data-el=abyss]{--wa-c:#2fe0d0}.wb-ann[data-el=swarm]{--wa-c:#b8ff3a}.wb-ann[data-el=eclipse]{--wa-c:#ffc24a}.wb-ann[data-el=demon]{--wa-c:#b46bff}
+.wb-ann img.wb-bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:right center;animation:wbBanZoom 14s ease-in-out infinite alternate}
+.wb-ann::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05040cf5 0%,#05040cd0 45%,#05040c22 100%)}
+.wb-ann>div{max-width:70%;display:flex;flex-direction:column;gap:3px;text-shadow:0 2px 6px #000}
+.wb-ann small{color:#ffb3c4;font-size:10.5px;font-weight:800;letter-spacing:.07em}
+.wb-ann b{color:#fff;font-size:19px}.wb-ann span{color:#e6dcf7;font-size:12.5px;line-height:1.4}
+.wb-ann p{display:flex;gap:8px;margin:7px 0 0}
+.wb-ann button{padding:7px 12px;border-radius:10px;border:1px solid var(--wa-c);background:color-mix(in srgb,var(--wa-c) 30%,#0008);color:#fff;font-weight:800;font-size:12.5px}
+.wb-ann button.x{background:#0008;border-color:#ffffff33;font-weight:600}
+@keyframes wbAnnIn{from{transform:translateY(-30px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+/* эффекты классов на арте мирового босса */
+.wbr-art>.il-cracks{left:50%;top:46%;width:auto;height:96%;z-index:4}
+.wbr-art>.il-fx-e{inset:6% 16%;z-index:5}
+.wbr-art>.il-fx-e.rift{inset:12% 24%}
+.wbr-art>.il-fx-s{inset:0;z-index:6}
+.wbr-art>.il-combo{z-index:7}
+.wbr-art>.il-fx-burst,.wbr-art>.il-fx-volley,.wbr-art>.il-fx-spot{z-index:5}
 </style>
 <script id="wboss-v1">
 /* MONARCH — Мировой босс: рейды по 20 человек (4 пати по 5).
@@ -22372,12 +22394,14 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     b.src=src;b.classList.add('on','wa-a');a.classList.remove('on');}
   window.monarchWBArtHit=function(){const el=document.querySelector('.wbr-art'),bx=document.querySelector('.wbr');if(!el)return;
     el.classList.remove('wa-hit');void el.offsetWidth;el.classList.add('wa-hit');if(bx){bx.classList.remove('wbr-shake');void bx.offsetWidth;bx.classList.add('wbr-shake');}};
+  const SOON=true;            // мировой босс «скоро»: рейды закрыты (на сервере то же — guild.WB_OPEN)
+  const ANN=40*60*1000;       // рамка и объявление появляются за 40 минут до атаки
   const W=window.monarchWB={d:null,at:0,off:0,loading:false,res:null,live:null,claimed:null,turnDmg:{}};
   const now=()=>Date.now()+W.off;
   const fmt=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return h?h+' ч '+m+' мин':m?m+' мин '+s+' с':s+' с';};
   const hm=t=>new Date(t*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   function load(force){
-    if(!init||W.loading)return;if(!force&&W.d&&Date.now()-W.at<20000)return;
+    if(SOON||!init||W.loading)return;if(!force&&W.d&&Date.now()-W.at<20000)return;
     W.loading=true;post('wb_state').then(j=>{W.loading=false;if(!j.ok)return;W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();
       try{if(typeof page!=='undefined'&&(page==='wboss'||page==='home'))render();}catch(e){}});
   }
@@ -22428,6 +22452,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 
   /* вход в рейд */
   window.monarchWBJoin=function(){
+    if(SOON){T_('Мировой босс скоро появится в игре');return;}
     const c=W.d&&W.d.cur;if(!c){T_('Сейчас босса нет');return;}
     if(c.killed){T_(ERR.wb_dead);return;}if(c.joined){T_(ERR.wb_tries);return;}
     if(state.gateActive||state.towerBattleActive||state.farmBattleActive||R()||(window.monarchDefFightActive&&monarchDefFightActive())){T_('Сначала заверши бой');return;}
@@ -22556,11 +22581,22 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <div class="wbr-ov" id="wbrOv"></div>`;}
   function paint(){const v=document.getElementById('view');if(!v||!fight()||page!=='battle')return;
     let box=v.querySelector('.wbr');const st=v.querySelector('.battle-stage');
+    let mv=null;
     if(st){const fx=st.querySelector('.battle-side.enemy .battle-effects');W.fx=fx?fx.innerHTML:'';
+      /* эффекты классов на враге (Иллюзионист-Зеркальщик: паутина трещин, взрыв зеркала) переносим на арт босса */
+      const ef=st.querySelector('.battle-side.enemy .battle-figure');
+      mv={cr:ef&&ef.querySelector('.il-cracks'),fx:[...(ef?ef.querySelectorAll(':scope>.il-fx-e'):[]),...st.querySelectorAll(':scope>.il-fx-s,:scope>.il-combo,:scope>.il-fx-burst,:scope>.il-fx-spot,:scope>.il-fx-volley')],shake:st.classList.contains('il-shake')};
       box=document.createElement('div');box.className='wbr';st.replaceWith(box);}
     if(!box)return;const keep=box.querySelector('.wbr-art');if(keep)keep.remove();box.innerHTML=bodyHTML();
     const slot=box.querySelector('.wbr-art-slot');if(slot){const o=+slot.dataset.o,ph=+slot.dataset.ph;
-      const el=keep&&+keep.dataset.o===o?keep:artNode(o,ph);slot.replaceWith(el);artPhase(el,ph);}const ov=document.getElementById('wbrOv');if(ov)ov.dataset.k='';tick();}
+      const el=keep&&+keep.dataset.o===o?keep:artNode(o,ph);slot.replaceWith(el);artPhase(el,ph);if(mv)moveFx(el,mv);}const ov=document.getElementById('wbrOv');if(ov)ov.dataset.k='';tick();}
+  function moveFx(el,mv){
+    let cr=el.querySelector(':scope>.il-cracks');
+    if(mv.cr){if(!cr){cr=mv.cr;el.appendChild(cr);}else{cr.style.setProperty('--r',mv.cr.style.getPropertyValue('--r'));cr.dataset.n=mv.cr.dataset.n||'';}}else if(cr)cr.remove();
+    el.querySelectorAll(':scope>.wbx-mv').forEach(x=>x.remove());
+    for(const d of mv.fx){d.classList.add('wbx-mv');el.appendChild(d);
+      const left=(parseFloat(d.style.getPropertyValue('--dur'))||1200)+(parseFloat(d.style.animationDelay)||0);setTimeout(()=>{try{d.remove();}catch(e){}},Math.max(60,left+150));}
+    if(mv.shake){const bx=document.querySelector('.wbr');if(bx){bx.classList.remove('wbr-shake');void bx.offsetWidth;bx.classList.add('wbr-shake');}}}
   function tick(){const t=R();if(!t)return;const st=document.getElementById('wbrSt'),ov=document.getElementById('wbrOv');if(!st)return;
     const tf=turnF(t),T=Math.floor(tf),left=Math.max(0,Math.ceil((1-(tf-T))*TURN));
     let txt='';
@@ -22604,7 +22640,13 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   };
 
   /* ---------- экран босса ---------- */
+  function soonHTML(){const o=Math.floor(Date.now()/864e5)%NAMES.length;
+    return `<div class="wb"><section class="wb-hero"><img src="${BAN(o)}" alt=""><div class="wb-ht"><small>МИРОВОЙ БОСС · СКОРО</small><b>${E(NAMES[o])}</b><span>${E(LORE[o])}</span></div></section>
+      <section class="wb-box wb-soon"><b>🐉 Скоро</b><p>Пять колоссов уже на подходе. Скоро они начнут нападать дважды в день, и сразиться с ними можно будет только вместе: рейдами по 20 героев.</p>
+        <ul class="wb-ul"><li>4 пати по 5 героев, 40 ходов, урон всех рейдов складывается.</li><li>Раз в 8 ходов смертельный удар по всем рейдам: спасёт только щит.</li><li>4 фазы босса: Ярость, Панцирь со шкалой щита и Агония.</li><li>Уникальные сеты боссов мифической редкости и выше.</li></ul>
+        <button class="wb-btn" onclick="go('bestiary');setTimeout(()=>window.monarchWBBx&&monarchWBBx(null),60)">☠ Посмотреть боссов в бестиарии</button></section></div>`;}
   function page_(){
+    if(SOON)return soonHTML();
     load(false);
     const d=W.d;
     if(!init)return `<div class="wb"><section class="wb-box"><p class="wb-mut">Мировой босс работает в игре через Telegram.</p></section></div>`;
@@ -22652,7 +22694,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <section class="wbx-box"><h4>Как встретить</h4><p>Мировые боссы приходят по очереди каждый день в 13:00 и 20:00 по Москве и держатся 1 час. Рейд: 20 героев, 4 пати по 5, 40 ходов. Контроль (оглушение, заморозка, замедление) на мировых боссов не действует: только урон, кровотечения и стаки.</p>
         <button class="wb-btn" onclick="go('wboss')">🐉 К мировому боссу</button></section>
       <section class="wbx-box"><h4>Трофеи</h4><p>Уникальный сет босса мифической редкости и выше. Достаётся лучшим бойцам рейда. Скоро.</p></section>`;}
-    return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Мировые боссы</h3><span class="muted">${NAMES.length} колоссов · приходят по очереди</span></div>
+    return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Мировые боссы</h3><span class="muted">${NAMES.length} колоссов · ${SOON?'скоро в игре':'приходят по очереди'}</span></div>
       <p class="muted" style="margin:6px 0 12px">Колоссы, которых в одиночку не одолеть. Каждый день в 13:00 и 20:00 по Москве один из них нападает на все рейды разом.</p>
       <div class="wbx-grid">${NAMES.map((n,o)=>`<button class="wbx-card el-${ELEM[o]}" onclick="monarchWBBx(${o})"><img src="${BXI(o)}" alt=""><span><small>${ELN[o]}</small><b>${E(n)}</b></span></button>`).join('')}</div></div></section>`;}
   window.monarchWBBx=function(o){W.bxSel=o;W.bxOn=true;if(typeof render==='function')render();const v=document.getElementById('view');if(v)v.scrollTop=0;try{scrollTo(0,0);}catch(e){}};
@@ -22661,7 +22703,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     window.monarchBx=function(){W.bxOn=false;W.bxSel=null;return px.apply(this,arguments);};
     const nb=function(){let h=String(pb.apply(this,arguments));const i=h.indexOf('<div class="bx-tabs">');if(i<0)return h;const j=h.indexOf('</div>',i);if(j<0)return h;
       let tabs=h.slice(i,j);if(W.bxOn)tabs=tabs.replace(/bx-tab on/g,'bx-tab');
-      tabs+=`<button class="bx-tab wbx-tab${W.bxOn?' on':''}" onclick="monarchWBBx(null)">🐉 Мировые<small>боссы</small></button>`;
+      tabs+=`<button class="bx-tab wbx-tab${W.bxOn?' on':''}" onclick="monarchWBBx(null)">🐉 Мировые<small>${SOON?'скоро':'боссы'}</small></button>`;
       if(!W.bxOn)return h.slice(0,i)+tabs+h.slice(j);
       const k=h.lastIndexOf('</div>');return h.slice(0,i)+tabs+'</div>'+bxView()+h.slice(k);};
     window.bestiary=nb;try{bestiary=nb;}catch(e){}})(0);
@@ -22676,15 +22718,24 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     return `<img class="wb-bg" src="${BAN(o)}" alt=""><span><small>МИРОВОЙ БОСС АТАКУЕТ ЧЕРЕЗ</small><b class="wb-cdn">${fmt(st)}</b>
       <small>${E(NAMES[o])} · HP ${F(d.next.hp)} · в ${hm(d.next.start)}</small></span><i class="wb-go">›</i>`;}
   function banner(){
-    if(typeof page==='undefined'||page!=='home')return;const v=document.getElementById('view');if(!v||!W.d||!init)return;
+    if(typeof page==='undefined'||page!=='home')return;const v=document.getElementById('view');if(!v)return;
     let el=v.querySelector('.wb-ban');
+    const show=!SOON&&W.d&&init&&(W.d.cur||N(W.d.next.start)*1000-now()<=ANN);
+    if(!show){if(el)el.remove();return;}
     if(!el){el=document.createElement('button');el.className='wb-ban wb-art';el.setAttribute('onclick',"go(state.wbRaid&&state.gateActive?'battle':'wboss')");v.insertBefore(el,v.firstChild);}
     el.classList.toggle('on',!!W.d.cur);const eo=W.d.cur?N(W.d.cur.ord):N(W.d.next.ord);el.dataset.el=ELEM[eo]||'';const h=bannerHTML();if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}
   }
-  setInterval(()=>{try{banner();}catch(e){}},1000);
+  function announce(){if(SOON||!W.d||!init)return;const c=W.d.cur,nx=W.d.next;const id=c?c.id:nx.id,o=c?N(c.ord):N(nx.ord),ms=c?0:N(nx.start)*1000-now();
+    if(!c&&ms>ANN)return;if(c&&now()>N(c.start)*1000+10*60000)return;if(state.wbAnn===id||R())return;state.wbAnn=id;try{save&&save();}catch(e){}
+    const el=document.createElement('div');el.className='wb-ann wb-art';el.dataset.el=ELEM[o]||'';
+    el.innerHTML=`<img class="wb-bg" src="${BAN(o)}" alt=""><div><small>${c?'● МИРОВОЙ БОСС АТАКУЕТ':'⚠ МИРОВОЙ БОСС ПРИБЛИЖАЕТСЯ'}</small><b>${E(NAMES[o])}</b>
+      <span>${c?'Рейды уже идут. Собирай пати и вступай в бой!':'Атакует через '+fmt(ms)+', в '+hm(nx.start)+'. Готовь зелья и пати.'}</span>
+      <p><button onclick="this.closest('.wb-ann').remove();go('wboss')">Подробнее</button><button class="x" onclick="this.closest('.wb-ann').remove()">Закрыть</button></p></div>`;
+    document.body.appendChild(el);setTimeout(()=>{try{el.remove();}catch(e){}},20000);}
+  setInterval(()=>{try{banner();announce();}catch(e){}},1000);
   setInterval(()=>{try{if(!R())load(false);}catch(e){}},300000);
   setTimeout(()=>load(true),4000);
-  setInterval(()=>{try{if(typeof page!=='undefined'&&page==='wboss'&&!R())render();}catch(e){}},1000);
+  setInterval(()=>{try{if(!SOON&&typeof page!=='undefined'&&page==='wboss'&&!R())render();}catch(e){}},1000);
 })();
 </script>
 <style id="showcase-css">
