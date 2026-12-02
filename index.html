@@ -20848,9 +20848,9 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
    f:[['ul',['В сообщениях видны аватар с рамкой, ник, уровень и титул; можно отвечать на сообщения.','🟢 Число рядом с зелёной точкой на главной — сколько игроков сейчас в игре.','«События» — счётчики закрытых Красных врат, достижения (сворачиваются) и история, откуда они берутся.']],
     ['go',['Открыть чат',"monarchV4Tab('chat')"]]]},
 
-  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Создание, вступление, роли, вклад, уровни, склад, чат',
+  {g:'Сообщество',id:'guild',ic:'⚑',t:'Гильдии',line:'Зал и постройки, магазин, бафы, роли, вклад, склад, чат',
    s:'Гильдия — команда выживших с общей казной, уровнем, чатом и журналом. Вступить можно с любого уровня (если гильдия не требует больше), основать свою — с 15 уровня за ◉ 200 000. Работает в игре через Telegram.',
-   c:['основать: ур. 15 · ◉ 200 000','уровни 1–20','до 50 участников'],
+   c:['основать: ур. 15 · ◉ 200 000','уровни 1–20','Зал и 4 постройки'],
    f:[['h','Где найти'],
     ['p','Главная → «Гильдия» (раздел «Сообщество»). Если ты не в гильдии, увидишь три вкладки: «Найти», «Создать», «Мои заявки».'],
     ['h','Как вступить'],
@@ -20861,20 +20861,29 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['t',[['👑 Глава','всё: роли, передача главенства, настройки, заявки, исключение'],['⚜ Заместитель (до 2)','заявки, исключение офицеров и участников, настройки гильдии'],['🎖 Офицер (до 5)','заявки и исключение участников'],['Участник','чат, вклад, ежедневная отметка']]],
     ['p','Роли меняет Глава: вкладка «Участники» → нажми на участника. Там же «Передать главенство» и «Исключить».'],
     ['h','Уровень гильдии и вклад'],
-    ['ul',['Опыт гильдии дают вклады и ежедневные отметки участников. Уровни от 1 до 20.','Мест для участников: 12 на 1 уровне и +2 за каждый уровень (на 20 уровне — 50).','Вклад золотом: от ◉ 1 000. Каждая 1 000 золота = 20 опыта гильдии и 1 🪙 монета гильдии.','Вклад ядрами монстров: каждое ядро = 10 опыта гильдии, каждые 2 ядра = 1 🪙.','«Отметиться в гильдии» раз в день: +15 опыта гильдии и +5 🪙 тебе.','Вложенное уходит в казну гильдии и обратно не возвращается. В списке участников видно, кто сколько вложил.']],
+    ['ul',['Опыт гильдии дают вклады и ежедневные отметки участников. Уровни от 1 до 20.','Мест для участников: 12 на 1 уровне гильдии и +2 за каждый уровень (на 20 уровне — 50). Зал добавляет ещё +2 за каждый свой уровень после первого.','Вклад золотом: от ◉ 1 000. Каждая 1 000 золота = 20 опыта гильдии и 1 🪙 монета гильдии.','Вклад ядрами монстров: каждое ядро = 10 опыта гильдии, каждые 2 ядра = 1 🪙.','«Отметиться в гильдии» раз в день: +15 опыта гильдии и +5 🪙 тебе (больше, если построена Сокровищница).','Вложенное уходит в казну гильдии и обратно не возвращается. В списке участников видно, кто сколько вложил.']],
     ['t',[['Ур. 1 → 2','1 000 опыта'],['Ур. 5 → 6','≈ 11 200 опыта'],['Ур. 10 → 11','≈ 31 600 опыта'],['Ур. 19 → 20','≈ 82 800 опыта']]],
     ['h','📦 Склад гильдии'],
     ['p','Общий склад: участники кладут туда то, что пригодится другим, а офицеры и Глава раздают. Вкладка «📦 Склад» внутри гильдии.'],
     ['ol',['«📥 Положить» → «Вещи»: нажми на вещь из сумки. Надетые и закреплённые 🔒 не показываются.','«📥 Положить» → «Ресурсы»: укажи количество и нажми «Положить». Можно класть золото, камни Варса, свитки (заточки, защиты, от уничтожения), ядра монстров, клыки, мясо и готовые блюда.','Взять: вкладка «Вещи» → нажми на вещь → «📤 Взять в сумку». В «Ресурсах» — укажи количество и «Взять».','«Журнал» склада: кто что положил и кто что взял, с датой и временем.']],
-    ['t',[['Мест для вещей','25 на 1 уровне гильдии, +5 за уровень (на 20 уровне — 120)'],['Ресурсы','без ограничения по количеству'],['👑 Глава и ⚜ Заместители','берут сколько угодно'],['🎖 Офицеры','до 10 раз в день'],['Участники','до 3 раз в день — только если Глава включил «Участники могут брать»']]],
+    ['t',[['Мест для вещей','25 на 1 уровне гильдии, +5 за уровень гильдии и +10 за каждый уровень Склада'],['Ресурсы','без ограничения по количеству'],['👑 Глава и ⚜ Заместители','берут сколько угодно'],['🎖 Офицеры','до 10 раз в день'],['Участники','до 3 раз в день — только если Глава включил «Участники могут брать»']]],
     ['ul',['Положенное на склад становится общим и обратно «своим» не считается.','✨ Эхо вещей положить нельзя — оно привязано к тебе.','Если двое одновременно берут одну вещь, её получит первый, второму придёт «Уже неактуально».','Вклад в казну (на «Обзоре») — это другое: он даёт опыт гильдии и монеты, но забрать его нельзя.']],
+    ['h','🏛 Зал гильдии и постройки'],
+    ['p','Вкладка «🏛 Зал» — главный экран гильдии. Сверху арт Зала: на 1–3 уровне это скромный каменный зал, с 4 уровня — Великий зал, с 8 — Дворец ордена. Ниже — постройки. Нажми на постройку, чтобы увидеть, что она даёт сейчас и что даст следующий уровень.'],
+    ['t',[['🏛 Зал (1–10)','+2 места для участников за уровень. Уровень Зала — потолок для остальных построек'],['📦 Склад (0–10)','+10 ячеек склада за уровень'],['🔮 Алтарь (0–10)','бафы для всех участников: +2% опыта, +2% золота и +1% урона за уровень (на 10 ур. — +20% / +20% / +10%)'],['💰 Сокровищница (0–10)','+15% монет гильдии за вклады и отметку за уровень'],['🛒 Магазин (0–10)','каждый уровень открывает новые товары']]],
+    ['ol',['Постройки улучшаются из казны гильдии: золото и ядра, которые вносят участники на «Обзоре».','Улучшать могут только 👑 Глава и ⚜ Заместители. Остальные помогают вкладом.','Зал до уровня N требует гильдию уровня 2N−2 (Зал 2 — гильдия 2, Зал 10 — гильдия 18).','Остальные постройки не могут быть выше Зала.','Зелёная стрелка ▲ на карточке — постройку можно улучшить прямо сейчас: требование выполнено, и в казне хватает.']],
+    ['t',[['Зал 2 ур.','◉ 283 000 и ядра ×80'],['Зал 5 ур.','◉ 1 118 000 и ядра ×200'],['Постройка 1 ур.','◉ 50 000 и ядра ×15'],['Постройка 5 ур.','◉ 559 000 и ядра ×75'],['Постройка 10 ур.','◉ 1 581 000 и ядра ×150']]],
+    ['p','Бафы Алтаря работают на тебя везде: опыт — за любые бои, золото — за этапы врат, фарм-зону и Разрыв, урон — по всем врагам. Активные бафы видно на вкладке «🏛 Зал».'],
+    ['h','🛒 Магазин гильдии'],
+    ['p','Тратишь свои 🪙 монеты гильдии. У каждого товара свой дневной лимит, лимиты обновляются в полночь по времени игры.'],
+    ['t',[['Магазин 1 ур.','Камни Варса ×5 — 12 🪙 (3 в день) · Свиток заточки навыков — 15 🪙 (3 в день)'],['Магазин 2 ур.','Энергия +60 — 10 🪙 (1 в день) · Ядра монстров ×10 — 20 🪙 (2 в день)'],['Магазин 3 ур.','Свиток защиты — 30 🪙 (2 в день)'],['Магазин 4 ур.','Редкое эхо ×3 — 25 🪙 (2 в день)'],['Магазин 5 ур.','Свиток от уничтожения — 60 🪙 (1 в день)'],['Магазин 6 ур.','Часть ключа премиум-класса — 80 🪙 (1 в день)'],['Магазин 7 ур.','Легендарное эхо ×2 — 70 🪙 (1 в день)'],['Магазин 8 ур.','Кристаллы ◆ ×20 — 120 🪙 (1 в день)']]],
     ['h','Чат и журнал'],
     ['ul',['Вкладка «Чат» — сообщения видят только участники гильдии. Обновляется сам каждые несколько секунд.','«Журнал» на вкладке «Обзор»: кто вступил, кто ушёл, вклады, новые уровни, смена ролей.','Зелёная точка у участника — он сейчас в игре.']],
     ['h','Уйти или распустить'],
     ['ul',['«Управление» → «Покинуть гильдию». Вклад и монеты гильдии не возвращаются.','Глава не может уйти, пока в гильдии есть другие участники: сначала передай главенство.','Если Глава остался один, кнопка превращается в «Распустить гильдию» — гильдия и казна исчезнут навсегда.']],
     ['h','Скоро'],
-    ['ul',['Постройки: Зал, Склад, Алтарь, Сокровищница. Бафы для всех участников.','Лавка гильдии за 🪙 монеты гильдии.','Мировой босс два раза в день — один на всех игроков. Гильдейский босс — в планах.']],
-    ['tip','Копи 🪙 монеты гильдии уже сейчас — они понадобятся в лавке гильдии.'],
+    ['ul',['📋 Доска заданий — общие цели гильдии на неделю.','🐉 Мировой босс два раза в день — один на всех игроков. 👹 Гильдейский босс — в планах.']],
+    ['tip','Первым делом стройте Алтарь (бафы всем) и Магазин (куда тратить монеты), а Сокровищница ускорит доход монет.'],
     ['go',['Открыть гильдии',"go('guild')"]]]},
 
   {g:'Сообщество',id:'save',ic:'☁',t:'Сохранение и вход',line:'Облако, несколько устройств',
@@ -21236,6 +21245,9 @@ window.ECHO_IMG={"e1": "img/6d2000740b1b.webp", "e2": "img/c3291ea0cc6f.webp", "
 </script>
 <script id="emblem-img">
 window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp", "b3": "img/73a83ce05789.webp", "b4": "img/e248dff812e0.webp", "b5": "img/a5abb2a98dff.webp", "b6": "img/ebe6f7afa357.webp", "b7": "img/038af009349a.webp", "b8": "img/6555fe1b35a4.webp", "b9": "img/3ec8efa43d53.webp", "b10": "img/22898d96cb2e.webp", "b11": "img/ac5e6de132cb.webp", "b12": "img/59cc895f99cf.webp", "b13": "img/556462a1c17e.webp", "b14": "img/54784dfccace.webp", "b15": "img/bb2f0f0bb2de.webp", "b16": "img/7d25a082dace.webp", "m1": "img/acc7944c0399.webp", "m2": "img/500e956bf760.webp", "m3": "img/f9c0ca9dc4c9.webp", "m4": "img/be2156785d1b.webp", "m5": "img/d03194b6ef0a.webp", "m6": "img/32c21d704f9e.webp", "m7": "img/0edd4f451af3.webp", "m8": "img/75416ed9c307.webp", "m9": "img/807e4d9ad1d6.webp", "m10": "img/60908446aa9c.webp", "m11": "img/f98bc1ab549f.webp", "m12": "img/d60ccafea822.webp", "m13": "img/f992f1d67dc6.webp", "m14": "img/a1c6f6829c15.webp", "m15": "img/8002c3b8871a.webp", "m16": "img/43f9d0fce1b4.webp", "w1": "img/7b21252fbd31.webp", "w2": "img/0a4f3391273c.webp", "w3": "img/45d0e110f6b8.webp", "w4": "img/f1dda9de0217.webp", "w5": "img/ffcb35824db7.webp", "w6": "img/93383f59ff70.webp", "w7": "img/282ef8623afe.webp", "w8": "img/05b9122f2a8a.webp", "w9": "img/11dd0c19e1b7.webp", "w10": "img/d86da156c2fb.webp", "w11": "img/68fd1c5fb81d.webp", "w12": "img/ae0e0aef3ae5.webp", "w13": "img/e34934c7a5f4.webp", "w14": "img/1205044b272b.webp", "w15": "img/bb4c7406e1b7.webp", "w16": "img/7c9403fff12b.webp", "s1": "img/eda370dd3432.webp", "s2": "img/093bad592f4b.webp", "s3": "img/91d8988266bc.webp", "s4": "img/84370fd55b5d.webp", "s5": "img/581457b63cdd.webp", "s6": "img/a5e3f54108cb.webp", "s7": "img/bb70f8de931e.webp", "s8": "img/bb579af4b2f8.webp", "s9": "img/d997bbee16ed.webp", "s10": "img/f89d07e11ecf.webp", "s11": "img/413eaf384ac5.webp", "s12": "img/441b80611f2e.webp", "s13": "img/be9f3b85f217.webp", "s14": "img/24779edc230e.webp", "s15": "img/6e809e1689a8.webp", "s16": "img/1d285a90142c.webp", "d1": "img/e427a8824a11.webp", "d2": "img/c9f28f5b4f19.webp", "d3": "img/b1db98cd5e48.webp", "d4": "img/dd225b2c19d3.webp", "d5": "img/aa779216a52d.webp", "d6": "img/1afed1800ca6.webp", "d7": "img/246ce16f45c7.webp", "d8": "img/3f2d2b6d3b41.webp", "d9": "img/644a2fef595b.webp", "d10": "img/6f85a85be9e5.webp", "d11": "img/adec782b0574.webp", "d12": "img/763bb038d55a.webp", "d13": "img/c73bc802c694.webp", "d14": "img/a62d76b0ffa7.webp", "d15": "img/785119598ce8.webp", "d16": "img/a1b2385ac44f.webp", "n1": "img/3dbdcf293710.webp", "n2": "img/fcf81ca0283c.webp", "n3": "img/65654b8d6bb5.webp", "n4": "img/396c4482e63e.webp", "n5": "img/bf12a4298d74.webp", "n6": "img/4bc440d05be8.webp", "n7": "img/2896778adeeb.webp", "n8": "img/f9e6b90e7e13.webp", "n9": "img/4552b249ffa4.webp", "n10": "img/7f4a214e75c1.webp", "n11": "img/b1add0c80d6f.webp", "n12": "img/03d7a90e75fd.webp", "n13": "img/1c8dfb7bcc04.webp", "n14": "img/198aa4a036d7.webp", "n15": "img/359b204aae4a.webp", "n16": "img/3e95047badf2.webp"};</script>
+<script id="guild-hall-img">
+window.GUILD_HALL_IMG={"hall1": "img/45678a6f0a62.webp", "hall2": "img/29aa19578525.webp", "hall3": "img/12ae85e7ff2e.webp", "b_hall": "img/ea86fcbd4a24.webp", "b_store": "img/bb6419c4c35c.webp", "b_altar": "img/61d54524b0fa.webp", "b_treasury": "img/724d507c872d.webp", "b_shop": "img/17353f4df0f0.webp", "b_board": "img/2a3b5543d1f3.webp", "b_wboss": "img/7987c8380692.webp", "b_gboss": "img/df416951c121.webp"};
+</script>
 <style id="guild-css">
 .gd{padding-bottom:30px}
 .gd-hero{margin:4px 0 10px;padding:16px;border-radius:16px;border:1px solid #4a3a7a;background:radial-gradient(120% 90% at 100% 0%,#3a2470 0%,transparent 60%),linear-gradient(160deg,#1a1430,#0e0b1c)}
@@ -21370,6 +21382,47 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
 #v4nav button span{font-size:clamp(8px,2.5vw,10.5px)}
 #v4nav img.nav-img[src*="data:"],#v4nav img.nav-img{object-fit:contain}
 #v4nav button:nth-child(5) img.nav-img{border-radius:50%}
+/* ---------- Зал гильдии ---------- */
+.gh-hero{position:relative;margin:8px 0;height:clamp(190px,56vw,300px);border-radius:16px;overflow:hidden;border:1px solid #6b5aa8;background:var(--hall) center 55%/cover no-repeat,#e8dcc4;box-shadow:0 8px 24px #0008}
+.gh-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 55%,#0c0a1ccc)}
+.gh-cap{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:2px}
+.gh-cap b{font-size:18px;color:#ffe9a8;letter-spacing:.06em;text-shadow:0 2px 6px #000}
+.gh-cap small{color:#e8e0ff;font-size:12px;text-shadow:0 1px 4px #000}
+.gh-bank{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.gh-bank span{color:#a99bd8;font-size:12px;text-transform:uppercase;letter-spacing:.07em;width:100%}
+.gh-bank b{color:#ffd76a;font-size:17px}
+.gh-bank small{width:100%;color:#8d86ad;font-size:12px;line-height:1.35}
+.gh-buff{display:flex;align-items:center;gap:10px;border-color:#8b5cf6;background:linear-gradient(135deg,#2a1a52,#120e26)}
+.gh-buff img{width:44px;height:44px;object-fit:contain}
+.gh-buff b{display:block;color:#fff;font-size:13.5px}.gh-buff small{color:#d6c8ff;font-size:12.5px}
+.gh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gh-b{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 11px;border-radius:14px;border:1px solid #3a2f63;background:radial-gradient(circle at 50% 30%,#2b2150,#110d22);color:#fff;text-align:center}
+.gh-b img{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 4px 8px #000a)}
+.gh-b b{font-size:14px}.gh-b small{color:#bfb3e8;font-size:11.5px;line-height:1.3}
+.gh-b.off img{filter:grayscale(.7) brightness(.75)}
+.gh-b.soon{opacity:.55}.gh-b.soon img{filter:grayscale(.5)}
+.gh-lv{position:absolute;top:7px;left:8px;padding:1px 7px;border-radius:9px;background:#0b0918;border:1px solid #5b4a9a;color:#ffd76a;font-size:11px;font-weight:800}
+.gh-up{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2f9e5b;color:#fff;font-style:normal;font-size:12px;box-shadow:0 0 10px #2f9e5b99;animation:ghUp 1.6s ease-in-out infinite}
+@keyframes ghUp{50%{transform:translateY(-2px)}}
+.gh-sh{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.gh-sh img{width:86px;height:86px;object-fit:contain}
+.gh-sh b{display:block;font-size:18px;color:#fff}.gh-sh small{color:#ffd76a;font-weight:700}
+.gh-eff{display:grid;gap:6px;margin:6px 0 10px}
+.gh-eff span{padding:8px 10px;border-radius:10px;background:#0b0918;border:1px solid #2f2a55;color:#a99bd8;font-size:12px}
+.gh-eff span b{display:block;color:#fff;font-size:13.5px;margin-top:2px}
+.gh-eff span+span{border-color:#2f9e5b}.gh-eff span+span b{color:#9dffb8}
+.gh-cost{display:grid;gap:6px;margin-bottom:10px}
+.gh-cost span{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid #5a2333;background:#1d0e16;color:#ffb3c0;font-weight:700;font-size:13px}
+.gh-cost span.ok{border-color:#1f6b45;background:#0d1f17;color:#9dffb8}
+.gh-cost small{color:#a99bd8;font-weight:500;font-size:11.5px}
+.gh-shtop{display:flex;align-items:center;gap:10px}
+.gh-shtop img{width:54px;height:54px;object-fit:contain}
+.gh-shtop b{display:block;color:#fff;font-size:15px}.gh-shtop small{color:#a99bd8;font-size:12px}.gh-shtop small b{display:inline;color:#ffd76a;font-size:12.5px}
+.gh-it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ffffff0d}
+.gh-it:first-child{border-top:0}
+.gh-it.lock{opacity:.5}
+.gh-ic{flex:0 0 auto;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#0b0918;border:1px solid #3a2f63;font-size:20px}
+.gh-ic img{width:34px;height:34px;object-fit:contain}
 </style>
 <script id="guild-v1">
 /* MONARCH — гильдии (этап 1, сервер: Яндекс Облако).
@@ -21396,7 +21449,7 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
   const EG=[['b','Звери'],['d','Тьма'],['m','Мифические'],['n','Магия и природа'],['s','Стихии и небо'],['w','Оружие и знаки']];
   const emb=k=>(window.EMBLEM_IMG&&EMBLEM_IMG[k])||'';
   window.monarchGuildEmblem=emb;
-  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'overview',list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
+  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'hall',list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
     egOpen:{b:true},chat:[],chatAt:0,draft:'',sheet:null,edit:null};
   const onPage=()=>{try{return monarchCurPage()==='guild';}catch(e){return false;}};
   const rr=()=>{if(onPage())render();};
@@ -21404,7 +21457,7 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
   function load(force){
     if(!init||G.loading)return;if(!force&&Date.now()-G.at<20000&&G.data)return;
     G.loading=true;post('g_me').then(j=>{G.loading=false;if(!j.ok){G.err=j.err;rr();return;}G.err=null;G.data=j;G.at=Date.now();
-      state.guildTag=j.guild?j.guild.tag:'';state.guildEmblem=j.guild?j.guild.emblem:'';
+      state.guildTag=j.guild?j.guild.tag:'';state.guildEmblem=j.guild?j.guild.emblem:'';state.guildBuff=j.guild&&j.buff?j.buff:{xp:0,gold:0,dmg:0};
       if(!j.guild&&G.tab==='find'&&!G.list)loadList();rr();});
   }
   function loadList(){post('g_list',{q:G.q}).then(j=>{G.list=j.ok?j.guilds:[];rr();});}
@@ -21420,7 +21473,7 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
     const f=G.form;if(N(state.level)<CREATE_LVL){T(ERR.lvl);return;}if(N(state.gold)<COST){T('Нужно ◉ '+F(COST));return;}
     if(!confirm('Основать гильдию «'+f.name+'» ['+f.tag+'] за ◉ '+F(COST)+'?'))return;
     post('g_create',{name:f.name,tag:f.tag,descr:f.descr,open:f.open,minlvl:f.minlvl,emblem:f.emblem}).then(j=>{
-      if(!j.ok){err(j);return;}state.gold=N(state.gold)-COST;log('🏰 Основана гильдия ['+f.tag+'] '+f.name+'. Потрачено ◉ '+F(COST)+'.');save();T('Гильдия основана!');G.itab='overview';load(true);});
+      if(!j.ok){err(j);return;}state.gold=N(state.gold)-COST;log('🏰 Основана гильдия ['+f.tag+'] '+f.name+'. Потрачено ◉ '+F(COST)+'.');save();T('Гильдия основана!');G.itab='hall';load(true);});
   };
   window.monarchGuildJoin=function(gid){post('g_join',{gid}).then(j=>{if(!j.ok){err(j);return;}T(j.joined?'Ты вступил в гильдию!':'Заявка отправлена');G.list=null;load(true);});};
   window.monarchGuildUnapply=function(gid){post('g_unapply',{gid}).then(()=>{T('Заявка отозвана');load(true);});};
@@ -21495,7 +21548,7 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
         <section class="gd-box">${L==null?'<p class="gd-empty">Загрузка…</p>':L.length?L.map(g=>{const applied=apps.some(a=>a.gid===g.gid),full=g.members>=g.cap,low=N(state.level)<g.minlvl;
           return `<div class="gd-row">${embImg(g.emblem)}<div class="gd-rt"><b>[${E(g.tag)}] ${E(g.name)}</b><small>ур. ${g.lvl} · 👥 ${g.members}/${g.cap} · ${g.open?'свободно':'по заявке'}${g.minlvl>1?' · с '+g.minlvl+' ур.':''}</small>${g.descr?`<em>${E(g.descr)}</em>`:''}</div>
           <button class="gd-sm ${applied||full||low?'off':''}" ${applied||full||low?'disabled':''} onclick="monarchGuildJoin('${g.gid}')">${applied?'Заявка подана':full?'Мест нет':low?'С '+g.minlvl+' ур.':g.open?'Вступить':'Подать заявку'}</button></div>`;}).join(''):'<p class="gd-empty">Гильдий не найдено. Создай свою!</p>'}</section>`;}
-    return head('ГИЛЬДИИ','Объединяйся с другими выжившими: общая казна, уровни гильдии, чат. Скоро — склад, постройки, бафы и мировой босс.')+tabs+body;
+    return head('ГИЛЬДИИ','Объединяйся с другими выжившими: общая казна, уровни гильдии, чат. Свой Зал с постройками, бафы для всех, склад и магазин гильдии.')+tabs+body;
   }
 
   /* ---------- в гильдии ---------- */
@@ -21507,9 +21560,11 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
       <div class="gd-xp"><i style="width:${pct}%"></i><span>Ур. ${g.lvl}${g.max?' · максимум':` · ${F(g.xp)} / ${F(g.need)}`}</span></div>
       <small>👥 ${g.members}/${g.cap} · казна ◉ ${F(g.bank)} · 🔴 ${F(g.cores)}</small></div></section>
       <div class="gd-coins">🪙 Монеты гильдии: <b>${F(me.coins)}</b> · вклад: <b>${F(me.contrib)}</b></div>`;
-    const tabs=`<div class="gd-tabs">${[['overview','Обзор'],['store','📦 Склад'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
+    const tabs=`<div class="gd-tabs">${[['hall','🏛 Зал'],['overview','Обзор'],['shop','🛒 Магазин'],['store','📦 Склад'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
     let body='';
-    if(G.itab==='store'){body=storeView(d);}
+    if(G.itab==='hall'){body=hallView(d);}
+    else if(G.itab==='shop'){body=shopView(d);}
+    else if(G.itab==='store'){body=storeView(d);}
     else if(G.itab==='members'){
       const M=(d.members||[]).slice().sort((a,b)=>(RANK[b.role]-RANK[a.role])||(b.contrib-a.contrib));
       body=`<section class="gd-box">${M.map(m=>`<button class="gd-mem" onclick="monarchGuildMember(${m.uid})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(m.cls):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>`).join('')}</section>`;
@@ -21546,12 +21601,92 @@ window.EMBLEM_IMG={"b1": "img/562c447a6fc7.webp", "b2": "img/da078a6b6d1b.webp",
           <div class="gd-don"><span>◉ Золото <small>есть ${F(state.gold)}</small></span><input id="gd-gold" type="number" min="1000" step="1000" placeholder="от 1 000"><button onclick="monarchGuildDonate('gold')">Внести</button></div>
           <div class="gd-q">${[1000,10000,50000,100000].map(v=>`<button onclick="monarchGuildQuick('gd-gold',${v})">${F(v)}</button>`).join('')}</div>
           <div class="gd-don"><span>🔴 Ядра <small>есть ${F(state.monsterCores)}</small></span><input id="gd-cores" type="number" min="1" placeholder="от 1"><button onclick="monarchGuildDonate('cores')">Внести</button></div>
-          <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии пригодятся в лавке гильдии (скоро).</p></section>
-        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['🏛','Постройки','Зал, Склад, Алтарь, Сокровищница'],['✨','Бафы','усиления для всех участников'],['🐉','Мировой босс','2 раза в день, один на всех'],['🛒','Лавка гильдии','за 🪙 монеты гильдии'],['👹','Босс гильдии','в планах']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
+          <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии тратятся в 🛒 Магазине гильдии. Сокровищница увеличивает доход монет.</p></section>
+        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📋','Доска заданий','общие цели гильдии на неделю'],['🐉','Мировой босс','2 раза в день, один на всех'],['👹','Босс гильдии','в планах']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
         <section class="gd-box"><div class="gd-h">Журнал</div>${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</section>`;
     }
     return top+tabs+body;
   }
+
+  /* ---------- Зал гильдии и постройки ---------- */
+  const HI=k=>(window.GUILD_HALL_IMG&&GUILD_HALL_IMG[k])||'';
+  const stage=L=>L>=8?3:L>=4?2:1;
+  const STAGE=['','Скромный зал','Великий зал','Дворец ордена'];
+  const BD={
+    hall:['Зал','Сердце гильдии. Каждый уровень даёт +2 места для участников и открывает следующий уровень других построек. На 4 и 8 уровне Зал меняет облик.',L=>L>1?'+'+(2*(L-1))+' мест для участников':'базовый зал'],
+    store:['Склад','Общий склад вещей и ресурсов. Каждый уровень — +10 ячеек для вещей.',L=>L?'+'+(10*L)+' ячеек склада':'не построен'],
+    altar:['Алтарь','Бафы для всех участников гильдии: больше опыта и золота за бои, сильнее урон.',L=>L?'+'+(2*L)+'% опыта · +'+(2*L)+'% золота · +'+L+'% урона':'не построен'],
+    treasury:['Сокровищница','Больше монет гильдии за вклады в казну и ежедневную отметку.',L=>L?'+'+(15*L)+'% монет гильдии':'не построена'],
+    shop:['Магазин','Товары за монеты гильдии. Каждый уровень открывает новые товары.',L=>L?'открыты товары до '+L+' ур.':'не построен']};
+  const BORD=['hall','store','altar','treasury','shop'];
+  window.monarchGuildBld=k=>{G.bsheet=k;render();};
+  window.monarchGuildBuild=function(k){
+    const d=G.data,b=d&&d.bld&&d.bld[k];if(!b)return;
+    if(!confirm('Улучшить «'+BD[k][0]+'» до '+(b.lvl+1)+' ур. за ◉ '+F(b.gold)+' и ядра ×'+b.cores+' из казны гильдии?'))return;
+    post('g_build',{b:k,lvl:b.lvl}).then(j=>{if(!j.ok){err(j);load(true);return;}T('«'+BD[k][0]+'» — '+j.lvl+' ур.!');G.bsheet=null;load(true);});
+  };
+  function hallView(d){
+    const g=d.guild,me=d.me,rk=RANK[me.role]||1,B=d.bld||{},hl=(B.hall&&B.hall.lvl)||g.hall||1,st=stage(hl),bf=d.buff||{};
+    const hero=`<section class="gh-hero" style="--hall:url('${HI('hall'+st)}')"><div class="gh-cap"><b>${STAGE[st]}</b><small>Зал ${hl} ур.${st<3?' · новый облик с '+(st===1?4:8)+' ур. Зала':''}</small></div></section>`;
+    const bank=`<section class="gd-box gh-bank"><span>Казна гильдии</span><b>◉ ${F(g.bank)}</b><b>🔴 ${F(g.cores)}</b><small>Казну пополняют вклады участников (вкладка «Обзор»). Улучшают постройки Глава и заместители.</small></section>`;
+    const buffs=bf.xp||bf.gold||bf.dmg?`<section class="gd-box gh-buff"><img src="${HI('b_altar')}" alt=""><div><b>Бафы Алтаря действуют на тебя</b><small>+${bf.xp}% опыта · +${bf.gold}% золота · +${bf.dmg}% урона</small></div></section>`:'';
+    const cards=BORD.map(k=>{const b=B[k]||{lvl:0,max:10};const up=b.lvl<b.max&&b.ok;
+      return `<button class="gh-b ${b.lvl?'':'off'}" onclick="monarchGuildBld('${k}')"><img src="${HI('b_'+k)}" alt=""><b>${BD[k][0]}</b><span class="gh-lv">${b.lvl}/${b.max}</span><small>${BD[k][2](b.lvl)}</small>${up&&rk>=3&&g.bank>=b.gold&&g.cores>=b.cores?'<i class="gh-up">▲</i>':''}</button>`;}).join('');
+    const soon=[['board','Доска заданий','скоро'],['wboss','Мировой босс','скоро'],['gboss','Босс гильдии','в планах']].map(([k,n,s])=>`<div class="gh-b soon"><img src="${HI('b_'+k)}" alt=""><b>${n}</b><small>${s}</small></div>`).join('');
+    let sheet='';
+    if(G.bsheet&&B[G.bsheet]){const k=G.bsheet,b=B[k],mx=b.lvl>=b.max,has=g.bank>=b.gold&&g.cores>=b.cores;
+      sheet=`<div class="gd-ov" onclick="monarchGuildBld(null)"></div><div class="gd-sheet gh-sheet"><div class="gh-sh"><img src="${HI('b_'+k)}" alt=""><div><b>${BD[k][0]}</b><small>${b.lvl} / ${b.max} ур.</small></div></div>
+        <p class="gd-d">${BD[k][1]}</p>
+        <div class="gh-eff"><span>Сейчас<b>${BD[k][2](b.lvl)}</b></span>${mx?'':`<span>Следующий уровень<b>${BD[k][2](b.lvl+1)}</b></span>`}</div>
+        ${mx?'<p class="gd-empty">Максимальный уровень</p>':`<div class="gh-cost"><span class="${g.bank>=b.gold?'ok':''}">◉ ${F(b.gold)}<small>в казне ${F(g.bank)}</small></span><span class="${g.cores>=b.cores?'ok':''}">🔴 ${F(b.cores)}<small>в казне ${F(g.cores)}</small></span><span class="${b.ok?'ok':''}">${b.ok?'✓':'✗'} Нужно: ${E(b.req)}</span></div>
+          ${rk>=3?`<button class="gd-go" ${b.ok&&has?'':'disabled'} onclick="monarchGuildBuild('${k}')">▲ Улучшить до ${b.lvl+1} ур.</button>`:'<p class="gd-mut">Улучшать постройки могут Глава и заместители. Помоги вкладом в казну!</p>'}`}
+        <button class="gd-x" onclick="monarchGuildBld(null)">Закрыть</button></div>`;}
+    return hero+buffs+bank+`<section class="gd-box"><div class="gd-h">Постройки</div><div class="gh-grid">${cards}${soon}</div></section>`+sheet;
+  }
+
+  /* ---------- магазин гильдии ---------- */
+  const W=()=>{let e=state.echo;if(!e||typeof e!=='object'||Array.isArray(e))e=state.echo={};return e;};
+  const IC=k=>(window.MONARCH_ICONS&&MONARCH_ICONS[k])||'';
+  const EI=k=>(window.ECHO_IMG&&ECHO_IMG[k])||'';
+  const SHOPX={
+    vars5:[()=>IC('vars'),'💎',()=>{state.varsStones=N(state.varsStones)+5;}],
+    skill1:[()=>IC('scroll'),'📜',()=>{state.skillScrolls=N(state.skillScrolls)+1;}],
+    energy60:[()=>IC('energy'),'ϟ',()=>{state.energy=N(state.energy)+60;}],
+    cores10:[()=>IC('core'),'🔴',()=>{state.monsterCores=N(state.monsterCores)+10;}],
+    prot1:[()=>'', '🛡',()=>{state.protScrolls=N(state.protScrolls)+1;}],
+    echo3:[()=>EI('e3'),'✨',()=>{W()[3]=N(W()[3])+3;}],
+    safe1:[()=>'', '🔰',()=>{state.safeScrolls=N(state.safeScrolls)+1;}],
+    key1:[()=>IC('premium_key'),'🗝',()=>{state.keyParts=N(state.keyParts)+1;}],
+    echo5:[()=>EI('e5'),'✨',()=>{W()[5]=N(W()[5])+2;}],
+    crys20:[()=>IC('crystal'),'◆',()=>{state.premiumCurrency=N(state.premiumCurrency)+20;}]};
+  window.monarchGuildBuy=function(k){
+    const it=(G.data&&G.data.shop||[]).find(x=>x.k===k);if(!it)return;
+    if(G.buying)return;G.buying=true;
+    post('g_buy',{k}).then(j=>{G.buying=false;if(!j.ok){err(j);load(true);return;}
+      try{SHOPX[k][2]();}catch(e){}save();log('🛒 Магазин гильдии: '+it.name+' за '+it.price+' 🪙.');T('Куплено: '+it.name);load(true);});
+  };
+  function shopView(d){
+    const me=d.me,L=(d.bld&&d.bld.shop&&d.bld.shop.lvl)||0,S=d.shop||[];
+    const top=`<section class="gd-box gh-shtop"><img src="${HI('b_shop')}" alt=""><div><b>Магазин гильдии · ${L} ур.</b><small>Твои монеты: <b>🪙 ${F(me.coins)}</b> · лимиты обновляются каждый день</small></div></section>`;
+    if(!L)return top+`<section class="gd-box"><p class="gd-empty">Магазин ещё не построен. Глава или заместитель может построить его в 🏛 Зале.</p></section>`;
+    return top+`<section class="gd-box">${S.map(x=>{const X=SHOPX[x.k]||[()=>'','•'];const im=X[0]();const left=x.limit-x.got;
+      const can=x.open&&left>0&&me.coins>=x.price;
+      return `<div class="gh-it ${x.open?'':'lock'}"><span class="gh-ic">${im?`<img src="${im}" alt="">`:X[1]}</span><div class="gd-rt"><b>${E(x.name)}</b><small>${x.open?'сегодня ещё '+left+' из '+x.limit:'🔒 Магазин '+x.req+' ур.'}</small></div>
+        <button class="gd-sm ${can?'':'off'}" ${can?'':'disabled'} onclick="monarchGuildBuy('${x.k}')">🪙 ${x.price}</button></div>`;}).join('')}</section>`;
+  }
+
+  /* ---------- бафы Алтаря в игре ---------- */
+  const gb=()=>state.guildBuff||{};
+  { const ck=window.checkLevel;
+    if(typeof ck==='function')window.checkLevel=function(){
+      try{const p=N(gb().xp),seen=state._gxSeen;if(p>0&&seen!=null&&N(state.xp)>N(seen)){const b=Math.floor((N(state.xp)-N(seen))*p/100);if(b>0)state.xp=N(state.xp)+b;}}catch(e){}
+      const r=ck.apply(this,arguments);state._gxSeen=N(state.xp);return r;};
+    if(state._gxSeen==null)state._gxSeen=N(state.xp);
+  }
+  ['completeStage','monarchFarmReward','towerWinFloor'].forEach(fn=>{try{monarchHook(fn,function(prev){return function(){
+    const g0=N(state.gold);const r=prev.apply(this,arguments);try{const p=N(gb().gold),dg=N(state.gold)-g0;if(p>0&&dg>0){const b=Math.floor(dg*p/100);if(b>0)state.gold=N(state.gold)+b;}}catch(e){}return r;};});}catch(e){}});
+  try{monarchHook('damageEnemy',function(prev){return function(dmg){const p=N(gb().dmg);
+    if(p>0&&N(dmg)>1){const a=[...arguments];a[0]=Math.round(N(dmg)*(1+p/100));return prev.apply(this,a);}return prev.apply(this,arguments);};});}catch(e){}
 
   /* ---------- склад гильдии ---------- */
   const H=()=>{const h=state.hunt||(state.hunt={});h.meat=h.meat||{};h.dishes=h.dishes||{};return h;};
