@@ -5624,7 +5624,7 @@ monarchCore('factionDamageResult',factionDamageResult);window.factionDamageResul
  
  monarchHook('classStat',function(oldClassStat){return function(k){const base=oldClassStat(k);return base+gearCoreBonus(k)*(classInfo(state.className).mult[k]||1);};});
  // Display core stat rows on item cards and equipment slots.
- window.monarchCoreStatText=function(item){const o=ensureItemStats(item).coreStats||{};return Object.entries(o).map(([k,v])=>`<span class="gear-affix">${k} <b>+${v}</b></span>`).join('');};
+ window.ensureItemStats=ensureItemStats;window.monarchCoreStatText=function(item){const o=ensureItemStats(item).coreStats||{};return Object.entries(o).map(([k,v])=>`<span class="gear-affix">${k} <b>+${v}</b></span>`).join('');};
  // Update battle stat calculations with equipment bonuses while retaining existing class multipliers.
 
  // Damage and resistance affixes have bounded contribution to avoid multiplicative runaway.
@@ -9510,6 +9510,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
    else if(MONARCH_JEWEL_TYPES.includes(item.slot)){item.jewelryType=item.slot;item.visualVariant=item.visualVariant||1;}
    item.image=shopImageForItem(item);if(item.slot==='weapon'&&window.monarchWeaponRemake)monarchWeaponRemake(item);
    item.shopPrice=window.monarchShopPrice?monarchShopPrice(item):Math.max(80,Math.round((item.levelReq*45+120)*Math.pow(1.85,item.tier-1)));
+   try{delete item._v627;item.affixes=[];if(typeof ensureItemStats==='function')ensureItemStats(item);item.shopStats=Object.entries(item.coreStats||{});}catch(e){}
    item.shopStockId=i;out.push(item);
   }
   return out;
@@ -9531,7 +9532,9 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
  window.monarchGearShop=function(){
   const entries=shopEnsure(),detail=Number.isInteger(state.shopDetail)?entries[state.shopDetail]:null;
   const cards=entries.map((x,i)=>`<button class="monarch-shop-card" style="--shop-rarity:${x.color}" onclick="monarchShopOpen(${i})"><span class="shop-rarity">${esc(x.rarity)}</span><span class="shop-art"><img src="${monarchItemArt(x)}" alt="${esc(x.name)}" loading="lazy"></span><b class="shop-name">${esc(x.name)}</b><span class="shop-kind">${esc(x.slotName||x.slot)} · ${esc(x.setName||x.shopClass||'Универсальный')}</span><span class="shop-kind">Треб. ур. ${x.levelReq||1}</span><strong class="shop-price">◉ ${fmt(x.shopPrice||0)}</strong><span class="shop-inspect">Нажми для характеристик</span></button>`).join('');
-  const modal=detail?`<div class="shop-modal-backdrop" onclick="if(event.target===this)monarchShopClose()"><section class="shop-modal" style="--shop-rarity:${detail.color}"><div class="row"><h2>Осмотр предмета</h2><button onclick="monarchShopClose()">✕</button></div><div class="shop-detail-head"><img src="${monarchItemArt(detail)}" alt="${esc(detail.name)}"><div><span class="shop-rarity">${esc(detail.rarity)}</span><h3>${esc(detail.name)}</h3><p>${esc(detail.slotName||detail.slot)} · ${esc(detail.shopClass||'Универсальный')}</p></div></div><div class="shop-detail-stats"><h3>Характеристики</h3>${detail.stat?`<div class="stat main"><span>${esc(detail.stat)}</span><b>+${esc(detail.value||0)}</b></div>`:''}${(detail.affixes||[]).slice(0,6).map(a=>`<div class="stat"><span>${esc(a.name||a.label||a.key||'Свойство')}</span><b>+${esc(a.value||a.amount||0)}${esc(a.unit||'')}</b></div>`).join('')}<div class="stat"><span>Требуемый уровень</span><b>${detail.levelReq||1}</b></div><div class="stat"><span>Редкость</span><b>${esc(detail.rarity)}</b></div></div><div class="shop-buy-row"><strong>◉ ${fmt(detail.shopPrice||0)} золота</strong><button class="primary" onclick="monarchShopBuy(${detail.shopStockId})" ${state.level<(detail.levelReq||1)?'disabled':''}>Купить предмет</button></div></section></div>`:'';
+  const modal=detail?`<div class="shop-modal-backdrop" onclick="if(event.target===this)monarchShopClose()"><section class="shop-modal" style="--shop-rarity:${detail.color}"><div class="row"><h2>Осмотр предмета</h2><button onclick="monarchShopClose()">✕</button></div><div class="shop-detail-head"><img src="${monarchItemArt(detail)}" alt="${esc(detail.name)}"><div><span class="shop-rarity">${esc(detail.rarity)}</span><h3>${esc(detail.name)}</h3><p>${esc(detail.slotName||detail.slot)} · ${esc(detail.shopClass||'Универсальный')}</p></div></div><div class="shop-detail-stats"><h3>Характеристики</h3>${(()=>{const SN={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Крит',HST:'Скорость атаки',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};try{if(!detail.coreStats&&typeof ensureItemStats==='function'){delete detail._v627;detail.affixes=[];ensureItemStats(detail);save();}}catch(e){}
+  const cs=Object.entries(detail.coreStats||{});return (cs.length?cs.map(([k,v],i)=>`<div class="stat ${i?'':'main'}"><span>${esc(SN[k]||k)}</span><b>+${fmt(v)}</b></div>`).join(''):(detail.stat?`<div class="stat main"><span>${esc(SN[detail.stat]||detail.stat)}</span><b>+${esc(detail.value||0)}</b></div>`:''))
+   +(detail.affixes||[]).slice(0,6).map(a=>`<div class="stat aff"><span>${esc(a.name||a.label||a.key||'Свойство')}</span><b>${a.unit==='x'?'×'+esc(a.value):'+'+esc(a.value||a.amount||0)+(a.unit==='%'?'%':esc(a.unit||''))}</b></div>`).join('');})()}<div class="stat"><span>Требуемый уровень</span><b>${detail.levelReq||1}</b></div><div class="stat"><span>Редкость</span><b>${esc(detail.rarity)}</b></div></div><div class="shop-buy-row"><strong>◉ ${fmt(detail.shopPrice||0)} золота</strong><button class="primary" onclick="monarchShopBuy(${detail.shopStockId})" ${state.level<(detail.levelReq||1)?'disabled':''}>Купить предмет</button></div></section></div>`:'';
   const used=Number(state.shopRefreshCount)||0,remaining=SHOP_LIMIT-used;
   return `<div class="grid"><section class="panel s12"><div class="row"><div><div class="eyebrow">ЕЖЕДНЕВНАЯ ТОРГОВАЯ ВИТРИНА</div><h2>Магазин экипировки</h2></div><span class="tag gold">Золото: ${fmt(state.gold)}</span></div><p class="small">Случайный ассортимент оружия, брони и бижутерии. Доступны все редкости, кроме божественной. Обновление меняет весь ассортимент.</p><div class="row shop-refresh-row"><div><b>Обновления сегодня: ${used}/${SHOP_LIMIT}</b><div class="small">Осталось обновлений: ${remaining}</div></div><button class="primary" onclick="monarchShopRefresh()" ${remaining<=0?'disabled':''}>⟳ Обновить магазин</button></div><div class="monarch-shop-grid">${cards}</div></section></div>${modal}`;
  };
@@ -22155,6 +22158,139 @@ html body.v4.theme-dusk img.mi.dk-ic{object-fit:contain}
 </script>
 <script id="wboss-img">
 window.WBOSS_IMG=Object.assign(window.WBOSS_IMG||{},{"b1p1": "img/00b8a9477a97.webp", "b1p2": "img/96dc32de4ed2.webp", "b1p3": "img/af8ea07fbc4b.webp", "b1p4": "img/fcfa3e9aa7a4.webp", "b2p1": "img/ee94fbce8daf.webp", "b2p2": "img/53d94f961290.webp", "b2p3": "img/1680022f7820.webp", "b2p4": "img/6ff16a03c0f9.webp", "b3p1": "img/616ae845536e.webp", "b3p2": "img/2b57787e45a1.webp", "b3p3": "img/4188d045dd29.webp", "b3p4": "img/5e0dd06a3f64.webp", "b4p1": "img/17e73e03fdc2.webp", "b4p2": "img/ab47c1695dd6.webp", "b4p3": "img/749848b19f11.webp", "b4p4": "img/d2e802071c5a.webp", "b5p1": "img/765edcaf23e4.webp", "b5p2": "img/7649233a24aa.webp", "b5p3": "img/1c0d5f3b4e3a.webp", "b5p4": "img/a82d6e9a4b57.webp", "bx1": "img/d0fe119f6eca.webp", "bx2": "img/ae8a301721f8.webp", "bx3": "img/8ca5b532275b.webp", "bx4": "img/d5f81e68fbc5.webp", "bx5": "img/94b351513837.webp", "ban1": "img/5df2177e757f.webp", "ban2": "img/713725488c90.webp", "ban3": "img/3389ce1f89c7.webp", "ban4": "img/a3ebd55d3af9.webp", "ban5": "img/35d2186ef943.webp"});</script>
+<script id="icons2-img">
+window.MONARCH_ICONS2={"prot_scroll": "img/7f4f27dd6fab.webp", "safe_scroll": "img/7597bced30ee.webp", "core": "img/4f8190e45510.webp", "key_part": "img/db398e7d7d16.webp", "premium_key": "img/e4b4845c980f.webp", "guild_coin": "img/cb0b7f7c7a66.webp", "training": "img/a9b11a88b005.webp", "wb_trophy": "img/36197e7f970e.webp", "miner": "img/5ee45f15734f.webp", "alchemist": "img/7343e00e79db.webp", "banker": "img/1603cef38901.webp", "cook": "img/f37021edb714.webp", "roulette": "img/e3053a88db8c.webp", "scrolls": "img/fbcb6cf29079.webp", "equip": "img/2deed171c36e.webp", "timer": "img/bd0e43e53afe.webp", "rank_d": "img/a9635a06c043.webp", "rank_c": "img/4fb06cf3820d.webp", "rank_b": "img/1b911ada5415.webp", "rank_a": "img/6df0091b6946.webp", "rank_s": "img/80bb5445c8a7.webp", "rank_ss": "img/54a68e7b273c.webp", "rank_sss": "img/9cad0677b60f.webp", "rank_red": "img/76ca9138c02a.webp"};
+</script>
+<style id="icons2-css">
+/* новые иконки вместо эмодзи */
+.mi-e{display:inline-block;width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em;margin:0 .06em;filter:drop-shadow(0 1px 2px #000a)}
+i>.mi-e:only-child,span>.mi-e:only-child{width:1.8em;height:1.8em;vertical-align:middle}
+.s2-item>span>.mi-e:only-child{width:46px;height:46px}
+.ec-wide>.mi-e:first-child{display:block;width:46px;height:46px;margin:0 auto 4px}
+h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin-right:.25em}
+.sh-tabs .mi-e{width:1.45em;height:1.45em}
+</style>
+<script id="icons2-v1">
+/* MONARCH — новые иконки (дек. 2026): ранги врат, свитки защиты, ядра, ключи, монеты гильдии, тренировка,
+   профессии, разделы магазина. Эмодзи меняются на картинки только там, где они означают этот предмет. */
+(function(){
+  'use strict';
+  const I=()=>window.MONARCH_ICONS2||{};
+  /* ---------- ранги врат: медальоны вместо кружков с буквой ---------- */
+  (function rankCss(){const R=['d','c','b','a','s','ss','sss'];const st=document.createElement('style');st.id='icons2-rank';
+    st.textContent=R.map(k=>I()['rank_'+k]?`.rank-orb.rank-${k}{background:url("${I()['rank_'+k]}") center/contain no-repeat!important;color:transparent!important;text-shadow:none!important;border:0!important;box-shadow:none!important;font-size:0!important;filter:drop-shadow(0 2px 6px #000a)}
+      .rank-orb.rank-${k}::before,.rank-orb.rank-${k}::after{display:none!important}`:'').join('\n');
+    (document.head||document.documentElement).appendChild(st);})();
+  window.monarchRankIcon=k=>I()['rank_'+String(k||'').toLowerCase()]||'';
+
+  /* ---------- эмодзи → картинки по смыслу ---------- */
+  /* смысл берём из ближайшего окружения: сам элемент и его родитель (не весь экран) */
+  const has=(el,re)=>{for(let e=el,i=0;e&&i<2;e=e.parentElement,i++){if(re.test(e.textContent||''))return true;}return false;};
+  const RULES=[
+    ['🔰',()=> 'safe_scroll'],
+    ['🏋',()=> 'training'],
+    ['⛏',()=> 'miner'],
+    ['🍳',()=> 'cook'],
+    ['⚗',el=>has(el,/Алхим/)?'alchemist':null],
+    ['◈',el=>has(el,/Банкир/)?'banker':null],
+    ['🎰',el=>has(el,/Рулет/)?'roulette':null],
+    ['🔴',el=>has(el,/яде?р|Яде?р/)?'core':null],
+    ['🗝',el=>has(el,/ключ|Ключ/)?'key_part':null],
+    ['🪙',el=>has(el,/гильд|Гильд|монет/)&&!has(el,/Золото/)?'guild_coin':null],
+    ['📜',el=>has(el,/уничтож|сохранен/)?'safe_scroll':has(el,/Свиток защиты|Свитки защиты|защита ×/)?'prot_scroll':has(el,/Свит|свит/)?'scrolls':null],
+    ['🛡',el=>has(el,/Свиток защиты|Свитки защиты/)&&!has(el,/Прикрыться щитом|Защита пати/)?'prot_scroll':null],
+    ['⚔',el=>el.closest&&el.closest('.sh-tabs')&&/Снаряжение/.test(el.textContent||'')?'equip':null]
+  ];
+  const RE=new RegExp('('+RULES.map(r=>r[0]).join('|')+')\\uFE0F?','u');
+  const SKIP='INPUT,TEXTAREA,SCRIPT,STYLE,OPTION';
+  function swapNode(t){const p=t.parentElement;if(!p||p.closest(SKIP)||p.closest('.ch-text,.gc-m p,.mi-e'))return;
+    const s=t.nodeValue;if(!RE.test(s))return;
+    const frag=document.createDocumentFragment();let rest=s,changed=false;
+    while(true){const m=rest.match(RE);if(!m)break;const r=RULES.find(x=>x[0]===m[1]);const key=r&&r[1](p);const src=key&&I()[key];
+      if(!src){frag.appendChild(document.createTextNode(rest.slice(0,m.index+m[0].length)));rest=rest.slice(m.index+m[0].length);continue;}
+      if(m.index)frag.appendChild(document.createTextNode(rest.slice(0,m.index)));
+      const img=document.createElement('img');img.className='mi-e mi-'+key;img.src=src;img.alt='';frag.appendChild(img);changed=true;
+      rest=rest.slice(m.index+m[0].length);}
+    if(!changed)return;if(rest)frag.appendChild(document.createTextNode(rest));p.replaceChild(frag,t);}
+  function pass(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>RE.test(n.nodeValue)?1:3});
+    const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(swapNode);
+    root.querySelectorAll&&root.querySelectorAll('h2,h3,h4').forEach(h=>{if(/^Продолжительность смены/.test(h.textContent)&&!h.querySelector('.mi-timer')&&I().timer)h.insertAdjacentHTML('afterbegin',`<img class="mi-e mi-timer" src="${I().timer}" alt="">`);});}
+  window.__icons2Pass=pass;
+  function run(){try{pass(document.getElementById('view'));document.querySelectorAll('.wbt,.wb-ann,.shop-modal-backdrop').forEach(pass);}catch(e){}}
+  let tmr=0;const sched=()=>{if(tmr)return;tmr=setTimeout(()=>{tmr=0;run();},40);};
+  if(typeof monarchHook==='function')monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);sched();return r;});
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  sched();
+})();
+</script>
+<script id="chat-bg">
+window.MONARCH_CHAT_BG={"monarch": "img/aa7e2ad3ddd6.webp", "system": "img/933f18c7095d.webp", "sapphire": "img/580e1016a2f2.webp", "blood": "img/a41d32bbbfd2.webp", "sakura": "img/7186818a29d8.webp", "mono": "img/2d77f17df96a.webp", "imperial": "img/30872c21ad86.webp", "dusk": "img/978ce387862a.webp", "ink": "img/36034ac00182.webp", "emerald": "img/3a919010384b.webp", "inferno": "img/99d8214dceca.webp", "frost": "img/c84351c41cd2.webp"};
+</script>
+<style id="chatth-css">
+/* ---------- чат: палитры тем ---------- */
+body.v4{--cha:#a46bff;--chn:#ffcc66;--chb:rgba(20,12,40,.78);--cho:rgba(72,38,128,.8);--chl:rgba(164,107,255,.45);--cht:#f1ecff;--chi:#0b0918}
+body.v4.theme-system{--cha:#34d6ff;--chn:#7fe8ff;--chb:rgba(4,18,36,.8);--cho:rgba(8,58,96,.8);--chl:rgba(52,214,255,.45);--cht:#e6fbff;--chi:#03121f}
+body.v4.theme-sapphire{--cha:#5aa0ff;--chn:#ffd36a;--chb:rgba(10,18,48,.8);--cho:rgba(30,52,124,.8);--chl:rgba(90,160,255,.45);--cht:#eef3ff;--chi:#06102a}
+body.v4.theme-blood{--cha:#ff3355;--chn:#ffcf8a;--chb:rgba(28,6,10,.82);--cho:rgba(92,12,26,.8);--chl:rgba(255,51,85,.42);--cht:#ffeef0;--chi:#140205}
+body.v4.theme-sakura{--cha:#ff8ac0;--chn:#ffd1e6;--chb:rgba(36,10,24,.8);--cho:rgba(104,32,72,.78);--chl:rgba(255,138,192,.42);--cht:#fff0f7;--chi:#1a0610}
+body.v4.theme-mono{--cha:#ffffff;--chn:#ffffff;--chb:rgba(8,8,8,.86);--cho:rgba(46,46,46,.86);--chl:rgba(255,255,255,.35);--cht:#f2f2f2;--chi:#000}
+body.v4.theme-imperial{--cha:#e0b85a;--chn:#ffe1a0;--chb:rgba(24,16,6,.84);--cho:rgba(84,58,16,.8);--chl:rgba(224,184,90,.45);--cht:#fff6e2;--chi:#120c03}
+body.v4.theme-dusk{--cha:#c79bff;--chn:#ffd59a;--chb:rgba(18,13,34,.8);--cho:rgba(64,42,104,.78);--chl:rgba(199,155,255,.42);--cht:#f3ecff;--chi:#0b0818}
+body.v4.theme-ink{--cha:#e8e8e8;--chn:#ffffff;--chb:rgba(12,12,12,.84);--cho:rgba(60,60,60,.84);--chl:rgba(232,232,232,.35);--cht:#f5f5f5;--chi:#000}
+body.v4.theme-emerald{--cha:#7dff3a;--chn:#c8ffa0;--chb:rgba(6,22,10,.82);--cho:rgba(24,74,20,.8);--chl:rgba(125,255,58,.38);--cht:#effff0;--chi:#031006}
+body.v4.theme-inferno{--cha:#ff8a2a;--chn:#ffd08a;--chb:rgba(26,10,4,.84);--cho:rgba(96,36,8,.8);--chl:rgba(255,138,42,.42);--cht:#fff3e8;--chi:#140601}
+body.v4.theme-frost{--cha:#8fd8ff;--chn:#e4f6ff;--chb:rgba(8,18,28,.82);--cho:rgba(28,64,92,.8);--chl:rgba(143,216,255,.42);--cht:#f0faff;--chi:#04101a}
+
+/* ---------- общий чат ---------- */
+.ch-wrap.chx{background:linear-gradient(180deg,#0000 0,#0005 40%,#0008 100%),var(--chbg) center/cover no-repeat,var(--chi);border-color:var(--chl);padding:16px 8px 8px;overflow:hidden}
+.chx .ch-cap{background:var(--chb);border-color:var(--chl);color:var(--chn);backdrop-filter:blur(4px)}
+.chx .ch-tabs{padding:4px 2px 6px;gap:4px}
+.chx .ch-tabs button{min-height:30px;padding:0 10px;font-size:12px;border-radius:9px;border-color:var(--chl);background:var(--chb);color:var(--cht);backdrop-filter:blur(3px)}
+.chx .ch-tabs button.on{background:var(--cha);border-color:var(--cha);color:var(--chi)}
+.chx .ch-list{height:min(64vh,620px);padding:2px}
+.chx .ch-sep{color:var(--cht);font-size:11px;margin:4px 6px 6px}.chx .ch-sep::before,.chx .ch-sep::after{background:var(--chl)}
+.chx .ch-sep span{background:var(--chb);border-color:var(--chl);padding:2px 10px}
+.chx .ch-empty{color:var(--cht);opacity:.8}
+.chx .ch-msg{gap:6px;margin-top:7px}.chx .ch-msg.cont{margin-top:3px}
+.chx .ch-left{width:32px}.chx .ch-left .cz-ava{width:30px!important;height:30px!important}
+.chx .ch-ava-np{width:28px;height:28px;font-size:12px;border-width:1.5px;background:var(--chb);border-color:var(--chl);color:var(--chn)}
+.chx .ch-bub{max-width:calc(100% - 40px);border:1px solid var(--chl);border-radius:12px 12px 12px 4px;background:var(--chb);padding:5px 9px 4px;backdrop-filter:blur(3px)}
+.chx .ch-msg.own{flex-direction:row-reverse}.chx .ch-msg.own .ch-bub{background:var(--cho);border-color:var(--cha);border-radius:12px 12px 4px 12px}
+.chx .ch-head{gap:5px}.chx .ch-dot{width:6px;height:6px}.chx .ch-cls{width:15px;height:15px}
+.chx .ch-name{font-size:12.5px;color:var(--chn)}.chx .ch-lvl{font-size:10.5px;color:var(--cht);opacity:.75}
+.chx .ch-title{margin:2px 0 1px}.chx .ch-title .cz-title{font-size:10px}
+.chx .ch-quote{border-left-color:var(--cha);background:#0005;padding:3px 7px;margin:3px 0}
+.chx .ch-quote b{color:var(--cha);font-size:11.5px}.chx .ch-quote span{font-size:11.5px}
+.chx .ch-text{font-size:13.5px;line-height:1.3;color:var(--cht)}
+.chx .ch-time{font-size:10px;margin-top:3px;color:var(--cht);opacity:.6}
+.chx .ch-down{background:var(--cha);color:var(--chi);bottom:78px}
+.chx .ch-replybar{border-left-color:var(--cha);background:var(--chb)}.chx .ch-replybar b{color:var(--cha)}
+.chx .ch-input input{background:var(--chb)!important;border-color:var(--chl)!important;color:var(--cht)!important;backdrop-filter:blur(3px)}
+.chx .ch-input button{background:var(--cha)!important;color:var(--chi)!important;border-color:var(--cha)!important}
+.chx .ch-note{color:var(--cht);opacity:.6}
+
+/* ---------- чат гильдии ---------- */
+.gd-chat.chx{padding:10px 8px 8px;border-color:var(--chl);background:linear-gradient(180deg,#0000,#0006 45%,#0009),var(--chbg) center/cover no-repeat,var(--chi)}
+.gd-chat.chx #gc-list{gap:4px}
+.gd-chat.chx .gc-m{padding:5px 9px;border-radius:12px 12px 12px 4px;background:var(--chb);border:1px solid var(--chl);backdrop-filter:blur(3px)}
+.gd-chat.chx .gc-m.me{background:var(--cho);border-color:var(--cha);border-radius:12px 12px 4px 12px}
+.gd-chat.chx .gc-m b{font-size:11.5px;color:var(--chn)}.gd-chat.chx .gc-m b i{color:var(--cht);opacity:.6}
+.gd-chat.chx .gc-m p{font-size:13.5px;color:var(--cht)}
+.gd-chat.chx .gc-in input{background:var(--chb);border-color:var(--chl);color:var(--cht)}
+.gd-chat.chx .gc-in button{background:var(--cha);color:var(--chi)}
+</style>
+<script id="chatth-v1">
+/* MONARCH — оформление чата под каждую тему: свой фон и компактные сообщения (общий чат и чат гильдии) */
+(function(){
+  'use strict';
+  const theme=()=>{const c=[...document.body.classList].find(x=>x.startsWith('theme-'));return c?c.slice(6):'monarch';};
+  function apply(){const B=window.MONARCH_CHAT_BG||{},t=theme(),bg=B[t]||B.monarch;
+    document.querySelectorAll('#view .ch-wrap,#view .gd-chat').forEach(el=>{el.classList.add('chx');
+      if(bg&&el.dataset.chbg!==t){el.style.setProperty('--chbg',`url("${bg}")`);el.dataset.chbg=t;}});}
+  if(typeof monarchHook==='function')monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);try{apply();}catch(e){}return r;});
+  try{new MutationObserver(()=>{try{if(document.querySelector('#view .ch-wrap:not(.chx),#view .gd-chat:not(.chx)'))apply();}catch(e){}}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
 <script id="bossset-img">
 window.BOSSSET_IMG={"sky_helmet": "img/7d4e8f9a8af8.webp", "sky_armor": "img/052134f180e8.webp", "sky_shoulders": "img/b918b8883968.webp", "sky_gloves": "img/1996776c2d68.webp", "sky_pants": "img/b47d6da1da86.webp", "sky_boots": "img/c44edb572ea3.webp", "sky_belt": "img/c28e5dfc4545.webp", "sky_weapon": "img/bf1ffaea767d.webp", "sky_necklace": "img/8187f00d7a47.webp", "sky_earrings": "img/b935f142837d.webp", "sky_ring": "img/cac90690aec5.webp", "sky_bracelet": "img/718928f04acc.webp", "abyss_helmet": "img/9c40c72e0474.webp", "abyss_armor": "img/8d66db1b31af.webp", "abyss_shoulders": "img/e3af908151bf.webp", "abyss_gloves": "img/29b8f5add501.webp", "abyss_pants": "img/ed5ca267bd1f.webp", "abyss_boots": "img/2553789411dd.webp", "abyss_belt": "img/5929f0a2bb0d.webp", "abyss_weapon": "img/a6ce07b0a901.webp", "abyss_necklace": "img/d0205d7b45cf.webp", "abyss_earrings": "img/edf8b9cc0604.webp", "abyss_ring": "img/9798201c2f87.webp", "abyss_bracelet": "img/86fa214c1414.webp", "swarm_helmet": "img/05004809ba55.webp", "swarm_armor": "img/c1c4568556df.webp", "swarm_shoulders": "img/fdd675959454.webp", "swarm_gloves": "img/e4333d0dbbcb.webp", "swarm_pants": "img/e69c14ee0c29.webp", "swarm_boots": "img/3770d16d1e8e.webp", "swarm_belt": "img/b504b508c6d5.webp", "swarm_weapon": "img/f368199b869b.webp", "swarm_necklace": "img/7e7d17399c20.webp", "swarm_earrings": "img/33261afe8443.webp", "swarm_ring": "img/f13d84971c41.webp", "swarm_bracelet": "img/cf0585492ef4.webp", "eclipse_helmet": "img/5ee3d5f575b3.webp", "eclipse_armor": "img/1c7121d9718b.webp", "eclipse_shoulders": "img/f08d94252217.webp", "eclipse_gloves": "img/44f036751152.webp", "eclipse_pants": "img/c8d2c90d9997.webp", "eclipse_boots": "img/3955b6935638.webp", "eclipse_belt": "img/2c8a3756c30b.webp", "eclipse_weapon": "img/9736051932ad.webp", "eclipse_necklace": "img/0a4051f4351d.webp", "eclipse_earrings": "img/690011b3133c.webp", "eclipse_ring": "img/14268b222a49.webp", "eclipse_bracelet": "img/7feeb255f2c2.webp", "sky_sword": "img/32ae2b524e0e.webp", "sky_shield": "img/7ecbffe640bf.webp", "sky_staff": "img/ee6190f69f48.webp", "sky_dagger": "img/c5595ada8fb7.webp", "sky_spear": "img/4cb60eb66def.webp", "sky_bow": "img/2d41fdb96b36.webp", "sky_knuckle": "img/fca1b427adba.webp", "sky_trophy": "img/58e10259fd57.webp", "abyss_sword": "img/be2b25876ac4.webp", "abyss_shield": "img/f93591bd9170.webp", "abyss_staff": "img/58f7adfb8956.webp", "abyss_dagger": "img/1aea3db02a76.webp", "abyss_spear": "img/3a767b08e580.webp", "abyss_bow": "img/d60e69eee021.webp", "abyss_knuckle": "img/776052be232c.webp", "abyss_trophy": "img/aa54a7958c5a.webp", "swarm_sword": "img/ef43655c4a93.webp", "swarm_shield": "img/623b729822e0.webp", "swarm_staff": "img/ce9ff3572942.webp", "swarm_dagger": "img/ba9565775aff.webp", "swarm_spear": "img/16b636665a52.webp", "swarm_bow": "img/e441ba7077f5.webp", "swarm_knuckle": "img/d7e3e6e269d3.webp", "swarm_trophy": "img/86189c55f704.webp", "eclipse_sword": "img/d038786e4104.webp", "eclipse_shield": "img/f80a3b33a1e0.webp", "eclipse_staff": "img/539c5969a9c3.webp", "eclipse_dagger": "img/74a1747faf5c.webp", "eclipse_spear": "img/88788891f54f.webp", "eclipse_bow": "img/fdee520d45bf.webp", "eclipse_knuckle": "img/e57a102beea5.webp", "eclipse_trophy": "img/b0a178641bd0.webp", "demon_helmet": "img/a21c73f34848.webp", "demon_armor": "img/423be7eae7f1.webp", "demon_shoulders": "img/a47150d977b3.webp", "demon_gloves": "img/34dec7f05c89.webp", "demon_pants": "img/77dcb4ead016.webp", "demon_boots": "img/40c5a4433e96.webp", "demon_belt": "img/1afa27f47f90.webp", "demon_weapon": "img/642df99e00a4.webp", "demon_necklace": "img/097d871e58dd.webp", "demon_earrings": "img/f66440eadc07.webp", "demon_ring": "img/9914ba2ca81d.webp", "demon_bracelet": "img/b471c3f6250d.webp", "demon_sword": "img/21d93aedd81f.webp", "demon_shield": "img/6a01641c4446.webp", "demon_staff": "img/f7e4032925a1.webp", "demon_dagger": "img/85635d4033d7.webp", "demon_spear": "img/191af7e57d89.webp", "demon_bow": "img/8cdb69638454.webp", "demon_knuckle": "img/59d0c49007b6.webp", "demon_trophy": "img/a592219848ee.webp"};
 </script>
@@ -22312,7 +22448,9 @@ body.v4.v4-lite .uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:befor
     if(slot==='weapon'){const wt=weaponType();it.slot='weapon';it.slotName='Оружие';it.weaponType=wt;it.value=Math.floor(it.value*1.55);it.name=s.name+' · '+(WRU[wt]||'Оружие');}
     else{it.slot=slot;it.slotName=RU[slot];it.name=s.name+' · '+RU[slot];}
     it.id='wbset_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
-    try{if(typeof ensureItemStats==='function')ensureItemStats(it);}catch(e){}
+    try{const es=window.ensureItemStats||(typeof ensureItemStats==='function'?ensureItemStats:null);if(es){delete it._v627;es(it);
+      const cs=it.coreStats||{};for(const k in cs)cs[k]=Math.max(1,Math.round(N(cs[k])*1.5));   /* сеты мировых боссов сильнее любой вещи той же редкости */
+      const mk=Object.keys(cs)[0];if(mk){it.stat=mk;it.value=cs[mk];}}}catch(e){}
     if(typeof monarchGive==='function')monarchGive(it,'мировой босс');else (state.gearBag=state.gearBag||[]).unshift(it);
     return it;};
   /* обычная часть сета нужной редкости (3 эпическая … 6 божественная) */
