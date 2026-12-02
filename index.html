@@ -22397,20 +22397,30 @@ body.kb #gc-list{height:max(120px,calc(var(--vvh,100vh) - 150px))!important}
   const TXT=/^(text|search|number|email|tel|url|password|)$/;
   const isTxt=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&TXT.test(el.type||'')))&&!el.readOnly&&!el.disabled;
   const vv=window.visualViewport;
-  let cur=null,off=0;
-  function setH(){try{document.documentElement.style.setProperty('--vvh',Math.round(vv?vv.height:innerHeight)+'px');}catch(e){}}
-  function show(){if(!cur||!document.body.contains(cur))return;setH();
-    const box=cur.closest('.ch-input,.gc-in,.au-row')||cur;
+  const H=()=>Math.round(vv?vv.height:innerHeight);
+  let base=H(),cur=null,was=false;
+  // клавиатура считается открытой ТОЛЬКО если экран реально ужался
+  function sync(){const h=H();
+    if(!isTxt(document.activeElement)){cur=null;if(h>base-60||!was)base=Math.max(h,base>h+400?h:base);}
+    if(h>base)base=h;
+    const open=!!cur&&h<base-120;
+    document.documentElement.style.setProperty('--vvh',h+'px');
+    document.body.classList.toggle('kb',open);
+    if(open){was=true;show();}
+    else if(was){was=false;// клавиатуру закрыли кнопкой «назад» — снимаем фокус, интерфейс возвращается
+      if(cur&&document.activeElement===cur)try{cur.blur();}catch(e){}cur=null;}
+  }
+  function show(){if(!cur||!document.body.contains(cur))return;
     try{const w=cur.closest('.ch-wrap,.gd-chat');const l=w&&w.querySelector('.ch-list,#gc-list');if(l)l.scrollTop=l.scrollHeight;}catch(e){}
-    try{box.scrollIntoView({block:'end',behavior:'auto'});}catch(e){box.scrollIntoView(false);}
-    // если всё ещё под клавиатурой — докрутим вручную
+    const box=cur.closest('.ch-input,.gc-in,.au-row')||cur;
+    try{box.scrollIntoView({block:'end'});}catch(e){}
     try{const r=box.getBoundingClientRect(),h=vv?vv.height+vv.offsetTop:innerHeight;if(r.bottom>h-6)window.scrollBy(0,r.bottom-h+12);}catch(e){}}
-  document.addEventListener('focusin',e=>{if(!isTxt(e.target))return;clearTimeout(off);cur=e.target;document.body.classList.add('kb');setH();
-    [80,300,600].forEach(t=>setTimeout(show,t));},true);
-  document.addEventListener('focusout',e=>{if(e.target!==cur)return;clearTimeout(off);off=setTimeout(()=>{if(!isTxt(document.activeElement)){cur=null;document.body.classList.remove('kb');setH();}},180);},true);
-  if(vv)vv.addEventListener('resize',()=>{setH();if(cur)show();});
-  try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.onEvent)tg.onEvent('viewportChanged',()=>{setH();if(cur)show();});}catch(e){}
-  setH();
+  document.addEventListener('focusin',e=>{if(!isTxt(e.target))return;cur=e.target;[120,350,700].forEach(t=>setTimeout(sync,t));},true);
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTxt(document.activeElement)){cur=null;sync();}},150),true);
+  if(vv)vv.addEventListener('resize',sync);else addEventListener('resize',sync);
+  addEventListener('orientationchange',()=>{base=0;setTimeout(sync,400);});
+  try{const tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.onEvent)tg.onEvent('viewportChanged',sync);}catch(e){}
+  sync();
 })();
 </script>
 <script id="chat-bg">
