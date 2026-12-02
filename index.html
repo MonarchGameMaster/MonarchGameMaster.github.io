@@ -22924,18 +22924,22 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   window.monarchWBArtHit=function(){const el=document.querySelector('.wbr-art'),bx=document.querySelector('.wbr');if(!el)return;
     el.classList.remove('wa-hit');void el.offsetWidth;el.classList.add('wa-hit');if(bx){bx.classList.remove('wbr-shake');void bx.offsetWidth;bx.classList.add('wbr-shake');}};
   const SOON=true;            // мировой босс «скоро»: рейды закрыты (на сервере то же — guild.WB_OPEN)
+  const isAdm=()=>!!(window.monarchIsAdmin&&monarchIsAdmin());
+  const SOONX=()=>SOON&&!isAdm();       // администрация видит мирового босса до открытия (тестовый босс)
   const ANN=40*60*1000;       // рамка и объявление появляются за 40 минут до атаки
   const W=window.monarchWB={d:null,at:0,off:0,loading:false,res:null,live:null,claimed:null,turnDmg:{}};
   const now=()=>Date.now()+W.off;
   const fmt=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return h?h+' ч '+m+' мин':m?m+' мин '+s+' с':s+' с';};
   const hm=t=>new Date(t*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   function load(force){
-    if(SOON||!init||W.loading)return;if(!force&&W.d&&Date.now()-W.at<((W.d.party&&W.d.cur)?5000:20000))return;
+    if(SOONX()||!init||W.loading)return;if(!force&&W.d&&Date.now()-W.at<((W.d.party&&W.d.cur)?5000:20000))return;
     W.loading=true;post('wb_state',{me:{name:state.name||'',lvl:N(state.level),cls:state.className||''}}).then(j=>{W.loading=false;if(!j.ok)return;W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();
       try{autoEnter();}catch(e){}
       try{if(typeof page!=='undefined'&&(page==='wboss'||page==='home'))render();}catch(e){}});
   }
   window.monarchWBReload=()=>load(true);
+  window.monarchWBTest=function(o){if(!isAdm())return;if(R()){T_('Сначала заверши рейд');return;}
+    post('wb_test',{ord:o}).then(j=>{if(!j.ok){T_('Не получилось: '+(j.err||''));return;}W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();T_('Тестовый босс появился: «'+NAMES[o]+'»');render();});};
 
   /* ---------- рейд: часы ---------- */
   const R=()=>{const t=state&&state.wbRaid;return t&&typeof t==='object'?t:null;};
@@ -22982,7 +22986,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
 
   /* вход в рейд */
   window.monarchWBJoin=function(withParty){
-    if(SOON){T_('Мировой босс скоро появится в игре');return;}
+    if(SOONX()){T_('Мировой босс скоро появится в игре');return;}
     const c=W.d&&W.d.cur;if(!c){T_('Сейчас босса нет');return;}
     if(c.killed){T_(ERR.wb_dead);return;}if(c.joined){T_(ERR.wb_tries);return;}
     if(state.gateActive||state.towerBattleActive||state.farmBattleActive||R()||(window.monarchDefFightActive&&monarchDefFightActive())){T_('Сначала заверши бой');return;}
@@ -23012,7 +23016,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <span>Лидер повёл пати на мирового босса. Рейд №${N(c.mine.raid)}, пати ${N(c.mine.party)+1}.</span>
       <p><button onclick="this.closest('.wb-ann').remove();go('wboss')">⚔ В бой</button><button class="x" onclick="this.closest('.wb-ann').remove()">Позже</button></p></div>`;
     document.body.appendChild(el);}
-  setInterval(()=>{try{if(!SOON&&W.d&&W.d.party&&W.d.cur&&!R())load(false);}catch(e){}},5000);
+  setInterval(()=>{try{if(!SOONX()&&W.d&&W.d.party&&W.d.cur&&!R())load(false);}catch(e){}},5000);
 
   /* ход своей пати: одно действие, урон — на сервер */
   function supOf(kind,name){
@@ -23272,7 +23276,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       if(W.d)W.d.party=j.party||null;if(op==='new')T_('Пати создана — позови друзей кодом');if(op==='join')T_('Ты в пати!');render();});};
 
   function page_(){
-    if(SOON)return soonHTML();
+    if(SOONX())return soonHTML();
     load(false);
     const d=W.d;if(d&&d.cur&&d.cur.joined&&d.cur.mine&&!R())setTimeout(()=>{try{autoEnter();}catch(e){}},0);
     if(!init)return `<div class="wb"><section class="wb-box"><p class="wb-mut">Мировой босс работает в игре через Telegram.</p></section></div>`;
@@ -23306,7 +23310,9 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <li>Поддержка пати: лечащие навыки лечат всех живых союзников по пати, защитные снижают урон босса по всей пати до её следующего хода. «Провокация» танка забирает удары по пати на себя, а ульта «Неприступная крепость» ставит Оплот: пати получает −70% урона и переживает даже смертельный удар.</li>
       <li>Павший может вернуться в рейд: 1-й раз за ◉ 5 000, 2-й за ◉ 15 000, 3-й за 100 ◆. Дальше — только смотреть.</li>
       <li>4 рейтинга наград: урон, лучшая пати, впитанный урон и лечение союзников. Всем — золото, ◆, Камни Варса, ядра, свитки защиты и обычная часть сета (от эпической до божественной, чем больше урона — тем выше). Лучшим — части уникального сета босса мифической и божественной редкости, топ-3 по урону — ещё и части ключа. Если босса добили — награды вдвое больше.</li></ul></section>`;
-    return `<div class="wb">${hero}${res}${claims}${main}${partyHTML(d)}${rules}</div>`;
+    const adm=isAdm()?`<section class="wb-box wb-adm"><div class="wb-h">🧪 Администрация</div><p class="wb-mut">Тестовый босс появится сразу, его видишь только ты (и другие админы). HP ${F(60000)}. Первый рейд стартует через минуту.</p>
+      <div class="wb-prow">${NAMES.map((n,i)=>`<button class="wb-btn sm ghost" onclick="monarchWBTest(${i})">${E(n)}</button>`).join('')}</div></section>`:'';
+    return `<div class="wb">${hero}${res}${claims}${main}${partyHTML(d)}${adm}${rules}</div>`;
   }
   monarchV4Register('wboss',page_);
 
@@ -23323,7 +23329,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       <section class="wbx-box"><h4>Трофеи · сет «${E(((window.MONARCH_WB_SETS||[])[o]||{}).name||'')}»</h4>
         <div class="wbx-set">${['helmet','armor','shoulders','gloves','belt','legs','boots','weapon'].map(sl=>{let v='';try{v=monarchItemVisual({uniqueSet:'W'+(o+1),slot:sl,weaponType:'sword',name:sl,color:'#ff657f'});}catch(e){}return v;}).join('')}</div>
         <p>8 частей мифической и божественной редкости: самый сильный сет в игре, со своей живой рамкой. Части достаются лучшим по урону во всём мире, лучшей пати, лучшему танку и лучшему лекарю.</p></section>`;}
-    return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Мировые боссы</h3><span class="muted">${NAMES.length} колоссов · ${SOON?'скоро в игре':'приходят по очереди'}</span></div>
+    return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Мировые боссы</h3><span class="muted">${NAMES.length} колоссов · ${SOONX()?'скоро в игре':'приходят по очереди'}</span></div>
       <p class="muted" style="margin:6px 0 12px">Колоссы, которых в одиночку не одолеть. Каждый день в 13:00 и 20:00 по Москве один из них нападает на все рейды разом.</p>
       <div class="wbx-grid">${NAMES.map((n,o)=>`<button class="wbx-card el-${ELEM[o]}" onclick="monarchWBBx(${o})"><img src="${BXI(o)}" alt=""><span><small>${ELN[o]}</small><b>${E(n)}</b></span></button>`).join('')}</div></div></section>`;}
   window.monarchWBBx=function(o){W.bxSel=o;W.bxOn=true;if(typeof render==='function')render();const v=document.getElementById('view');if(v)v.scrollTop=0;try{scrollTo(0,0);}catch(e){}};
@@ -23332,7 +23338,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
     window.monarchBx=function(){W.bxOn=false;W.bxSel=null;return px.apply(this,arguments);};
     const nb=function(){let h=String(pb.apply(this,arguments));const i=h.indexOf('<div class="bx-tabs">');if(i<0)return h;const j=h.indexOf('</div>',i);if(j<0)return h;
       let tabs=h.slice(i,j);if(W.bxOn)tabs=tabs.replace(/bx-tab on/g,'bx-tab');
-      tabs+=`<button class="bx-tab wbx-tab${W.bxOn?' on':''}" onclick="monarchWBBx(null)">🐉 Мировые<small>${SOON?'скоро':'боссы'}</small></button>`;
+      tabs+=`<button class="bx-tab wbx-tab${W.bxOn?' on':''}" onclick="monarchWBBx(null)">🐉 Мировые<small>${SOONX()?'скоро':'боссы'}</small></button>`;
       if(!W.bxOn)return h.slice(0,i)+tabs+h.slice(j);
       const k=h.lastIndexOf('</div>');return h.slice(0,i)+tabs+'</div>'+bxView()+h.slice(k);};
     window.bestiary=nb;try{bestiary=nb;}catch(e){}})(0);
@@ -23349,12 +23355,12 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   function banner(){
     if(typeof page==='undefined'||page!=='home')return;const v=document.getElementById('view');if(!v)return;
     let el=v.querySelector('.wb-ban');
-    const show=!SOON&&W.d&&init&&(W.d.cur||N(W.d.next.start)*1000-now()<=ANN);
+    const show=!SOONX()&&W.d&&init&&(W.d.cur||N(W.d.next.start)*1000-now()<=ANN);
     if(!show){if(el)el.remove();return;}
     if(!el){el=document.createElement('button');el.className='wb-ban wb-art';el.setAttribute('onclick',"go(state.wbRaid&&state.gateActive?'battle':'wboss')");v.insertBefore(el,v.firstChild);}
     el.classList.toggle('on',!!W.d.cur);const eo=W.d.cur?N(W.d.cur.ord):N(W.d.next.ord);el.dataset.el=ELEM[eo]||'';const h=bannerHTML();if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;}
   }
-  function announce(){if(SOON||!W.d||!init)return;const c=W.d.cur,nx=W.d.next;const id=c?c.id:nx.id,o=c?N(c.ord):N(nx.ord),ms=c?0:N(nx.start)*1000-now();
+  function announce(){if(SOONX()||!W.d||!init)return;const c=W.d.cur,nx=W.d.next;const id=c?c.id:nx.id,o=c?N(c.ord):N(nx.ord),ms=c?0:N(nx.start)*1000-now();
     if(!c&&ms>ANN)return;if(c&&now()>N(c.start)*1000+10*60000)return;if(state.wbAnn===id||R())return;state.wbAnn=id;try{save&&save();}catch(e){}
     const el=document.createElement('div');el.className='wb-ann wb-art';el.dataset.el=ELEM[o]||'';
     el.innerHTML=`<img class="wb-bg" src="${BAN(o)}" alt=""><div><small>${c?'● МИРОВОЙ БОСС АТАКУЕТ':'⚠ МИРОВОЙ БОСС ПРИБЛИЖАЕТСЯ'}</small><b>${E(NAMES[o])}</b>
@@ -23364,7 +23370,7 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
   setInterval(()=>{try{banner();announce();}catch(e){}},1000);
   setInterval(()=>{try{if(!R())load(false);}catch(e){}},300000);
   setTimeout(()=>load(true),4000);
-  setInterval(()=>{try{if(!SOON&&typeof page!=='undefined'&&page==='wboss'&&!R())render();}catch(e){}},1000);
+  setInterval(()=>{try{if(!SOONX()&&typeof page!=='undefined'&&page==='wboss'&&!R())render();}catch(e){}},1000);
 })();
 </script>
 <style id="showcase-css">
