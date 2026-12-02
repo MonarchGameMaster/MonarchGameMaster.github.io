@@ -3,6 +3,17 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;t.ready();t.expand();
 if(t.disableVerticalSwipes)t.disableVerticalSwipes();document.documentElement.classList.add('in-tg');}catch(e){}})();</script>
+<script>/* APK: сессия входа через бота */(function(){try{
+var t=window.Telegram&&Telegram.WebApp;if(t&&t.initData)return;
+window.MONARCH_APK=/MonarchAPK/.test(navigator.userAgent);
+var s=localStorage.getItem('monarch_sess');if(!s)return;
+var b=s.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+var pl=JSON.parse(decodeURIComponent(escape(atob(b))));
+if(!pl||pl.e*1000<Date.now()){localStorage.removeItem('monarch_sess');return;}
+var u={id:pl.u,first_name:pl.n||'Выживший'},W=Object.create(t||{});
+Object.defineProperty(W,'initData',{value:s});Object.defineProperty(W,'initDataUnsafe',{value:{user:u}});
+window.Telegram=Object.assign({},window.Telegram||{},{WebApp:W});window.MONARCH_SESS=u;
+}catch(e){}})();</script>
 <script>/* сохранения: «Порченн…» -> «Порчен…» (опечатка в именах класса и навыка) */(function(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;const v=localStorage.getItem(k);if(v&&/[Пп]орченн/.test(v))localStorage.setItem(k,v.replace(/([Пп]орчен)н/g,'$1'));}}catch(e){}})();</script>
 <script>/* сохранения: новые названия классов */(function(){try{const R=[["Элдра — Архонт Живого Истока", "Целитель"], ["Охотник Лунной Тетивы", "Лучник"], ["Чёрная Орхидея", "Ассасин"], ["Оплот Человечества", "Боевой танк"], ["Носитель Трёх Бедствий", "Маг"], ["Проклятый наёмник", "Наёмник"], ["Монарх драконов", "Драконий рыцарь"], ["Пробуждённый Зверь", "Берсерк"]];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;let v=localStorage.getItem(k),w=v;if(!v)continue;for(const [o,n] of R)w=w.split('"'+o+'"').join('"'+n+'"').split('"'+o+'|').join('"'+n+'|');if(w!==v)localStorage.setItem(k,w);}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MONARCH — Система пробуждения</title>
@@ -22461,6 +22472,95 @@ window.MONARCH_ICONS3={"atk": "img/5be4c0d534bf.webp", "crit": "img/df97951d13b1
   window.MONARCH_LABEL3=[['Боевая мощь','i3_power'],['Экипировка','i3_gear'],['АТК','i3_atk'],['ШАНС КРИТА','i3_crit'],['НАВЫКИ','i3_skillpow'],
     ['Задания','i3_quests'],['Тема','i3_theme'],['Вибрация','i3_vibro'],['Полный экран','i3_fullscreen'],['Кнопки в бою','i3_btns'],
     ['Заточка','i3_enhance'],['Красные врата','i3_redgate'],['Характеристики','i3_stats'],['Как идёт бой','i3_atk'],['Врата','gates']];
+})();
+</script>
+<script id="apk-img">
+window.MONARCH_APK_IMG={"gate": "img/541bb69481ee.webp"};
+</script>
+<style id="apk-css">
+/* APK: экран входа */
+#apkGate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:flex-start;justify-content:center;padding:calc(9vh + env(safe-area-inset-top,0px)) 24px 24px;
+  background:linear-gradient(180deg,#07051099 0%,#0705104d 38%,transparent 60%),var(--ag-bg,none) center/cover no-repeat,radial-gradient(ellipse at 50% 20%,#2a1d4d 0,#0b0816 60%,#05040a 100%)}
+#apkGate .ag-in{width:100%;max-width:380px;text-align:center;display:grid;gap:14px}
+#apkGate .ag-logo{font:900 38px/1 Georgia,serif;letter-spacing:.16em;color:#f4eaff;text-shadow:0 0 22px #b48cff}
+#apkGate .ag-sub{margin:0;color:#e2dafa;font-size:15px;line-height:1.45;text-shadow:0 1px 6px #000}
+#apkGate .ag-go{margin-top:6px;box-shadow:0 6px 24px #000a,0 0 18px #2a8be655;padding:15px 18px;border-radius:14px;border:1px solid #6fb7ff;background:linear-gradient(135deg,#2a8be6,#1d5fb8);color:#fff;font-weight:800;font-size:17px}
+#apkGate .ag-st{min-height:20px;margin:0;color:#ffd76a;font-size:14px}
+#apkGate .ag-guest{padding:10px;border:0;background:none;color:#cfc6ee;text-shadow:0 1px 4px #000;font-size:13px;text-decoration:underline}
+#apkGate .ag-guest{border:0!important;background:none!important;box-shadow:none!important}
+#apkGate .ag-go{border-radius:14px!important}
+</style>
+<script id="apk-v1">
+/* MONARCH — APK-версия (Android): вход через бота, оплата через Telegram, кнопка «Назад» телефона.
+   В Telegram и в обычном браузере ничего не меняет: всё включается только в приложении (в User-Agent есть «MonarchAPK»). */
+(function(){
+  'use strict';
+  if(!window.MONARCH_APK)return;
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({ok:false,err:'net'}));
+  const T=t=>{try{monarchV4Toast(t);}catch(e){}};
+  document.documentElement.classList.add('is-apk');
+
+  /* ---------- вход ---------- */
+  let poll=0,code='';
+  function gate(){
+    if(document.getElementById('apkGate'))return;
+    const el=document.createElement('div');el.id='apkGate';const G=(window.MONARCH_APK_IMG||{}).gate;if(G)el.style.setProperty('--ag-bg',`url('${G}')`);
+    el.innerHTML=`<div class="ag-in">
+        <div class="ag-logo">MONARCH</div>
+        <p class="ag-sub">Твой герой живёт в Telegram. Войди, и в приложении будет тот же персонаж, прогресс и покупки.</p>
+        <button class="ag-go" id="agGo">Войти через Telegram</button>
+        <p class="ag-st" id="agSt"></p>
+        <button class="ag-guest" id="agGuest">Играть без входа (прогресс только на этом телефоне)</button>
+      </div>`;
+    document.body.appendChild(el);
+    document.getElementById('agGo').onclick=start;
+    document.getElementById('agGuest').onclick=()=>{try{localStorage.setItem('monarch_guest','1');}catch(e){}el.remove();};
+  }
+  function st(t){const s=document.getElementById('agSt');if(s)s.textContent=t;}
+  function start(){
+    st('Открываю Telegram…');
+    post('auth_start').then(j=>{
+      if(!j.ok){st(j.err==='net'?'Нет связи с сервером. Проверь интернет.':'Вход временно недоступен, попробуй позже.');return;}
+      code=j.code;location.href=j.url;   // приложение откроет ссылку в Telegram
+      st('В Telegram нажми «Старт» у бота, затем вернись сюда.');
+      clearInterval(poll);let n=0;poll=setInterval(check,2000);
+      function check(){if(++n>300){clearInterval(poll);st('Время вышло. Нажми «Войти» ещё раз.');return;}
+        post('auth_poll',{code}).then(r=>{
+          if(r.ok&&r.token){clearInterval(poll);try{localStorage.setItem('monarch_sess',r.token);localStorage.removeItem('monarch_guest');}catch(e){}
+            st('Готово! Захожу…');setTimeout(()=>location.reload(),400);}
+          else if(!r.ok&&r.err==='auth_expired'){clearInterval(poll);st('Ссылка устарела. Нажми «Войти» ещё раз.');}});}
+    });
+  }
+  window.monarchApkLogin=()=>{try{localStorage.removeItem('monarch_guest');}catch(e){}gate();};
+  window.monarchApkLogout=()=>{try{localStorage.removeItem('monarch_sess');}catch(e){}location.reload();};
+  let guest=false;try{guest=localStorage.getItem('monarch_guest')==='1';}catch(e){}
+  if(!window.MONARCH_SESS&&!guest){if(document.body)gate();else addEventListener('DOMContentLoaded',gate);}
+
+  /* ---------- покупки за звёзды: счёт открывается в Telegram, по возвращении забираем награду ---------- */
+  let payWait=0;
+  window.monarchBuyStars=function(item){
+    if(!window.MONARCH_SESS){T('Покупки работают после входа через Telegram');window.monarchApkLogin();return;}
+    T('Открываю оплату в Telegram…');
+    post('invoice',{initData:Telegram.WebApp.initData,item}).then(j=>{
+      if(!j.ok){T(j.err==='pay_off'?'Оплата скоро заработает':'Не удалось открыть оплату, попробуй ещё раз');return;}
+      payWait=Date.now();location.href=j.link;});
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden||!payWait||Date.now()-payWait>30*60000)return;
+    let n=0;const go=()=>{try{window.monarchPayClaim&&monarchPayClaim();}catch(e){}if(++n<6)setTimeout(go,3000);else payWait=0;};go();
+  });
+
+  /* ---------- кнопка «Назад» телефона: закрыть окно, вернуться назад, а на главной — выйти ---------- */
+  window.monarchApkBack=function(){
+    try{
+      const g=document.getElementById('apkGate');if(g)return false;
+      const ov=[...document.querySelectorAll('.v4-sheet,.sc-ov,.wbt,.ch-ipv,.shop-modal-backdrop,.settings-backdrop,#bag-pop,.au-sheet,.df-sheet')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').pop();
+      if(ov){const x=ov.querySelector('[onclick*="close"],[onclick*="remove"],.v4-x,.sc-x,button[aria-label*="Закрыть"]');if(x)x.click();else ov.remove();return true;}
+      if(typeof page!=='undefined'&&page!=='home'){if(typeof goBack==='function')goBack();else go('home');return true;}
+    }catch(e){}
+    return false;
+  };
 })();
 </script>
 <style id="kbfix-css">
