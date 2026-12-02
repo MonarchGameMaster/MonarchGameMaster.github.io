@@ -19521,15 +19521,16 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   const C=window.monarchCloud;C.status='wait';
   const rd=()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return {}}};
   const wr=m=>{try{localStorage.setItem(META,JSON.stringify(m))}catch(e){}};
-  const bundle=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^monarch/.test(k)&&k!==META)o[k]=localStorage.getItem(k);}return JSON.stringify({v:1,keys:o});};
+  const LOCAL=/^monarch_(sess|guest)$/;   // вход в APK — только на этом телефоне, в облако не уходит и облаком не стирается
+  const bundle=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^monarch/.test(k)&&k!==META&&!LOCAL.test(k))o[k]=localStorage.getItem(k);}return JSON.stringify({v:1,keys:o});};
   const lvlOf=b=>{try{const s=JSON.parse(JSON.parse(b).keys.monarch_classes_build05||'{}');return {lv:Number(s.level)||1,xp:Number(s.xp)||0,name:s.heroName||s.name||''};}catch(e){return {lv:1,xp:0}}};
   const post=(a,body,beacon)=>{body.initData=init;const s=JSON.stringify(body);
     if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(API+a,new Blob([s],{type:'text/plain'})))return Promise.resolve({ok:true,beacon:true});}catch(e){}}
     return fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s,keepalive:!!beacon}).then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));};
   const toast=t=>{try{window.monarchV4Toast?monarchV4Toast(t):null}catch(e){}};
   const applyCloud=data=>{try{const b=JSON.parse(data);if(!b||!b.keys)return false;
-      for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!(k in b.keys))localStorage.removeItem(k);
-      for(const [k,v] of Object.entries(b.keys))localStorage.setItem(k,v);return true;}catch(e){return false}};
+      for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!LOCAL.test(k)&&!(k in b.keys))localStorage.removeItem(k);
+      for(const [k,v] of Object.entries(b.keys))if(!LOCAL.test(k))localStorage.setItem(k,v);return true;}catch(e){return false}};
 
   let dirty=false,busy=false;
   function meta(){const s=window.state||{};return {name:String(s.heroName||s.name||'').slice(0,40),level:Number(s.level)||1,rift:Number(s.riftRecord||s.towerBest)||0};}
@@ -22550,6 +22551,17 @@ window.MONARCH_APK_IMG={"gate": "img/541bb69481ee.webp"};
     if(document.hidden||!payWait||Date.now()-payWait>30*60000)return;
     let n=0;const go=()=>{try{window.monarchPayClaim&&monarchPayClaim();}catch(e){}if(++n<6)setTimeout(go,3000);else payWait=0;};go();
   });
+
+  /* ---------- полный экран: прячем панели телефона через приложение (APK 1.1+) ---------- */
+  const fs=on=>{try{if(window.MonarchApp&&MonarchApp.setFullscreen){MonarchApp.setFullscreen(!!on);return true;}}catch(e){}return false;};
+  setTimeout(()=>{try{if(state.ui&&state.ui.fullscreen)fs(true);}catch(e){}},300);
+  const tgl=window.monarchV4Toggle;
+  if(typeof tgl==='function')window.monarchV4Toggle=function(k){
+    if(k!=='fullscreen')return tgl.apply(this,arguments);
+    const u=(state.ui=state.ui||{});u.fullscreen=!u.fullscreen;
+    if(!fs(u.fullscreen)){u.fullscreen=false;T('Полный экран работает в новой версии приложения — обнови APK');}
+    try{save();render();}catch(e){}
+  };
 
   /* ---------- кнопка «Назад» телефона: закрыть окно, вернуться назад, а на главной — выйти ---------- */
   window.monarchApkBack=function(){
