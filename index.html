@@ -13592,7 +13592,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
       rules:['Премиум-класс: весь урон Ариэтты ×1,15.','Смена акта не тратит ход и не имеет отката.','Па-де-де: три разные пары подряд — следующий ход ×1,3. Та же пара два хода подряд — связка не срабатывает.'],
       formNames:{base:'🎭 Фасад',conf:'🎩 Конферансье',prima:'🌹 Прима',finale:'🩸 Алый Финал'}},
 
-    'Иллюзионист':{intro:'Премиум-иллюзионист, третий в клоунской труппе «Фасад» после Режиссёра и Ариэтты: +5% ко всему урону. Вне врат — Зеркальщик. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Зеркальщик (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
+    'Иллюзионист':{intro:'Премиум-иллюзионист, третий в клоунской труппе «Фасад» после Режиссёра и Ариэтты: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
       forms:{
         base:{lvl:0,passive:['🃏 Карты (до 7): атака картой +1 (каждая 3-я +2 — Шулерская рука), Двойная ставка +1, Ловкость рук +2.','Веер сжигает все карты залпом, Удар скипетром сильнее на 12% за каждую карту и при 5+ оглушает (раз за бой).'],stacks:[],
           skills:{'Веер':'💥 Урон ×0,55 за каждую карту, тратит все; при 7 картах ещё ×1,3 (Полная колода).','Двойная ставка':'Урон, +1 карта, следующий навык ×1,6.','Соты':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага.','Ловкость рук':'Урон, +2 карты, +1 обман, возвращает часть маны.','Удар скипетром':'Урон +12% за карту; 5+ карт — оглушение. После отражения Сот +40% (Ответный звон).','Джокер в рукаве':'Ульта: случайная масть — ♥ лечение 20%, ♦ урон ×1,5, ♣ враг пропускает ход и +3 карты, ♠ Соты и обман на максимум.'}},
@@ -13602,7 +13602,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
           skills:{'Отражение':'Урон, копия на 3 хода (или +3 хода), +1 трещина.','Зеркальный удар':'Урон; копия бьёт вместе с героем на 100%, +2 трещины. Без копии ×1,25.','Зеркальный щит':'Следующий удар врага возвращается к нему ×1,5, +3 трещины.','Подмена':'Копия принимает следующий удар врага, +2 обмана.','Разбить зеркало':'💥 Тратит копию и трещины: +30% за трещину; 10 трещин — враг пропускает ход.','Зал зеркал':'Ульта: 5 ударов из разных отражений, трещины 10/10, затем Разбить зеркало бесплатно.'}}
       },
       rules:['Премиум-класс: весь урон Иллюзиониста ×1,15.','🌫 Обман (до 5): каждый стак — 8% шанс, что враг ударит по иллюзии; после промаха +1 карта.','Карты, обман и сферы переходят на следующего врага; копия, трещины и щиты — нет.','Связки: Ставка на всё, Полная колода, Ответный звон, Шулер · Радуга, Остановленное время, Из шляпы, Под занавес · Два отражения, Ловушка, Подлог, Треск.','🎭 Маска не падает (с 60 ур.): раз за заход смертельный удар оставляет 1 HP и даёт 3 обмана.'],
-      formNames:{base:'🃏 Джокер',trick:'🎩 Большой трюк',mirror:'🪞 Зеркальщик'}},
+      formNames:{base:'🃏 Джокер',trick:'🎩 Большой трюк',mirror:'🪞 Мастер зеркал'}},
 
     'Жнец-Кукловод':{intro:'Премиум-класс, глава труппы «Фасад»: +5% ко всему урону. Вместо форм — гримуар: кнопка «Листать» меняет страницу и все навыки, ход не тратит. Жатва — с начала, Багровые нити — 20 ур., Колода зеркал — 30 ур., Эпилог — 45 ур. Стаки каждой страницы остаются в книге.',
       forms:{
@@ -15059,8 +15059,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 })();
 </script>
 <script>
-/* Иллюзионист — третий в клоунской труппе «Фасад» (после Жнеца-Кукловода и Ариэтты). Премиум-класс (+15% урона). Вне врат — Зеркальщик (костюм).
-   Во вратах три формы: Джокер (1 ур.) — карты 🃏, Большой трюк (30 ур.) — сферы 🔮 и фокус хода, Зеркальщик (60 ур.) — копия в зеркале и трещины.
+/* Иллюзионист — третий в клоунской труппе «Фасад» (после Жнеца-Кукловода и Ариэтты). Премиум-класс (+15% урона). Вне врат — Мастер зеркал (костюм).
+   Во вратах три формы: Джокер (1 ур.) — карты 🃏, Большой трюк (30 ур.) — сферы 🔮 и фокус хода, Мастер зеркал (60 ур.) — копия в зеркале и трещины.
    Общие стаки: карты, обман (шанс промаха врага), соты (щит с отражением). В каждой форме 5 навыков сразу + базовая атака картой + ульта. */
 (function(){
   const CN='Иллюзионист';
@@ -15076,17 +15076,17 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   };
   const ULT={base:'Джокер в рукаве',trick:'Исчезновение',mirror:'Зал зеркал'};
   const ATKN={base:'Бросок карты',trick:'Карта с сюрпризом',mirror:'Зеркальная карта'};
-  const FORM={base:{name:'Джокер',color:'#e0284e'},trick:{name:'Большой трюк',color:'#c77dff'},mirror:{name:'Зеркальщик',color:'#9d7bff'}};
+  const FORM={base:{name:'Джокер',color:'#e0284e'},trick:{name:'Большой трюк',color:'#c77dff'},mirror:{name:'Мастер зеркал',color:'#9d7bff'}};
   const ORDER=['base','trick','mirror'],REQ={base:1,trick:30,mirror:60};
   const SPR={base:IMG.spr_joker,trick:IMG.spr_trick,mirror:IMG.spr_mirror};
   const BTN={base:IMG.btn_joker,trick:IMG.btn_trick,mirror:IMG.btn_mirror};
   const CUSTOM={'Соты':2,'Часовой трюк':4,'Зеркальный щит':2,'Подмена':2};
-  window.ILLUSIONIST_FORMS={base:{name:'Джокер',skills:SK.base},trick:{name:'Большой трюк',skills:SK.trick},mirror:{name:'Зеркальщик',skills:SK.mirror}};
+  window.ILLUSIONIST_FORMS={base:{name:'Джокер',skills:SK.base},trick:{name:'Большой трюк',skills:SK.trick},mirror:{name:'Мастер зеркал',skills:SK.mirror}};
   window.ILLUSIONIST_CN=CN;
   CLASS_DATA[CN]={main:'AGI',sub:'INT',mult:{AGI:2,INT:1.5},role:'Труппа «Фасад», 3-й · премиум · три формы',skills:SK.base,
     passives:['Премьера','Игра в тени','Ничего в руках','Шулерская рука','Аплодисменты','Отражённая боль','Маска не падает'],ult:'Джокер в рукаве',
     tree:['Шут из колоды','Хозяин зеркал','Иллюзионист'],secret:true,premium:true,
-    mechanic:'Премиум-класс: +5% ко всему урону. Джокер копит карты 🃏 и сжигает их Веером. Большой трюк — фокус каждого хода и сферы 🔮 для Фейерверка. Зеркальщик — копия, запертая в зеркале, бьёт вместе с ним; трещины 💠 обрушиваются Разбитым зеркалом. Обман 🌫 — шанс, что враг промахнётся.'};
+    mechanic:'Премиум-класс: +5% ко всему урону. Джокер копит карты 🃏 и сжигает их Веером. Большой трюк — фокус каждого хода и сферы 🔮 для Фейерверка. Мастер зеркал — копия, запертая в зеркале, бьёт вместе с ним; трещины 💠 обрушиваются Разбитым зеркалом. Обман 🌫 — шанс, что враг промахнётся.'};
   if(typeof ALL_CLASSES!=='undefined'&&!ALL_CLASSES.includes(CN))ALL_CLASSES.push(CN);
   const O=window.MONARCH_CLASS_OVERRIDE=window.MONARCH_CLASS_OVERRIDE||{};O[CN]={art:IMG.class_art,sprite:IMG.spr_mirror};
   const AV=window.MONARCH_CLASS_AVATARS=window.MONARCH_CLASS_AVATARS||{};AV[CN]=[IMG.portrait,IMG.class_art];
@@ -15167,13 +15167,13 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       if(ult){const n=z.spheres.length+z.cards+z.deceit;m*=1+.1*n;comboFlash('Исчезновение',true);fx('stage',IMG.fx_cardstorm,1600,{cls:'storm'});fx('hero','',1600,{cls:'vanish'});
         log('🎩 Исчезновение: '+n+' стаков — +'+(n*10)+'%, неуязвим на ход.');post.push(()=>{z.spheres=[];z.cards=0;z.deceit=0;z.vanish=1;});}
     }
-    /* ----- Зеркальщик ----- */
+    /* ----- Мастер зеркал ----- */
     if(f==='mirror'){
       if(isAtk){fx('card','',650,{cls:'glass'});post.push(()=>addCracks(z.copyT>0?2:1));}
       if(LB==='Отражение'){(()=>0)('enemy',IMG.fx_rift,1100,{cls:'rift'});post.push(()=>{z.copyT=z.copyT>0?Math.min(6,z.copyT+3):3;addCracks(1);});}
       if(LB==='Зеркальный удар'){if(z.copyT>0){const k=last==='Отражение'?1.5:1;if(k>1)comboFlash('Два отражения');extra.push([k,'🪞 Копия: зеркальный удар']);post.push(()=>addCracks(2+(k>1?3:0)));}else{m*=1.25;post.push(()=>addCracks(2));}(()=>0)('enemy',IMG.fx_rift,900,{cls:'rift'});}
       if(LB==='Разбить зеркало'){const n=z.cracks;m*=1+.3*n;if(last==='Подмена'){m*=1.5;comboFlash('Подлог');}if(n>=10){z.skip=1;comboFlash('Треск',true);}log('💥 Разбить зеркало: '+n+' трещин — +'+(n*30)+'%.');
-        fx('stage',IMG.fx_shatter,1300,{cls:'shatter'});fx('shake','',500);post.push(()=>{z.cracks=0;z.copyT=0;});}
+        fx('enemy','',1500,{cls:'mbreak',r0:14+n*8.6});fx('shake','',380);post.push(()=>{z.cracks=0;z.copyT=0;});}
       if(ult){m*=.32;for(let i=0;i<4;i++)extra.push([1,'🪞 Зал зеркал · отражение '+(i+2)]);comboFlash('Зал зеркал',true);fx('stage',IMG.fx_shatter,1500,{cls:'shatter'});fx('shake','',600);
         for(let i=0;i<5;i++)(()=>0)('enemy',IMG.fx_rift,900,{cls:'rift',d:i*140,x:(i%2?1:-1)*(10+i*6)});post.push(()=>{z.cracks=10;z.freeBreak=1;});}
     }
@@ -15262,7 +15262,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   window.illusionistSetForm=function(k){
     if(!inG()||!ORDER.includes(k)||N(state.level)<REQ[k])return;const z=Z();if(z.form===k)return;
     z.form=k;state.skillLoadout=SK[k].map(x=>x[0]);if(k==='trick')rollFocus();
-    log({base:'🃏 Джокер: колода в руке, скипетр звенит.',trick:'🎩 Большой трюк: «А теперь — фокус!»',mirror:'🪞 Зеркальщик: из трещины смотрит его копия.'}[k]);
+    log({base:'🃏 Джокер: колода в руке, скипетр звенит.',trick:'🎩 Большой трюк: «А теперь — фокус!»',mirror:'🪞 Мастер зеркал: из трещины смотрит его копия.'}[k]);
     fx('hero','',900,{cls:'formflash',col:FORM[k].color});save();render();};
   monarchHook('classInfo',function(ci){return function(n){const d=ci.apply(this,arguments);if(n!==CN||!state.gateActive||!isI())return d;const f=form();return {...d,skills:SK[f].map(x=>x.slice()),ult:ULT[f]};};});
   monarchHook('classBattleArt',function(cb){return function(n){if(n===CN)return state.gateActive&&isI()?(SPR[form()]||IMG.spr_joker):IMG.spr_mirror;return cb.apply(this,arguments);};});
@@ -15350,7 +15350,15 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     for(const e of FXQ){const el=now-e.t-(e.d||0),tk=String(e.t);
       if(st.querySelector('[data-ilt="'+tk+'"]'))continue;
       let d=null,host=st;
-      if(e.kind==='enemy'&&ef){d=document.createElement('div');d.className='il-fx-e '+(e.cls||'');if(e.src)d.style.backgroundImage=`url('${e.src}')`;if(e.x)d.style.setProperty('--x',e.x+'%');host=ef;}
+      if(e.kind==='enemy'&&ef){d=document.createElement('div');d.className='il-fx-e '+(e.cls||'');if(e.src)d.style.backgroundImage=`url('${e.src}')`;if(e.x)d.style.setProperty('--x',e.x+'%');host=ef;
+        if(e.cls==='mbreak'){d.style.setProperty('--r0',Math.min(75,e.r0||20)+'%');const M=window.MONARCH_MBREAK||{};const u=k=>M[k]?`background-image:url('${M[k]}')`:'';
+          let h=`<i class="mb-web" style="background-image:url('${IMG.fx_cracks}')"></i>`+(M.web?`<i class="mb-sweb" style="${u('web')}"></i>`:'')+`<i class="mb-flash${M.flash?' img':''}" style="${u('flash')}"></i>`+(M.ring?`<i class="mb-ring" style="${u('ring')}"></i>`:'');
+          const N=14;for(let i=0;i<N;i++){const a=(i/N)*Math.PI*2+Math.random()*.35,rr=3+Math.random()*16,sz=11+Math.random()*12+(rr<8?5:0);
+            const px=50+Math.cos(a)*rr*.8,py=44+Math.sin(a)*rr,dist=55+Math.random()*70,sk='s'+(1+Math.floor(Math.random()*12));
+            const shape=M[sk]?u(sk):`clip-path:polygon(50% 0,100% 70%,20% 100%);background:linear-gradient(${Math.round(Math.random()*360)}deg,#fff,#b9a3ff)`;
+            h+=`<i class="mb-sh" style="--x:${px.toFixed(1)}%;--y:${py.toFixed(1)}%;--w:${sz.toFixed(1)}%;--r0d:${Math.round(Math.random()*360)}deg;--tx:${(Math.cos(a)*dist).toFixed(0)}px;--ty:${(Math.sin(a)*dist+30).toFixed(0)}px;--rt:${Math.round((Math.random()-.5)*600)}deg;${shape}"></i>`;}
+          if(M.dust)h+=`<i class="mb-dust" style="${u('dust')}"></i>`;
+          d.innerHTML=h;}}
       else if(e.kind==='hero'&&fig){d=document.createElement('div');d.className='il-fx-h '+(e.cls||'');if(e.src)d.style.backgroundImage=`url('${e.src}')`;if(e.col)d.style.setProperty('--c',e.col);host=fig;}
       else if(e.kind==='stage'){d=document.createElement('div');d.className='il-fx-s '+(e.cls||'');if(e.src)d.style.backgroundImage=`url('${e.src}')`;}
       else if(e.kind==='burst'){d=document.createElement('div');d.className='il-fx-burst';d.style.backgroundImage=`url('${e.src}')`;d.style.left=e.x+'%';d.style.top=e.y+'%';d.style.setProperty('--s',e.s);}
@@ -21034,8 +21042,8 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
       play:['+15% ко всему урону. Четыре акта, смена бесплатная.','Фасад: удары вешают 🧵 Нити (до 5, +6% урона каждая), на 5 — Узел. Навыки копят 🎭 Смех: на 3 — следующий удар ×1,5. «Распустить шов» взрывает нити.','С 20 ур. Конферансье: удары выводят кукол по типу врага, каждая прикрывает (−8% урона). «Танец марионеток» заряжает, «Занавес!» взрывает всю труппу (5 кукол — Аншлаг ×1,5).','С 40 ур. Прима: копи 🌹 Крещендо до 5 и 🎎 Нити до 6 — враг станет Марионеткой и бьёт сам себя. «Кульминация» на 5 🌹 — ×1,6.','С 60 ур. Алый Финал: каждый ход бьют две куклы — Штопка и Пуговка, 16 пар со своими связками. Три разные пары подряд — Па-де-де ×1,3.'],
       err:['Повторять одну пару в Финале два хода подряд — связка не сработает.','Лечиться в Приме без нужды: лечение снимает 2 🌹.']},
     'Иллюзионист':{
-      play:['+15% ко всему урону. В бою сразу все 5 навыков формы, атака картой и ульта. Смена формы бесплатная.','Джокер: копи 🃏 карты (до 7). «Веер» сжигает все карты залпом, на 7 — ещё ×1,3. «Удар скипетром» на 5+ картах оглушает.','С 30 ур. Большой трюк: каждый ход новый Фокус (огненный, двойной, ускользающий, щедрый). Копи 🔮 сферы, 4 разных цвета → «Фейерверк» с Радугой ×1,5.','С 60 ур. Зеркальщик: «Отражение» будит копию — она бьёт каждый ход. Копи 💠 трещины до 10 → «Разбить зеркало» (+30% за трещину, на 10 — оглушение).','🌫 Обман: шанс, что враг ударит по иллюзии. Карты, обман и сферы переходят на следующего врага.'],
-      err:['Жать «Веер» на 1–2 картах.','Забывать про копию в Зеркальщике — без неё «Зеркальный удар» слабее.']},
+      play:['+15% ко всему урону. В бою сразу все 5 навыков формы, атака картой и ульта. Смена формы бесплатная.','Джокер: копи 🃏 карты (до 7). «Веер» сжигает все карты залпом, на 7 — ещё ×1,3. «Удар скипетром» на 5+ картах оглушает.','С 30 ур. Большой трюк: каждый ход новый Фокус (огненный, двойной, ускользающий, щедрый). Копи 🔮 сферы, 4 разных цвета → «Фейерверк» с Радугой ×1,5.','С 60 ур. Мастер зеркал: «Отражение» будит копию — она бьёт каждый ход. Копи 💠 трещины до 10 → «Разбить зеркало» (+30% за трещину, на 10 — оглушение).','🌫 Обман: шанс, что враг ударит по иллюзии. Карты, обман и сферы переходят на следующего врага.'],
+      err:['Жать «Веер» на 1–2 картах.','Забывать про копию в Мастере зеркал — без неё «Зеркальный удар» слабее.']},
     'Жнец-Кукловод':{
       play:['+15% ко всему урону. Вместо форм — гримуар: кнопка «Листать» меняет страницу и все навыки, ход не тратит.','Жатва: ☠ метки (до 5) → «Жатва» +30% за метку. 💀 Души (до 10) дают +3% к урону каждая и держатся весь заход.','Багровые нити (20 ур.): нити до 8 и куклы, которые бьют в ход врага. Колода зеркал (30 ур.): карты, сферы и копия в зеркале. Эпилог (45 ур.): две куклы бьют вместе, 16 связок.','✒ Строки чернил: каждый навык +1. Перелистни при 3+ строках — 🔖 Закладка: первый навык страницы ×1,5.','🎬 Режиссёр: три разные страницы за 3 хода — следующий навык ×1,3. Стаки страниц не сгорают при листании.'],
       err:['Сидеть на одной странице — теряешь Закладку и Режиссёра.','Тратить души: они копятся весь заход и усиливают всё.']},
@@ -22419,6 +22427,9 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
     return r;};
 })();
 </script>
+<script id="mbreak-img">
+window.MONARCH_MBREAK={"s1": "img/c6e36b2fd220.webp", "s2": "img/55bfda720473.webp", "s3": "img/700afd1bd889.webp", "s4": "img/4be156b54295.webp", "s5": "img/3da260095ca4.webp", "s6": "img/8ec9b760ad17.webp", "s7": "img/ffea7a703c6e.webp", "s8": "img/85e14cb7b537.webp", "s9": "img/d04f6720cd69.webp", "s10": "img/41f31108041c.webp", "s11": "img/a512d31534aa.webp", "s12": "img/9d5a5ade3540.webp", "flash": "img/5fab1f7c0780.webp", "dust": "img/3570df261b79.webp", "web": "img/8c9cbcb761d0.webp", "ring": "img/c34062678fce.webp"};
+</script>
 <script id="appbg-img">
 window.MONARCH_APP_BG={"monarch": "img/065c4d06c27e.webp", "system": "img/332c65b8f8cc.webp", "sapphire": "img/82df9141b646.webp", "night": "img/4369749b091a.webp", "blood": "img/130b533a28f4.webp", "sakura": "img/70448ebef040.webp", "mono": "img/d41f8fc06c41.webp", "imperial": "img/62237559a320.webp", "dusk": "img/5e97dda625d2.webp", "ink": "img/e02fdb3c9724.webp", "emerald": "img/efb38efa07c5.webp", "inferno": "img/4139a575f516.webp", "frost": "img/8a48e65ef366.webp", "tome": "img/e42305a34431.webp", "tavern": "img/edc8f3f811a7.webp", "velvet": "img/7c1a56770559.webp"};
 </script>
@@ -22464,6 +22475,24 @@ body.kb #gc-list{height:max(120px,calc(var(--vvh,100vh) - 150px))!important}
 .au-row .au-q:focus{border-color:#a46bff!important;box-shadow:0 0 0 2px #a46bff44!important}
 .au-row .au-q::-webkit-search-cancel-button{filter:invert(1)}
 .au-row select{flex:1 1 0;min-height:40px}
+/* кнопка «Назад» — справа */
+html body.v4 .screen-backbar{justify-content:flex-end!important}
+/* Иллюзионист · Мастер зеркал: «Разбить зеркало» — паутина трещин дорастает и зеркало на враге раскалывается */
+.il-fx-e.mbreak{inset:-4% -8%;animation:none!important;background:none!important;z-index:8;overflow:visible}
+.il-fx-e.mbreak>i{position:absolute;display:block;pointer-events:none;animation-delay:inherit!important}
+.mb-web{left:50%;top:44%;width:118%;aspect-ratio:1;translate:-50% -50%;background-size:contain;background-repeat:no-repeat;background-position:center;mix-blend-mode:screen;animation:mbWeb var(--dur) ease-in both}
+@keyframes mbWeb{0%{clip-path:circle(var(--r0) at 50% 50%);opacity:.95;filter:brightness(1)}30%{clip-path:circle(72% at 50% 50%);opacity:1;filter:brightness(1.7) drop-shadow(0 0 6px #d9c2ff)}36%{clip-path:circle(72% at 50% 50%);opacity:1;filter:brightness(2.6)}46%,100%{clip-path:circle(72% at 50% 50%);opacity:0}}
+.mb-flash{left:50%;top:44%;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff 0,#efe6ff 28%,#b48cff66 58%,transparent 70%);opacity:0;animation:mbFlash var(--dur) ease-out both}
+.mb-flash.img{width:78%;border-radius:0;background-size:contain;background-repeat:no-repeat;background-position:center;mix-blend-mode:screen}
+@keyframes mbFlash{0%,31%{opacity:0;transform:scale(.3) rotate(0)}37%{opacity:1;transform:scale(1.15) rotate(8deg)}58%,100%{opacity:0;transform:scale(1.6) rotate(18deg)}}
+.mb-sweb{left:50%;top:44%;width:82%;aspect-ratio:1;translate:-50% -50%;background-size:contain;background-repeat:no-repeat;background-position:center;opacity:0;animation:mbSweb var(--dur) ease-out both}
+@keyframes mbSweb{0%,28%{opacity:0;transform:scale(.92)}33%{opacity:1;transform:scale(1)}39%{opacity:.9;transform:scale(1.04)}50%,100%{opacity:0;transform:scale(1.25)}}
+.mb-ring{left:50%;top:44%;width:60%;aspect-ratio:1;translate:-50% -50%;background-size:contain;background-repeat:no-repeat;background-position:center;mix-blend-mode:screen;opacity:0;animation:mbRing var(--dur) ease-out both}
+@keyframes mbRing{0%,34%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(.9)}75%,100%{opacity:0;transform:scale(2.1)}}
+.mb-sh{left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;translate:-50% -50%;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 0 4px #c9a8ff);opacity:0;animation:mbShard var(--dur) linear both}
+@keyframes mbShard{0%,33%{opacity:0;transform:rotate(var(--r0d))}36%{opacity:1;transform:rotate(var(--r0d))}48%{opacity:1;transform:translate(calc(var(--tx)*.5),calc(var(--ty)*.4)) rotate(calc(var(--r0d) + var(--rt)*.35))}70%{opacity:.9;transform:translate(calc(var(--tx)*.82),calc(var(--ty)*.8)) rotate(calc(var(--r0d) + var(--rt)*.7)) scale(.85)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(calc(var(--r0d) + var(--rt))) scale(.6)}}
+.mb-dust{left:50%;top:50%;width:90%;aspect-ratio:1;translate:-50% -50%;background-size:contain;background-repeat:no-repeat;background-position:center;mix-blend-mode:screen;opacity:0;animation:mbDust var(--dur) ease-out both}
+@keyframes mbDust{0%,42%{opacity:0;transform:translateY(0) scale(.8)}58%{opacity:.9;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(28px) scale(1.1)}}
 </style>
 <script id="kbfix-v1">
 (function(){
@@ -23017,6 +23046,11 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>.gly
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control.skill>em{display:none!important}
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>:is(span:not(.glyph),b){white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;text-overflow:clip!important;word-break:break-word}
 html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control.skill>:is(span:not(.glyph),b){text-align:center!important;justify-self:center}
+/* рейд: строка значков навыка (стаки, взрыв, оглушение, масти) — только картинки, без текста */
+html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control.skill>em:not(.sk-role),
+html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em.ult-tag{display:flex!important;flex-wrap:nowrap;justify-content:center;align-items:center;gap:2px;font-size:0!important;line-height:0!important;min-height:13px;max-width:100%;overflow:hidden}
+html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em.ult-tag{justify-content:flex-start;grid-column:2}
+html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control>em img{width:13px!important;height:13px!important;flex:0 0 auto;margin:0!important;vertical-align:0}
 </style>
 <script id="wboss-v1">
 /* MONARCH — Мировой босс: рейды по 20 человек (4 пати по 5).
@@ -23323,7 +23357,7 @@ html body.wbr-on #view#view .battle-screen .battle-controls>.battle-control.skil
     let box=v.querySelector('.wbr');const st=v.querySelector('.battle-stage');
     let mv=null;
     if(st){const fx=st.querySelector('.battle-side.enemy .battle-effects');W.fx=fx?fx.innerHTML:'';
-      /* эффекты классов на враге (Иллюзионист-Зеркальщик: паутина трещин, взрыв зеркала) переносим на арт босса */
+      /* эффекты классов на враге (Иллюзионист, Мастер зеркал: паутина трещин, взрыв зеркала) переносим на арт босса */
       const ef=st.querySelector('.battle-side.enemy .battle-figure');
       mv={cr:ef&&ef.querySelector('.il-cracks'),fx:[...(ef?ef.querySelectorAll(':scope>.il-fx-e'):[]),...st.querySelectorAll(':scope>.il-fx-s,:scope>.il-combo,:scope>.il-fx-burst,:scope>.il-fx-spot,:scope>.il-fx-volley')],shake:st.classList.contains('il-shake')};
       box=document.createElement('div');box.className='wbr';st.replaceWith(box);}
