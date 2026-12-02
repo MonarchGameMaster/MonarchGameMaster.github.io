@@ -19453,7 +19453,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   window.__mAdmin=location.protocol==='file:';
   window.monarchIsAdmin=()=>window.__mAdmin===true;
   if(init)fetch(API+'me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:init})})
-    .then(r=>r.json()).then(j=>{window.__mUid=j.uid;if(j&&j.admin===true){window.__mAdmin=true;try{if(['settings'].includes(monarchCurPage()))render();}catch(e){}}}).catch(()=>{});
+    .then(r=>r.json()).then(j=>{window.__mUid=j.uid;if(j&&j.admin===true){window.__mAdmin=true;try{render();}catch(e){}}}).catch(()=>{});
   try{monarchHook('render',prev=>function(){
     try{if(!monarchIsAdmin()&&typeof monarchCurPage==='function'&&monarchCurPage()==='admin'){go('home');return;}}catch(e){}
     return prev.apply(this,arguments);});}catch(e){}
@@ -22938,6 +22938,8 @@ body.wbr-on .battle-screen>.wbr{order:3!important}
       try{if(typeof page!=='undefined'&&(page==='wboss'||page==='home'))render();}catch(e){}});
   }
   window.monarchWBReload=()=>load(true);
+  /* права администрации приходят с сервера чуть позже запуска: как только пришли — перерисовать и загрузить босса */
+  (function(){let was=isAdm();setInterval(()=>{const a=isAdm();if(a&&!was){was=true;try{load(true);render();}catch(e){}}},700);})();
   window.monarchWBTest=function(o){if(!isAdm())return;if(R()){T_('Сначала заверши рейд');return;}
     post('wb_test',{ord:o}).then(j=>{if(!j.ok){T_('Не получилось: '+(j.err||''));return;}W.d=j;W.at=Date.now();W.off=N(j.now)*1000-Date.now();T_('Тестовый босс появился: «'+NAMES[o]+'»');render();});};
 
