@@ -14605,6 +14605,9 @@ body #view .battle-screen .battle-controls.il-ctl>.battle-control.attack,body.v4
 body #view .battle-screen .battle-controls.rp-epi,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body #view .battle-screen .battle-controls.rp-epi>.rp-row,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.rp-row{grid-column:1/-1!important;order:1!important;font:700 11px/1.2 Inter,sans-serif;padding:2px 4px;margin-top:2px}
 .rp-epi>.rp-row.rp-a{color:#ff6b88}.rp-epi>.rp-row.rp-b{color:#c6a6ff}
+#view .rp-epi .rp-row .rp-rowatk{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;margin-left:6px;border:1px solid currentColor;border-radius:7px;background:rgba(20,15,35,.85);color:inherit;font:inherit;cursor:pointer}
+#view .rp-epi .rp-row .rp-rowatk.on{box-shadow:0 0 8px currentColor;background:rgba(139,91,184,.24)}
+#view .rp-epi .rp-row .rp-rowatk:disabled{opacity:.45;cursor:default}
 body #view .battle-screen .battle-controls.rp-epi>.battle-control.il-sk,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.battle-control.bc-wide.il-sk{grid-column:span 1!important}
 body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #view .battle-screen .battle-controls.rp-epi>.battle-ultimate,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.battle-control.bc-wide.attack,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.battle-control.bc-wide.battle-ultimate{grid-column:span 2!important}
 #view .battle-control.rp-sk.rp-ra{border-color:rgba(255,60,100,.45)!important}
@@ -15550,9 +15553,12 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     'Вшить душу|Карты судьбы':['Карточная кукла','carddoll'],'Вшить душу|Отражение в чернилах':['Кукла в зеркале','dollcopy'],'Вшить душу|Надгробное зеркало':['Поклон куклы','dollgrave'],'Вшить душу|Саван из сот':['Сотканная душа','soul'],
     'Петля из строк|Карты судьбы':['Петля из карт','cards2'],'Петля из строк|Отражение в чернилах':['Петля отражения','skip'],'Петля из строк|Надгробное зеркало':['Петля на надгробии','x120'],'Петля из строк|Саван из сот':['Узел из сот','hexrefl']};
   const COMBO_IC={'Нить в отражении':IMG.ic_e_mirrorthread,'Карточная кукла':IMG.ic_e_carddoll,'Двойной разрыв':IMG.ic_e_shardscythe,'Поклон куклы':IMG.ic_e_bow,'Шов на надгробии':IMG.ic_e_page,'Порванный расклад':IMG.ic_e_fullhouse};
-  const pairCost=(a,b)=>Math.floor((skillManaCost(ALLDEF[a][1])+skillManaCost(ALLDEF[b][1]))*.8);
+  const RP_ATK={a:'__rp_atk_a',b:'__rp_atk_b'};
+  const isRpAtk=n=>n===RP_ATK.a||n===RP_ATK.b;
+  const rpMana=n=>isRpAtk(n)?0:skillManaCost(ALLDEF[n][1]);
+  const pairCost=(a,b)=>Math.floor((rpMana(a)+rpMana(b))*.8);
   // Проверка маны по полной связке, без изменения её стоимости.
-  const pairRows={a:A_ROW.map(x=>x[0]),b:B_ROW.map(x=>x[0])};
+  const pairRows={a:A_ROW.map(x=>x[0]).concat(RP_ATK.a),b:B_ROW.map(x=>x[0]).concat(RP_ATK.b)};
   function pairNeed(side,name,pk){
     const other=side==='a'?'b':'a';
     const choices=pairRows[other].includes(pk[other])?[pk[other]]:pairRows[other];
@@ -15574,17 +15580,22 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     if(name==='Саван'){z.shroud=Math.floor(state.maxHp*(.10+.02*z.souls));z.shroudT=2;log('🕯 Саван: щит '+fmt(z.shroud)+' на 2 хода.');fx('hero',IMG.fx_shroud,1100,{cls:'shroudpop'});}
     if(name==='Саван из сот'){z.hex=Math.floor(state.maxHp*.15);z.hexT=2;add('spheres',1,4);log('🔷 Саван из сот: щит '+fmt(z.hex)+', отражает 40%.');fx('hero',IMG.il_dome,900,{cls:'hexpop'});}
     add('lines',1,6);}
-  function dollHit(name,pm,combo,who){const z=Z();if(!state.gateActive||state.enemyHp<=0)return true;const def=ALLDEF[name];const e0=state.enemy,s0=state.stage;
+  function dollHit(name,pm,combo,who){const z=Z();if(!state.gateActive||state.enemyHp<=0)return true;const e0=state.enemy,s0=state.stage;
+    if(name===RP_ATK[who]){const hit=attackDamage();window.__rpPair=1;
+      try{damageEnemy(hit.d,who==='a'?'🎎 Кукла Ариэтты · удар':'🃏 Кукла Иллюзиониста · удар');}finally{window.__rpPair=0;}
+      if(who==='a')add('threads',1,8);else add('cards',1,7);
+      return !state.gateActive||state.enemyHp<=0||state.enemy!==e0||state.stage!==s0;}
+    const def=ALLDEF[name];
     if(def[2]<=0){customSkill(name);}
     else{const r=skillMods(name,z);let m=r.m*pm;const base=(30+N(classStat('INT'))*4*def[2]);
       window.__rpPair=1;try{damageEnemy(Math.max(1,Math.floor(base*m)),(who==='a'?'🎎 Кукла Ариэтты · ':'🃏 Кукла Иллюзиониста · ')+name);}finally{window.__rpPair=0;}
       r.post.forEach(f=>{try{f();}catch(e){}});}
     if(state.enemy!==e0||state.stage!==s0){add('souls',1,10);syncEnemy();return true;}return false;}
   window.reaperPair=reaperPair;function reaperPair(a,b,fromAuto){
-    if(!inG()||pg()!=='epilogue')return;syncEnemy();const z=Z();const cost=pairCost(a,b);
+    if(!inG()||pg()!=='epilogue'||!pairRows.a.includes(a)||!pairRows.b.includes(b))return;syncEnemy();const z=Z();const cost=pairCost(a,b);
     if(state.mp<cost){const msg='Недостаточно маны для пары ('+cost+' MP).';log(msg);if(!fromAuto&&window.monarchV4Toast)monarchV4Toast(msg);save();render();return;}
-    state.mp-=cost;const key=a+'|'+b;let combo=COMBO[key]||null;
-    if(key===z.lastPair){combo=null;log('🎭 Тот же номер дважды — связка не сработала.');}z.lastPair=key;
+    state.mp-=cost;const key=a+'|'+b,bothBasic=isRpAtk(a)&&isRpAtk(b);let combo=COMBO[key]||null;
+    if(!bothBasic){if(combo&&key===z.lastPair){combo=null;log('🎭 Тот же номер дважды — связка не сработала.');}z.lastPair=key;}
     let pm=1;if(combo){flash(combo[0]);const t=combo[1];if(t==='x125')pm*=1.25;if(t==='x130')pm*=1.3;if(t==='x120')pm*=1.2;
       if(t==='conv'){const n=Math.floor(z.threads/2);z.cracks=cap(z.cracks+n,10);}
       if(t==='carddoll'&&z.cards>=3){z.cards-=3;if(z.dolls.length<3)z.dolls.push(3);else z.dolls[z.dolls.indexOf(Math.min(...z.dolls))]=3;}
@@ -15595,16 +15606,16 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       if(t==='cards')add('cards',1,7);if(t==='cards2')add('cards',2,7);if(t==='cr')add('cracks',2,10);if(t==='hex'&&z.hex>0)z.hex=Math.floor(z.hex+state.maxHp*.05);
       if(t==='heal')heal(.08);if(t==='soul')add('souls',1,10);if(t==='dollcopy'){z.copyT=Math.min(6,z.copyT+2);if(z.dolls.length)z.dolls[0]=Math.min(3,z.dolls[0]+1);}
       if(t==='copy'&&z.copyT>0){raw(SP()*.6,'🪞 Копия из зеркала');}if(t==='skip'&&Math.random()<.25){z.skip=1;log('🪢 Петля отражения: враг запутался и пропустит ход.');}if(t==='hexrefl')z.hexRefl=.6;}
-    z.last=key;
+    z.last=bothBasic?'Атака':key;
     if(!fromAuto&&state.gateActive)enemyTurn();
     save();if(page==='battle'||page==='gates')render();}
-  window.reaperPick=function(side,name){if(!inG()||pg()!=='epilogue'||window.__rpPairBusy)return;const z=Z();if(!pairSelect(z.pick,side,name))return;
+  window.reaperPick=function(side,name){if(!inG()||pg()!=='epilogue'||window.__rpPairBusy||window.__rpAtkBusy)return;const z=Z();if(!pairSelect(z.pick,side,name))return;window.__rpAtkPick=z.pick.a===RP_ATK.a||z.pick.b===RP_ATK.b?1:0;
     if(z.pick.a&&z.pick.b){const a=z.pick.a,b=z.pick.b;window.__rpPairBusy=1;render();
-      setTimeout(()=>{window.__rpPairBusy=0;const zz=Z();zz.pick={};if(inG()&&pg()==='epilogue')reaperPair(a,b,false);else render();},450);return;}
+      setTimeout(()=>{window.__rpPairBusy=0;window.__rpAtkPick=0;const zz=Z();zz.pick={};if(inG()&&pg()==='epilogue')reaperPair(a,b,false);else render();},450);return;}
     save();render();};
   monarchHook('useSkill',function(us){return function(name,fromAuto){
     if(!inG())return us.apply(this,arguments);syncEnemy();const z=Z();
-    if(String(name).includes('|')){const [a,b]=String(name).split('|');if(pg()==='epilogue'&&ALLDEF[a]&&ALLDEF[b])return reaperPair(a,b,fromAuto);return;}
+    if(String(name).includes('|')){const [a,b]=String(name).split('|');if(pg()==='epilogue'&&pairRows.a.includes(a)&&pairRows.b.includes(b))return reaperPair(a,b,fromAuto);return;}
     const def=SK[z.page].find(x=>x[0]===name);if(!def)return us.apply(this,arguments);
     if(z.page==='epilogue'){const side=A_ROW.some(x=>x[0]===name)?'a':'b';return window.reaperPick(side,name);}
     if(CUSTOM[name]){const cost=skillManaCost(def[1]);
@@ -15648,12 +15659,9 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   window.monarchManualAttack=function(){
     if(!inG()||pg()!=='epilogue'){window.__rpAtkPick=0;return manualAtk&&manualAtk.apply(this,arguments);}
     if(window.__rpPairBusy||window.__rpAtkBusy)return;
-    window.__rpAtkPick=(window.__rpAtkPick||0)+1;if(window.__rpAtkPick<2){render();return;}
-    window.__rpAtkBusy=1;render();
-    setTimeout(()=>{window.__rpAtkBusy=0;window.__rpAtkPick=0;if(!inG()){render();return;}const z=Z();
-      const hit=attackDamage();window.__rpPair=1;try{damageEnemy(hit.d,'🎎 Кукла Ариэтты · удар');}finally{window.__rpPair=0;}add('threads',1,8);
-      if(state.gateActive&&state.enemyHp>0){const h2=attackDamage();window.__rpPair=1;try{damageEnemy(h2.d,'🃏 Кукла Иллюзиониста · удар');}finally{window.__rpPair=0;}add('cards',1,7);}
-      z.last='Атака';if(state.gateActive)enemyTurn();save();render();},450);};
+    const pk=Z().pick;
+    const side=pk.a&&!pk.b?'b':pk.b&&!pk.a?'a':'a';
+    return window.reaperPick(side,RP_ATK[side]);};
   /* ---------- листание гримуара ---------- */
   const unlocked=()=>ORDER.filter(k=>N(state.level)>=REQ[k]);
   window.reaperFlip=function(k){
@@ -15719,7 +15727,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return `<button class="battle-control skill il-sk rp-sk ${sel?'rp-sel '+side:''} ${extra||''}" onclick="${click}" ${(side?(window.__rpPairBusy||!sel&&state.mp<pairNeed(side,n,z.pick)):state.mp<cost)?'disabled':''}><span class="glyph"></span><span>${n}</span><small>${side?Math.floor(cost*.8):cost} MP</small><em class="il-tag">${tagHTML(TAG[n])}</em></button>`;}
   function controlsInner(){const p=pg();
     if(p!=='epilogue')return SK[p].map(([n,c])=>btn(n,c)).join('');
-    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b></div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b> · <small>${pairHint(Z().pick)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
+    const pk=Z().pick;const atk=side=>`<button class="rp-rowatk ${pk[side]===RP_ATK[side]?'on':''}" ${window.__rpPairBusy||window.__rpAtkBusy||pk[side]!==RP_ATK[side]&&state.mp<pairNeed(side,RP_ATK[side],pk)?'disabled':''} onclick="reaperPick('${side}','${RP_ATK[side]}')" title="Обычная атака без маны">⚔ Удар · 0 MP</button>`;
+    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b>${atk('a')}</div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b>${atk('b')} · <small>${pairHint(pk)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;
     h=h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+panel()+'</div><div class="battle-topline">');
     h=h.replace(/<div class="battle-controls">(<button class="battle-control attack"[\s\S]*?<\/button>)[\s\S]*?<\/div>(\s*<div class="battle-bottom-row">)/,(all,atk,tail)=>`<div class="battle-controls il-ctl rp-ctl ${pg()==='epilogue'?'rp-epi':''}">${atk}${controlsInner()}</div>${tail}`);
@@ -15733,7 +15742,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     root.querySelectorAll('.battle-control.attack').forEach(b=>{const g=b.querySelector('.glyph');const want=ATKIC[p];if(g){const im=g.querySelector('.il-atk-ic');if(!im||im.getAttribute('src')!==want)g.innerHTML=`<img class="il-atk-ic" src="${want}" alt="">`;}
       const sp=b.querySelector('span:not(.glyph)');if(sp&&sp.textContent!==ATKN[p])sp.textContent=ATKN[p];
       let em=b.querySelector('.atk-tag');if(!em){em=document.createElement('em');em.className='atk-tag';b.appendChild(em);}
-      const pk=p==='epilogue'?(window.__rpAtkPick||0):0;const t=pk===1?'🎎 Ариэтта готова · жми ещё':pk>=2?'🎎 + 🃏 удар!':tagHTML(ATAG[p]);if(em.innerHTML!==t)em.innerHTML=t;
+      const pk=p==='epilogue'?(z.pick.a&&z.pick.b?2:z.pick.a||z.pick.b?1:0):0;const t=pk===2?'Куклы готовы · удар!':pk===1?(z.pick.a?'Выбрана Ариэтта · выбери вторую':'Выбран Иллюзионист · выбери первую'):tagHTML(ATAG[p]);if(em.innerHTML!==t)em.innerHTML=t;
       b.classList.add('has-atk-tag','il-atk');b.classList.toggle('ar-atk-s',pk===1);b.classList.toggle('ar-atk-p',pk>=2);});
     root.querySelectorAll('.battle-control.rp-sk').forEach(b=>{const n=(b.querySelector('span:not(.glyph)')||{}).textContent;const g=b.querySelector('.glyph');if(n&&g&&!g.querySelector('img')&&ICON[n])g.innerHTML=`<img class="sk-ico sk-img" src="${ICON[n]}" alt="">`;});
     if(window.__rpPairBusy)root.querySelectorAll('.rp-sel').forEach(b=>b.classList.add('rp-go'));
