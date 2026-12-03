@@ -9942,7 +9942,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
     const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];let n;
     while((n=tw.nextNode())){const t=n.textContent;if(!t||t.length>40)continue;if(/[←-⯿☀-➿⌀-⏿■-◿\u{1F000}-\u{1FAFF}]/u.test(t))list.push(n);}
     for(const node of list){
-      const el=node.parentElement;if(!el||el.closest(SKIP))continue;
+      const el=node.parentElement;if(!el||el.closest(SKIP)||el.closest('.battle-controls,.ar-duo,.battle-control,.ar-tags'))continue;
       const t=node.textContent.trim();
       // одиночный значок — по подписи рядом
       if(GLYPH.test(t)){
@@ -22207,7 +22207,7 @@ html body.v4.theme-dusk img.mi.dk-ic{object-fit:contain}
     const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const list=[];let n;
     while((n=tw.nextNode())){const t=n.textContent.trim();if(t&&t.length<=4&&GL.test(t))list.push(n);}
     for(const node of list){
-      const el=node.parentElement;if(!el||el.closest('textarea,input,script,style,.ch-text,.log,.sc-stage'))continue;
+      const el=node.parentElement;if(!el||el.closest('textarea,input,script,style,.ch-text,.log,.sc-stage,.battle-controls,.ar-duo,.battle-control,.ar-tags'))continue;
       const host=el.closest('button,a,li,[class*=res],[class*=item],[class*=row],div');if(!host)continue;
       const t=node.textContent.trim();const label=(host.textContent||'').replace(t,'').replace(/\s+/g,' ').trim();
       const hit=LBL.find(([l])=>label.startsWith(l));if(!hit||!D[hit[1]])continue;
@@ -22291,7 +22291,7 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
   ];
   const RE=new RegExp('('+RULES.map(r=>r[0]).join('|')+')\\uFE0F?','u');
   const SKIP='INPUT,TEXTAREA,SCRIPT,STYLE,OPTION';
-  function swapNode(t){const p=t.parentElement;if(!p||p.closest(SKIP)||p.closest('.ch-text,.gc-m p,.mi-e'))return;
+  function swapNode(t){const p=t.parentElement;if(!p||p.closest(SKIP)||p.closest('.ch-text,.gc-m p,.mi-e,.battle-controls,.ar-duo,.battle-control,.ar-tags'))return;
     const s=t.nodeValue;if(!RE.test(s))return;
     const frag=document.createDocumentFragment();let rest=s,changed=false;
     while(true){const m=rest.match(RE);if(!m)break;const r=RULES.find(x=>x[0]===m[1]);const key=r&&r[1](p);let src=key&&I()[key];
