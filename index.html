@@ -14605,9 +14605,7 @@ body #view .battle-screen .battle-controls.il-ctl>.battle-control.attack,body.v4
 body #view .battle-screen .battle-controls.rp-epi,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body #view .battle-screen .battle-controls.rp-epi>.rp-row,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.rp-row{grid-column:1/-1!important;order:1!important;font:700 11px/1.2 Inter,sans-serif;padding:2px 4px;margin-top:2px}
 .rp-epi>.rp-row.rp-a{color:#ff6b88}.rp-epi>.rp-row.rp-b{color:#c6a6ff}
-#view .rp-epi .rp-row .rp-rowatk{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;margin-left:6px;border:1px solid currentColor;border-radius:7px;background:rgba(20,15,35,.85);color:inherit;font:inherit;cursor:pointer}
-#view .rp-epi .rp-row .rp-rowatk.on{box-shadow:0 0 8px currentColor;background:rgba(139,91,184,.24)}
-#view .rp-epi .rp-row .rp-rowatk:disabled{opacity:.45;cursor:default}
+#view .battle-controls.rp-epi>.battle-control.attack .atk-tag{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
 body #view .battle-screen .battle-controls.rp-epi>.battle-control.il-sk,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.battle-control.bc-wide.il-sk{grid-column:span 1!important}
 body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #view .battle-screen .battle-controls.rp-epi>.battle-ultimate,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.battle-control.bc-wide.attack,body.v4 #view .battle-screen .battle-controls.bc-rows.bc-rows.il-ctl.rp-epi>.battle-control.bc-wide.battle-ultimate{grid-column:span 2!important}
 #view .battle-control.rp-sk.rp-ra{border-color:rgba(255,60,100,.45)!important}
@@ -15609,7 +15607,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     z.last=bothBasic?'Атака':key;
     if(!fromAuto&&state.gateActive)enemyTurn();
     save();if(page==='battle'||page==='gates')render();}
-  window.reaperPick=function(side,name){if(!inG()||pg()!=='epilogue'||window.__rpPairBusy||window.__rpAtkBusy)return;const z=Z();if(!pairSelect(z.pick,side,name))return;window.__rpAtkPick=z.pick.a===RP_ATK.a||z.pick.b===RP_ATK.b?1:0;
+  window.reaperPick=function(side,name){if(!inG()||pg()!=='epilogue'||window.__rpPairBusy||window.__rpAtkBusy)return;const z=Z();if(z.pick[side]&&z.pick[side]!==name)return;if(!pairSelect(z.pick,side,name))return;window.__rpAtkPick=z.pick.a===RP_ATK.a||z.pick.b===RP_ATK.b?1:0;
     if(z.pick.a&&z.pick.b){const a=z.pick.a,b=z.pick.b;window.__rpPairBusy=1;render();
       setTimeout(()=>{window.__rpPairBusy=0;window.__rpAtkPick=0;const zz=Z();zz.pick={};if(inG()&&pg()==='epilogue')reaperPair(a,b,false);else render();},450);return;}
     save();render();};
@@ -15653,14 +15651,15 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     if(guard){try{autoPotions();}catch(e){}}
     upkeep();save();if(page==='battle'||page==='gates')render();
     return r;};});
-  /* базовая атака: в Эпилоге два нажатия — кукла Ариэтты, затем кукла Иллюзиониста */
+  /* базовая атака: если выбор пуст, первой бьёт Ариэтта; иначе — свободная кукла */
+  const rpAttackSide=pk=>pk.a&&!pk.b?'b':'a';
   window.__rpAtkPick=0;
   const manualAtk=window.monarchManualAttack;
   window.monarchManualAttack=function(){
     if(!inG()||pg()!=='epilogue'){window.__rpAtkPick=0;return manualAtk&&manualAtk.apply(this,arguments);}
     if(window.__rpPairBusy||window.__rpAtkBusy)return;
     const pk=Z().pick;
-    const side=pk.a&&!pk.b?'b':pk.b&&!pk.a?'a':'a';
+    const side=rpAttackSide(pk);
     return window.reaperPick(side,RP_ATK[side]);};
   /* ---------- листание гримуара ---------- */
   const unlocked=()=>ORDER.filter(k=>N(state.level)>=REQ[k]);
@@ -15724,11 +15723,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       <div class="dragon-form-passive"><span class="dragon-form-glyph" style="--form-color:${PAGE[p].color}">✦</span><span><b class="il-info">${chips()}</b><small>${DESC[p]} Листание не тратит ход; стаки страниц остаются в книге.</small></span></div></section>`;}
   function btn(n,c,extra,side){const cost=skillManaCost(c);const z=Z();const sel=side&&z.pick[side]===n;
     const click=side?`reaperPick('${side}','${n}')`:`useSkill('${n}')`;
-    return `<button class="battle-control skill il-sk rp-sk ${sel?'rp-sel '+side:''} ${extra||''}" onclick="${click}" ${(side?(window.__rpPairBusy||!sel&&state.mp<pairNeed(side,n,z.pick)):state.mp<cost)?'disabled':''}><span class="glyph"></span><span>${n}</span><small>${side?Math.floor(cost*.8):cost} MP</small><em class="il-tag">${tagHTML(TAG[n])}</em></button>`;}
+    return `<button class="battle-control skill il-sk rp-sk ${sel?'rp-sel '+side:''} ${extra||''}" onclick="${click}" ${(side?(window.__rpPairBusy||window.__rpAtkBusy||!sel&&(!!z.pick[side]||state.mp<pairNeed(side,n,z.pick))):state.mp<cost)?'disabled':''}><span class="glyph"></span><span>${n}</span><small>${side?Math.floor(cost*.8):cost} MP</small><em class="il-tag">${tagHTML(TAG[n])}</em></button>`;}
   function controlsInner(){const p=pg();
     if(p!=='epilogue')return SK[p].map(([n,c])=>btn(n,c)).join('');
-    const pk=Z().pick;const atk=side=>`<button class="rp-rowatk ${pk[side]===RP_ATK[side]?'on':''}" ${window.__rpPairBusy||window.__rpAtkBusy||pk[side]!==RP_ATK[side]&&state.mp<pairNeed(side,RP_ATK[side],pk)?'disabled':''} onclick="reaperPick('${side}','${RP_ATK[side]}')" title="Обычная атака без маны">⚔ Удар · 0 MP</button>`;
-    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b>${atk('a')}</div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b>${atk('b')} · <small>${pairHint(pk)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
+    const pk=Z().pick;
+    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b></div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b> · <small>${pairHint(pk)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;
     h=h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+panel()+'</div><div class="battle-topline">');
     h=h.replace(/<div class="battle-controls">(<button class="battle-control attack"[\s\S]*?<\/button>)[\s\S]*?<\/div>(\s*<div class="battle-bottom-row">)/,(all,atk,tail)=>`<div class="battle-controls il-ctl rp-ctl ${pg()==='epilogue'?'rp-epi':''}">${atk}${controlsInner()}</div>${tail}`);
@@ -15742,7 +15741,15 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     root.querySelectorAll('.battle-control.attack').forEach(b=>{const g=b.querySelector('.glyph');const want=ATKIC[p];if(g){const im=g.querySelector('.il-atk-ic');if(!im||im.getAttribute('src')!==want)g.innerHTML=`<img class="il-atk-ic" src="${want}" alt="">`;}
       const sp=b.querySelector('span:not(.glyph)');if(sp&&sp.textContent!==ATKN[p])sp.textContent=ATKN[p];
       let em=b.querySelector('.atk-tag');if(!em){em=document.createElement('em');em.className='atk-tag';b.appendChild(em);}
-      const pk=p==='epilogue'?(z.pick.a&&z.pick.b?2:z.pick.a||z.pick.b?1:0):0;const t=pk===2?'Куклы готовы · удар!':pk===1?(z.pick.a?'Выбрана Ариэтта · выбери вторую':'Выбран Иллюзионист · выбери первую'):tagHTML(ATAG[p]);if(em.innerHTML!==t)em.innerHTML=t;
+      const pk=p==='epilogue'?(z.pick.a&&z.pick.b?2:z.pick.a||z.pick.b?1:0):0;
+      let t=tagHTML(ATAG[p]);
+      if(p==='epilogue'){
+        const side=rpAttackSide(z.pick),who=side==='a'?'Ариэтта':'Иллюзионист';
+        t=pk===2?'Куклы готовы · удар!':tagHTML(who+' · '+(side==='a'?'{t}':'{c}')+'+1');
+        b.disabled=!!(window.__rpPairBusy||window.__rpAtkBusy||pk===2);
+        b.title=pk===2?'Связка выполняется':who+' · обычная атака (0 MP)';
+      }
+      if(em.innerHTML!==t)em.innerHTML=t;
       b.classList.add('has-atk-tag','il-atk');b.classList.toggle('ar-atk-s',pk===1);b.classList.toggle('ar-atk-p',pk>=2);});
     root.querySelectorAll('.battle-control.rp-sk').forEach(b=>{const n=(b.querySelector('span:not(.glyph)')||{}).textContent;const g=b.querySelector('.glyph');if(n&&g&&!g.querySelector('img')&&ICON[n])g.innerHTML=`<img class="sk-ico sk-img" src="${ICON[n]}" alt="">`;});
     if(window.__rpPairBusy)root.querySelectorAll('.rp-sel').forEach(b=>b.classList.add('rp-go'));
