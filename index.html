@@ -24202,6 +24202,288 @@ window.MONARCH_STICKERS={"merc": ["img/c34862626cee.webp", "img/71c30d78a82a.web
     .observe(document.body,{childList:true,subtree:true});}catch(e){}
 })();
 </script>
+<script id="cboss-img">
+window.MONARCH_CBOSS={"emperor": ["img/891eb668c234.webp", "img/812a2178d0bc.webp", "img/b913183c55e7.webp", "img/6cc5c1c591be.webp"], "colossus": ["img/9fc4b3955a8e.webp", "img/bf26f27cfa74.webp", "img/119b288a7eee.webp", "img/ca4b6a6bba71.webp"], "hive": ["img/103ac3111bb4.webp", "img/91d6638a67e6.webp", "img/06406c81a10d.webp", "img/e2a9b624674e.webp"], "wyrm": ["img/19caeaa13e43.webp", "img/2662ca285d10.webp", "img/3a6acc4a5e41.webp", "img/7b5c1e3f31aa.webp"], "drowned": ["img/8d3e69f91bc4.webp", "img/83a796a0a3a3.webp", "img/e2c879cc7ff8.webp", "img/2afcd740bc7c.webp"], "rider": ["img/b923a66684da.webp", "img/9e94f3800dcb.webp", "img/77081c88e246.webp", "img/d1291fef81f9.webp"], "archon": ["img/29a952fc82db.webp", "img/7cdcf811c17d.webp", "img/b7731373496a.webp", "img/ac42fc451616.webp"], "devourer": ["img/3238da93eeb0.webp", "img/f0cc217a7337.webp", "img/37f66c5a4f5e.webp", "img/b08e5437298d.webp"]};
+</script>
+<style id="cboss-css">
+/* страница боссов клана */
+.cbx-wrap{display:flex;flex-direction:column;gap:12px}
+.cbx-head{display:flex;align-items:center;gap:10px}.cbx-h{margin:0;font-size:20px;flex:1}
+.cbx-back{border:1px solid rgba(160,140,230,.35);background:rgba(30,24,60,.7);color:#e8e2ff;border-radius:12px;padding:7px 12px;cursor:pointer}
+.cbx-week{font-size:12px;opacity:.75;white-space:nowrap}.cbx-sub{margin:0;font-size:12.5px;opacity:.72;line-height:1.4}
+.cbx-card{position:relative;border:1px solid color-mix(in srgb,var(--bc) 55%,transparent);border-radius:18px;overflow:hidden;
+  background:radial-gradient(120% 90% at 80% 20%,color-mix(in srgb,var(--bc) 22%,transparent),rgba(12,9,26,.92) 60%)}
+.cbx-art{position:relative;height:230px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.cbx-art img{height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 22px rgba(0,0,0,.7))}
+.cbx-tier{position:absolute;left:12px;top:10px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.55);color:var(--bc)}
+.cbx-dead{position:absolute;inset:auto 0 40% 0;text-align:center;font-weight:900;font-size:24px;letter-spacing:.2em;color:#fff;text-shadow:0 0 14px var(--bc),0 2px 4px #000}
+.cbx-card.dead .cbx-art img{filter:grayscale(.7) brightness(.55)}
+.cbx-info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px}
+.cbx-name{font-size:18px;color:#fff}.cbx-lore{opacity:.65;font-size:12px;line-height:1.35}
+.cbx-hp{position:relative;height:20px;border-radius:10px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.cbx-hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b3123a,#ff4d6d);transition:width .4s}
+.cbx-hp span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:20px;text-shadow:0 1px 2px #000}
+.cbx-meta{display:flex;flex-direction:column;gap:3px;font-size:12px;opacity:.85}
+.cbx-go{border:0;border-radius:14px;padding:11px;font-weight:900;font-size:15px;color:#1c0f00;background:linear-gradient(#ffe08a,#e8a930);box-shadow:0 3px 0 #a86b12;cursor:pointer}
+.cbx-go[disabled]{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);box-shadow:none}
+.cbx-tabs{display:flex;gap:6px;overflow-x:auto}.cbx-tabs button{flex:1 0 auto;border:1px solid rgba(160,140,230,.3);background:rgba(30,24,60,.6);color:#ddd;border-radius:12px;padding:8px 10px;font-size:12px;cursor:pointer}
+.cbx-tabs button.on{background:rgba(180,140,255,.22);color:#fff;border-color:#c9b2ff}
+.cbx-top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.cbx-top li{display:grid;grid-template-columns:28px 1fr auto;grid-template-rows:auto auto;gap:0 8px;align-items:center;padding:7px 10px;border-radius:12px;background:rgba(20,16,40,.6)}
+.cbx-top li em{grid-row:1/3;font-style:normal;font-weight:900;color:#c9b2ff;text-align:center}.cbx-top li b{font-size:14px}.cbx-top li small{grid-column:2;opacity:.6;font-size:11px}
+.cbx-top li span{grid-row:1/3;grid-column:3;font-weight:800;color:#ffd56b}.cbx-top li.me{outline:1px solid #ffd56b;background:rgba(255,213,107,.1)}
+.cbx-top li:nth-child(1) em{color:#ffd56b}.cbx-top li:nth-child(2) em{color:#e0e6f0}.cbx-top li:nth-child(3) em{color:#e8a06b}
+.cbx-empty{opacity:.65;font-size:13px;text-align:center;margin:8px 0}
+/* итог боя */
+.cbx-res{position:fixed;inset:0;z-index:9500;background:rgba(4,2,12,.78);display:flex;align-items:center;justify-content:center;padding:16px;animation:cbxIn .25s ease}
+@keyframes cbxIn{from{opacity:0}to{opacity:1}}
+.cbx-rbox{width:min(380px,100%);border-radius:20px;padding:14px 16px 16px;background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--bc) 30%,transparent),#110c22 65%);border:1px solid color-mix(in srgb,var(--bc) 60%,transparent);display:flex;flex-direction:column;gap:7px;text-align:center}
+.cbx-rart{height:150px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.8))}
+.cbx-rbox h3{margin:0;font-size:18px}.cbx-rbox small{opacity:.7}
+.cbx-rdmg{display:flex;flex-direction:column;padding:8px;border-radius:14px;background:rgba(0,0,0,.35)}.cbx-rdmg span{font-size:12px;opacity:.7}.cbx-rdmg b{font-size:28px;color:#ffd56b}
+.cbx-rrow{display:flex;justify-content:space-between;font-size:13px;padding:2px 4px}.cbx-rrow b{color:#fff}
+.cbx-kill{padding:8px;border-radius:12px;background:rgba(255,213,107,.15);color:#ffd56b;font-weight:700;font-size:13px}
+.cbx-rbox button{margin-top:4px;border:0;border-radius:14px;padding:11px;font-weight:900;color:#1c0f00;background:linear-gradient(#ffe08a,#e8a930);cursor:pointer}
+/* бой: огромный босс и маленький герой */
+body.cb-on #view .battle-stage{position:relative;overflow:hidden;min-height:330px}
+body.cb-on #view .battle-side.enemy .battle-figure{visibility:hidden}
+body.cb-on #view .battle-side:not(.enemy) .battle-figure{transform:scale(.72);transform-origin:center bottom;position:relative;z-index:3}
+body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-side.enemy .battle-hp-label,body.cb-on #view .battle-side.enemy .battle-bar,body.cb-on #view .battle-side.enemy .cmb-row{position:relative;z-index:4}
+.cb-boss{position:absolute;right:-6%;bottom:0;width:86%;height:92%;z-index:2;pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end}
+.cb-boss img{max-width:100%;max-height:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--bc) 50%,transparent)) drop-shadow(0 12px 20px rgba(0,0,0,.7));animation:cbBreath 3.2s ease-in-out infinite;transform-origin:center bottom}
+@keyframes cbBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.cb-boss.shake img{animation:cbShake .5s ease}
+@keyframes cbShake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,2px)}40%{transform:translate(7px,-2px)}60%{transform:translate(-5px,1px)}80%{transform:translate(3px,0)}}
+.cb-hud{position:absolute;left:8px;bottom:8px;z-index:5;display:flex;flex-direction:column;gap:3px;font-size:12px;pointer-events:none}
+.cb-hud span{background:rgba(0,0,0,.55);border-radius:9px;padding:3px 8px;width:max-content}.cb-hud b{color:#ffd56b}.cb-hud .warn{color:#ff8a8a;font-weight:800;animation:cbWarn 1s infinite}
+@keyframes cbWarn{50%{opacity:.45}}
+.cbx-tab{background:linear-gradient(rgba(255,213,107,.2),rgba(255,213,107,.08))!important;color:#ffd56b!important}
+</style>
+<script id="cboss-v1">
+/* MONARCH — клановые боссы.
+   У клана одновременно два босса на неделю: Великий и Малый. 2 захода в день на каждого, бой — 12 ходов на движке Врат
+   (навыки, формы, стаки). Весь урон уходит в общий HP босса. Босс бьёт процентом от HP героя (без ваншотов),
+   каждый 4-й удар — тяжёлый (его можно прикрыть щитом). После боя — экран результата с местом в топе урона клана. */
+(function(){
+  'use strict';
+  if(typeof startGate!=='function'||typeof monarchHook!=='function'||typeof monarchV4Register!=='function')return;
+  const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+  const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
+  const N=v=>Number(v)||0,F=n=>Math.round(N(n)).toLocaleString('ru-RU');
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T_=t=>{try{monarchV4Toast(t);}catch(e){}};
+  const meta=()=>({name:String(state.name||'Выживший').slice(0,24),lvl:N(state.level)||1,cls:String(state.className||'')});
+  const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||init,me:meta()},b||{}))})
+    .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
+  const ERR={cb_noguild:'Клановые боссы доступны только в клане',cb_tries:'Заходы на этого босса на сегодня закончились',cb_dead:'Этот босс уже повержен — новый придёт в понедельник',
+    cb_nofight:'Бой не найден',cb_late:'Бой устарел',net:'Нет связи с сервером',cb_bad:'Ошибка запроса'};
+  const err=j=>T_(ERR[j&&j.err]||'Не получилось');
+
+  const B={
+    emperor:{n:'Император Разлома',t:'big',c:'#b06bff',hit:'Удар Разлома',heavy:'Приговор Императора',lore:'Владыка, что восседает на троне из сплавленных Врат. Пока он жив, Разрывы не закроются.'},
+    hive:{n:'Королева Улья Бездны',t:'big',c:'#ff4a5c',hit:'Взмах серпов',heavy:'Рой-Пожиратель',lore:'Мать бесчисленного роя. Из её кладки рождаются твари всех нижних Врат.'},
+    drowned:{n:'Утонувший Бог',t:'big',c:'#4fe0c8',hit:'Удар трезубца',heavy:'Чёрный прилив',lore:'Божество глубин, поднявшееся из затопленного Разлома вместе с чёрной водой.'},
+    archon:{n:'Архонт Разбитого Солнца',t:'big',c:'#ffd56b',hit:'Копьё света',heavy:'Дождь осколков',lore:'Павший серафим. Его солнце треснуло — и свет стал оружием.'},
+    colossus:{n:'Пепельный Колосс',t:'small',c:'#ff8a2a',hit:'Каменный кулак',heavy:'Обвал крепости',lore:'Титан из остывшей лавы, несущий на спине руины павшей крепости.'},
+    wyrm:{n:'Ледяной Вирм',t:'small',c:'#8fd0ff',hit:'Удар хвоста',heavy:'Ледяная буря',lore:'Скелет древнего дракона, закованный в вечный лёд.'},
+    rider:{n:'Безглавый Всадник Гроз',t:'small',c:'#7fb4ff',hit:'Таран копья',heavy:'Небесная молния',lore:'Рыцарь без головы на призрачном коне. Где он проходит — бьют молнии.'},
+    devourer:{n:'Пожиратель Леса',t:'small',c:'#d8e04a',hit:'Хлыст корней',heavy:'Споровое облако',lore:'Древо-чудовище, проглотившее целый лес вместе с его обитателями.'}};
+  const IMG=(k,i)=>((window.MONARCH_CBOSS||{})[k]||[])[i]||'';
+  const TIER={big:'Великий',small:'Малый'};
+
+  const C={d:null,loading:false,res:null,top:'big',busy:false};
+  let F_=null; /* живой бой: {b,key,fid,dmg,turn,max,hp0,mx,pose,until} */
+  const fight=()=>!!(F_&&state.cbFight&&!F_.done);
+
+  function load(force){if(C.loading&&!force)return;C.loading=true;
+    post('cb_state',{}).then(j=>{C.loading=false;if(j.ok)C.d=j;else C.d={err:j.err};if(page==='cboss')render();});}
+
+  /* ---------- страница боссов ---------- */
+  function left(ts){const s=Math.max(0,N(ts)-Date.now()/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' д '+h+' ч':h?h+' ч '+m+' мин':m+' мин';}
+  function card(x){
+    const b=B[x.key]||{n:x.name,t:x.b,c:'#c9b2ff',lore:''},pct=x.mx?Math.max(0,Math.min(100,x.hp/x.mx*100)):0,dead=N(x.killed)>0;
+    const btn=dead?`<button class="cbx-go" disabled>Повержен</button>`:x.tries>0?`<button class="cbx-go" onclick="monarchCBFight('${x.b}')">⚔ В бой · ${x.tries}/${x.triesMax}</button>`:
+      `<button class="cbx-go" disabled>Заходы на сегодня: 0/${x.triesMax}</button>`;
+    return `<section class="cbx-card ${dead?'dead':''}" style="--bc:${b.c}">
+      <div class="cbx-art"><img src="${IMG(x.key,dead?3:0)}" alt=""><span class="cbx-tier">${TIER[x.b]}</span>${dead?'<span class="cbx-dead">ПОВЕРЖЕН</span>':''}</div>
+      <div class="cbx-info"><b class="cbx-name">${E(b.n)}</b><small class="cbx-lore">${E(b.lore)}</small>
+        <div class="cbx-hp"><i style="width:${pct.toFixed(2)}%"></i><span>${F(x.hp)} / ${F(x.mx)}</span></div>
+        <div class="cbx-meta"><span>Твой урон: <b>${F(x.myDmg)}</b>${x.myRank?` · место <b>${x.myRank}</b> из ${x.players}`:''}</span>
+          <span>Награда клану: <b>${x.rwXp?'+'+F(x.rwXp)+' опыта':'клан на максимуме'}</b> · монеты участникам: <b>${F(x.rwCoins)}</b></span>
+          <span>Бой — ${x.turns} ходов. Каждый 4-й удар босса тяжёлый: прикройся щитом.</span></div>
+        ${btn}</div></section>`;
+  }
+  function topList(x){
+    if(!x||!x.top.length)return '<p class="cbx-empty">Пока никто не бил. Будь первым!</p>';
+    const meIn=x.top.some(t=>N(t.uid)&&x.myRank&&x.top.indexOf(t)===x.myRank-1);
+    return `<ol class="cbx-top">${x.top.map((t,i)=>`<li class="${x.myRank===i+1?'me':''}"><em>${i+1}</em><b>${E(t.name)}</b><small>${E(String(t.cls).split(' — ')[0])} · ур. ${N(t.lvl)}</small><span>${F(t.dmg)}</span></li>`).join('')}
+      ${!meIn&&x.myRank?`<li class="me"><em>${x.myRank}</em><b>${E(state.name||'Вы')}</b><small>это ты</small><span>${F(x.myDmg)}</span></li>`:''}</ol>`;
+  }
+  function pageHTML(){
+    if(!C.d){load();return `<section class="cbx-wrap"><p class="cbx-empty">Загружаю боссов клана…</p></section>`;}
+    if(C.d.err)return `<section class="cbx-wrap"><h2 class="cbx-h">⚔ Боссы клана</h2><p class="cbx-empty">${E(ERR[C.d.err]||'Нет связи с сервером')}</p>
+      <button class="cbx-back" onclick="go('guild')">← В клан</button></section>`;
+    const bs=C.d.bosses||[],cur=bs.find(x=>x.b===C.top)||bs[0];
+    return `<section class="cbx-wrap"><div class="cbx-head"><button class="cbx-back" onclick="go('guild')">←</button><h2 class="cbx-h">⚔ Боссы клана</h2>
+      <span class="cbx-week">Смена через ${left(C.d.end)}</span></div>
+      <p class="cbx-sub">Два босса на неделю, свои у каждого клана. Весь урон участников снимается с общего HP. Чем выше уровень клана — тем босс крепче.</p>
+      ${bs.map(card).join('')}
+      <div class="cbx-tabs">${bs.map(x=>`<button class="${x.b===(cur&&cur.b)?'on':''}" onclick="monarchCBTop('${x.b}')">Топ урона · ${E((B[x.key]||{}).n||x.name)}</button>`).join('')}</div>
+      ${topList(cur)}</section>`;
+  }
+  window.monarchCBTop=b=>{C.top=b;render();};
+  monarchV4Register('cboss',()=>{try{return pageHTML();}catch(e){console.error(e);return '<p>Ошибка</p>';}});
+  window.monarchCBOpen=()=>{C.d=null;go('cboss');load(true);};
+
+  /* вкладка в клане */
+  if(typeof monarchViewPart==='function')monarchViewPart(root=>{
+    try{const t=root.querySelector('.gd-tabs');if(t&&t.querySelector('[onclick*="monarchGuildITab"]')&&!t.querySelector('.cbx-tab')){
+      const b=document.createElement('button');b.className='cbx-tab';b.setAttribute('onclick','monarchCBOpen()');b.textContent='⚔ Боссы';t.insertBefore(b,t.children[1]||null);}}catch(e){}
+    try{if(fight())paintFight(root);}catch(e){}
+  });
+
+  /* ---------- бой на движке Врат ---------- */
+  const BIG=1e12;
+  const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
+  function vgate(){const L=N(state.level),open=GATES.filter(g=>g.level<=L),g=open[open.length-1]||GATES[0];
+    return Object.assign({},g,{name:'Босс клана',location:'Босс клана · '+(B[F_.key]||{}).n,cbFight:1});}
+  wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
+  wrap('currentMonster',prev=>function(){return fight()?[(B[F_.key]||{}).n||'Босс клана','👹',BIG,1,N(state.level)+5,'Босс клана',true]:prev.apply(this,arguments);});
+  wrap('monsterMaxHp',prev=>function(){return fight()?BIG:prev.apply(this,arguments);});
+  wrap('gateLocationName',prev=>function(){return fight()?'Босс клана':prev.apply(this,arguments);});
+  monarchHook('gateDifficultyPower',prev=>function(){return fight()?1:prev.apply(this,arguments);});
+  monarchHook('completeStage',prev=>function(){if(fight())return;return prev.apply(this,arguments);});
+
+  function launch(){
+    const L=N(state.level),open=GATES.filter(g=>g.level<=L),g=open[open.length-1]||GATES[0];
+    state.stage=0;state.selectedGateId=g.id;state.redGate={id:g.id,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
+    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;state.energy=en0+4;
+    const Lg=window.log,Fl=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return Lg.apply(this,arguments);};window.log=Fl;
+    try{window.__prepOk=true;startGate();}catch(e){console.error('cboss',e);}finally{if(window.log===Fl)window.log=Lg;window.__prepOk=false;}
+    state.energy=en0;if(dq!=null&&state.daily&&state.daily.p)state.daily.p.energy=dq;
+    if(state.redGate&&state.redGate.towerBlock)delete state.redGate;
+    if(!state.gateActive)return false;
+    state.enemy=0;state.enemyHp=BIG;try{stopAutoTimer();}catch(e){}state.auto=false;
+    page='battle';save();render();return true;
+  }
+  function busy(){return !!(state.gateActive||state.towerBattleActive||state.farmBattleActive||state.wbRaid||(window.monarchDefFightActive&&monarchDefFightActive()));}
+  window.monarchCBFight=function(b){
+    if(C.busy)return;if(busy()){T_('Сначала заверши текущий бой');return;}
+    const x=C.d&&(C.d.bosses||[]).find(y=>y.b===b);if(!x)return;
+    C.busy=true;
+    post('cb_start',{b}).then(j=>{C.busy=false;if(!j.ok){err(j);load(true);return;}
+      const bo=j.boss||x;
+      state.cbFight={b,key:bo.key,fid:j.fid,dmg:0,turn:0,max:N(j.turns)||12,hp0:N(bo.hp),mx:N(bo.mx),
+        snap:{stage:N(state.stage),enemy:N(state.enemy),enemyHp:N(state.enemyHp),gid:state.selectedGateId,redGate:state.redGate||null,autoRun:!!state.autoRun},
+        php:N(state.hp),pmp:N(state.mp)};
+      F_={...state.cbFight,pose:-1,until:0,done:false};
+      state.hp=N(state.maxHp);state.mp=N(state.maxMp);
+      log('⚔ Бой с боссом клана «'+(B[bo.key]||{}).n+'»: '+F_.max+' ходов. Бей всем, что есть!');
+      if(!launch()){state.cbFight=null;F_=null;T_('Не удалось начать бой');save();render();}
+    });
+  };
+
+  /* урон по боссу: копим, у врага всегда «бесконечное» HP */
+  monarchHook('damageEnemy',prev=>function(){
+    if(!fight())return prev.apply(this,arguments);
+    const h0=N(state.enemyHp);let r;
+    const Lg=window.log,Fl=function(m){if(/^После победы HP/.test(String(m)))return;return Lg.apply(this,arguments);};
+    try{window.log=Fl;r=prev.apply(this,arguments);}finally{if(window.log===Fl)window.log=Lg;}
+    const d=Math.max(0,h0-N(state.enemyHp));if(d>0){F_.dmg+=d;state.cbFight.dmg=F_.dmg;F_.hitAt=Date.now();}
+    state.enemyHp=BIG;state.enemy=0;if(!state.gateActive&&!F_.done)state.gateActive=true;
+    return r;});
+
+  /* ход босса: процент от HP героя, режется защитой; каждый 4-й — тяжёлый */
+  monarchHook('enemyTurn',prev=>function(){
+    if(!fight())return prev.apply(this,arguments);
+    /* ход движка (тики, откаты, счётчики) — без его урона: щит + тихий журнал, HP возвращаем */
+    const hp0=N(state.hp),sh=window.__monarchShieldOn,Lg=window.log,Fl=function(m){if(/бьёт в щит|наносит \d+ урона|критический удар/.test(String(m)))return;return Lg.apply(this,arguments);};
+    window.__monarchShieldOn=true;try{window.log=Fl;prev.apply(this,arguments);}catch(e){}finally{window.__monarchShieldOn=sh;if(window.log===Fl)window.log=Lg;}
+    state.hp=hp0;if(!state.gateActive&&!F_.done)state.gateActive=true;
+    const f=F_;f.turn++;state.cbFight.turn=f.turn;
+    const heavy=f.turn%4===0,info=B[f.key]||{};
+    const DEF=N(state.stats&&state.stats.DEF),L=N(state.level),red=Math.min(0.6,DEF/(DEF+300+8*L));
+    const cf=window.monarchBalDef?N(monarchBalDef())||1:1;
+    let dmg=N(state.maxHp)*(heavy?0.14:0.06)*(1-red)*cf*(0.9+Math.random()*0.2);
+    dmg=Math.max(1,Math.round(Math.min(dmg,N(state.maxHp)*0.3)));
+    if(window.__monarchShieldOn){log('🛡 '+info.n+': «'+(heavy?info.heavy:info.hit)+'» — удар принят щитом.');dmg=0;}
+    else{state.hp=Math.max(0,N(state.hp)-dmg);log((heavy?'💥 ':'')+info.n+': «'+(heavy?info.heavy:info.hit)+'» — '+F(dmg)+' урона.');
+      try{spawnCombatNumber('player',dmg,heavy?'crit':'normal','physical');}catch(e){}}
+    f.pose=heavy?2:1;f.until=Date.now()+(heavy?1300:900);f.shake=heavy?Date.now():0;
+    if((f.turn+1)%4===0&&f.turn<f.max)log('⚠ '+info.n+' готовит «'+info.heavy+'» — следующий удар тяжёлый. Прикройся щитом!');
+    save();
+    if(N(state.hp)<=0){finishSoon('dead',700);return;}
+    if(f.turn>=f.max){finishSoon('done',1500);return;}
+    setTimeout(()=>{if(fight())render();},f.until-Date.now()+30);
+  });
+  monarchHook('stopGate',prev=>function(){if(!fight())return prev.apply(this,arguments);
+    if(confirm('Выйти из боя с боссом? Нанесённый урон засчитается, заход потрачен.'))finishSoon('leave',0);});
+
+  function finishSoon(why,ms){if(F_.ending)return;F_.ending=true;try{stopAutoTimer();}catch(e){}state.auto=false;setTimeout(()=>finish(why),ms);}
+  function restore(s){s=s||{};state.stage=N(s.stage);state.enemy=N(s.enemy);state.enemyHp=N(s.enemyHp);state.selectedGateId=s.gid||state.selectedGateId;
+    if(s.redGate)state.redGate=s.redGate;else delete state.redGate;state.autoRun=!!s.autoRun;}
+  function finish(why){
+    const cf=state.cbFight;if(!cf)return;if(F_)F_.done=true;
+    try{stopAutoTimer();}catch(e){}state.auto=false;state.gateActive=false;window.__monarchShieldOn=false;
+    restore(cf.snap);state.hp=Math.max(1,N(cf.php)||N(state.maxHp));state.mp=N(cf.pmp);
+    state.cbPending={b:cf.b,key:cf.key,fid:cf.fid,dmg:Math.round(N(cf.dmg)),turn:N(cf.turn),why};state.cbFight=null;F_=null;
+    document.body.classList.remove('cb-on');
+    page='cboss';save();render();sendPending();
+  }
+  function sendPending(){const p=state.cbPending;if(!p||C.sending)return;C.sending=true;
+    post('cb_end',{b:p.b,fid:p.fid,dmg:p.dmg}).then(j=>{C.sending=false;
+      if(!j.ok&&j.err==='net'){T_('Нет связи — результат отправится позже');return;}
+      state.cbPending=null;save();
+      if(!j.ok){if(j.err!=='cb_nofight')err(j);load(true);return;}
+      C.res={...p,got:N(j.dmg),killedNow:!!j.killedNow,xp:N(j.xp),boss:j.boss};
+      if(C.d&&C.d.bosses){const i=C.d.bosses.findIndex(x=>x.b===p.b);if(i>=0)C.d.bosses[i]=j.boss;}
+      showResult();});}
+  setInterval(()=>{try{if(state.cbPending&&!state.cbFight)sendPending();}catch(e){}},20000);
+  /* перезагрузка посреди боя: досчитать и отправить то, что успел */
+  setTimeout(()=>{try{if(state.cbFight&&!F_){const cf=state.cbFight;F_={...cf,done:false};finish('reload');}else if(state.cbPending)sendPending();}catch(e){}},2500);
+
+  function showResult(){
+    const r=C.res;if(!r)return;document.querySelectorAll('.cbx-res').forEach(x=>x.remove());
+    const x=r.boss||{},b=B[r.key]||{},el=document.createElement('div');el.className='cbx-res';
+    const why=r.why==='dead'?'Ты пал, но урон засчитан.':r.why==='leave'?'Ты вышел из боя.':'Ходы закончились.';
+    el.innerHTML=`<div class="cbx-rbox" style="--bc:${b.c||'#c9b2ff'}"><img class="cbx-rart" src="${IMG(r.key,N(x.killed)?3:0)}" alt="">
+      <small>${E(why)}</small><h3>${E(b.n||'')}</h3>
+      <div class="cbx-rdmg"><span>Твой урон за бой</span><b>${F(r.got)}</b></div>
+      <div class="cbx-rrow"><span>Место в топе клана</span><b>${N(x.myRank)||'—'}${x.players?' из '+x.players:''}</b></div>
+      <div class="cbx-rrow"><span>Твой урон за неделю</span><b>${F(x.myDmg)}</b></div>
+      <div class="cbx-rrow"><span>HP босса</span><b>${F(x.hp)} / ${F(x.mx)}</b></div>
+      <div class="cbx-rrow"><span>Заходов сегодня</span><b>${N(x.tries)} / ${N(x.triesMax)}</b></div>
+      ${r.killedNow?`<div class="cbx-kill">💥 Ты добил босса! Клан получает +${F(r.xp)} опыта, участники — гильдейские монеты.</div>`:''}
+      <button onclick="this.closest('.cbx-res').remove()">К боссам</button></div>`;
+    document.body.appendChild(el);
+  }
+
+  /* ---------- картинка боя: огромный босс, маленький герой ---------- */
+  function poseNow(){const f=F_,info=B[f.key]||{};
+    const hpLeft=Math.max(0,f.hp0-f.dmg),rage=f.mx&&hpLeft/f.mx<0.3;
+    if(Date.now()<f.until)return f.key==='emperor'?(f.pose===2?2:1):(f.pose===2?2:1);
+    if(rage)return 3;
+    if(f.key==='emperor')return f.turn>0||f.dmg>0?1:0;
+    return 0;}
+  function paintFight(root){
+    const st=root.querySelector('.battle-stage');if(!st)return;
+    document.body.classList.add('cb-on');
+    const f=F_,info=B[f.key]||{},hpLeft=Math.max(0,f.hp0-f.dmg),pct=f.mx?hpLeft/f.mx*100:0;
+    const box=document.createElement('div');box.className='cb-boss'+(f.shake&&Date.now()-f.shake<600?' shake':'');box.style.setProperty('--bc',info.c||'#c9b2ff');
+    box.innerHTML=`<img src="${IMG(f.key,poseNow())}" alt="">`;st.appendChild(box);
+    const en=st.querySelector('.battle-side.enemy');
+    if(en){const lb=en.querySelectorAll('.battle-hp-label b');if(lb[0])lb[0].textContent=F(hpLeft)+' / '+F(f.mx);if(lb[1])lb[1].textContent=TIER[(B[f.key]||{}).t]||'Босс';
+      const lab=en.querySelectorAll('.battle-hp-label span');if(lab[1])lab[1].textContent='Босс клана';
+      const bar=en.querySelector('.battle-bar.hp i');if(bar)bar.style.width=Math.max(0,Math.min(100,pct)).toFixed(2)+'%';
+      const sub=en.querySelector('.battle-unit-sub');if(sub)sub.textContent='Босс клана · '+(TIER[info.t]||'');}
+    const hud=document.createElement('div');hud.className='cb-hud';
+    const nextHeavy=(f.turn+1)%4===0;
+    hud.innerHTML=`<span>Ход <b>${Math.min(f.max,f.turn+1)}</b> / ${f.max}</span><span>Урон: <b>${F(f.dmg)}</b></span>${nextHeavy?'<span class="warn">⚠ тяжёлый удар</span>':''}`;
+    st.appendChild(hud);
+    const t=root.querySelector('.battle-header .turn,.turn');if(t)t.textContent='ХОД '+Math.min(f.max,f.turn+1)+' / '+f.max;
+  }
+})();
+</script>
 <style id="showcase-css">
 .sc-wrap{display:flex;flex-direction:column;gap:8px}
 .sc-stage{position:relative;width:100%;height:clamp(440px,70vh,680px);border-radius:18px;overflow:hidden;cursor:pointer;
