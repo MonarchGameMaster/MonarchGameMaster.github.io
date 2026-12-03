@@ -14096,6 +14096,25 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   const def=n=>String(n).indexOf('__atk')===0?[n,0,1]:SK.finale.find(x=>x[0]===n);
   const half=n=>Math.ceil(skillManaCost(def(n)[1])/2);
   const pairCost=(s,p)=>(String(s).indexOf('__atk')===0?0:half(s))+(String(p).indexOf('__atk')===0?0:half(p));
+  // Проверка маны по полной связке, без изменения её стоимости.
+  const pairRows={s:SHT.concat('__atk_s'),p:PUG.concat('__atk_p')};
+  function pairNeed(side,name,pk){
+    const other=side==='s'?'p':'s';
+    const choices=pairRows[other].includes(pk[other])?[pk[other]]:pairRows[other];
+    return Math.min(...choices.map(n=>side==='s'?pairCost(name,n):pairCost(n,name)));
+  }
+  function pairHint(pk){
+    const a=pairRows.s.includes(pk.s)?pk.s:null,b=pairRows.p.includes(pk.p)?pk.p:null;
+    const need=a?pairNeed('s',a,pk):b?pairNeed('p',b,pk):Math.min(...pairRows.s.map(n=>pairNeed('s',n,{})));
+    return 'Связка: '+(a&&b?'':'от ')+need+' MP · '+(state.mp<need?'Не хватает '+(need-state.mp)+' MP':'Мана: '+state.mp+' MP');
+  }
+  function pairSelect(pk,side,name){
+    if(!Object.prototype.hasOwnProperty.call(pairRows,side)||!pairRows[side].includes(name))return false;
+    if(pk[side]===name){pk[side]=null;return true;}
+    const need=pairNeed(side,name,pk);
+    if(state.mp<need){const msg='Недостаточно маны для пары ('+need+' MP).';if(window.monarchV4Toast)monarchV4Toast(msg);else log(msg);return false;}
+    pk[side]=name;return true;
+  }
   function recutReady(){const z=Z();return z.cuts+z.seams>=4&&z.pierce>=6&&!z.recutUsed;}
   function doRecut(fromUlt){const z=Z();let mx=0;try{mx=monsterMaxHp();}catch(e){}let boss=false;try{boss=!!currentMonster()[6];}catch(e){}
     const d=Math.floor(mx*(boss?.06:.12)*(fromUlt?1.5:1));z.recutUsed=1;log('👑 Перекройка: враг раскроен по выкройке — '+fmt(d)+' урона.');comboFlash('Перекройка',true);laugh();
@@ -14139,13 +14158,12 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(combo==='Ножницы наизготовку'&&name==='Сквозной стежок')z.cuts=Math.min(4,z.cuts+1);
     return {killed:false};
   }
-  window.ariettePick=function(side,name){if(!inG()||form()!=='finale')return;const z=Z();z.pick=z.pick||{};z.pick[side]=z.pick[side]===name?null:name;
-    if(window.__arPairBusy)return;
+  window.ariettePick=function(side,name){if(!inG()||form()!=='finale'||window.__arPairBusy)return;const z=Z();z.pick=z.pick||{};if(!pairSelect(z.pick,side,name))return;
     if(z.pick.s&&z.pick.p){const s=z.pick.s,p=z.pick.p;window.__arPairBusy=1;render();
       setTimeout(()=>{window.__arPairBusy=0;const zz=Z();zz.pick={};if(inG()&&form()==='finale')ariettePair(s,p,false);else render();},450);return;}save();render();};
   function ariettePair(s,p,fromAuto){
     if(!inG())return;syncEnemy();const z=Z();const cost=pairCost(s,p);
-    if(state.mp<cost){log('Недостаточно маны для пары ('+cost+' MP).');save();render();return;}
+    if(state.mp<cost){const msg='Недостаточно маны для пары ('+cost+' MP).';log(msg);if(!fromAuto&&window.monarchV4Toast)monarchV4Toast(msg);save();render();return;}
     state.mp-=cost;const key=s+'|'+p;let combo=COMBO[key]||null;
     if(key===z.lastPair){combo=null;log('🎭 Сбитый такт: та же пара — связка не сработала.');}
     z.hist=(z.hist||[]).concat(key).slice(-3);z.lastPair=key;
@@ -14252,9 +14270,9 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   function controls(){const z=Z(),f=z.form,lv=N(state.level);
     return `<section class="dragon-form-panel ar-panel"><div class="dragon-form-buttons">${ORDER.map(k=>{const lock=lv<REQ[k];return `<button class="dragon-form-btn ${f===k?'active':''}" ${lock?'disabled':''} style="--form-color:${FORM[k].color};${lock?'opacity:.45;filter:grayscale(.8);':''}" onclick="arietteSetForm('${k}')"><i class="mfb-art full" style="background-image:url('${BTN[k]}')"></i><b>${FORM[k].btn}</b>${lock?`<small>🔒 ${REQ[k]} ур.</small>`:''}</button>`;}).join('')}</div><div class="dragon-form-passive"><span class="dragon-form-glyph" style="--form-color:${FORM[f].color}">✦</span><span><b>${FORM[f].name} · ${info()}</b><small>${DESC[f]} Премиум: +5% урона. Смена акта не тратит ход.</small></span></div></section>`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;return h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+controls()+'</div><div class="battle-topline">');};});
-  function duoPanel(){const z=Z(),pk=z.pick||{};const AN={'__atk_s':'удар Штопки','__atk_p':'укол Пуговки'};const row=(lab,list,side)=>{const atk='__atk_'+side;return `<div class="ar-row"><button class="ar-rowatk ${pk[side]===atk?'on':''}" onclick="ariettePick('${side}','${atk}')" title="Обычный удар куклы — без маны"><i>⚔</i>${lab}</button>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${state.mp<c?'disabled':''} onclick="ariettePick('${side}','${n}')"><img src="${(window.SKILL_IMG_FORM[CN].finale||{})[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;};
+  function duoPanel(){const z=Z(),pk=z.pick||{};const AN={'__atk_s':'удар Штопки','__atk_p':'укол Пуговки'};const row=(lab,list,side)=>{const atk='__atk_'+side;return `<div class="ar-row"><button class="ar-rowatk ${pk[side]===atk?'on':''}" ${window.__arPairBusy||pk[side]!==atk&&state.mp<pairNeed(side,atk,pk)?'disabled':''} onclick="ariettePick('${side}','${atk}')" title="Обычный удар куклы — без маны"><i>⚔</i>${lab}</button>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${window.__arPairBusy||pk[side]!==n&&state.mp<pairNeed(side,n,pk)?'disabled':''} onclick="ariettePick('${side}','${n}')"><img src="${(window.SKILL_IMG_FORM[CN].finale||{})[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;};
     const s=pk.s,p=pk.p,cb=s&&p?COMBO[s+'|'+p]:null;
-    return `<div class="ar-duo">${row('Штопка',SHT,'s')}${row('Пуговка',PUG,'p')}<div class="ar-hint">${s||p?`Выбрано: <b>${AN[s]||s||'—'}</b> + <b>${AN[p]||p||'—'}</b>`:'Выбери навык или ⚔ удар в каждом ряду — куклы ударят вместе'}${cb?` · связка «${cb}»`:''}</div></div>`;}
+    return `<div class="ar-duo">${row('Штопка',SHT,'s')}${row('Пуговка',PUG,'p')}<div class="ar-hint">${s||p?`Выбрано: <b>${AN[s]||s||'—'}</b> + <b>${AN[p]||p||'—'}</b>`:'Выбери навык или ⚔ удар в каждом ряду — куклы ударят вместе'}${cb?` · связка «${cb}»`:''} · ${pairHint(pk)}</div></div>`;}
   /* ---------- визуал на сцене ---------- */
   monarchViewPart(function(root){try{
     if(!inG())return;const z=Z(),f=z.form;syncEnemy();
@@ -15533,6 +15551,25 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     'Петля из строк|Карты судьбы':['Петля из карт','cards2'],'Петля из строк|Отражение в чернилах':['Петля отражения','skip'],'Петля из строк|Надгробное зеркало':['Петля на надгробии','x120'],'Петля из строк|Саван из сот':['Узел из сот','hexrefl']};
   const COMBO_IC={'Нить в отражении':IMG.ic_e_mirrorthread,'Карточная кукла':IMG.ic_e_carddoll,'Двойной разрыв':IMG.ic_e_shardscythe,'Поклон куклы':IMG.ic_e_bow,'Шов на надгробии':IMG.ic_e_page,'Порванный расклад':IMG.ic_e_fullhouse};
   const pairCost=(a,b)=>Math.floor((skillManaCost(ALLDEF[a][1])+skillManaCost(ALLDEF[b][1]))*.8);
+  // Проверка маны по полной связке, без изменения её стоимости.
+  const pairRows={a:A_ROW.map(x=>x[0]),b:B_ROW.map(x=>x[0])};
+  function pairNeed(side,name,pk){
+    const other=side==='a'?'b':'a';
+    const choices=pairRows[other].includes(pk[other])?[pk[other]]:pairRows[other];
+    return Math.min(...choices.map(n=>side==='a'?pairCost(name,n):pairCost(n,name)));
+  }
+  function pairHint(pk){
+    const a=pairRows.a.includes(pk.a)?pk.a:null,b=pairRows.b.includes(pk.b)?pk.b:null;
+    const need=a?pairNeed('a',a,pk):b?pairNeed('b',b,pk):Math.min(...pairRows.a.map(n=>pairNeed('a',n,{})));
+    return 'Связка: '+(a&&b?'':'от ')+need+' MP · '+(state.mp<need?'Не хватает '+(need-state.mp)+' MP':'Мана: '+state.mp+' MP');
+  }
+  function pairSelect(pk,side,name){
+    if(!Object.prototype.hasOwnProperty.call(pairRows,side)||!pairRows[side].includes(name))return false;
+    if(pk[side]===name){pk[side]=null;return true;}
+    const need=pairNeed(side,name,pk);
+    if(state.mp<need){const msg='Недостаточно маны для пары ('+need+' MP).';if(window.monarchV4Toast)monarchV4Toast(msg);else log(msg);return false;}
+    pk[side]=name;return true;
+  }
   function customSkill(name){const z=Z();
     if(name==='Саван'){z.shroud=Math.floor(state.maxHp*(.10+.02*z.souls));z.shroudT=2;log('🕯 Саван: щит '+fmt(z.shroud)+' на 2 хода.');fx('hero',IMG.fx_shroud,1100,{cls:'shroudpop'});}
     if(name==='Саван из сот'){z.hex=Math.floor(state.maxHp*.15);z.hexT=2;add('spheres',1,4);log('🔷 Саван из сот: щит '+fmt(z.hex)+', отражает 40%.');fx('hero',IMG.il_dome,900,{cls:'hexpop'});}
@@ -15545,7 +15582,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     if(state.enemy!==e0||state.stage!==s0){add('souls',1,10);syncEnemy();return true;}return false;}
   window.reaperPair=reaperPair;function reaperPair(a,b,fromAuto){
     if(!inG()||pg()!=='epilogue')return;syncEnemy();const z=Z();const cost=pairCost(a,b);
-    if(state.mp<cost){log('Недостаточно маны для пары ('+cost+' MP).');save();render();return;}
+    if(state.mp<cost){const msg='Недостаточно маны для пары ('+cost+' MP).';log(msg);if(!fromAuto&&window.monarchV4Toast)monarchV4Toast(msg);save();render();return;}
     state.mp-=cost;const key=a+'|'+b;let combo=COMBO[key]||null;
     if(key===z.lastPair){combo=null;log('🎭 Тот же номер дважды — связка не сработала.');}z.lastPair=key;
     let pm=1;if(combo){flash(combo[0]);const t=combo[1];if(t==='x125')pm*=1.25;if(t==='x130')pm*=1.3;if(t==='x120')pm*=1.2;
@@ -15561,8 +15598,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     z.last=key;
     if(!fromAuto&&state.gateActive)enemyTurn();
     save();if(page==='battle'||page==='gates')render();}
-  window.reaperPick=function(side,name){if(!inG()||pg()!=='epilogue')return;const z=Z();z.pick[side]=z.pick[side]===name?null:name;
-    if(window.__rpPairBusy){render();return;}
+  window.reaperPick=function(side,name){if(!inG()||pg()!=='epilogue'||window.__rpPairBusy)return;const z=Z();if(!pairSelect(z.pick,side,name))return;
     if(z.pick.a&&z.pick.b){const a=z.pick.a,b=z.pick.b;window.__rpPairBusy=1;render();
       setTimeout(()=>{window.__rpPairBusy=0;const zz=Z();zz.pick={};if(inG()&&pg()==='epilogue')reaperPair(a,b,false);else render();},450);return;}
     save();render();};
@@ -15680,10 +15716,10 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       <div class="dragon-form-passive"><span class="dragon-form-glyph" style="--form-color:${PAGE[p].color}">✦</span><span><b class="il-info">${chips()}</b><small>${DESC[p]} Листание не тратит ход; стаки страниц остаются в книге.</small></span></div></section>`;}
   function btn(n,c,extra,side){const cost=skillManaCost(c);const z=Z();const sel=side&&z.pick[side]===n;
     const click=side?`reaperPick('${side}','${n}')`:`useSkill('${n}')`;
-    return `<button class="battle-control skill il-sk rp-sk ${sel?'rp-sel '+side:''} ${extra||''}" onclick="${click}" ${!side&&state.mp<cost?'disabled':''}><span class="glyph"></span><span>${n}</span><small>${side?Math.floor(cost*.8):cost} MP</small><em class="il-tag">${tagHTML(TAG[n])}</em></button>`;}
+    return `<button class="battle-control skill il-sk rp-sk ${sel?'rp-sel '+side:''} ${extra||''}" onclick="${click}" ${(side?(window.__rpPairBusy||!sel&&state.mp<pairNeed(side,n,z.pick)):state.mp<cost)?'disabled':''}><span class="glyph"></span><span>${n}</span><small>${side?Math.floor(cost*.8):cost} MP</small><em class="il-tag">${tagHTML(TAG[n])}</em></button>`;}
   function controlsInner(){const p=pg();
     if(p!=='epilogue')return SK[p].map(([n,c])=>btn(n,c)).join('');
-    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b></div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
+    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b></div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b> · <small>${pairHint(Z().pick)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;
     h=h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+panel()+'</div><div class="battle-topline">');
     h=h.replace(/<div class="battle-controls">(<button class="battle-control attack"[\s\S]*?<\/button>)[\s\S]*?<\/div>(\s*<div class="battle-bottom-row">)/,(all,atk,tail)=>`<div class="battle-controls il-ctl rp-ctl ${pg()==='epilogue'?'rp-epi':''}">${atk}${controlsInner()}</div>${tail}`);
@@ -17045,6 +17081,25 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const def=n=>SK.garden.find(x=>x[0]===n);
   const half=n=>Math.ceil(skillManaCost(def(n)[1])/2);
   const pairCost=(a,b)=>half(a)+half(b);
+  // Проверка маны по полной связке, без изменения её стоимости.
+  const pairRows={o:ORC,d:DOC};
+  function pairNeed(side,name,pk){
+    const other=side==='o'?'d':'o';
+    const choices=pairRows[other].includes(pk[other])?[pk[other]]:pairRows[other];
+    return Math.min(...choices.map(n=>side==='o'?pairCost(name,n):pairCost(n,name)));
+  }
+  function pairHint(pk){
+    const a=pairRows.o.includes(pk.o)?pk.o:null,b=pairRows.d.includes(pk.d)?pk.d:null;
+    const need=a?pairNeed('o',a,pk):b?pairNeed('d',b,pk):Math.min(...pairRows.o.map(n=>pairNeed('o',n,{})));
+    return 'Связка: '+(a&&b?'':'от ')+need+' MP · '+(state.mp<need?'Не хватает '+(need-state.mp)+' MP':'Мана: '+state.mp+' MP');
+  }
+  function pairSelect(pk,side,name){
+    if(!Object.prototype.hasOwnProperty.call(pairRows,side)||!pairRows[side].includes(name))return false;
+    if(pk[side]===name){pk[side]=null;return true;}
+    const need=pairNeed(side,name,pk);
+    if(state.mp<need){const msg='Недостаточно маны для пары ('+need+' MP).';if(window.monarchV4Toast)monarchV4Toast(msg);else log(msg);return false;}
+    pk[side]=name;return true;
+  }
   function hit(mult,pm,label,crit){if(!state.gateActive||state.enemyHp<=0)return;const d=Math.floor(P()*mult*pm*(crit?1.5:1));window.__tgPair=1;window.__arNoMiss=1;try{damageEnemy(Math.max(1,d),label+(crit?' · крит':''));}finally{window.__tgPair=0;window.__arNoMiss=0;}}
   function cocoonHit(name,pm,combo){
     const z=Z();if(!state.gateActive||state.enemyHp<=0)return true;const e0=state.enemy,s0=state.stage;const gone=()=>state.enemy!==e0||state.stage!==s0||!state.gateActive||state.enemyHp<=0;
@@ -17063,15 +17118,14 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     }
     return gone();
   }
-  window.thornPick=function(side,name){if(!inG()||form()!=='garden')return;const z=Z();z.pick=z.pick||{};z.pick[side]=z.pick[side]===name?null:name;
-    if(window.__tgPairBusy)return;
+  window.thornPick=function(side,name){if(!inG()||form()!=='garden'||window.__tgPairBusy)return;const z=Z();z.pick=z.pick||{};if(!pairSelect(z.pick,side,name))return;
     if(z.pick.o&&z.pick.d){const a=z.pick.o,b=z.pick.d;
       if(state.mp<pairCost(a,b)){z.pick[side]=null;flash('Не хватает маны: '+pairCost(a,b)+' MP');log('Недостаточно маны для пары ('+pairCost(a,b)+' MP).');save();render();return;}
       window.__tgPairBusy=1;render();
       setTimeout(()=>{window.__tgPairBusy=0;const zz=Z();zz.pick={};if(inG()&&form()==='garden')thornPair(a,b,false);else render();},150);return;}save();render();};
   function thornPair(a,b,fromAuto){
     if(!inG())return;syncEnemy();const z=Z();const cost=pairCost(a,b);
-    if(state.mp<cost){log('Недостаточно маны для пары ('+cost+' MP).');save();render();return;}
+    if(state.mp<cost){const msg='Недостаточно маны для пары ('+cost+' MP).';log(msg);if(!fromAuto&&window.monarchV4Toast)monarchV4Toast(msg);save();render();return;}
     state.mp-=cost;const key=a+'|'+b;let combo=COMBO[key]||null;
     if(key===z.lastPair){combo=null;log('🥀 Та же пара второй раз подряд — связка не сработала.');}
     z.hist=(z.hist||[]).concat(key).slice(-3);z.lastPair=key;
@@ -17152,9 +17206,9 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   function controls(){const z=Z(),f=z.form,lv=N(state.level);
     return `<section class="dragon-form-panel ar-panel tg-panel"><div class="dragon-form-buttons">${ORDER.map(k=>{const lock=lv<REQ[k];return `<button class="dragon-form-btn ${f===k?'active':''}" ${lock?'disabled':''} style="--form-color:${FORM[k].color};${lock?'opacity:.45;filter:grayscale(.8);':''}" onclick="thornSetForm('${k}')"><i class="mfb-art full" style="background-image:url('${BTN[k]}')"></i><b>${FORM[k].btn}</b>${lock?`<small>🔒 ${REQ[k]} ур.</small>`:''}</button>`;}).join('')}</div><div class="dragon-form-passive"><span class="dragon-form-glyph" style="--form-color:${FORM[f].color}">✦</span><span><b>${FORM[f].name} · ${info()}</b><small>${DESC[f]} Премиум: +5% урона. Смена формы не тратит ход.</small></span></div></section>`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;return h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+controls()+'</div><div class="battle-topline">');};});
-  function duoPanel(){const z=Z(),pk=z.pick||{};const row=(lab,list,side)=>`<div class="ar-row tg-row ${side}"><span>${lab}</span>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${state.mp<c?'disabled':''} onclick="thornPick('${side}','${n}')"><img src="${ICON.garden[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;
+  function duoPanel(){const z=Z(),pk=z.pick||{};const row=(lab,list,side)=>`<div class="ar-row tg-row ${side}"><span>${lab}</span>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${window.__tgPairBusy||pk[side]!==n&&state.mp<pairNeed(side,n,pk)?'disabled':''} onclick="thornPick('${side}','${n}')"><img src="${ICON.garden[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;
     const a=pk.o,b=pk.d,cb=a&&b?COMBO[a+'|'+b]:null;
-    return `<div class="ar-duo tg-duo">${row('Орхидея',ORC,'o')}${row('Доктор',DOC,'d')}<div class="ar-hint">${a&&!b?`1/2 · Орхидея: <b>${a}</b>. Теперь нажми навык <b>Доктора</b> — и будет удар`:b&&!a?`1/2 · Доктор: <b>${b}</b>. Теперь нажми навык <b>Орхидеи</b> — и будет удар`:'Ход = 2 нажатия: один навык Орхидеи + один навык Доктора (порядок любой). Или просто «Атака» — оба кокона бьют сразу'}${cb?` · связка «${cb}»: ${COMBO_D[cb]}`:''}</div></div>`;}
+    return `<div class="ar-duo tg-duo">${row('Орхидея',ORC,'o')}${row('Доктор',DOC,'d')}<div class="ar-hint">${a&&!b?`1/2 · Орхидея: <b>${a}</b>. Теперь нажми навык <b>Доктора</b> — и будет удар`:b&&!a?`1/2 · Доктор: <b>${b}</b>. Теперь нажми навык <b>Орхидеи</b> — и будет удар`:'Ход = 2 нажатия: один навык Орхидеи + один навык Доктора (порядок любой). Или просто «Атака» — оба кокона бьют сразу'}${cb?` · связка «${cb}»: ${COMBO_D[cb]}`:''} · ${pairHint(pk)}</div></div>`;}
   /* ---------- визуал на сцене ---------- */
   monarchViewPart(function(root){try{
     if(!inG())return;const z=Z(),f=z.form;syncEnemy();
@@ -23560,11 +23614,15 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
   function tick(){const t=R();if(!t)return;const st=document.getElementById('wbrSt'),ov=document.getElementById('wbrOv');if(!st)return;
     const tf=turnF(t),T=Math.floor(tf),left=Math.max(0,Math.ceil((1-(tf-T))*TURN));
     let txt='';
+    const ai=(window.MONARCH_ICONS4||{}).atk||(window.MONARCH_ICONS3||{}).atk||(window.MONARCH_ICONS2||{}).atk||(window.MONARCH_ICONS||{}).atk;
+    const turnIcon=ai?`<img class="mi-e mi-atk" src="${E(ai)}" alt="" aria-hidden="true">`:'⚔';
     if(T<t.start){const s=Math.ceil((t.start-tf)*TURN);txt=`<b>Рейд №${t.raid} начнётся через ${s} с</b><small>Ты в пати ${myParty(t)+1}. Бей, когда наступит ход твоей пати.</small>`;}
     else if(amDead()){txt=`<b class="bad">☠ Ты пал</b><small>Вернись в рейд, чтобы продолжить бой</small>`;}
-    else if(own(T)===myParty(t)){const k=waitK(t,T);txt=t.acted===T?`<b class="ok">✓ Удар нанесён</b><small>${k===1?'Следующий удар — в следующий ход':'Следующий ход твоей пати через '+k+' '+hodW(k)}</small>`:`<b class="go">⚔ ТВОЙ ХОД! ${left} с</b><small>Выбери атаку, ульту или навык</small>`;}
+    else if(own(T)===myParty(t)){const k=waitK(t,T);txt=t.acted===T?`<b class="ok">✓ Удар нанесён</b><small>${k===1?'Следующий удар — в следующий ход':'Следующий ход твоей пати через '+k+' '+hodW(k)}</small>`:`<b class="go">${turnIcon} ТВОЙ ХОД! <span class="wbr-go-seconds"></span> с</b><small>Выбери атаку, ульту или навык</small>`;}
     else{const k=waitK(t,T);txt=`<b>Бьёт пати ${own(T)+1}</b><small>Твоя пати ходит через ${k} ${hodW(k)} · ${left} с</small>`;}
-    st.innerHTML=`<span class="wbr-turn">Рейд ${t.raid} · Ход ${Math.max(0,Math.min(RT,T-t.start+1))}/${RT}</span>`+txt;
+    const status=`<span class="wbr-turn">Рейд ${t.raid} · Ход ${Math.max(0,Math.min(RT,T-t.start+1))}/${RT}</span>`+txt;
+    if(st.dataset.status!==status){st.innerHTML=status;st.dataset.status=status;}
+    const clock=st.querySelector('.wbr-go-seconds');if(clock&&clock.textContent!==String(left))clock.textContent=String(left);
     document.body.classList.toggle('wbr-mine',T>=t.start&&own(T)===myParty(t)&&t.acted!==T&&!amDead());
     const k=(Math.floor(tf/STRIKE)+1)*STRIKE,secs=(k-tf)*TURN;
     if(t._lk!=null&&k>t._lk&&t._lk>t.start&&t._lk<=t.end)monarchWBArtHit();t._lk=k;
