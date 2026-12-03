@@ -14,6 +14,7 @@ var u={id:pl.u,first_name:pl.n||'Выживший'},W=Object.create(t||{});
 Object.defineProperty(W,'initData',{value:s});Object.defineProperty(W,'initDataUnsafe',{value:{user:u}});
 window.Telegram=Object.assign({},window.Telegram||{},{WebApp:W});window.MONARCH_SESS=u;
 }catch(e){}})();</script>
+<script>/* Cloud: snapshot before migrations and initialization. */(function(){try{const o={};for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!=='monarch_cloud_meta'&&!/^monarch_(sess|guest)$/.test(k))o[k]=localStorage.getItem(k);window.__monarchCloudBootKeys=o;}catch(e){window.__monarchCloudBootKeys={};}})();</script>
 <script>/* сохранения: «Порченн…» -> «Порчен…» (опечатка в именах класса и навыка) */(function(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;const v=localStorage.getItem(k);if(v&&/[Пп]орченн/.test(v))localStorage.setItem(k,v.replace(/([Пп]орчен)н/g,'$1'));}}catch(e){}})();</script>
 <script>/* сохранения: новые названия классов */(function(){try{const R=[["Элдра — Архонт Живого Истока", "Целитель"], ["Охотник Лунной Тетивы", "Лучник"], ["Чёрная Орхидея", "Ассасин"], ["Оплот Человечества", "Боевой танк"], ["Носитель Трёх Бедствий", "Маг"], ["Проклятый наёмник", "Наёмник"], ["Монарх драконов", "Драконий рыцарь"], ["Пробуждённый Зверь", "Берсерк"]];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;let v=localStorage.getItem(k),w=v;if(!v)continue;for(const [o,n] of R)w=w.split('"'+o+'"').join('"'+n+'"').split('"'+o+'|').join('"'+n+'|');if(w!==v)localStorage.setItem(k,w);}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MONARCH — Система пробуждения</title>
@@ -3746,7 +3747,7 @@ CLASS_DATA['Дракула — Князь Ночи']={main:'INT',sub:'VAMP',mult
 CLASS_DATA['Каэль — Принц Вечной Мерзлоты']={main:'INT',sub:'DEF',mult:{INT:2,DEF:1.5},role:'Падший принц · рыцарь стужи и повелитель мёртвых / две формы',skills:[['Удар в чехле',26,1.7],['Холодный взгляд',28,1.4],['Шаг сквозь метель',30,1.5],['Шёпот мёртвых',32,1.3],['Обнажённый клинок',50,2.4],['Последний принц',56,2.6]],passives:['Наследник павшего трона','Рунный клинок','Холод могилы','Верность мёртвых','Ледяное сердце','Король без королевства','Стужа и тлен'],ult:'Трон вечной зимы',tree:['Рунный клинок','Армия мерзлоты','Вечная зима'],secret:true,mechanic:'Бой начинается в обычной форме: меч в чехле, свои приёмы без стаков. ❄ Рыцарь стужи: удары вешают Иней на врага (до 6), каждый стак — враг бьёт на 5% слабее; Ледяной раскол взрывает Иней (+35% за стак). ☠ Повелитель мёртвых: навыки призывают армию нежити (лучники, рыцари, личи), она бьёт каждый ход; рыцари снимают 8% урона по Каэлю; Жатва душ жертвует армию (+35% урона и 4% HP за бойца). Смена формы при 4+ стаках Инея или бойцах даёт Ледяную ярость: следующий навык ×1,5.'};
 CLASS_DATA['Лучник']={main:'AGI',sub:'ACC',mult:{AGI:2,ACC:1.5},role:'Лучник · дальний бой и метки',skills:[['Лунная стрела',18,1.6],['Двойной выстрел',24,1.7],['Метка охотника',20,0],['Дождь стрел',34,1.9],['Пронзающий выстрел',40,2.3],['Серебряный залп',56,2.8]],passives:['Лунный взор','Твёрдая рука','Слабое место','Ветер в оперении','Терпение охотника','Серебряный наконечник','Последняя стрела'],ult:'Затмение Лунной Тетивы',tree:['Следопыт','Лунный стрелок','Лучник'],mechanic:'Каждый третий выстрел — Серебряный: урон +40%. Метка охотника усиливает урон по цели. Формы Шторма, Яда и Пустоты меняют стихию и копят свои стаки.'};
 const CLASS_ART={'Владыка Некроса':'shadow-monarch','Наёмник':'reborn-slime','Драконий рыцарь':'dragon-monarch','Маг':'magic-monarch','Берсерк':'kaiju-8','Ассасин':'reborn-assassin','Целитель':'primordial-mage','Боевой танк':'shield-hero','Падший Архангел':'fallen-archangel','Лучник':'moon-archer','Дракула — Князь Ночи':'dracula','Каэль — Принц Вечной Мерзлоты':'kael'};
-const ALL_CLASSES=['Владыка Некроса','Наёмник','Драконий рыцарь','Маг','Берсерк','Ассасин','Целитель','Боевой танк','Лучник','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты','Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод'];
+const ALL_CLASSES=['Владыка Некроса','Наёмник','Драконий рыцарь','Маг','Берсерк','Ассасин','Целитель','Боевой танк','Лучник','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты','Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Мать Терний — Владычица Порченого Сада'];
 // Resolve illustrations from the embedded self-contained asset package.
 // This function was missing in the previous build and caused ReferenceError
 // on both the home and character screens.
@@ -3817,7 +3818,7 @@ let state;try{state={...BASE,...JSON.parse(localStorage.getItem('monarch_classes
  try{for(const [OLD,NEW] of [['Монарх '+'теней','Владыка Некроса'],['Предел '+'нуля','Наёмник']]){if(state.formLoadout)for(const fk of Object.keys(state.formLoadout))if(fk.startsWith(OLD+'|')){state.formLoadout[NEW+fk.slice(OLD.length)]=state.formLoadout[fk];delete state.formLoadout[fk];}for(const k of Object.keys(state)){const v=state[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.prototype.hasOwnProperty.call(v,OLD)){if(!(NEW in v))v[NEW]=v[OLD];delete v[OLD];ch=true;}}
   if(state.cosm)for(const k of Object.keys(state.cosm)){if(typeof state.cosm[k]==='string'&&state.cosm[k].includes(OLD)){state.cosm[k]=state.cosm[k].split(OLD).join(NEW);ch=true;}}}}catch(e){}
  if(ch){}})();
-if(!ALL_CLASSES.includes(state.className)){state.className='Владыка Некроса';try{state.skillLoadout=CLASS_DATA['Владыка Некроса'].skills.slice(0,5).map(x=>x[0]);state.treeLevel=0;}catch(e){}} try{if(Array.isArray(state.unlockedClasses))state.unlockedClasses=state.unlockedClasses.filter(n=>CLASS_DATA[n]);delete state.drac;delete state.dmn;delete state.rpr;}catch(e){}
+if(!state.className){state.className='Владыка Некроса';}else if(!ALL_CLASSES.includes(state.className)){window.__monarchInvalidSavedClass=state.className;state.className='Владыка Некроса';} try{if(Array.isArray(state.unlockedClasses))state.unlockedClasses=state.unlockedClasses.filter(n=>ALL_CLASSES.includes(n));delete state.drac;delete state.dmn;delete state.rpr;}catch(e){}
 initClassState();
 // Fallen Archangel combat skill migration: discard obsolete heal/buff loadouts from older saves.
 if(state.className==='Падший Архангел'){const faSkills=CLASS_DATA['Падший Архангел'].skills.map(x=>x[0]);if(!Array.isArray(state.skillLoadout)||state.skillLoadout.length===0||state.skillLoadout.some(x=>!faSkills.includes(x))){state.skillLoadout=faSkills.slice(0,5);/* сохранится обычным порядком: здесь панель ещё не готова */}}
@@ -18119,7 +18120,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     }
     window.save=function(){return true;};                              /* старое состояние больше не записываем */
     const o=document.createElement('div');o.className='ch-switching';o.innerHTML='<div><b>Переключение персонажа…</b><small>'+E(target.name||'Монарх')+'</small></div>';document.body.appendChild(o);
-    setTimeout(()=>location.reload(),250);return true;
+    if(window.monarchCloud&&monarchCloud.on){window.monarchCloudCommitSwitch().then(ok=>{if(ok)location.reload();else{o.remove();T('Переключение не подтверждено облаком. Открой игру заново.');}});}else setTimeout(()=>location.reload(),250);return true;
   }
   window.monarchCharSwitch=function(id){ui.sheet='switch';ui.pick=id;render();};
   window.monarchCharSwitchGo=function(){const id=ui.pick;ui.sheet=null;doSwitch(id);};
@@ -18138,7 +18139,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     const id='c'+N(m.next||2);m.next=N(m.next||2)+1;m.created=N(m.created)+1;
     m.list.push({id,name,level:1,cls:'',rank:'',ts:Date.now(),born:Date.now()});setMeta(m);
     ui.sheet=null;
-    if(!doSwitch(id,{name,charBorn:Date.now(),charFresh:true})){m.list=m.list.filter(c=>c.id!==id);m.created--;setMeta(m);state[p.cur]=N(state[p.cur])+p.n;save();render();}
+    if(!doSwitch(id,{name,level:1,className:'Владыка Некроса',charBorn:Date.now(),charFresh:true})){m.list=m.list.filter(c=>c.id!==id);m.created--;setMeta(m);state[p.cur]=N(state[p.cur])+p.n;save();render();}
   };
 
   /* ---------- удаление (только неактивного) ---------- */
@@ -19597,7 +19598,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     if(state.onboardStage==='tut'){finish();return;}
     shell();slide(0);
   }
-  function waitCloud(t0){const C=window.monarchCloud;if(C&&C.on&&C.status==='wait'&&Date.now()-t0<5000)return setTimeout(()=>waitCloud(t0),200);setTimeout(begin,300);}
+  function waitCloud(t0){const C=window.monarchCloud;if(C&&C.on&&!C.ready)return setTimeout(()=>waitCloud(t0),200);setTimeout(begin,300);}
   setTimeout(()=>waitCloud(Date.now()),600);
 })();
 </script>
@@ -19621,70 +19622,74 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
 })();
 </script>
 <script id="cloud-v1">
-/* MONARCH · облачные сохранения (только внутри Telegram).
-   Сервер: Яндекс Облако (API Gateway -> Cloud Function -> YDB). Вход проверяется подписью Telegram. */
+/* Cloud is authoritative. The existing browser storage is only the working cache.
+   No save before a verified load; one write at a time; no force overwrite. */
 (function(){
   const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
-  const META='monarch_cloud_meta';          // {ts: время последнего изменения на устройстве, synced: ts последней синхронизации, uid}
+  const META='monarch_cloud_meta', KEY='monarch_classes_build05', BOOTFLAG='mc_boot_rev', LOCAL=/^monarch_(sess|guest)$/;
   const tg=window.Telegram&&Telegram.WebApp, init=tg&&tg.initData;
-  window.monarchCloud={on:!!init,status:'off',last:0};
+  const C=window.monarchCloud={on:!!init,status:'off',last:0,ready:false};
   if(!init)return;
-  const C=window.monarchCloud;C.status='wait';
   const rd=()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return {}}};
   const wr=m=>{try{localStorage.setItem(META,JSON.stringify(m))}catch(e){}};
-  const LOCAL=/^monarch_(sess|guest)$/;   // вход в APK — только на этом телефоне, в облако не уходит и облаком не стирается
-  const bundle=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^monarch/.test(k)&&k!==META&&!LOCAL.test(k))o[k]=localStorage.getItem(k);}return JSON.stringify({v:1,keys:o});};
-  const lvlOf=b=>{try{const s=JSON.parse(JSON.parse(b).keys.monarch_classes_build05||'{}');return {lv:Number(s.level)||1,xp:Number(s.xp)||0,name:s.heroName||s.name||''};}catch(e){return {lv:1,xp:0}}};
-  const post=(a,body,beacon)=>{body.initData=init;const s=JSON.stringify(body);
-    if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon(API+a,new Blob([s],{type:'text/plain'})))return Promise.resolve({ok:true,beacon:true});}catch(e){}}
-    return fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s,keepalive:!!beacon}).then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));};
-  const toast=t=>{try{window.monarchV4Toast?monarchV4Toast(t):null}catch(e){}};
-  const applyCloud=data=>{try{const b=JSON.parse(data);if(!b||!b.keys)return false;
-      for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!LOCAL.test(k)&&!(k in b.keys))localStorage.removeItem(k);
-      for(const [k,v] of Object.entries(b.keys))if(!LOCAL.test(k))localStorage.setItem(k,v);return true;}catch(e){return false}};
-
-  let dirty=false,busy=false;
-  function meta(){const s=window.state||{};return {name:String(s.heroName||s.name||'').slice(0,40),level:Number(s.level)||1,rift:Number(s.riftRecord||s.towerBest)||0};}
-  function push(force,beacon){
-    if(busy&&!beacon)return;const m=rd();const ts=m.ts||Date.now();
-    if(beacon){m.bts=ts;wr(m);post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force},true);return;}
-    busy=true;
-    post('save',{data:bundle(),ts,base:m.synced||0,meta:meta(),force:!!force}).then(j=>{busy=false;
-      if(j.ok){const n=rd();n.synced=j.ts||ts;wr(n);dirty=(n.ts||0)>n.synced;C.status='ok';C.last=Date.now();if(!C.told){C.told=1;toast('☁ Прогресс сохраняется в облаке');}}
-      else if(j.code===409){C.status='conflict';resolve(true);}
-      else C.status=j.err==='net'?'net':'err';
-    });
+  const keys=()=>{const o={};for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!LOCAL.test(k))o[k]=localStorage.getItem(k);return o;};
+  const bundle=()=>JSON.stringify({v:1,keys:keys()});
+  const unpack=s=>{try{const b=JSON.parse(s);return b&&b.keys&&typeof b.keys==='object'&&!Array.isArray(b.keys)?b.keys:null}catch(e){return null}};
+  const hero=k=>{try{return JSON.parse(k[KEY]||'{}')}catch(e){return {}}};
+  const valid=k=>!!k&&typeof k[KEY]==='string'&&typeof hero(k).className==='string'&&Number(hero(k).level)>=1;
+  const comparable=k=>JSON.stringify(Object.entries(k||{}).filter(([a])=>/^monarch/.test(a)&&a!==META&&!LOCAL.test(a)).sort(([a],[b])=>a.localeCompare(b)));
+  const same=(a,b)=>comparable(a)===comparable(b);
+  const boot=window.__monarchCloudBootKeys||keys();
+  const sig=k=>{const s=hero(k);let active='';try{active=JSON.parse(k.monarch_chars_v1||'{}').active||''}catch(e){}
+    return JSON.stringify([active,s.className,s.treeLevel,s.dragonForm,s.mageForm,s.druidForm,s.oplotForm,s.asForm,s.mbForm,s.necroForm,s.zeroForm,s.fa?.form,s.drk?.form,s.kael?.form,s.ar?.form,s.il?.form,s.rp?.page,s.bk?.form,s.tg?.form,s.skillLoadout,s.formLoadout]);};
+  const meta=k=>{const s=hero(k);return {name:String(s.heroName||s.name||'').slice(0,40),level:Number(s.level)||1,rift:Number(s.riftRecord||s.towerBest)||0};};
+  let dirty=false, busy=false, loading=false, stopped=false, priority=false, timer=0, retry=0, loadRetry=0, base=0, uid=null, lastSig='', pending=null, switching=false, switchDone=null;
+  const closingConfirm=on=>{try{if(on)tg.enableClosingConfirmation?.();else tg.disableClosingConfirmation?.();}catch(e){}};
+  const toast=t=>{try{window.monarchV4Toast&&monarchV4Toast(t)}catch(e){}};
+  function post(a,body,closing=false){const s=JSON.stringify({...body,initData:init}), ac=new AbortController(), deadline=setTimeout(()=>ac.abort(),20000);return fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s,signal:ac.signal,keepalive:closing&&new Blob([s]).size<60000}).then(async r=>{let j;try{j=await r.json()}catch(e){j={ok:false,err:'invalid_response'}}return {...j,code:r.status}}).catch(()=>({ok:false,err:'net'})).finally(()=>clearTimeout(deadline));}
+  const veil=document.createElement('div');veil.id='monarch-cloud-guard';veil.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#10101c;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#eee;font:16px system-ui';
+  const message=document.createElement('div'), label=document.createElement('div'), btn=document.createElement('button');btn.textContent='Повторить';btn.style.cssText='margin-top:16px;padding:12px 24px';message.append(label,btn);veil.append(message);document.body.append(veil);
+  btn.onclick=()=>{if(C.status==='conflict'||C.status==='invalid'){stopped=true;try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}location.reload();return;} if(!C.ready)load();else schedule(0);};
+  function guard(text,button=false){label.textContent=text;btn.hidden=!button;veil.style.display='flex';}
+  const indicator=document.createElement('div');indicator.setAttribute('role','status');indicator.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:10000;pointer-events:none;background:#191c2c;color:#eee;padding:5px 9px;border-radius:8px;font:12px system-ui;display:none';document.body.append(indicator);
+  let indicatorTimer=0;function inform(text,hide=false){clearTimeout(indicatorTimer);indicator.textContent=text;indicator.style.display='block';if(hide)indicatorTimer=setTimeout(()=>indicator.style.display='none',2300);}
+  function apply(k){for(const a of Object.keys(keys()))if(!(a in k))localStorage.removeItem(a);for(const [a,v] of Object.entries(k))if(/^monarch/.test(a)&&a!==META&&!LOCAL.test(a)&&typeof v==='string')localStorage.setItem(a,v);}
+  function reload(k,rev){stopped=true;C.ready=false;window.save=()=>true;try{apply(k);wr({uid,ts:rev,synced:rev});try{sessionStorage.setItem(BOOTFLAG,String(uid)+':'+rev)}catch(e){}location.reload();}catch(e){C.status='invalid';guard('Не удалось восстановить облачное сохранение. Данные на сервере не изменены.',true);}}
+  function schedule(ms){if(stopped)return;clearTimeout(timer);timer=setTimeout(()=>push(),ms);}
+  function mark(){if(!C.ready||stopped||switching)return;const k=keys();if(!valid(k))return;const s=sig(k);if(s!==lastSig){priority=true;lastSig=s;closingConfirm(true);inform('☁ Сохранение…');}dirty=true;if(priority)schedule(70);else if(!timer&&!busy)schedule(60000);}
+  function lockError(text){stopped=true;C.status='invalid';C.ready=false;guard(text,true);}
+  async function load(){if(loading||stopped||C.ready)return;loading=true;C.status='wait';guard('☁ Загрузка персонажа из облака…');const j=await post('load',{});loading=false;
+    if(stopped)return;
+    if(!j.ok){C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Прогресс не будет перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
+    uid=j.uid;base=Number(j.ts)||0;const m=rd(),k=unpack(j.data);C.uid=uid;
+    if(j.data!=null){if(!valid(k)){lockError('Облачное сохранение не распознано. Запись заблокирована.');return;}if(!same(boot,k)){let repeated=false;try{repeated=sessionStorage.getItem(BOOTFLAG)===String(uid)+':'+base}catch(e){}if(repeated){lockError('Не удалось восстановить версию облачного сохранения. Запись заблокирована.');return;}reload(k,base);return;}}
+    else if(m.uid&&String(m.uid)!==String(uid)){reload({},0);return;}
+    else if(m.synced&&String(m.uid)===String(uid)){lockError('Сервер не вернул существующее сохранение. Запись заблокирована.');return;}
+    else if(!m.uid&&Number(hero(boot).level)>1){lockError('Облачное сохранение не найдено, а кеш не привязан к аккаунту. Автоматическая запись заблокирована.');return;}
+    if(window.__monarchInvalidSavedClass){lockError('Не распознано имя сохранённого класса. Запись заблокирована.');return;}
+    if(typeof state==='undefined'||!ALL_CLASSES.includes(state.className)){lockError('Класс не зарегистрирован. Запись заблокирована.');return;}
+    try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}wr({uid,ts:base,synced:base});C.ready=true;C.status='ok';C.last=Date.now();veil.style.display='none';
+    // Persist the fully initialized state only AFTER the authoritative load.
+    if(!j.data){priority=true;try{save()}catch(e){}dirty=true;schedule(0);}else{lastSig=sig(keys());}
   }
-  function resolve(fromSave){
-    post('load',{}).then(j=>{
-      if(!j.ok){C.status=j.code===401?'auth':'net';
-        /* сбой сервера (502/504/нет сети) — пробуем ещё, с нарастающей паузой */
-        if(j.code!==401){C.retry=(C.retry||0)+1;if(C.retry<=8)setTimeout(()=>{if(C.status!=='ok')resolve(fromSave);},Math.min(30000,1500*Math.pow(2,C.retry-1)));}
-        return;}
-      C.retry=0;C.uid=j.uid;const m=rd();
-      if(!j.data){C.status='ok';m.uid=j.uid;if(!m.ts)m.ts=Date.now();wr(m);push(true);return;}
-      const cloudTs=j.ts||0,localDirty=(m.ts||0)>(m.synced||0),cl=lvlOf(j.data),lo=lvlOf(bundle());
-      const fresh=lo.lv<=1&&lo.xp<=0;
-      const take=()=>{if(sessionStorage.getItem('mc_rl')==='1'&&!fromSave){C.status='err';return;}
-        if(applyCloud(j.data)){wr({ts:cloudTs,synced:cloudTs,uid:j.uid});sessionStorage.setItem('mc_rl','1');window.save=()=>true;location.reload();}};
-      const keep=()=>{m.uid=j.uid;m.ts=Date.now();wr(m);push(true);};
-      if(m.uid&&m.uid!==j.uid){take();return;}                       // другой аккаунт Telegram на этом устройстве
-      if(fresh&&!m.synced){take();return;}                             // новое устройство — берём облако
-      if(cloudTs&&(cloudTs===m.bts||cloudTs===m.ts)){m.synced=cloudTs;m.uid=j.uid;wr(m);C.status='ok';if((m.ts||0)>cloudTs)push();return;} // в облаке то же, что тут (успело уйти при закрытии)
-      if(cloudTs<=(m.synced||0)){C.status='ok';m.uid=j.uid;wr(m);if(localDirty)push();return;}
-      take();                                                          // в облаке другое — главное облако, без вопросов
-    });
+  async function push(closing=false){clearTimeout(timer);timer=0;if(!C.ready||stopped||busy||(!dirty&&!pending))return;
+    if(!pending){const k=keys();if(!valid(k)){lockError('Некорректное состояние персонажа. Запись заблокирована.');return;}pending={data:JSON.stringify({v:1,keys:k}),ts:Math.max(Date.now(),base+1),base,meta:meta(k),priority:priority||switching,strict:true};dirty=false;priority=false;}
+    const sent=pending;busy=true;C.status='saving';if(sent.priority){closingConfirm(true);inform('☁ Сохранение…');}const j=await post('save',sent,closing||sent.priority);busy=false;if(stopped)return;
+    if(j.ok&&Number(j.ts)===sent.ts){base=sent.ts;wr({uid,ts:base,synced:base});pending=null;retry=0;C.status='ok';C.last=Date.now();if(sent.priority&&!priority){closingConfirm(false);inform(dirty?'☁ Класс и форма сохранены':'☁ Сохранено в облаке',true);}
+      if(switching&&!dirty){switching=false;const f=switchDone;switchDone=null;if(f)f(true);return;}if(dirty)schedule(priority?0:1000);return;}
+    if(j.code===409){C.status='conflict';C.ready=false;stopped=true;guard('Облачное сохранение изменилось. Чтобы не потерять прогресс, загрузи актуальную версию.',true);if(switchDone){switchDone(false);switchDone=null;}return;}
+    if(j.code===401||j.code===400||j.code===413||j.ok){lockError('Сохранение не принято сервером. Прогресс в облаке не перезаписан.');if(switchDone){switchDone(false);switchDone=null;}return;}
+    // Repeat the exact request: an ACK could have been lost after the write.
+    C.status='net';inform('☁ Не сохранено — повторяем');const delay=j.code===429?Math.max(1000,Math.min(15000,(Number(j.wait)||1)*1000)):Math.min(30000,1000*2**Math.min(++retry,5));schedule(delay);
   }
-  // отметка изменений на каждом сохранении игры
-  try{monarchHook('save',prev=>function(){const r=prev.apply(this,arguments);const m=rd();m.ts=Date.now();wr(m);dirty=true;return r;});}catch(e){}
-  setInterval(()=>{if(dirty&&C.status==='net'&&!C.rt){C.rt=1;setTimeout(()=>{C.rt=0;if(C.status==='net'){C.retry=0;resolve(false);}},15000);}},6000);
-  setInterval(()=>{if(dirty&&C.status==='ok')push();},60000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty&&C.status==='ok')push(false,true);});
-  window.addEventListener('pagehide',()=>{if(dirty&&C.status==='ok')push(false,true);});
-  try{tg.onEvent&&tg.onEvent('viewportChanged',()=>{});}catch(e){}
-  setTimeout(()=>{sessionStorage.removeItem('mc_rl');},15000);
-  resolve(false);
-  window.monarchCloudSyncNow=()=>{if(C.status==='ok'||C.status==='net'){C.status='ok';push(true);toast('☁ Сохраняю в облако…');}else resolve(false);};
+  try{monarchHook('save',prev=>function(){if(stopped)return false;const r=prev.apply(this,arguments);if(r!==false)mark();return r;});}catch(e){lockError('Не удалось подключить облачное сохранение.');return;}
+  // Slot switching writes directly into the cache; commit the new slot before reload.
+  window.monarchCloudCommitSwitch=()=>new Promise(resolve=>{if(!C.ready||stopped){resolve(false);return;}switching=true;switchDone=resolve;dirty=true;priority=true;closingConfirm(true);schedule(0);});
+  window.monarchCloudSyncNow=()=>{if(!C.ready){if(!stopped)load();return;}dirty=true;priority=true;closingConfirm(true);inform('☁ Сохранение…');schedule(0);};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true);else if(C.ready&&(dirty||pending))schedule(0);});
+  window.addEventListener('pagehide',()=>push(true));
+  window.addEventListener('online',()=>{if(!C.ready&&!stopped)load();else if(dirty||pending)schedule(0);});
+  load();
 })();
 </script>
 <style id="clsname-css">
@@ -23945,7 +23950,7 @@ html body #view .battle-figure.oplot-dome:before{border:0!important;box-shadow:n
    Подобран по симуляции автобоя (ур. 100, SSS-6, без экипировки). Скилы и механики не меняются. */
 (function(){
   'use strict';
-  const M={"Владыка Некроса": {"base": 3.896514, "legion": 10.993212, "shroud": 6.999311, "avatar": 5.836454}, "Наёмник": {"base": 5.919782, "blade": 5.742639, "instinct": 6.22757}, "Драконий рыцарь": {"base": 6.217912, "fire": 9.340696, "lightning": 10.585803, "evil": 10.288914}, "Маг": {"base": 4.508047, "warlock": 5.539448, "eclipse": 2.812588, "plague": 6.213364}, "Ассасин": {"base": 6.554248, "shadow": 7.966019, "moon": 7.26876, "venom": 7.317441}, "Целитель": {"base": 4.379846, "heal": 14.480028, "rose": 3.860774}, "Боевой танк": {"base": 17.103589, "curse": 11.483459, "paradise": 23.714766, "void": 5.32712}, "Берсерк": {"base": 16.835531, "volcano": 12.112573, "storm": 4.765545}, "Падший Архангел": {"base": 6.929542, "holy": 4.726432, "fallen": 4.26639}, "Дракула — Князь Ночи": {"base": 6.865977, "count": 3.609269, "moon": 0.991173}, "Каэль — Принц Вечной Мерзлоты": {"base": 6.868482, "frost": 5.17188, "lord": 6.621091}, "Лучник": {"base": 5.743888, "storm": 7.628601, "venom": 4.766562, "void": 5.872707}, "Жнец-Кукловод": {"base": 2.514464, "threads": 2.753375, "mirrors": 2.121691, "epilogue": 3.768136}, "Иллюзионист": {"base": 2.995665, "trick": 2.594112, "mirror": 2.449226}, "Мать Терний — Владычица Порченого Сада": {"plague": 2.977681, "garden": 1.626312, "base": 1.752797}, "Ариэтта — Маэстро Багровых Нитей": {"finale": 2.920979, "base": 2.724897, "conf": 2.783746, "prima": 3.751078}};
+  const M={"Владыка Некроса": {"base": 3.896514, "legion": 10.993212, "shroud": 6.999311, "avatar": 5.836454}, "Наёмник": {"base": 5.919782, "blade": 5.742639, "instinct": 6.22757}, "Драконий рыцарь": {"base": 6.217912, "fire": 9.340696, "lightning": 10.585803, "evil": 10.288914}, "Маг": {"base": 4.508047, "warlock": 5.539448, "eclipse": 2.812588, "plague": 6.213364}, "Ассасин": {"base": 6.554248, "shadow": 7.966019, "moon": 7.26876, "venom": 7.317441}, "Целитель": {"base": 4.379846, "heal": 14.480028, "rose": 3.860774}, "Боевой танк": {"base": 17.103589, "curse": 11.483459, "paradise": 23.714766, "void": 5.32712}, "Берсерк": {"base": 16.835531, "volcano": 12.112573, "storm": 4.765545}, "Падший Архангел": {"base": 6.929542, "holy": 4.726432, "fallen": 4.26639}, "Дракула — Князь Ночи": {"base": 6.865977, "count": 3.609269, "moon": 0.991173}, "Каэль — Принц Вечной Мерзлоты": {"base": 6.868482, "frost": 5.17188, "lord": 6.621091}, "Лучник": {"base": 5.743888, "storm": 7.628601, "venom": 4.766562, "void": 5.872707}, "Жнец-Кукловод": {"base": 2.514464, "threads": 2.753375, "mirrors": 2.121691, "epilogue": 3.768136}, "Иллюзионист": {"base": 2.995665, "trick": 2.594112, "mirror": 2.449226}, "Мать Терний — Владычица Порченого Сада": {"plague": 2.977681, "garden": 1.626312, "base": 1.752797}, "Ариэтта — Маэстро Багровых Нитей": {"finale": 2.994622, "base": 2.724897, "conf": 2.783746, "prima": 3.751078}};
   const DEF={"Ассасин": {"base": 0.51, "shadow": 0.686, "moon": 0.36, "venom": 0.465}, "Падший Архангел": {"base": 0.751, "holy": 0.642, "fallen": 0.534}, "Лучник": {"base": 0.685, "storm": 0.825, "venom": 0.699, "void": 0.582}, "Жнец-Кукловод": {"base": 0.745, "threads": 0.607, "mirrors": 0.599, "epilogue": 0.663}, "Иллюзионист": {"base": 0.626, "trick": 0.596, "mirror": 0.702}};
   function form(c){try{const R=monarchFormRegistry()[c];if(!R)return 'base';return (R.key?state[R.key]:R.get())||'base';}catch(e){return 'base';}}
   function pick(T){const t=T[state.className];if(!t)return 1;const v=t[form(state.className)];return typeof v==='number'?v:1;}
