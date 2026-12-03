@@ -23825,6 +23825,71 @@ html body #view .battle-figure.oplot-dome:before{border:0!important;box-shadow:n
   dome();monarchHook('startGate',function(p){return function(){dome();return p.apply(this,arguments);};});
 })();
 </script>
+<script id="balance-v1">
+/* MONARCH — баланс классов (декабрь 2026): множитель урона героя по классу и форме.
+   Подобран по симуляции автобоя (ур. 100, SSS-6, без экипировки). Скилы и механики не меняются. */
+(function(){
+  'use strict';
+  const M={"Владыка Некроса": {"base": 3.329, "legion": 5.398, "shroud": 4.335, "avatar": 1.128}, "Наёмник": {"base": 1.241, "blade": 1.341, "instinct": 1.188}, "Драконий рыцарь": {"base": 1.693, "fire": 2.398, "lightning": 2.077, "evil": 1.725}, "Маг": {"base": 3.017, "warlock": 3.483, "eclipse": 3.072, "plague": 2.083}, "Ассасин": {"base": 1.931, "shadow": 1.819, "moon": 3.932, "venom": 2.218}, "Целитель": {"base": 1.804, "heal": 2.448, "rose": 1.877}, "Боевой танк": {"base": 3.918, "curse": 4.534, "paradise": 2.238, "void": 2.064}, "Берсерк": {"base": 1.122, "volcano": 1.511, "storm": 1.552}, "Падший Архангел": {"base": 1.6, "holy": 1.4, "fallen": 1.167}, "Дракула — Князь Ночи": {"base": 1.83, "count": 2.291, "moon": 1.367}, "Каэль — Принц Вечной Мерзлоты": {"base": 2.003, "frost": 2.501, "lord": 2.688}, "Лучник": {"base": 1.203, "storm": 0.989, "venom": 1.533, "void": 1.093}, "Жнец-Кукловод": {"base": 1.24, "threads": 1.549, "mirrors": 1.211, "epilogue": 1.783}, "Иллюзионист": {"mirror": 1.546}, "Мать Терний — Владычица Порченого Сада": {"plague": 1.593}};
+  function form(c){try{const R=monarchFormRegistry()[c];if(!R)return 'base';return (R.key?state[R.key]:R.get())||'base';}catch(e){return 'base';}}
+  window.MONARCH_BAL=M;
+  window.monarchBalMult=function(){const t=M[state.className];if(!t)return 1;const v=t[form(state.className)];return typeof v==='number'?v:1;};
+  if(typeof monarchHook!=='function')return;
+  monarchHook('damageEnemy',prev=>function(d){
+    if(typeof d==='number'&&d>0){const k=monarchBalMult();if(k!==1){const a=[].slice.call(arguments);a[0]=Math.max(1,Math.round(d*k));return prev.apply(this,a);}}
+    return prev.apply(this,arguments);
+  });
+})();
+</script>
+<style id="formbase-css">
+/* все кнопки форм в один ряд вместе с «Обычной» */
+html body #view .dragon-form-panel .dragon-form-buttons.fb-has-base{display:grid!important;grid-template-columns:repeat(var(--fb-n,4),minmax(0,1fr))!important;gap:5px!important}
+html body #view .dragon-form-panel .dragon-form-buttons.fb-has-base>button{min-width:0!important;width:auto!important;grid-column:auto!important}
+html body #view .dragon-form-buttons.fb-has-base>.fb-base .fb-art{background-size:cover!important;background-position:center 8%!important;background-repeat:no-repeat!important}
+html body #view .dragon-form-buttons.fb-has-base>.fb-base>b{display:block!important;position:relative;z-index:3;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px #000}
+html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.6vw,12px)}
+</style>
+<script id="formbase-v1">
+/* MONARCH — кнопка обычной формы в бою.
+   У обычных классов в панели форм не было кнопки «Обычная»: вернуться можно было только повторным нажатием на активную форму.
+   Добавляем явную кнопку. Она вызывает ту же смену формы, что и игра (с тем же расходом хода и откатом). */
+(function(){
+  'use strict';
+  const SET=['oplotSetForm','dragonSetForm','mageSetForm','assassinSetForm','druidSetForm','necroSetForm','zeroSetForm','moonbowForm'];
+  const art={},trimmed={};
+  function baseArt(c){
+    if(art[c]!==undefined)return art[c];
+    let src='';const g=state.gateActive;
+    try{state.gateActive=false;src=classBattleArt(c)||'';}catch(e){}finally{state.gateActive=g;}
+    return art[c]=src;
+  }
+  function curForm(){try{const R=monarchFormRegistry()[state.className];return (R&&(R.key?state[R.key]:R.get()))||'base';}catch(e){return 'base';}}
+  window.monarchFormBase=function(fn){
+    const cur=curForm();if(cur==='base'||typeof window[fn]!=='function')return;
+    window[fn](cur); /* повторный выбор активной формы = возврат в обычную */
+  };
+  function patch(root){
+    root.querySelectorAll('.dragon-form-buttons').forEach(box=>{
+      if(box.querySelector('.fb-base'))return;
+      const b=box.querySelector('button[onclick]');if(!b)return;
+      const m=/^(\w+)\('(\w+)'\)/.exec(b.getAttribute('onclick')||'');if(!m||SET.indexOf(m[1])<0)return;
+      if(box.querySelector(`button[onclick^="${m[1]}('base')"]`))return;
+      const on=curForm()==='base',src=baseArt(state.className);
+      const el=document.createElement('button');
+      const cls=(b.className||'').split(/\s+/).filter(x=>x&&x!=='active'&&x!=='unk-btn'&&!/^ffx/.test(x));
+      el.type='button';el.className=[...new Set(cls.concat(['dragon-form-btn','fb-base']))].join(' ')+(on?' active':'');
+      el.style.setProperty('--form-color','#cfd6e6');
+      el.setAttribute('onclick',`monarchFormBase('${m[1]}')`);
+      el.innerHTML=`<i class="mfb-art full fb-art"></i><b>Обычная</b>`;
+      const ia=el.firstChild,put=u=>{if(u)ia.style.backgroundImage=`url('${u}')`;};
+      if(trimmed[src])put(trimmed[src]);else if(src){put(src);if(window.monarchTrimSprite)monarchTrimSprite(src).then(u=>{trimmed[src]=u;document.querySelectorAll('.fb-base .fb-art').forEach(x=>x.style.backgroundImage=`url('${u}')`);});}
+      box.insertBefore(el,box.firstChild);box.classList.add('fb-has-base');
+      box.style.setProperty('--fb-n',String(box.querySelectorAll(':scope>button').length));
+    });
+  }
+  if(typeof monarchViewPart==='function')monarchViewPart(patch);
+})();
+</script>
 <style id="arfx-css">
 .arfx{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);animation:arfxPop 1.05s ease-out both;will-change:transform,opacity}
 .arfx img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,40,70,.45))}
@@ -24027,6 +24092,7 @@ html body .dv-g::after{display:none!important}
       done(u&&u.startsWith('data:image/webp')?u:o.toDataURL('image/png'));
     }catch(e){done(src);}};
     im.onerror=()=>done(src);im.src=src;});}
+  window.monarchTrimSprite=trim;
   function pass(){document.querySelectorAll('img.sc-sprite:not([data-tr])').forEach(img=>{
     const src=img.getAttribute('src');img.dataset.tr='0';
     trim(src).then(u=>{if(img.isConnected&&img.getAttribute('src')===src){if(u!==src)img.src=u;img.dataset.tr='1';}else img.dataset.tr='1';});});}
