@@ -23967,6 +23967,76 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
     const u=(window.MONARCH_ARFX||{}).ult_bastion;if(u)I['Райский Бастион']=u;}}catch(x){}
 })();
 </script>
+<script id="voidfx-img">
+window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bdbe87ef75c.webp", "horizon": "img/7dbdd0954bf7.webp", "absorb": "img/dd13a5eee631.webp", "stasis": "img/cad05f03a22e.webp", "nothing": "img/aa35aaae70f4.webp", "ult": "img/101f5a62db97.webp", "strike": "img/9e51d42bbd2b.webp"};
+</script>
+<style id="voidfx-css">
+/* Эффекты «НЕИЗВЕСТНО»: проступают из ниоткуда (прозрачность + размытие) и растворяются в никуда — без резких вспышек */
+.vdfx{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);animation:vdPop 1.3s cubic-bezier(.33,0,.25,1) both;will-change:transform,opacity,filter}
+.vdfx img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(180,140,255,.45))}
+@keyframes vdPop{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.82)}30%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}62%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(1.06)}}
+.vdfx-implode{animation-name:vdImplode}
+@keyframes vdImplode{0%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(1.3) rotate(0)}26%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.08) rotate(70deg)}66%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(.6) rotate(200deg)}100%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.15) rotate(300deg)}}
+.vdfx-slam{animation-name:vdSlam}
+@keyframes vdSlam{0%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(1.18)}28%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}60%{opacity:1;filter:blur(0) grayscale(0)}100%{opacity:0;filter:blur(10px) grayscale(1);transform:translate(-50%,-52%) scale(1.02)}}
+.vdfx-ring{animation-name:vdRing}
+@keyframes vdRing{0%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(.7)}32%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}68%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(.98)}100%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(.86)}}
+.vdfx-glitch{animation-name:vdGlitch}
+@keyframes vdGlitch{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%)}26%{opacity:1;filter:blur(0);transform:translate(-50%,-50%)}34%{transform:translate(-51.5%,-50%)}38%{transform:translate(-48.5%,-50%)}42%{transform:translate(-50%,-50%)}58%{transform:translate(-50%,-50%)}62%{transform:translate(-51%,-50%)}66%{opacity:1;filter:blur(0);transform:translate(-50%,-50%)}100%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(1.03)}}
+.vdfx-rip{animation-name:vdRip}
+@keyframes vdRip{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.85,.35)}30%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}64%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(14px);transform:translate(-50%,-50%) scale(1.05,1.08)}}
+.vdfx-ult{animation-name:vdUlt}
+@keyframes vdUlt{0%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(.7) rotate(-12deg)}32%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1) rotate(0)}70%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(1.12)}}
+</style>
+<script id="voidfx-v1">
+/* MONARCH — Оплот, форма «НЕИЗВЕСТНО»: картинки ударов (6 навыков, ульта, обычная атака).
+   Эффект ложится на видимую часть моба (во вратах) или на арт босса (рейд), подгоняется под размер.
+   Показывается только если действие реально прошло (ход потрачен). При перерисовке экрана анимация продолжается. */
+(function(){
+  'use strict';
+  const CN='Боевой танк';
+  const FX={'Сингулярность':['singularity','implode',1],'Касание пустоты':['touch','slam',.95],'Горизонт событий':['horizon','ring',1],
+    'Поглощение света':['absorb','implode',1],'Стазис':['stasis','glitch',1.05],'Абсолютное ничто':['nothing','rip',1.12],
+    '__ult':['ult','ult',1.3],'__atk':['strike','pop',.62]};
+  const DUR={ult:1900,glitch:1400,implode:1400,ring:1400,rip:1350,slam:1250,pop:1100};
+  const live=[];let uid=0;
+  const isVoid=()=>state&&state.className===CN&&state.oplotForm==='void';
+  function host(){return document.querySelector('#view .battle-side.enemy .battle-figure')||document.querySelector('#view .wbr-art');}
+  function target(h){
+    const hr=h.getBoundingClientRect();
+    const im=h.querySelector('img.battle-enemy-art')||h.querySelector('.wa-in img.on');
+    let r=im?im.getBoundingClientRect():hr;if(!r||!r.width)r=hr;
+    const L=Math.max(r.left,hr.left),T=Math.max(r.top,hr.top),R=Math.min(r.right,hr.right),B=Math.min(r.bottom,hr.bottom);
+    return {x:(L+R)/2-hr.left,y:(T+B)/2-hr.top,w:Math.max(40,R-L),h:Math.max(40,B-T)};}
+  function put(e){
+    const h=host();if(!h)return;
+    if(h.querySelector('.vdfx[data-id="'+e.id+'"]'))return;
+    const left=e.t0+e.dur-Date.now();if(left<=40)return;
+    const t=target(h),cap=e.kind==='ult'?440:360;
+    const s=Math.round(Math.max(70,Math.min(t.w*1.2,t.h*1.12,cap)*e.k));
+    const el=document.createElement('div');el.className='vdfx vdfx-'+e.kind;el.dataset.id=e.id;
+    el.style.cssText='left:'+t.x+'px;top:'+t.y+'px;width:'+s+'px;height:'+s+'px;animation-duration:'+e.dur+'ms;animation-delay:'+(-Math.max(0,Date.now()-e.t0))+'ms';
+    el.innerHTML='<img src="'+e.src+'" alt="">';
+    if(getComputedStyle(h).position==='static')h.style.position='relative';
+    h.appendChild(el);setTimeout(()=>{try{el.remove();}catch(x){}},left+60);}
+  function play(name){
+    const d=FX[name];const src=d&&(window.MONARCH_VOIDFX||{})[d[0]];if(!src)return;
+    const e={id:'v'+(++uid),src,kind:d[1],k:d[2],dur:DUR[d[1]]||1300,t0:Date.now()};live.push(e);put(e);
+    setTimeout(()=>{const i=live.indexOf(e);if(i>=0)live.splice(i,1);},e.dur+80);}
+  window.monarchVoidFx=play;
+  const snap=()=>[state.enemyHp,state.enemy,state.stage,state.mp,state.gateActive,(state.cmb||{}).drain||0].join('|');
+  function wrap(fnName,pickName){
+    monarchHook(fnName,prev=>function(){
+      if(!isVoid())return prev.apply(this,arguments);
+      const a=snap(),nm=pickName(arguments);const r=prev.apply(this,arguments);
+      try{if(nm&&snap()!==a)play(nm);}catch(x){}
+      return r;});}
+  wrap('useSkill',args=>FX[args[0]]?args[0]:null);
+  wrap('useUltimate',()=>'__ult');
+  wrap('playerAttack',()=>'__atk');
+  monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);try{live.forEach(put);}catch(x){}return r;});
+})();
+</script>
 <style id="showcase-css">
 .sc-wrap{display:flex;flex-direction:column;gap:8px}
 .sc-stage{position:relative;width:100%;height:clamp(440px,70vh,680px);border-radius:18px;overflow:hidden;cursor:pointer;
