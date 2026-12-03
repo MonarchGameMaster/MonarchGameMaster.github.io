@@ -23968,7 +23968,7 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
 })();
 </script>
 <script id="voidfx-img">
-window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bdbe87ef75c.webp", "horizon": "img/a4f771f15a7e.webp", "absorb": "img/9d0659a9ec20.webp", "stasis": "img/cad05f03a22e.webp", "nothing": "img/aa35aaae70f4.webp", "ult": "img/d51eb1bcadfc.webp", "strike": "img/968907e02083.webp"};
+window.MONARCH_VOIDFX={"singularity": "img/6ee3ede48054.webp", "touch": "img/80449f31c2d3.webp", "horizon": "img/14a18f06b598.webp", "absorb": "img/afb858c6ac81.webp", "stasis": "img/56fdc888f1f7.webp", "nothing": "img/f8a8a25549b9.webp", "ult": "img/020b8d475175.webp", "strike": "img/6900f1225dda.webp", "lens": "img/b7420e0a0231.webp", "line": "img/01ce6b062f95.webp"};
 </script>
 <style id="voidfx-css">
 /* Эффекты «НЕИЗВЕСТНО»: проступают из ниоткуда (прозрачность + размытие) и растворяются в никуда — без резких вспышек */
@@ -23985,12 +23985,15 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
 @keyframes vdGlitch{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%)}26%{opacity:1;filter:blur(0);transform:translate(-50%,-50%)}34%{transform:translate(-51.5%,-50%)}38%{transform:translate(-48.5%,-50%)}42%{transform:translate(-50%,-50%)}58%{transform:translate(-50%,-50%)}62%{transform:translate(-51%,-50%)}66%{opacity:1;filter:blur(0);transform:translate(-50%,-50%)}100%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(1.03)}}
 .vdfx-rip{animation-name:vdRip}
 @keyframes vdRip{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.85,.35)}30%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}64%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(14px);transform:translate(-50%,-50%) scale(1.05,1.08)}}
-.vdfx-ult{animation-name:vdUlt}
-@keyframes vdUlt{0%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(.7) rotate(-12deg)}32%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1) rotate(0)}70%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(1.12)}}
-/* ульта на весь экран */
-.vdfx-full{position:fixed;left:50%;top:50%;z-index:9000;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:vdFull 2.8s cubic-bezier(.3,0,.2,1) both;will-change:transform,opacity,filter}
-.vdfx-full img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 28px rgba(180,140,255,.6))}
-@keyframes vdFull{0%{opacity:0;filter:blur(18px);transform:translate(-50%,-50%) scale(.15) rotate(-25deg)}22%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(.75) rotate(-6deg)}58%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.08) rotate(6deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(10deg)}100%{opacity:0;filter:blur(8px);transform:translate(-50%,-50%) scale(0) rotate(160deg)}}
+/* ульта: слой на всю боевую локацию; три картинки сменяют друг друга */
+.vdfx-ub{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:visible}
+.vdfx-ub img{position:absolute;left:50%;top:var(--cy,50%);display:block;opacity:0;animation-duration:var(--dur);animation-delay:var(--d);animation-fill-mode:both;animation-timing-function:cubic-bezier(.35,0,.25,1);will-change:transform,opacity,filter}
+.vdfx-ub .u-hole{width:var(--hs);height:var(--hs);animation-name:vdHole;filter:drop-shadow(0 0 22px rgba(180,140,255,.45))}
+.vdfx-ub .u-lens{width:98%;height:auto;animation-name:vdLens}
+.vdfx-ub .u-line{width:100%;height:auto;animation-name:vdLine;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(180,140,255,.7)) brightness(1.25)}
+@keyframes vdHole{0%{opacity:0;filter:blur(18px);transform:translate(-50%,-50%) scale(.15) rotate(-20deg)}18%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(.7) rotate(-6deg)}46%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(4deg)}54%{opacity:1;transform:translate(-50%,-50%) scale(1.1,.55) rotate(0)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.25,.16)}65%{opacity:0;transform:translate(-50%,-50%) scale(1.3,.07)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3,.07)}}
+@keyframes vdLens{0%,55%{opacity:0;transform:translate(-50%,-50%) scale(.9,2.2)}61%{opacity:1;transform:translate(-50%,-50%) scale(1,1.35)}66%{opacity:1;transform:translate(-50%,-50%) scale(1,1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1,.55)}81%{opacity:0;transform:translate(-50%,-50%) scale(1.01,.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.01,.25)}}
+@keyframes vdLine{0%,73%{opacity:0;transform:translate(-50%,-50%) scale(.96,3)}79%{opacity:1;transform:translate(-50%,-50%) scale(.98,2.4)}90%{opacity:1;transform:translate(-50%,-50%) scale(1,1.6)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.06,.3)}}
 </style>
 <script id="voidfx-v1">
 /* MONARCH — Оплот, форма «НЕИЗВЕСТНО»: картинки ударов (6 навыков, ульта, обычная атака).
@@ -24002,10 +24005,12 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
   const FX={'Сингулярность':['singularity','implode',1],'Касание пустоты':['touch','slam',.95],'Горизонт событий':['horizon','ring',1],
     'Поглощение света':['absorb','implode',1],'Стазис':['stasis','glitch',1.05],'Абсолютное ничто':['nothing','rip',1.12],
     '__ult':['ult','ult',1.3],'__atk':['strike','pop',.85]};
-  const DUR={ult:2800,glitch:2100,implode:2100,ring:2100,rip:2000,slam:1850,pop:1650};
+  const DUR={ult:3600,glitch:2100,implode:2100,ring:2100,rip:2000,slam:1850,pop:1650};
   const live=[];let uid=0;
   const isVoid=()=>state&&state.className===CN&&state.oplotForm==='void';
-  function host(){return document.querySelector('#view .battle-side.enemy .battle-figure')||document.querySelector('#view .wbr-art');}
+  function host(e){
+    if(e&&e.kind==='ult')return document.querySelector('#view .battle-stage')||document.querySelector('#view .wbr-art');
+    return document.querySelector('#view .battle-side.enemy .battle-figure')||document.querySelector('#view .wbr-art');}
   function target(h){
     const hr=h.getBoundingClientRect();
     const im=h.querySelector('img.battle-enemy-art')||h.querySelector('.wa-in img.on');
@@ -24013,26 +24018,27 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
     const L=Math.max(r.left,hr.left),T=Math.max(r.top,hr.top),R=Math.min(r.right,hr.right),B=Math.min(r.bottom,hr.bottom);
     return {x:(L+R)/2-hr.left,y:(T+B)/2-hr.top,w:Math.max(40,R-L),h:Math.max(40,B-T)};}
   function put(e){
-    const h=host();if(!h)return;
-    if(h.querySelector('.vdfx[data-id="'+e.id+'"]'))return;
+    const h=host(e);if(!h)return;
+    if(h.querySelector('[data-id="'+e.id+'"]'))return;
     const left=e.t0+e.dur-Date.now();if(left<=40)return;
-    const t=target(h),cap=e.kind==='ult'?440:360;
-    const s=Math.round(Math.max(70,Math.min(t.w*1.2,t.h*1.12,cap)*e.k));
+    if(e.kind==='ult'){ /* ульта — по центру всей боевой локации: дыра растёт -> сплющивается в линзу -> тонкая линия -> гаснет */
+      const hr=h.getBoundingClientRect(),V=window.MONARCH_VOIDFX||{};
+      let cy=hr.height/2,fh=hr.height;const fs=[...h.querySelectorAll('.battle-figure')].map(f=>f.getBoundingClientRect()).filter(r=>r.height>20);
+      if(fs.length){const T=Math.min(...fs.map(r=>r.top)),B=Math.max(...fs.map(r=>r.bottom));cy=(T+B)/2-hr.top;fh=B-T;} /* центр — по героям и врагу, а не по полосам HP */
+      const hs=Math.round(Math.min(hr.width*1.02,Math.max(fh*1.1,hr.height*.8)));
+      const el=document.createElement('div');el.className='vdfx-ub';el.dataset.id=e.id;
+      el.style.cssText='--dur:'+e.dur+'ms;--d:'+(-Math.max(0,Date.now()-e.t0))+'ms;--hs:'+hs+'px;--cy:'+Math.round(cy)+'px';
+      el.innerHTML='<img class="u-hole" src="'+V.ult+'" alt="">'+(V.lens?'<img class="u-lens" src="'+V.lens+'" alt="">':'')+(V.line?'<img class="u-line" src="'+V.line+'" alt="">':'');
+      if(getComputedStyle(h).position==='static')h.style.position='relative';
+      h.appendChild(el);setTimeout(()=>{try{el.remove();}catch(x){}},left+60);return;}
+    const t=target(h),s=Math.round(Math.max(70,Math.min(t.w*1.2,t.h*1.12,360)*e.k));
     const el=document.createElement('div');el.className='vdfx vdfx-'+e.kind;el.dataset.id=e.id;
     el.style.cssText='left:'+t.x+'px;top:'+t.y+'px;width:'+s+'px;height:'+s+'px;animation-duration:'+e.dur+'ms;animation-delay:'+(-Math.max(0,Date.now()-e.t0))+'ms';
     el.innerHTML='<img src="'+e.src+'" alt="">';
     if(getComputedStyle(h).position==='static')h.style.position='relative';
     h.appendChild(el);setTimeout(()=>{try{el.remove();}catch(x){}},left+60);}
-  /* ульта — на весь экран по центру: проступает, растёт и схлопывается в точку */
-  function ultFull(src,dur){
-    const s=Math.round(Math.min(innerWidth,innerHeight)*0.96);
-    const el=document.createElement('div');el.className='vdfx-full';
-    el.style.cssText='width:'+s+'px;height:'+s+'px;animation-duration:'+dur+'ms';
-    el.innerHTML='<img src="'+src+'" alt="">';document.body.appendChild(el);
-    setTimeout(()=>{try{el.remove();}catch(x){}},dur+80);}
   function play(name){
     const d=FX[name];const src=d&&(window.MONARCH_VOIDFX||{})[d[0]];if(!src)return;
-    if(d[1]==='ult'){ultFull(src,DUR.ult);return;}
     const e={id:'v'+(++uid),src,kind:d[1],k:d[2],dur:DUR[d[1]]||1300,t0:Date.now()};live.push(e);put(e);
     setTimeout(()=>{const i=live.indexOf(e);if(i>=0)live.splice(i,1);},e.dur+80);}
   window.monarchVoidFx=play;
@@ -24047,6 +24053,153 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
   wrap('useUltimate',()=>'__ult');
   wrap('playerAttack',()=>'__atk');
   monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);try{live.forEach(put);}catch(x){}return r;});
+})();
+</script>
+<script id="stickers-img">
+window.MONARCH_STICKERS={"merc": ["img/c34862626cee.webp", "img/71c30d78a82a.webp", "img/d79df096f71a.webp", "img/ea09e35d310e.webp", "img/c717f618ec77.webp", "img/f0c30b9b2ad0.webp", "img/cda297a284be.webp", "img/026e2cc14f62.webp"], "necro": ["img/7c204147f842.webp", "img/a6e7f6dad820.webp", "img/047b63000a22.webp", "img/c3b90f8ef274.webp", "img/60e41b447fe0.webp", "img/96963c11c9fd.webp", "img/3dbc54e02d6f.webp", "img/f110b9f9763c.webp"], "dragon": ["img/3561908b34f4.webp", "img/8bef9c987210.webp", "img/70715b836470.webp", "img/ce6d1911e0ec.webp", "img/f31234bf4d50.webp", "img/92a55df40033.webp", "img/bbcb88cace52.webp", "img/71bed7472554.webp"], "mage": ["img/8eaa774e414f.webp", "img/4bbe9e23ebc8.webp", "img/d97b6f6492bd.webp", "img/dfeb7321872c.webp", "img/b4146978695c.webp", "img/51657c65984b.webp", "img/80262e006056.webp", "img/4b3599b8b2d1.webp"], "assassin": ["img/8d8f3e3c15f3.webp", "img/1451f96351d2.webp", "img/6215ff480d25.webp", "img/05d97f525f59.webp", "img/9b60b11ecc3d.webp", "img/d1282bfef5d7.webp", "img/bc7bd0ca5049.webp", "img/fbb436694aeb.webp"], "druid": ["img/5ef77ee29a3e.webp", "img/7f4854bf1f4d.webp", "img/dc0532db47ba.webp", "img/3a304b0d206e.webp", "img/90a4c65351b5.webp", "img/ca75ae5d940d.webp", "img/47d25ae1ebfc.webp", "img/ada44115c180.webp"], "oplot": ["img/21a5f8323b6d.webp", "img/15de25cdc376.webp", "img/5750209d9391.webp", "img/4180a7b4d1b9.webp", "img/df9201c20597.webp", "img/10f9315d639c.webp", "img/f88d6314e38f.webp", "img/9d273dd8c9b4.webp"], "berserk": ["img/b6685cac5863.webp", "img/d13f6bbe90d5.webp", "img/d9efef762d1f.webp", "img/e2264fbcdd6e.webp", "img/92a9d7a0c8e1.webp", "img/71355ea087c7.webp", "img/c964a04cb6b5.webp", "img/b0c5545bfc37.webp"], "angel": ["img/ad94f3f19606.webp", "img/72299de9956a.webp", "img/60668e1f4c7e.webp", "img/92e9a006404c.webp", "img/3b06bef82549.webp", "img/74cd16efabe5.webp", "img/a95e878dffc3.webp", "img/6022cdcf149b.webp"], "archer": ["img/22831db5d076.webp", "img/bfe9c746b94c.webp", "img/4d0ca38b4abc.webp", "img/b3e0c0c35432.webp", "img/7e2e3a5093f3.webp", "img/7cf868ac304e.webp", "img/f6106e7bfe9a.webp", "img/a170acf7ba39.webp"], "dracula": ["img/879890298f62.webp", "img/3776f7833caf.webp", "img/6f7967cf72b5.webp", "img/8c9c931a8b0c.webp", "img/54ff8f468923.webp", "img/a88a20c5e21b.webp", "img/0e7aa05cc498.webp", "img/0c407fd3a13c.webp"], "kael": ["img/c3ba4c73c338.webp", "img/dfb5aeac3565.webp", "img/3f03cb2adf4c.webp", "img/ef0c5119fe7d.webp", "img/a51d8f71822c.webp", "img/fc3260acc981.webp", "img/77e7e4f89ef7.webp", "img/0bb22c3472d8.webp"], "ariette": ["img/54237917afaf.webp", "img/acd57eee6d32.webp", "img/cc17f9955d22.webp", "img/69e01461e31b.webp", "img/5d7ed3e12dc1.webp", "img/c5237461e5b4.webp", "img/45e25fd05cc5.webp", "img/8178f196665e.webp"], "reaper": ["img/de84ff31e05d.webp", "img/53725a4be0b8.webp", "img/25ca27558e81.webp", "img/97b701de1e32.webp", "img/43c138092b31.webp", "img/3c5172f683a4.webp", "img/73476260a08e.webp", "img/323eb827235b.webp"], "thorn": ["img/eee65b0f588a.webp", "img/88ebf29d3f9b.webp", "img/34e5a8349045.webp", "img/09103837390a.webp", "img/79a345ac0a52.webp", "img/e3f6740dce69.webp", "img/0cd00393fa5e.webp", "img/4645126ace1c.webp"], "illus": ["img/143bae0a8e2e.webp", "img/61c764ad0fd0.webp", "img/c556ef8be21d.webp", "img/3c447ac568d4.webp", "img/25eedcf265f6.webp", "img/43f276bd7ec1.webp", "img/016f03085c49.webp", "img/7554e3f0dce3.webp"]};
+</script>
+<style id="stickers-css">
+/* стикеры: гардероб */
+.stk-rail span img{width:28px;height:28px;object-fit:contain;display:block;margin:0 auto}
+.stk-page{display:flex;flex-direction:column;gap:12px}
+.stk-top{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.stk-top h3{margin:0;font-size:18px}.stk-top span{grid-column:1;font-size:12px;opacity:.72;line-height:1.35}.stk-top em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;color:#c9b2ff}
+.stk-set{border:1px solid rgba(140,120,220,.35);border-radius:16px;padding:10px 10px 12px;background:rgba(20,16,40,.55)}
+.stk-set.mine{border-color:rgba(255,200,90,.6);box-shadow:0 0 0 1px rgba(255,200,90,.2) inset}
+.stk-set header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.stk-set header b{font-size:16px}.stk-set header small{opacity:.6;margin-right:auto}
+.stk-buy{border:0;border-radius:12px;padding:7px 14px;font-weight:800;color:#2a1600;background:linear-gradient(#ffe08a,#e8a930);box-shadow:0 3px 0 #a86b12;cursor:pointer}
+.stk-mine,.stk-own,.stk-soon{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.08)}
+.stk-mine{color:#ffd56b}.stk-own{color:#9be8a8}.stk-soon{opacity:.6}
+.stk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stk-cell{display:block;aspect-ratio:1}.stk-cell img{width:100%;height:100%;object-fit:contain;display:block}
+.stk-set.off .stk-cell img{filter:grayscale(1) brightness(.45);opacity:.75}
+.stk-wait{grid-column:1/-1;margin:6px 0;opacity:.6;font-size:13px}
+/* стикеры: чат */
+.stk-btn{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid rgba(150,130,230,.4);background:rgba(30,24,60,.7);padding:3px;cursor:pointer}
+.stk-btn img{width:100%;height:100%;object-fit:contain;display:block}.stk-btn.on{border-color:#c9b2ff;box-shadow:0 0 10px rgba(180,140,255,.5)}
+.stk-panel{margin:6px 0;border:1px solid rgba(150,130,230,.35);border-radius:14px;background:rgba(16,12,34,.95);padding:8px}
+.stk-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
+.stk-tabs button{flex:0 0 auto;width:40px;height:40px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.05);padding:2px;cursor:pointer}
+.stk-tabs button.on{border-color:#c9b2ff;background:rgba(180,140,255,.18)}.stk-tabs img{width:100%;height:100%;object-fit:contain}
+.stk-tabs .stk-more{font-size:20px;color:#c9b2ff}
+.stk-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.stk-pick button{aspect-ratio:1;border:0;background:none;padding:2px;border-radius:10px;cursor:pointer}
+.stk-pick button:active{background:rgba(180,140,255,.18)}.stk-pick img{width:100%;height:100%;object-fit:contain}
+.ch-text.stk-only{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+.stk-msg{display:block;width:128px;height:128px;object-fit:contain}
+.stk-inl{display:inline-block;width:1.7em;height:1.7em;object-fit:contain;vertical-align:middle}
+#view .ch-bub:has(>.ch-text.stk-only){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+#view .stk-pick button,#view .stk-tabs button{border:0!important;box-shadow:none!important;min-height:0!important}
+#view .stk-pick button{background:rgba(255,255,255,.03)!important}
+#view .stk-tabs button.on{background:rgba(180,140,255,.22)!important;outline:1px solid #c9b2ff}
+</style>
+<script id="stickers-v1">
+/* MONARCH — стикеры героев.
+   Набор своего класса доступен бесплатно, наборы других героев — по 400 ◆ (навсегда).
+   В чате: кнопка стикеров у поля ввода; стикер уходит как короткий код [stk:набор:номер] и у всех рисуется картинкой.
+   В гардеробе: вкладка «Стикеры» со всеми наборами, разложенными по героям. */
+(function(){
+  'use strict';
+  const PRICE=400;
+  const SETS=[['Владыка Некроса','necro','Владыка Некроса'],['Наёмник','merc','Наёмник'],['Драконий рыцарь','dragon','Драконий рыцарь'],['Маг','mage','Маг'],
+    ['Ассасин','assassin','Ассасин'],['Целитель','druid','Целитель'],['Боевой танк','oplot','Оплот'],['Берсерк','berserk','Берсерк'],
+    ['Падший Архангел','angel','Падший Архангел'],['Дракула — Князь Ночи','dracula','Дракула'],['Каэль — Принц Вечной Мерзлоты','kael','Каэль'],['Лучник','archer','Лучник'],
+    ['Ариэтта — Маэстро Багровых Нитей','ariette','Ариэтта'],['Жнец-Кукловод','reaper','Жнец-Кукловод'],['Иллюзионист','illus','Иллюзионист'],
+    ['Мать Терний — Владычица Порченого Сада','thorn','Мать Терний']];
+  const IMG=()=>window.MONARCH_STICKERS||{};
+  const ready=k=>Array.isArray(IMG()[k])&&IMG()[k].length===8;
+  const byKey=k=>SETS.find(s=>s[1]===k);
+  const myKey=()=>{const s=SETS.find(x=>x[0]===state.className);return s?s[1]:'';};
+  const owned=k=>k===myKey()||(Array.isArray(state.stickerSets)&&state.stickerSets.includes(k));
+  const T=t=>{try{monarchV4Toast(t);}catch(e){try{alert(t);}catch(x){}}};
+  const F=n=>Number(n||0).toLocaleString('ru-RU');
+  const RX=/\[stk:([a-z]+):([0-7])\]/;
+  const src=(k,i)=>(IMG()[k]||[])[i]||'';
+
+  window.monarchStkBuy=function(k){
+    if(!byKey(k)||!ready(k)||owned(k))return;
+    if((state.premiumCurrency||0)<PRICE){T('Нужно ◆ '+PRICE);return;}
+    state.premiumCurrency-=PRICE;state.stickerSets=Array.isArray(state.stickerSets)?state.stickerSets:[];state.stickerSets.push(k);
+    try{log('Куплен набор стикеров «'+byKey(k)[2]+'» за '+PRICE+' ◆.');}catch(e){}
+    save();render();T('Набор «'+byKey(k)[2]+'» открыт');
+  };
+
+  /* ---------- гардероб: вкладка «Стикеры» ---------- */
+  function setCard(s){
+    const [,k,name]=s,on=owned(k),mine=k===myKey(),ok=ready(k);
+    const btn=!ok?'<span class="stk-soon">Скоро</span>':mine?'<span class="stk-mine">Ваш класс</span>':on?'<span class="stk-own">Открыт</span>':
+      `<button class="stk-buy" onclick="monarchStkBuy('${k}')">◆ ${F(PRICE)}</button>`;
+    const grid=ok?IMG()[k].map(u=>`<i class="stk-cell"><img src="${u}" alt="" loading="lazy"></i>`).join(''):'<p class="stk-wait">Набор в работе</p>';
+    return `<section class="stk-set ${on&&ok?'on':'off'}${mine?' mine':''}"><header><b>${name}</b><small>${on&&ok?8:0}/8</small>${btn}</header><div class="stk-grid">${grid}</div></section>`;
+  }
+  function page(){
+    const mk=myKey(),list=SETS.slice().sort((a,b)=>(b[1]===mk)-(a[1]===mk)||(owned(b[1])-owned(a[1])));
+    return `<div class="stk-page"><div class="stk-top"><h3>Стикеры</h3><span>Набор своего героя — бесплатно. Наборы других героев — ◆ ${PRICE}, навсегда. Отправляйте стикеры в чате кнопкой рядом с полем ввода.</span><em>◆ ${F(state.premiumCurrency)}</em></div>${list.map(setCard).join('')}</div>`;
+  }
+  window.monarchStkTab=function(){window.monarchRankFontTab='stickers';render();window.scrollTo(0,0);};
+
+  /* ---------- чат: панель стикеров ---------- */
+  let open=false,cur='';
+  window.monarchStkToggle=function(){open=!open;if(open&&!owned(cur))cur=myKey();render();};
+  window.monarchStkSet=function(k){cur=k;render();};
+  window.monarchStkSend=function(k,i){
+    if(!owned(k)||!ready(k))return;
+    const el=document.getElementById('chatText');if(!el||typeof window.sendChat!=='function')return;
+    const keep=el.value;el.value='[stk:'+k+':'+i+']';open=false;
+    try{window.sendChat();}finally{setTimeout(()=>{const e2=document.getElementById('chatText');if(e2&&!e2.value)e2.value=keep;},0);}
+    render();
+  };
+  window.monarchStkShop=function(){open=false;try{go('wardrobe');}catch(e){}window.monarchStkTab();};
+  function panel(){
+    const mine=SETS.filter(s=>owned(s[1])&&ready(s[1]));if(!mine.length)return '';
+    if(!owned(cur)||!ready(cur))cur=mine[0][1];
+    const tabs=mine.map(s=>`<button class="${s[1]===cur?'on':''}" onclick="monarchStkSet('${s[1]}')"><img src="${src(s[1],0)}" alt=""></button>`).join('')+
+      `<button class="stk-more" onclick="monarchStkShop()" title="Все наборы">＋</button>`;
+    const grid=IMG()[cur].map((u,i)=>`<button onclick="monarchStkSend('${cur}',${i})"><img src="${u}" alt=""></button>`).join('');
+    return `<div class="stk-panel"><div class="stk-tabs">${tabs}</div><div class="stk-pick">${grid}</div></div>`;
+  }
+
+  if(typeof monarchViewPart==='function')monarchViewPart(root=>{
+    try{
+      /* гардероб */
+      const rail=root.querySelector('.cz-rail');
+      if(rail&&!rail.querySelector('.stk-rail')){
+        const on=window.monarchRankFontTab==='stickers';
+        const b=document.createElement('button');b.className='stk-rail'+(on?' on':'');b.setAttribute('onclick','monarchStkTab()');
+        const ic=src(myKey()||'merc',0);b.innerHTML=`<span>${ic?`<img src="${ic}" alt="">`:'☺'}</span>Стикеры`;
+        rail.appendChild(b);
+        if(on){rail.querySelectorAll('button').forEach(x=>{if(x!==b)x.classList.remove('on');});const m=root.querySelector('.cz-main');if(m)m.innerHTML=page();}
+      }
+      /* чат */
+      const inp=root.querySelector('#chatText');
+      if(inp&&!root.querySelector('.stk-btn')){
+        const box=inp.parentElement,b=document.createElement('button');b.type='button';b.className='stk-btn'+(open?' on':'');
+        b.setAttribute('onclick','monarchStkToggle()');const ic=src(myKey(),6)||src(myKey(),0);b.innerHTML=ic?`<img src="${ic}" alt="">`:'☺';
+        box.insertBefore(b,inp);
+        if(open){const p=document.createElement('div');p.innerHTML=panel();if(p.firstChild)box.parentElement.insertBefore(p.firstChild,box);}
+      }
+      swap(root);
+    }catch(e){}
+  });
+
+  /* ---------- коды стикеров → картинки (в ленте чата, цитатах, превью) ---------- */
+  function swap(root){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue&&n.nodeValue.indexOf('[stk:')>=0?1:2});
+    const ns=[];let n;while((n=w.nextNode()))ns.push(n);
+    ns.forEach(t=>{
+      const m=RX.exec(t.nodeValue);if(!m||!src(m[1],+m[2]))return;
+      const p=t.parentElement;if(!p||p.closest('input,textarea'))return;
+      const whole=t.nodeValue.trim()===m[0]&&p.classList.contains('ch-text');
+      const img=document.createElement('img');img.src=src(m[1],+m[2]);img.alt='стикер';img.className=whole?'stk-msg':'stk-inl';
+      if(whole){p.classList.add('stk-only');p.replaceChild(img,t);}
+      else{const a=t.nodeValue.slice(0,m.index),b=t.nodeValue.slice(m.index+m[0].length);
+        const f=document.createDocumentFragment();if(a)f.appendChild(document.createTextNode(a));f.appendChild(img);if(b)f.appendChild(document.createTextNode(b));p.replaceChild(f,t);}
+    });
+  }
+  window.monarchStkSwap=swap;
+  try{new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)swap(x);else if(x.nodeType===3&&x.parentElement)swap(x.parentElement);}));})
+    .observe(document.body,{childList:true,subtree:true});}catch(e){}
 })();
 </script>
 <style id="showcase-css">
