@@ -14093,15 +14093,22 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     'Гильотина|Сквозной стежок':'Распоротый шов','Гильотина|Пуговицы на глаза':'Слепая гильотина','Гильотина|Пришить тень':'Казнь в тени','Гильотина|Перешить':'Ампутация и заплатка',
     'Кровопускание|Сквозной стежок':'Кровавая строчка','Кровопускание|Пуговицы на глаза':'Слепое кровотечение','Кровопускание|Пришить тень':'Тень истекает','Кровопускание|Перешить':'Переливание',
     'Подкладка|Сквозной стежок':'Ножницы наизготовку','Подкладка|Пуговицы на глаза':'Глухая оборона','Подкладка|Пришить тень':'Двойная подкладка','Подкладка|Перешить':'Заплатка на заплатку'};
-  const def=n=>SK.finale.find(x=>x[0]===n);
+  const def=n=>String(n).indexOf('__atk')===0?[n,0,1]:SK.finale.find(x=>x[0]===n);
   const half=n=>Math.ceil(skillManaCost(def(n)[1])/2);
-  const pairCost=(s,p)=>half(s)+half(p);
+  const pairCost=(s,p)=>(String(s).indexOf('__atk')===0?0:half(s))+(String(p).indexOf('__atk')===0?0:half(p));
   function recutReady(){const z=Z();return z.cuts+z.seams>=4&&z.pierce>=6&&!z.recutUsed;}
   function doRecut(fromUlt){const z=Z();let mx=0;try{mx=monsterMaxHp();}catch(e){}let boss=false;try{boss=!!currentMonster()[6];}catch(e){}
     const d=Math.floor(mx*(boss?.06:.12)*(fromUlt?1.5:1));z.recutUsed=1;log('👑 Перекройка: враг раскроен по выкройке — '+fmt(d)+' урона.');comboFlash('Перекройка',true);laugh();
     if(d>0&&state.gateActive&&state.enemyHp>0){window.__arRaw=1;try{damageEnemy(d,'Перекройка');}finally{window.__arRaw=0;}}
     z.cuts=0;z.seams=0;z.pierce=0;}
   function dollHit(name,pm,combo,cutThisTurn){
+    if(name==='__atk_s'||name==='__atk_p'){if(!state.gateActive||state.enemyHp<=0)return {killed:true};
+      const sd=name==='__atk_s',z0=Z(),e0=state.enemy,s0=state.stage,h=attackDamage();window.__arRaw=1;window.__arNoMiss=1;
+      try{damageEnemy(Math.max(1,Math.floor(Number(h.d)*pm)),(sd?'✂ Штопка · удар':'🪡 Пуговка · укол')+(h.crit?' · крит':''));}finally{window.__arRaw=0;window.__arNoMiss=0;}
+      window.__arLastDoll=sd?'s':'p';if(sd)fx('enemy',IMG.fx_scissors,900);else (window.monarchArFx?monarchArFx('__needle',620):setTimeout(()=>fx('enemy',IMG.fx_needle,900),620));
+      const gone=state.enemy!==e0||state.stage!==s0||!state.gateActive||state.enemyHp<=0;
+      if(!gone){if(sd)z0.cuts=Math.min(4,z0.cuts+1);else z0.pierce=Math.min(6,z0.pierce+1);}
+      return {killed:gone};}
     const z=Z();if(!state.gateActive||state.enemyHp<=0)return {killed:true};
     const d=def(name);let mult=d[2],crit=false;const e0=state.enemy,s0=state.stage;
     if(name==='Гильотина'&&combo==='Казнь в тени'){let mx=1;try{mx=monsterMaxHp();}catch(e){}if(state.enemyHp/mx<.3)mult*=1.5;}
@@ -14245,9 +14252,9 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   function controls(){const z=Z(),f=z.form,lv=N(state.level);
     return `<section class="dragon-form-panel ar-panel"><div class="dragon-form-buttons">${ORDER.map(k=>{const lock=lv<REQ[k];return `<button class="dragon-form-btn ${f===k?'active':''}" ${lock?'disabled':''} style="--form-color:${FORM[k].color};${lock?'opacity:.45;filter:grayscale(.8);':''}" onclick="arietteSetForm('${k}')"><i class="mfb-art full" style="background-image:url('${BTN[k]}')"></i><b>${FORM[k].btn}</b>${lock?`<small>🔒 ${REQ[k]} ур.</small>`:''}</button>`;}).join('')}</div><div class="dragon-form-passive"><span class="dragon-form-glyph" style="--form-color:${FORM[f].color}">✦</span><span><b>${FORM[f].name} · ${info()}</b><small>${DESC[f]} Премиум: +5% урона. Смена акта не тратит ход.</small></span></div></section>`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;return h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+controls()+'</div><div class="battle-topline">');};});
-  function duoPanel(){const z=Z(),pk=z.pick||{};const row=(lab,list,side)=>`<div class="ar-row"><span>${lab}</span>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${state.mp<c?'disabled':''} onclick="ariettePick('${side}','${n}')"><img src="${(window.SKILL_IMG_FORM[CN].finale||{})[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;
+  function duoPanel(){const z=Z(),pk=z.pick||{};const AN={'__atk_s':'удар Штопки','__atk_p':'укол Пуговки'};const row=(lab,list,side)=>{const atk='__atk_'+side;return `<div class="ar-row"><button class="ar-rowatk ${pk[side]===atk?'on':''}" onclick="ariettePick('${side}','${atk}')" title="Обычный удар куклы — без маны"><i>⚔</i>${lab}</button>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${state.mp<c?'disabled':''} onclick="ariettePick('${side}','${n}')"><img src="${(window.SKILL_IMG_FORM[CN].finale||{})[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;};
     const s=pk.s,p=pk.p,cb=s&&p?COMBO[s+'|'+p]:null;
-    return `<div class="ar-duo">${row('Штопка',SHT,'s')}${row('Пуговка',PUG,'p')}<div class="ar-hint">${s||p?`Выбрано: <b>${s||'—'}</b> + <b>${p||'—'}</b>`:'Выбери по навыку в каждом ряду — куклы ударят вместе'}${cb?` · связка «${cb}»`:''}</div></div>`;}
+    return `<div class="ar-duo">${row('Штопка',SHT,'s')}${row('Пуговка',PUG,'p')}<div class="ar-hint">${s||p?`Выбрано: <b>${AN[s]||s||'—'}</b> + <b>${AN[p]||p||'—'}</b>`:'Выбери навык или ⚔ удар в каждом ряду — куклы ударят вместе'}${cb?` · связка «${cb}»`:''}</div></div>`;}
   /* ---------- визуал на сцене ---------- */
   monarchViewPart(function(root){try{
     if(!inG())return;const z=Z(),f=z.form;syncEnemy();
@@ -14297,7 +14304,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     let r;window.__arNoMiss=1;
     try{r=de.call(this,Math.max(1,Math.floor(N(dmg))),'✂ Штопка · удар'+(crit?' · крит':''));window.__arLastDoll='s';fx('enemy',IMG.fx_scissors,900);
       if(gone())return r;z.cuts=Math.min(4,z.cuts+1);
-      r=de.call(this,Math.max(1,Math.floor(N(dmg))),'🪡 Пуговка · укол'+(crit?' · крит':''));window.__arLastDoll='p';fx('enemy',IMG.fx_needle,900);
+      r=de.call(this,Math.max(1,Math.floor(N(dmg))),'🪡 Пуговка · укол'+(crit?' · крит':''));window.__arLastDoll='p';(window.monarchArFx?monarchArFx('__needle',620):setTimeout(()=>fx('enemy',IMG.fx_needle,900),620));
       if(!gone())z.pierce=Math.min(6,z.pierce+1);
     }finally{window.__arNoMiss=0;}
     return r;};});
@@ -14307,6 +14314,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   window.monarchManualAttack=function(){
     if(!inG()||form()!=='finale'||typeof manualAtk!=='function'){window.__arAtkPick=0;return manualAtk&&manualAtk.apply(this,arguments);}
     if(window.__arPairBusy||window.__arAtkBusy)return;
+    {const pk=Z().pick||{};if(pk.s&&!pk.p){window.__arAtkPick=0;ariettePick('p','__atk_p');return;}if(pk.p&&!pk.s){window.__arAtkPick=0;ariettePick('s','__atk_s');return;}}
     window.__arAtkPick=(window.__arAtkPick||0)+1;
     if(window.__arAtkPick<2){render();return;}
     window.__arAtkBusy=1;render();
@@ -23759,7 +23767,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
 window.MONARCH_ICONS4={"joker": "img/06e221fff296.webp", "mirror": "img/40bf651e9055.webp", "crack": "img/c0a056b3d83f.webp", "scales": "img/19b672df4a35.webp", "skull": "img/434c9e736bd7.webp", "flame": "img/3b8a4cc628c7.webp", "blood": "img/ab80cf90664c.webp", "frost": "img/d25a8bf9064c.webp", "chains": "img/5b1dcf9916b9.webp", "void": "img/c8336fde22ef.webp", "vortex": "img/65bf6692d61c.webp", "fang": "img/a87176f2d0f8.webp", "bat": "img/f0e86df2ef74.webp", "mist": "img/ae6bfa4a788a.webp", "sparkle": "img/451230cb66e6.webp", "compass": "img/3b9b9227828f.webp", "scissors": "img/a2000681144f.webp", "spool": "img/76499d418ea2.webp", "needle": "img/f27b56f78534.webp", "pin": "img/75c55ac3e5fc.webp", "violin": "img/d3d7ea233485.webp", "masks": "img/ad7fa6cb4d60.webp", "doll": "img/32d7dad6aab0.webp", "tophat": "img/c81252cd6be0.webp", "rose": "img/5a7d19df984b.webp", "wilted": "img/c22c0807964f.webp", "blossom": "img/329f907ad982.webp", "sprout": "img/5adeaddfabf9.webp", "dragon": "img/0424961eb6e5.webp", "bow": "img/2abac63acaa4.webp", "raven": "img/f0201e312fab.webp", "crown": "img/7967d903f534.webp"};
 </script>
 <script id="arfx-img">
-window.MONARCH_ARFX={"raskroy": "img/b0bf6e4e1747.webp", "bloodlet": "img/15879e128372.webp", "guillotine": "img/4c5c919b2ad8.webp", "buttons": "img/4afe0819af14.webp", "lining": "img/696e94eafe89.webp", "stitch": "img/29152be0c70d.webp", "shadow": "img/f0e42bc3ebf0.webp", "resew": "img/62d04b2140de.webp", "ult_bastion": "img/dc59e0958f79.webp"};
+window.MONARCH_ARFX={"raskroy": "img/b0bf6e4e1747.webp", "bloodlet": "img/15879e128372.webp", "guillotine": "img/4c5c919b2ad8.webp", "buttons": "img/4afe0819af14.webp", "lining": "img/696e94eafe89.webp", "stitch": "img/29152be0c70d.webp", "shadow": "img/f0e42bc3ebf0.webp", "resew": "img/62d04b2140de.webp", "needle_atk": "img/23d441a8a0f6.webp", "ult_bastion": "img/dc59e0958f79.webp"};
 </script>
 <style id="atkstack-css">
 /* «НЕИЗВЕСТНО»: спрайт крупнее — кончики пальцев чуть ниже чёрной дыры */
@@ -23914,6 +23922,12 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
 .arfx-cover img{opacity:.82}
 .arfx-pin img{opacity:.74;mix-blend-mode:screen}
 .arfx-feet{transform-origin:50% 100%}
+/* Финал: обычный удар куклы — кнопка-ярлык ряда (можно сочетать с навыком другой куклы) */
+#view .ar-duo .ar-row{grid-template-columns:34px repeat(4,minmax(0,1fr))!important}
+#view .ar-duo .ar-rowatk{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 0!important;min-height:0!important;
+  border-radius:11px!important;border:1px solid rgba(205,184,232,.35)!important;background:rgba(40,16,30,.55)!important;color:#cdb8e8!important;font:800 11px/1 system-ui,sans-serif!important;cursor:pointer}
+#view .ar-duo .ar-rowatk i{font-style:normal;transform:rotate(90deg);font-size:13px}
+#view .ar-duo .ar-rowatk.on{border-color:#ff2440!important;color:#fff!important;background:rgba(160,10,40,.55)!important;box-shadow:0 0 12px rgba(255,36,64,.55)}
 </style>
 <script id="arfx-v1">
 /* MONARCH — Ариэтта, «Финал»: картинки ударов кукол. Сначала удар Штопки, затем Пуговки (не одновременно).
@@ -23923,7 +23937,7 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
   'use strict';
   const CN='Ариэтта — Маэстро Багровых Нитей';
   const FX={'Раскрой':['raskroy','e','slash'],'Гильотина':['guillotine','e','drop','feet'],'Кровопускание':['bloodlet','e','slash'],'Подкладка':['lining','p','guard'],
-    'Сквозной стежок':['stitch','e','thrust','cover'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin','pin'],'Перешить':['resew','p','heal']};
+    'Сквозной стежок':['stitch','e','thrust','cover'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin','pin'],'Перешить':['resew','p','heal'],'__needle':['needle_atk','e','thrust']};
   const DUR=1050,GAP=620;
   const live=[];let seen=null,init=false,uid=0;
   function host(side){
@@ -24251,17 +24265,21 @@ window.MONARCH_CBOSS={"emperor": ["img/891eb668c234.webp", "img/812a2178d0bc.web
 .cbx-rrow{display:flex;justify-content:space-between;font-size:13px;padding:2px 4px}.cbx-rrow b{color:#fff}
 .cbx-kill{padding:8px;border-radius:12px;background:rgba(255,213,107,.15);color:#ffd56b;font-weight:700;font-size:13px}
 .cbx-rbox button{margin-top:4px;border:0;border-radius:14px;padding:11px;font-weight:900;color:#1c0f00;background:linear-gradient(#ffe08a,#e8a930);cursor:pointer}
-/* бой: огромный босс и маленький герой */
-body.cb-on #view .battle-stage{position:relative;overflow:hidden;min-height:330px}
-body.cb-on #view .battle-side.enemy .battle-figure{visibility:hidden}
-body.cb-on #view .battle-side:not(.enemy) .battle-figure{transform:scale(.72);transform-origin:center bottom;position:relative;z-index:3}
+/* бой: дальний вид как на полигоне — герой маленький, босс крупный на месте манекена */
+body.cb-on #view .battle-stage{position:relative}
+body.cb-on #view .battle-stage .battle-side .battle-figure{display:flex!important;align-items:flex-end;bottom:4%!important}
+body.cb-on #view .battle-stage .battle-side:not(.enemy) .battle-figure{scale:.5!important;transform-origin:0 100%;justify-content:flex-start;left:1%!important;right:auto!important;width:100%}
+body.cb-on #view .battle-stage .battle-side.enemy .battle-figure{scale:1!important;transform-origin:100% 100%;justify-content:flex-end;right:0!important;left:auto!important;width:100%;overflow:visible}
+body.cb-on #view .battle-stage .battle-figure>*{margin:0!important}
+body.cb-on #view img.cb-boss-img{height:240px;width:auto!important;max-height:none!important;max-width:none!important;object-fit:contain;
+  filter:drop-shadow(0 0 22px color-mix(in srgb,var(--bc) 45%,transparent)) drop-shadow(0 12px 16px rgba(0,0,0,.6));transform-origin:100% 100%;animation:cbBreath 3.2s ease-in-out infinite}
+/* боссы нарисованы лицом влево — к герою: отменяем общее зеркалирование врагов */
+body.cb-on #view .battle-stage .battle-side.enemy .battle-figure img.cb-boss-img{transform:none!important}
+body.cb-on #view img.cb-boss-img.shake{animation:cbShake .5s ease}
+@keyframes cbBreath{0%,100%{scale:1}50%{scale:1.012}}
+@keyframes cbShake{0%,100%{translate:0 0}20%{translate:-8px 2px}40%{translate:7px -2px}60%{translate:-5px 1px}80%{translate:3px 0}}
 body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-side.enemy .battle-hp-label,body.cb-on #view .battle-side.enemy .battle-bar,body.cb-on #view .battle-side.enemy .cmb-row{position:relative;z-index:4}
-.cb-boss{position:absolute;right:-6%;bottom:0;width:86%;height:92%;z-index:2;pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end}
-.cb-boss img{max-width:100%;max-height:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--bc) 50%,transparent)) drop-shadow(0 12px 20px rgba(0,0,0,.7));animation:cbBreath 3.2s ease-in-out infinite;transform-origin:center bottom}
-@keyframes cbBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
-.cb-boss.shake img{animation:cbShake .5s ease}
-@keyframes cbShake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,2px)}40%{transform:translate(7px,-2px)}60%{transform:translate(-5px,1px)}80%{transform:translate(3px,0)}}
-.cb-hud{position:absolute;left:8px;bottom:8px;z-index:5;display:flex;flex-direction:column;gap:3px;font-size:12px;pointer-events:none}
+.cb-hud{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;display:flex;gap:6px;font-size:12px;pointer-events:none;white-space:nowrap}
 .cb-hud span{background:rgba(0,0,0,.55);border-radius:9px;padding:3px 8px;width:max-content}.cb-hud b{color:#ffd56b}.cb-hud .warn{color:#ff8a8a;font-weight:800;animation:cbWarn 1s infinite}
 @keyframes cbWarn{50%{opacity:.45}}
 .cbx-tab{background:linear-gradient(rgba(255,213,107,.2),rgba(255,213,107,.08))!important;color:#ffd56b!important}
@@ -24296,6 +24314,7 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
     rider:{n:'Безглавый Всадник Гроз',t:'small',c:'#7fb4ff',hit:'Таран копья',heavy:'Небесная молния',lore:'Рыцарь без головы на призрачном коне. Где он проходит — бьют молнии.'},
     devourer:{n:'Пожиратель Леса',t:'small',c:'#d8e04a',hit:'Хлыст корней',heavy:'Споровое облако',lore:'Древо-чудовище, проглотившее целый лес вместе с его обитателями.'}};
   const IMG=(k,i)=>((window.MONARCH_CBOSS||{})[k]||[])[i]||'';
+  const ARENA={emperor:'A-4',hive:'S-4',drowned:'B-1',archon:'SSS-2',colossus:'C-4',wyrm:'S-1',rider:'A-5',devourer:'D-6'};
   const TIER={big:'Великий',small:'Малый'};
 
   const C={d:null,loading:false,res:null,top:'big',busy:false};
@@ -24353,7 +24372,8 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
   const BIG=1e12;
   const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
   function vgate(){const L=N(state.level),open=GATES.filter(g=>g.level<=L),g=open[open.length-1]||GATES[0];
-    return Object.assign({},g,{name:'Босс клана',location:'Босс клана · '+(B[F_.key]||{}).n,cbFight:1});}
+    const ar=GATES.find(x=>x.id===ARENA[F_.key]);
+    return Object.assign({},g,{name:'Босс клана',location:'Босс клана · '+(B[F_.key]||{}).n,locationImage:(ar&&ar.locationImage)||g.locationImage,cbFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
   wrap('currentMonster',prev=>function(){return fight()?[(B[F_.key]||{}).n||'Босс клана','👹',BIG,1,N(state.level)+5,'Босс клана',true]:prev.apply(this,arguments);});
   wrap('monsterMaxHp',prev=>function(){return fight()?BIG:prev.apply(this,arguments);});
@@ -24472,14 +24492,21 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
     if(rage)return 3;
     if(f.key==='emperor')return f.turn>0||f.dmg>0?1:0;
     return 0;}
+  /* размер босса: крупнее манекена — ~3/4 высоты сцены, но не шире 3/4 её ширины */
+  function sizeBoss(el){try{const st=el.closest('.battle-stage');if(!st||!el.naturalWidth)return;const r=st.getBoundingClientRect(),ar=el.naturalWidth/el.naturalHeight;
+    const h=Math.round(Math.min(r.height*0.74,r.width*0.74/ar));el.style.setProperty('height',h+'px','important');}catch(e){}}
   function paintFight(root){
     const st=root.querySelector('.battle-stage');if(!st)return;
     document.body.classList.add('cb-on');
     const f=F_,info=B[f.key]||{},hpLeft=Math.max(0,f.hp0-f.dmg),pct=f.mx?hpLeft/f.mx*100:0;
-    const box=document.createElement('div');box.className='cb-boss'+(f.shake&&Date.now()-f.shake<600?' shake':'');box.style.setProperty('--bc',info.c||'#c9b2ff');
-    box.innerHTML=`<img src="${IMG(f.key,poseNow())}" alt="">`;st.appendChild(box);
+    /* босс встаёт на место врага (эффекты навыков бьют по нему же) */
     const en=st.querySelector('.battle-side.enemy');
-    if(en){const lb=en.querySelectorAll('.battle-hp-label b');if(lb[0])lb[0].textContent=F(hpLeft)+' / '+F(f.mx);if(lb[1])lb[1].textContent=TIER[(B[f.key]||{}).t]||'Босс';
+    const old=en&&en.querySelector('.battle-enemy-sprite, img.battle-enemy-art');
+    if(old){let el=old;if(old.tagName!=='IMG'){el=document.createElement('img');el.className='battle-enemy-art';el.alt='';old.replaceWith(el);}
+      el.classList.add('cb-boss-img');el.style.setProperty('--bc',info.c||'#c9b2ff');el.setAttribute('src',IMG(f.key,poseNow()));
+      if(f.shake&&Date.now()-f.shake<600)el.classList.add('shake');
+      requestAnimationFrame(()=>sizeBoss(el));el.onload=()=>sizeBoss(el);}
+    if(en){const lb=en.querySelectorAll('.battle-hp-label b');if(lb[0])lb[0].textContent=F(hpLeft)+' / '+F(f.mx);if(lb[1])lb[1].textContent=TIER[info.t]||'Босс';
       const lab=en.querySelectorAll('.battle-hp-label span');if(lab[1])lab[1].textContent='Босс клана';
       const bar=en.querySelector('.battle-bar.hp i');if(bar)bar.style.width=Math.max(0,Math.min(100,pct)).toFixed(2)+'%';
       const sub=en.querySelector('.battle-unit-sub');if(sub)sub.textContent='Босс клана · '+(TIER[info.t]||'');}
