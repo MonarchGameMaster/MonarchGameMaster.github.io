@@ -23968,11 +23968,11 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
 })();
 </script>
 <script id="voidfx-img">
-window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bdbe87ef75c.webp", "horizon": "img/7dbdd0954bf7.webp", "absorb": "img/dd13a5eee631.webp", "stasis": "img/cad05f03a22e.webp", "nothing": "img/aa35aaae70f4.webp", "ult": "img/101f5a62db97.webp", "strike": "img/9e51d42bbd2b.webp"};
+window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bdbe87ef75c.webp", "horizon": "img/a4f771f15a7e.webp", "absorb": "img/9d0659a9ec20.webp", "stasis": "img/cad05f03a22e.webp", "nothing": "img/aa35aaae70f4.webp", "ult": "img/d51eb1bcadfc.webp", "strike": "img/968907e02083.webp"};
 </script>
 <style id="voidfx-css">
 /* Эффекты «НЕИЗВЕСТНО»: проступают из ниоткуда (прозрачность + размытие) и растворяются в никуда — без резких вспышек */
-.vdfx{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);animation:vdPop 1.3s cubic-bezier(.33,0,.25,1) both;will-change:transform,opacity,filter}
+.vdfx{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%);animation:vdPop 1.65s cubic-bezier(.33,0,.25,1) both;will-change:transform,opacity,filter}
 .vdfx img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(180,140,255,.45))}
 @keyframes vdPop{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.82)}30%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}62%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(12px);transform:translate(-50%,-50%) scale(1.06)}}
 .vdfx-implode{animation-name:vdImplode}
@@ -23987,6 +23987,10 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
 @keyframes vdRip{0%{opacity:0;filter:blur(10px);transform:translate(-50%,-50%) scale(.85,.35)}30%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1)}64%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(14px);transform:translate(-50%,-50%) scale(1.05,1.08)}}
 .vdfx-ult{animation-name:vdUlt}
 @keyframes vdUlt{0%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(.7) rotate(-12deg)}32%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1) rotate(0)}70%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(1.12)}}
+/* ульта на весь экран */
+.vdfx-full{position:fixed;left:50%;top:50%;z-index:9000;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:vdFull 2.8s cubic-bezier(.3,0,.2,1) both;will-change:transform,opacity,filter}
+.vdfx-full img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 28px rgba(180,140,255,.6))}
+@keyframes vdFull{0%{opacity:0;filter:blur(18px);transform:translate(-50%,-50%) scale(.15) rotate(-25deg)}22%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(.75) rotate(-6deg)}58%{opacity:1;filter:blur(0);transform:translate(-50%,-50%) scale(1.08) rotate(6deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(10deg)}100%{opacity:0;filter:blur(8px);transform:translate(-50%,-50%) scale(0) rotate(160deg)}}
 </style>
 <script id="voidfx-v1">
 /* MONARCH — Оплот, форма «НЕИЗВЕСТНО»: картинки ударов (6 навыков, ульта, обычная атака).
@@ -23997,8 +24001,8 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
   const CN='Боевой танк';
   const FX={'Сингулярность':['singularity','implode',1],'Касание пустоты':['touch','slam',.95],'Горизонт событий':['horizon','ring',1],
     'Поглощение света':['absorb','implode',1],'Стазис':['stasis','glitch',1.05],'Абсолютное ничто':['nothing','rip',1.12],
-    '__ult':['ult','ult',1.3],'__atk':['strike','pop',.62]};
-  const DUR={ult:1900,glitch:1400,implode:1400,ring:1400,rip:1350,slam:1250,pop:1100};
+    '__ult':['ult','ult',1.3],'__atk':['strike','pop',.85]};
+  const DUR={ult:2800,glitch:2100,implode:2100,ring:2100,rip:2000,slam:1850,pop:1650};
   const live=[];let uid=0;
   const isVoid=()=>state&&state.className===CN&&state.oplotForm==='void';
   function host(){return document.querySelector('#view .battle-side.enemy .battle-figure')||document.querySelector('#view .wbr-art');}
@@ -24019,8 +24023,16 @@ window.MONARCH_VOIDFX={"singularity": "img/b9e39cdcb3a1.webp", "touch": "img/9bd
     el.innerHTML='<img src="'+e.src+'" alt="">';
     if(getComputedStyle(h).position==='static')h.style.position='relative';
     h.appendChild(el);setTimeout(()=>{try{el.remove();}catch(x){}},left+60);}
+  /* ульта — на весь экран по центру: проступает, растёт и схлопывается в точку */
+  function ultFull(src,dur){
+    const s=Math.round(Math.min(innerWidth,innerHeight)*0.96);
+    const el=document.createElement('div');el.className='vdfx-full';
+    el.style.cssText='width:'+s+'px;height:'+s+'px;animation-duration:'+dur+'ms';
+    el.innerHTML='<img src="'+src+'" alt="">';document.body.appendChild(el);
+    setTimeout(()=>{try{el.remove();}catch(x){}},dur+80);}
   function play(name){
     const d=FX[name];const src=d&&(window.MONARCH_VOIDFX||{})[d[0]];if(!src)return;
+    if(d[1]==='ult'){ultFull(src,DUR.ult);return;}
     const e={id:'v'+(++uid),src,kind:d[1],k:d[2],dur:DUR[d[1]]||1300,t0:Date.now()};live.push(e);put(e);
     setTimeout(()=>{const i=live.indexOf(e);if(i>=0)live.splice(i,1);},e.dur+80);}
   window.monarchVoidFx=play;
