@@ -19378,7 +19378,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     ['battle','Девятнадцать лет Выжившие закрывают Врата и спускаются в Разрыв — туда, где правят слуги Фракталов.','fight'],
     ['call','Каждые закрытые Врата — победа Божеств. Каждые прорвавшиеся — шаг Фракталов к поглощению Земли. Сегодня Разрыв позвал тебя.','kb3']];
   const isP=n=>!!(window.MONARCH_PREMIUM&&MONARCH_PREMIUM.has(n));
-  const FREE=()=>ALL_CLASSES.filter(n=>!isP(n)).concat(ALL_CLASSES.filter(isP)); /* сначала бесплатные, затем премиум (затемнены) */
+  const FREE=()=>ALL_CLASSES.filter(n=>!isP(n)); /* на старте — только бесплатные классы; премиум видно в смене класса и магазине */
   let ov=null,idx=0,typing=null,ci=0;
   const done=()=>!!state.onboarded;
   function mark(){state.onboarded=true;try{save();}catch(e){}}
@@ -21730,7 +21730,7 @@ button.gh-b{cursor:pointer}
           <div class="gd-q">${[1000,10000,50000,100000].map(v=>`<button onclick="monarchGuildQuick('gd-gold',${v})">${F(v)}</button>`).join('')}</div>
           <div class="gd-don"><span>🔴 Ядра <small>есть ${F(state.monsterCores)}</small></span><input id="gd-cores" type="number" min="1" placeholder="от 1"><button onclick="monarchGuildDonate('cores')">Внести</button></div>
           <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии тратятся в 🛒 Магазине гильдии. Сокровищница увеличивает доход монет.</p></section>
-        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📋','Доска заданий','общие цели гильдии на неделю'],['🐉','Мировой босс','2 раза в день, один на всех'],['👹','Босс гильдии','в планах']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
+        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📋','Доска заданий','общие цели гильдии на неделю'],['🐉','Мировой босс','2 раза в день, один на всех'],['👹','Боссы гильдии','2 босса на неделю']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
         <section class="gd-box"><div class="gd-h">Журнал</div>${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</section>`;
     }
     return top+tabs+body;
@@ -21763,7 +21763,7 @@ button.gh-b{cursor:pointer}
     const bd=d.board||{tasks:[]},bdn=bd.tasks.filter(x=>x.done).length;
     const soon=`<button class="gh-b" onclick="monarchGuildITab('board')"><img src="${HI('b_board')}" alt=""><b>Доска заданий</b><small>выполнено ${bdn} из ${bd.tasks.length} на неделе</small></button>`+
       `<button class="gh-b" onclick="go('wboss')"><img src="${HI('b_wboss')}" alt=""><b>Мировой босс</b><small>скоро</small></button>`+
-      `<div class="gh-b soon"><img src="${HI('b_gboss')}" alt=""><b>Босс гильдии</b><small>в планах</small></div>`;
+      `<button class="gh-b" onclick="window.monarchCBOpen?monarchCBOpen():go('cboss')"><img src="${HI('b_gboss')}" alt=""><b>Боссы гильдии</b><small>2 босса на неделю · бей и поднимай клан</small></button>`;
     let sheet='';
     if(G.bsheet&&B[G.bsheet]){const k=G.bsheet,b=B[k],mx=b.lvl>=b.max,has=g.bank>=b.gold&&g.cores>=b.cores;
       sheet=`<div class="gd-ov" onclick="monarchGuildBld(null)"></div><div class="gd-sheet gh-sheet"><div class="gh-sh"><img src="${HI('b_'+k)}" alt=""><div><b>${BD[k][0]}</b><small>${b.lvl} / ${b.max} ур.</small></div></div>
@@ -23911,6 +23911,9 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
 @keyframes arfxPin{0%{opacity:0;transform:translate(-50%,-30%) scale(.85)}18%{opacity:1;transform:translate(-50%,-52%) scale(1.03)}30%{transform:translate(-50%,-50%) scale(1)}74%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 .arfx-guard,.arfx-heal{animation-name:arfxSoft}
 @keyframes arfxSoft{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}22%{opacity:.95;transform:translate(-50%,-50%) scale(1.03)}36%{transform:translate(-50%,-50%) scale(1)}74%{opacity:.95}100%{opacity:0;transform:translate(-50%,-56%) scale(1.02)}}
+.arfx-cover img{opacity:.82}
+.arfx-pin img{opacity:.74;mix-blend-mode:screen}
+.arfx-feet{transform-origin:50% 100%}
 </style>
 <script id="arfx-v1">
 /* MONARCH — Ариэтта, «Финал»: картинки ударов кукол. Сначала удар Штопки, затем Пуговки (не одновременно).
@@ -23919,8 +23922,8 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
 (function(){
   'use strict';
   const CN='Ариэтта — Маэстро Багровых Нитей';
-  const FX={'Раскрой':['raskroy','e','slash'],'Гильотина':['guillotine','e','drop'],'Кровопускание':['bloodlet','e','slash'],'Подкладка':['lining','p','guard'],
-    'Сквозной стежок':['stitch','e','thrust'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin'],'Перешить':['resew','p','heal']};
+  const FX={'Раскрой':['raskroy','e','slash'],'Гильотина':['guillotine','e','drop','feet'],'Кровопускание':['bloodlet','e','slash'],'Подкладка':['lining','p','guard'],
+    'Сквозной стежок':['stitch','e','thrust','cover'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin','pin'],'Перешить':['resew','p','heal']};
   const DUR=1050,GAP=620;
   const live=[];let seen=null,init=false,uid=0;
   function host(side){
@@ -23937,16 +23940,20 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
     const h=host(e.side);if(!h)return;
     if(h.querySelector('.arfx[data-id="'+e.id+'"]'))return;
     const left=e.t0+DUR-Date.now();if(left<=40)return;
-    const t=target(h,e.side);
-    const s=Math.round(Math.max(80,Math.min(t.w*1.2,t.h*1.12,e.side==='e'?360:230)));
-    const el=document.createElement('div');el.className='arfx arfx-'+e.kind+(e.side==='p'?' arfx-self':'');el.dataset.id=e.id;
-    el.style.cssText='left:'+t.x+'px;top:'+t.y+'px;width:'+s+'px;height:'+s+'px;animation-delay:'+(-Math.max(0,Date.now()-e.t0))+'ms';
+    const t=target(h,e.side),foot=t.y+t.h/2;let s,y=t.y;
+    if(e.place==='cover'){s=Math.min(Math.max(t.w,t.h)*1.05,520);}                                   /* на весь спрайт врага */
+    else if(e.place==='feet'){s=Math.min(t.w*1.25,t.h*1.15,420);y=foot-s/2+s*0.02;}                    /* волна удара — ровно под ногами */
+    else if(e.place==='pin'){s=Math.min(Math.max(t.w*1.35,t.h*1.0),540);y=foot-s/2+s*0.06;}            /* иглы вокруг врага, пришпиливают тень */
+    else s=Math.min(t.w*1.2,t.h*1.12,e.side==='e'?360:230);
+    s=Math.round(Math.max(80,s));
+    const el=document.createElement('div');el.className='arfx arfx-'+e.kind+(e.side==='p'?' arfx-self':'')+(e.place?' arfx-'+e.place:'');el.dataset.id=e.id;
+    el.style.cssText='left:'+t.x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px;animation-delay:'+(-Math.max(0,Date.now()-e.t0))+'ms';
     el.innerHTML='<img src="'+e.src+'" alt="">';
     if(getComputedStyle(h).position==='static')h.style.position='relative';
     h.appendChild(el);setTimeout(()=>{try{el.remove();}catch(x){}},left+60);}
   function play(name,delay){
     const d=FX[name];const src=d&&(window.MONARCH_ARFX||{})[d[0]];if(!src)return;
-    setTimeout(()=>{const e={id:'a'+(++uid),src,side:d[1],kind:d[2],t0:Date.now()};live.push(e);put(e);
+    setTimeout(()=>{const e={id:'a'+(++uid),src,side:d[1],kind:d[2],place:d[3]||'',t0:Date.now()};live.push(e);put(e);
       setTimeout(()=>{const i=live.indexOf(e);if(i>=0)live.splice(i,1);},DUR+80);},delay);}
   window.monarchArFx=play;
   monarchHook('render',function(prev){return function(){
