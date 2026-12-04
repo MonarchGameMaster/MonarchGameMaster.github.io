@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="ru"><head>
+<script id="m153-class-display">
+function monarchDisplayClass153(n){return n==='Иллюзионист'?'Пересмешник':n;}
+function monarchDisplayClassText153(t){return String(t).replace(/иллюзионист(ами|ах|ам|ов|ом|а|у|е|ы)?(?![а-яё])/gi,(m,end)=> (m[0]==='И'?'Пересмешник':'пересмешник')+(end||''));}
+</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>(function(){try{var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;t.ready();t.expand();
 if(t.disableVerticalSwipes)t.disableVerticalSwipes();document.documentElement.classList.add('in-tg');}catch(e){}})();</script>
@@ -4133,7 +4137,7 @@ var home;
 </script>
 <script>'use strict';
 
-function character(){return `<div class="grid"><section class="panel s5"><h2>Персонаж</h2><img class="character-class-art" src="${classArt(state.className)}" alt="${state.className}" onerror="this.style.display='none'"><h2 style="text-align:center">${state.className}</h2><div class="muted" style="text-align:center">Уровень ${state.level}</div>${bars()}<div class="notice">Свободных очков: <b>${state.points}</b><br><span class="small">1 VIT = +25 к максимальному HP · 1 SPR = +12 к максимальной MP · каждый уровень = +5 очков, +35 HP и +18 MP</span></div><div class="actions"><button onclick="go('classes')">Галерея классов</button></div></section><section class="panel s7"><div class="row"><h2>Характеристики</h2><span class="tag">+5 / уровень</span></div>${Object.entries(state.stats).map(([k,v])=>`<div class="stat"><span><b>${k}</b> · ${names[k]}</span><span><b>${v}</b> <button style="padding:2px 9px" onclick="addStat('${k}')" ${state.points<1?'disabled':''}>+</button></span></div>`).join('')}<div class="actions"><button onclick="addAll('INT')">Все очки в INT</button><button onclick="addAll('VIT')">Все очки в VIT</button></div></section></div>`}
+function character(){return `<div class="grid"><section class="panel s5"><h2>Персонаж</h2><img class="character-class-art" src="${classArt(state.className)}" alt="${state.className}" onerror="this.style.display='none'"><h2 style="text-align:center">${monarchDisplayClass153(state.className)}</h2><div class="muted" style="text-align:center">Уровень ${state.level}</div>${bars()}<div class="notice">Свободных очков: <b>${state.points}</b><br><span class="small">1 VIT = +25 к максимальному HP · 1 SPR = +12 к максимальной MP · каждый уровень = +5 очков, +35 HP и +18 MP</span></div><div class="actions"><button onclick="go('classes')">Галерея классов</button></div></section><section class="panel s7"><div class="row"><h2>Характеристики</h2><span class="tag">+5 / уровень</span></div>${Object.entries(state.stats).map(([k,v])=>`<div class="stat"><span><b>${k}</b> · ${names[k]}</span><span><b>${v}</b> <button style="padding:2px 9px" onclick="addStat('${k}')" ${state.points<1?'disabled':''}>+</button></span></div>`).join('')}<div class="actions"><button onclick="addAll('INT')">Все очки в INT</button><button onclick="addAll('VIT')">Все очки в VIT</button></div></section></div>`}
 function applyOneStatPoint(k){if(!state.stats||typeof state.stats!=='object')state.stats={};if(!Object.prototype.hasOwnProperty.call(state.stats,k))return false;state.points=Math.max(0,Math.floor(Number(state.points)||0));if(state.points<1)return false;state.points--;state.stats[k]=Math.max(0,Number(state.stats[k])||0)+1;if(k==='VIT'){state.maxHp=Math.max(1,Number(state.maxHp)||500)+25;state.hp=Math.min(state.maxHp,Math.max(0,Number(state.hp)||0)+25)}if(k==='SPR'){state.maxMp=Math.max(1,Number(state.maxMp)||250)+12;state.mp=Math.min(state.maxMp,Math.max(0,Number(state.mp)||0)+12)}return true}
 function monarchRespec(){const b=BASE.stats,N=v=>Number(v)||0;state.stats=Object.assign({},b);const lv=Math.max(1,Math.floor(N(state.level))||1),baseHp=N(BASE.maxHp)+35*(lv-1),baseMp=N(BASE.maxMp)+18*(lv-1),hpPct=typeof window.monarchTreeBonus==='function'?Math.max(0,N(window.monarchTreeBonus('hp'))):0,mpPct=typeof window.monarchTreeBonus==='function'?Math.max(0,N(window.monarchTreeBonus('mp'))):0;state.treeHpAdd=Math.floor(baseHp*hpPct/100);state.treeMpAdd=Math.floor(baseMp*mpPct/100);state.gearHpApplied=0;state.gearMpApplied=0;state.vitHpAdd=0;state.sprMpAdd=0;state.maxHp=Math.max(1,baseHp+state.treeHpAdd);state.maxMp=Math.max(0,baseMp+state.treeMpAdd);state.hp=Math.min(state.maxHp,Math.max(0,N(state.hp)));state.mp=Math.min(state.maxMp,Math.max(0,N(state.mp)));state.points=Math.max(0,(lv-1)*5);}
 window.monarchRespec=monarchRespec;
@@ -4308,9 +4312,9 @@ function testPotions(){let before=state.hp;state.hp=Math.floor(state.maxHp*.4);s
 
 function classes(){
 const d=classInfo(state.className), art=CLASS_ART[state.className]||'primordial-mage';
-const tiles=ALL_CLASSES.map(n=>{const cd=classInfo(n),selected=n===state.className;return `<button class="class-tile ${selected?'selected':''}" onclick="selectClass('${n}')"><img src="${classArt(n)}" alt="${n}" loading="lazy"><span class="class-meta"><span class="class-name">${n}</span><span class="class-role">${cd.role}</span></span>${cd.secret?'<span class="class-lock">СЕКРЕТНЫЙ</span>':''}</button>`}).join('');
+const tiles=ALL_CLASSES.map(n=>{const cd=classInfo(n),selected=n===state.className;return `<button class="class-tile ${selected?'selected':''}" onclick="selectClass('${n}')"><img src="${classArt(n)}" alt="${n}" loading="lazy"><span class="class-meta"><span class="class-name" data-class-id="${esc(n)}">${esc(monarchDisplayClass153(n))}</span><span class="class-role">${cd.role}</span></span>${cd.secret?'<span class="class-lock">СЕКРЕТНЫЙ</span>':''}</button>`}).join('');
 const skills=d.skills.map((sk,i)=>`<div class="skill"><div class="row"><b>${i+1}. ${sk[0]}</b><span class="small">${skillManaCost(sk[1])} MP</span></div><label class="small"><input type="checkbox" ${state.skillLoadout.includes(sk[0])?'checked':''} onchange="toggleLoadout('${sk[0]}',this.checked)"> В боевой набор</label></div>`).join('');
-return `<div class="grid"><section class="panel s12"><div class="row"><div><div class="eyebrow">АРХИВ ПРОБУЖДЁННЫХ</div><h2>Галерея классов · ${ALL_CLASSES.length} ${((n)=>{const a=n%10,b=n%100;return a===1&&b!==11?'воплощение':a>=2&&a<=4&&(b<12||b>14)?'воплощения':'воплощений'})(ALL_CLASSES.length)}</h2></div><span class="tag gold">MONARCH</span></div><p class="small">Выбери образ, чтобы открыть его специализацию, навыки и древо развития. Смена класса не сбрасывает уровень, характеристики, ресурсы и инвентарь.</p><div class="class-roster">${tiles}</div></section><section class="panel s12"><div class="class-showcase"><div><img class="class-showcase-art" src="${classArt(state.className)}" alt="${state.className}"><div class="class-info-block"><div class="eyebrow">ТЕКУЩЕЕ ВОПЛОЩЕНИЕ</div><h2>${state.className}</h2><span class="tag">${d.role}</span><p class="small">Основная характеристика: <b>${d.main} ×${d.mult[d.main]}</b><br>Дополнительная: <b>${d.sub} ×${d.mult[d.sub]}</b></p>${d.mechanic?`<div class="notice">${d.mechanic}</div>`:''}</div></div><div><h2>Боевой профиль</h2><h3>Активные навыки · 6</h3>${skills}${monarchPassiveProfile151(state.className)}<h3>Ультимейт</h3>${state.className==='Падший Архангел'?`<div class="ultimate-showcase"><img src="${monarchFallenUltSrc()}" alt="Ниспровержение Божества" loading="lazy"><div><b>${d.ult}</b><p>Архангел соединяет Святую и Падшую сущности. Все враги получают метку Небесного Приговора, после чего следуют удары по всему полю боя и сокрушительный финальный разрез, пробивающий защиту.</p></div></div>`:`<div class="skill"><b>${d.ult}</b></div>`}<h3>Древо развития</h3><div class="two">${d.tree.map((x,i)=>`<div class="skill"><b>${x}</b><div class="small">${i<=state.treeLevel?'Открыто':'Закрыто'}</div></div>`).join('')}</div><div class="actions"><button onclick="advanceTree()">Развить древо (тест)</button></div></div></div></section></div>`;
+return `<div class="grid"><section class="panel s12"><div class="row"><div><div class="eyebrow">АРХИВ ПРОБУЖДЁННЫХ</div><h2>Галерея классов · ${ALL_CLASSES.length} ${((n)=>{const a=n%10,b=n%100;return a===1&&b!==11?'воплощение':a>=2&&a<=4&&(b<12||b>14)?'воплощения':'воплощений'})(ALL_CLASSES.length)}</h2></div><span class="tag gold">MONARCH</span></div><p class="small">Выбери образ, чтобы открыть его специализацию, навыки и древо развития. Смена класса не сбрасывает уровень, характеристики, ресурсы и инвентарь.</p><div class="class-roster">${tiles}</div></section><section class="panel s12"><div class="class-showcase"><div><img class="class-showcase-art" src="${classArt(state.className)}" alt="${state.className}"><div class="class-info-block"><div class="eyebrow">ТЕКУЩЕЕ ВОПЛОЩЕНИЕ</div><h2>${monarchDisplayClass153(state.className)}</h2><span class="tag">${d.role}</span><p class="small">Основная характеристика: <b>${d.main} ×${d.mult[d.main]}</b><br>Дополнительная: <b>${d.sub} ×${d.mult[d.sub]}</b></p>${d.mechanic?`<div class="notice">${d.mechanic}</div>`:''}</div></div><div><h2>Боевой профиль</h2><h3>Активные навыки · 6</h3>${skills}${monarchPassiveProfile151(state.className)}<h3>Ультимейт</h3>${state.className==='Падший Архангел'?`<div class="ultimate-showcase"><img src="${monarchFallenUltSrc()}" alt="Ниспровержение Божества" loading="lazy"><div><b>${d.ult}</b><p>Архангел соединяет Святую и Падшую сущности. Все враги получают метку Небесного Приговора, после чего следуют удары по всему полю боя и сокрушительный финальный разрез, пробивающий защиту.</p></div></div>`:`<div class="skill"><b>${d.ult}</b></div>`}<h3>Древо развития</h3><div class="two">${d.tree.map((x,i)=>`<div class="skill"><b>${monarchDisplayClass153(x)}</b><div class="small">${i<=state.treeLevel?'Открыто':'Закрыто'}</div></div>`).join('')}</div><div class="actions"><button onclick="advanceTree()">Развить древо (тест)</button></div></div></div></section></div>`;
 }
 monarchCore('classes',classes);window.classes=monarchDispatch('classes');
 
@@ -4336,7 +4340,7 @@ function adminPanel(){
  return `<div class="grid"><section class="panel s12"><div class="eyebrow">ЛОКАЛЬНЫЕ ПОЛНОМОЧИЯ ВЛАДЕЛЬЦА</div><h2>♛ Административная панель</h2><p class="muted">Инструменты разработчика для тестирования MONARCH. Все изменения применяются к текущему сохранению в этом браузере и записываются в localStorage.</p><div class="notice">Это локальная админ-панель прототипа, а не защищённая серверная система. В сетевой версии доступ необходимо ограничить серверной авторизацией.</div></section>
  <section class="panel s6"><h2>Добавление ресурсов и валюты</h2><label class="small" for="admin-resource">Ресурс</label><select id="admin-resource" class="field">${resources.map(([id,label])=>`<option value="${id}">${label}</option>`).join('')}</select><label class="small" for="admin-resource-amount">Количество</label><input id="admin-resource-amount" class="field" type="number" min="1" step="1" value="1000"><div class="actions"><button class="primary" onclick="adminAddResource()">＋ Добавить</button><button onclick="adminSetResource()">Установить значение</button></div><h3>Текущие запасы</h3>${resourceRows}</section>
  <section class="panel s6"><h2>Добавление предмета</h2><label class="small" for="admin-item-kind">Тип предмета</label><select id="admin-item-kind" class="field"><option value="equipment">Экипировка в сумку</option><option value="inventory">Обычный предмет / материал</option><option value="potion">Зелье HP</option><option value="mana">Банка MP</option><option value="scroll">Свиток заточки</option></select><label class="small" for="admin-item-name">Название предмета</label><input id="admin-item-name" class="field" maxlength="80" placeholder="Например: Клинок Пожирателя миров"><div class="two"><div><label class="small" for="admin-item-slot">Слот экипировки</label><select id="admin-item-slot" class="field">${slots}</select></div><div><label class="small" for="admin-item-rarity">Редкость</label><select id="admin-item-rarity" class="field">${rarities}</select></div></div><label class="small" for="admin-item-level">Уровень предмета</label><input id="admin-item-level" class="field" type="number" min="1" max="1500" value="1"><label class="small" for="admin-item-requirement">Требуемый уровень персонажа</label><input id="admin-item-requirement" class="field" type="number" min="1" max="1500" value="1"><h3>Характеристики предмета</h3><div class="two">${MONARCH_STATS.map(s=>`<div><label class="small" for="admin-stat-${s}">${s}</label><input id="admin-stat-${s}" class="field" type="number" step="any" value="${s==='CRIT'?0:0}"></div>`).join('')}</div><h3>Стихийный урон и боевые свойства</h3><p class="small">Стихии — доп. урон в % от удара. Множитель крита — например 2.5 = ×2.5.</p><div class="two">${window.MONARCH_ADMIN_DMG.map(([k,l])=>`<div><label class="small" for="admin-dmg-${k}">${l}</label><input id="admin-dmg-${k}" class="field" type="number" min="0" step="any" value="0"></div>`).join('')}</div><label class="small" for="admin-item-description">Описание / особый эффект</label><textarea id="admin-item-description" class="field" rows="3" placeholder="Например: Коса, поглощающая жизненную силу..."></textarea><div class="actions"><button type="button" onclick="adminSaveItemDraft()">Сохранить шаблон предмета</button></div><label class="small" for="admin-item-quantity">Количество</label><input id="admin-item-quantity" class="field" type="number" min="1" max="999999" value="1"><div class="actions"><button class="primary" onclick="adminGiveItem()">Добавить предмет</button></div></section>
- <section class="panel s6"><h2>Управление персонажем</h2><div class="two"><div><label class="small" for="admin-level">Уровень</label><input id="admin-level" class="field" type="number" min="1" max="1500" value="${state.level}"></div><div><label class="small" for="admin-class">Класс</label><select id="admin-class" class="field">${ALL_CLASSES.map(n=>`<option ${n===state.className?'selected':''}>${esc(n)}</option>`).join('')}</select></div></div><div class="actions"><button class="primary" onclick="adminSetLevel()">Установить уровень</button><button onclick="adminSetClass()">Сменить класс</button><button onclick="adminRestoreVitals()">Восстановить HP / MP</button></div></section>
+ <section class="panel s6"><h2>Управление персонажем</h2><div class="two"><div><label class="small" for="admin-level">Уровень</label><input id="admin-level" class="field" type="number" min="1" max="1500" value="${state.level}"></div><div><label class="small" for="admin-class">Класс</label><select id="admin-class" class="field">${ALL_CLASSES.map(n=>`<option value="${esc(n)}" ${n===state.className?'selected':''}>${esc(monarchDisplayClass153(n))}</option>`).join('')}</select></div></div><div class="actions"><button class="primary" onclick="adminSetLevel()">Установить уровень</button><button onclick="adminSetClass()">Сменить класс</button><button onclick="adminRestoreVitals()">Восстановить HP / MP</button></div></section>
  <section class="panel s6"><h2>Инвентарь и сохранение</h2><div class="stat"><span>Предметов экипировки</span><b>${(state.gearBag||[]).length}</b></div><div class="stat"><span>Предметов в сумке</span><b>${(state.inventoryItems||[]).length}</b></div><div class="stat"><span>Уровень персонажа</span><b>${state.level}</b></div><div class="actions"><button onclick="adminClearBattle()">Завершить текущий бой</button><button onclick="save();alert('Сохранение обновлено.')">Сохранить изменения</button></div><p class="small muted">Удаление предметов и сброс сохранения намеренно не добавлены, чтобы случайно не потерять прогресс.</p></section></div>`;
 }
 function adminAmount(){const el=$('admin-resource-amount'),n=Math.floor(Number(el&&el.value));if(!Number.isFinite(n)||n<0){alert('Укажи корректное неотрицательное количество.');return null;}return n;}
@@ -4435,7 +4439,7 @@ function monarchToggleBattleLog(){
   o.onclick=e=>{if(e.target===o)o.remove();};
   o.innerHTML=`<div class="m-blog-box">
     <div class="m-blog-head"><b>ЖУРНАЛ БОЯ</b><button type="button" onclick="document.getElementById('monarch-battle-log-modal').remove()">Закрыть ✕</button></div>
-    <div class="m-blog-list">${logs.length?logs.map(l=>`<div class="m-blog-row">${esc(l)}</div>`).join(''):'<div class="muted">Записей пока нет.</div>'}</div>
+    <div class="m-blog-list">${logs.length?logs.map(l=>`<div class="m-blog-row">${esc(monarchDisplayClassText153(l))}</div>`).join(''):'<div class="muted">Записей пока нет.</div>'}</div>
   </div>`;
   document.body.appendChild(o);
 }
@@ -4448,7 +4452,7 @@ function battleScene(){
  return `<section class="battle-screen">
  <div class="battle-topline"><span>${gateLocationName()} · ${currentGate().rank} РАНГ · ${currentGate().name} · ЭТАП ${state.stage+1}/3 · БОЙ ${state.enemy+1}/7</span><div style="display:flex;align-items:center;gap:8px"><span class="turn">ХОД ${state.enemy+1}</span><button type="button" class="battle-log-btn" onclick="window.monarchToggleBattleLog&&monarchToggleBattleLog()" title="Журнал боя">💬</button></div></div>
  <div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25)),url('${currentGate().locationImage}');background-size:cover;background-position:center">
- <div class="battle-side"><div class="battle-identity"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(state.className)}</div></div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${hpPct}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${mpPct}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(state.className)}" loading="eager"></div></div>
+ <div class="battle-side"><div class="battle-identity"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div></div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${hpPct}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${mpPct}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}" loading="eager"></div></div>
  <div class="battle-side enemy"><div class="battle-identity"><div class="battle-unit-name">${esc(m[0])}</div><div class="battle-unit-sub ${m[6]?'guardian-sub':''}">ур. ${Math.max(1,state.level+1)} · ${monsterClassLabel(m)}${m[6]?' · СТРАЖ ЭТАЖА':''}</div></div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(monsterMaxHp())}</b></div><div class="battle-bar hp"><i style="width:${enemyPct}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${currentGate().rank}-класс</b></div><div class="battle-weakness-row">${currentMonsterWeaknessMarkup()}</div><div class="battle-figure">${monarchMonsterArtMarkup(m[0])}</div><div class="battle-effects"><span>☠ ${state.enemy+1}</span><span>⚔ ${currentGate().rank}</span></div></div>
  </div>
  <div class="battle-message">✧ ${esc(m[0])} готовится к атаке<small>${state.auto?'Автобой активен · управление доступно':'Выберите действие · противник ответит после атаки'}</small></div>
@@ -5165,7 +5169,7 @@ function monarchSideAutoTick(){if(!monarchSideCombatActive()||!state.auto||isCha
  save();if(monarchSideCombatActive()&&state.auto){render();monarchSideAutoTimer=setTimeout(monarchSideAutoTick,monarchTurnMs());}}
 function monarchStartSideAuto(){monarchStopSideAuto();if(!monarchSideCombatActive())return;state.auto=true;monarchSideAutoTimer=setTimeout(monarchSideAutoTick,250);save();}
 function monarchToggleSideAuto(){if(!monarchSideCombatActive())return;if(state.auto){state.auto=false;state.autoRun=false;monarchStopSideAuto();log('Автобой приостановлен в текущем сражении.');}else{state.autoRun=true;monarchStartSideAuto();log('Автобой включён в этом бою.');}save();render();}
-function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattleFloor||state.towerFloor||1,e=tower?towerEnemyStats(f):monarchFarmEnemy(),enemyHp=tower?state.towerEnemyHp:state.farmEnemyHp,enemyMax=tower?state.towerEnemyMaxHp:state.farmEnemyMaxHp,enemyName=tower?e.name:e.name;const skills=(state.skillLoadout||[]).slice(0,5).map((n,i)=>{const d=classInfo(state.className).skills.find(x=>x[0]===n),cost=d?skillManaCost(d[1]):0;return `<button class="battle-control skill" onclick="${tower?'towerUseSkill':'monarchFarmSkill'}('${String(n).replace(/'/g,"\\'")}')" ${!d||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧'][i]}</span><span>${esc(n)}</span><small>${cost} MP</small></button>`}).join('');const top=tower?`РАЗРЫВ ИЗМЕРЕНИЙ · ЭТАЖ ${f}/150 · ${e.boss?'БОСС':'СТРАЖ'}`:`БЕСПЛАТНАЯ ФАРМ-ЗОНА · ПОБЕД ${state.farmKills}/8000`;return `<section class="battle-screen"><div class="battle-topline"><span>${top}</span><span class="turn">${state.auto?'АВТОБОЙ':'БОЙ'}</span></div><div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25));background-size:cover;background-position:center"><div class="battle-side"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(state.className)}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${100*state.hp/state.maxHp}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${100*state.mp/state.maxMp}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(state.className)}"></div></div><div class="battle-side enemy"><div class="battle-unit-name">${esc(enemyName)}</div><div class="battle-unit-sub">${tower?'Страж Разрыва · этаж '+f:'Тренировочный противник'}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(enemyMax)}</b></div><div class="battle-bar hp"><i style="width:${100*enemyHp/Math.max(1,enemyMax)}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${tower?(e.boss?'Критическая':'Повышенная'):'Обычная'}</b></div><div class="battle-figure">${monarchMonsterArtMarkup(enemyName)}</div></div></div><div class="battle-message">✧ ${esc(enemyName)} преграждает путь<small>${state.auto?'Автобой активен · управление доступно':'Выбери действие · противник ответит после атаки'}</small></div><div class="battle-controls"><button class="battle-control attack" onclick="${tower?'towerPlayerStrike()':'monarchFarmStrike()'}"><span class="glyph">⚔</span><span>Атака</span><small>Без затрат</small></button>${skills}</div><div class="battle-bottom-row"><button class="battle-control battle-ultimate" onclick="${tower?`towerPlayerStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`:`monarchFarmStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`}" ${state.mp<ULTIMATE_MANA_COST?'disabled':''}><span class="glyph">✦</span><span>${esc(classInfo(state.className).ult)}</span><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('hp')`:`monarchFarmPotion('hp')`}" ${state.potions<=0?'disabled':''}><span class="glyph">🧪</span><span>Зелье HP</span><small>${state.potions||0} шт.</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('mp')`:`monarchFarmPotion('mp')`}" ${state.manaPotions<=0?'disabled':''}><span class="glyph">🔮</span><span>Банка MP</span><small>${state.manaPotions||0} шт.</small></button><button class="battle-control ${state.auto?'auto-on':''}" onclick="monarchToggleSideAuto()"><span class="glyph">⟳</span><span>Авто ${state.auto?'ВКЛ':'ВЫКЛ'}</span><small>×${state.battleSpeed||1}</small></button><button class="battle-control settings" onclick="go('autobattle')"><span class="glyph">⚙</span><span>Настройки</span><small>Автобой</small></button><button class="battle-control utility" onclick="${tower?'towerRetreat()':`state.farmBattleActive=false;state.auto=false;monarchStopSideAuto();page='farm';save();render()`}"><span class="glyph">↩</span><span>Отступить</span><small>Выйти из боя</small></button></div><div class="battle-journal"><button onclick="go('${tower?'tower':'farm'}')">Журнал боя ▾</button></div></section>`;}
+function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattleFloor||state.towerFloor||1,e=tower?towerEnemyStats(f):monarchFarmEnemy(),enemyHp=tower?state.towerEnemyHp:state.farmEnemyHp,enemyMax=tower?state.towerEnemyMaxHp:state.farmEnemyMaxHp,enemyName=tower?e.name:e.name;const skills=(state.skillLoadout||[]).slice(0,5).map((n,i)=>{const d=classInfo(state.className).skills.find(x=>x[0]===n),cost=d?skillManaCost(d[1]):0;return `<button class="battle-control skill" onclick="${tower?'towerUseSkill':'monarchFarmSkill'}('${String(n).replace(/'/g,"\\'")}')" ${!d||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧'][i]}</span><span>${esc(n)}</span><small>${cost} MP</small></button>`}).join('');const top=tower?`РАЗРЫВ ИЗМЕРЕНИЙ · ЭТАЖ ${f}/150 · ${e.boss?'БОСС':'СТРАЖ'}`:`БЕСПЛАТНАЯ ФАРМ-ЗОНА · ПОБЕД ${state.farmKills}/8000`;return `<section class="battle-screen"><div class="battle-topline"><span>${top}</span><span class="turn">${state.auto?'АВТОБОЙ':'БОЙ'}</span></div><div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25));background-size:cover;background-position:center"><div class="battle-side"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${100*state.hp/state.maxHp}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${100*state.mp/state.maxMp}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}"></div></div><div class="battle-side enemy"><div class="battle-unit-name">${esc(enemyName)}</div><div class="battle-unit-sub">${tower?'Страж Разрыва · этаж '+f:'Тренировочный противник'}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(enemyMax)}</b></div><div class="battle-bar hp"><i style="width:${100*enemyHp/Math.max(1,enemyMax)}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${tower?(e.boss?'Критическая':'Повышенная'):'Обычная'}</b></div><div class="battle-figure">${monarchMonsterArtMarkup(enemyName)}</div></div></div><div class="battle-message">✧ ${esc(enemyName)} преграждает путь<small>${state.auto?'Автобой активен · управление доступно':'Выбери действие · противник ответит после атаки'}</small></div><div class="battle-controls"><button class="battle-control attack" onclick="${tower?'towerPlayerStrike()':'monarchFarmStrike()'}"><span class="glyph">⚔</span><span>Атака</span><small>Без затрат</small></button>${skills}</div><div class="battle-bottom-row"><button class="battle-control battle-ultimate" onclick="${tower?`towerPlayerStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`:`monarchFarmStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`}" ${state.mp<ULTIMATE_MANA_COST?'disabled':''}><span class="glyph">✦</span><span>${esc(classInfo(state.className).ult)}</span><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('hp')`:`monarchFarmPotion('hp')`}" ${state.potions<=0?'disabled':''}><span class="glyph">🧪</span><span>Зелье HP</span><small>${state.potions||0} шт.</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('mp')`:`monarchFarmPotion('mp')`}" ${state.manaPotions<=0?'disabled':''}><span class="glyph">🔮</span><span>Банка MP</span><small>${state.manaPotions||0} шт.</small></button><button class="battle-control ${state.auto?'auto-on':''}" onclick="monarchToggleSideAuto()"><span class="glyph">⟳</span><span>Авто ${state.auto?'ВКЛ':'ВЫКЛ'}</span><small>×${state.battleSpeed||1}</small></button><button class="battle-control settings" onclick="go('autobattle')"><span class="glyph">⚙</span><span>Настройки</span><small>Автобой</small></button><button class="battle-control utility" onclick="${tower?'towerRetreat()':`state.farmBattleActive=false;state.auto=false;monarchStopSideAuto();page='farm';save();render()`}"><span class="glyph">↩</span><span>Отступить</span><small>Выйти из боя</small></button></div><div class="battle-journal"><button onclick="go('${tower?'tower':'farm'}')">Журнал боя ▾</button></div></section>`;}
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
@@ -5744,6 +5748,22 @@ monarchCore('factionDamageResult',factionDamageResult);window.factionDamageResul
     item.affixes.push({key:a[0],name:a[1],value,unit:a[2]});
   }item._v623=true;return item;}
  window.monarchEnsureItemStats=ensureItemStats;
+ window.monarchAltarPreview153=function(item){
+ const t=Math.max(1,Math.min(7,Number(item.tier)||1)), max=t===7, next=Math.min(7,t+1), lv=Math.max(item.levelReq||1,Math.min(150,state.level||1));
+ const up=Number(item.upgrade)||0, m=1+up*.08, custom=!!(item.adminCustom&&item.stats&&typeof item.stats==='object');
+ const copy={...item,tier:next,levelReq:lv,level:lv};
+ const ranges=[[2,3],[2,3],[3,4],[3,5],[3,6],[4,6],[5,7]][next-1];
+ const affRanges=[[0,1],[0,2],[1,3],[2,4],[2,5],[3,6],[2,6]][next-1];
+ const names={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Крит',HST:'Скорость',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
+ const current=item.coreStats||{[item.stat||'—']:item.value||0};
+ const row=(k,a,b)=>`<tr><td>${esc(names[k]||k)}</td><td>${a}</td>${max?'':`<td>${b}</td>`}</tr>`;
+ const anchor=item.slot==='weapon'?(['staff','catalyst'].includes(item.weaponType)?'INT':['dagger','bow'].includes(item.weaponType)?'AGI':'STR'):['ring','necklace','earrings','bracelet'].includes(item.slot)?null:item.gearType==='heavy'?'DEF':item.gearType==='light'?'AGI':'VIT';
+ const keys=max||custom?Object.keys(current):[...new Set([...Object.keys(current),...CORE_STATS])];
+ const rows=keys.map(k=>{const a=current[k]==null?'—':'+'+Math.round(current[k]*m);const b=custom?a:('+'+Math.round(Math.max(1,Math.round(statRoll(copy,k)*.78))*m)+'–'+Math.round(Math.max(1,Math.round(statRoll(copy,k)*1.28*(next>=4?1.22:1)))*m)+(k===anchor?'':'*'));return row(k,a,b);}).join('');
+ const aff=(item.affixes||[]).map(x=>`<div>${esc(x.name||x.key)}: <b>${x.unit==='x'?'×':''}${esc(String(x.value))}${x.unit==='%'?'%':''}</b></div>`).join('')||'Нет';
+ const ench=item.ench?`${esc(names[item.ench.k]||item.ench.k||'')} +${esc(String(item.ench.v||0))}`:'Нет';
+ return `<div style="margin:12px 0;padding:10px;border:1px solid #625477;border-radius:10px"><b>Характеристики возвышения</b><div class="small muted">Заточка +${up} сохраняется${max?' · Достигнута максимальная редкость':` · Следующая редкость: ${esc(monarchRarityMeta(next)[0])} · ур. ${lv}`}</div><table style="width:100%;font-size:12px;text-align:left"><thead><tr><th>Характеристика</th><th>Сейчас</th>${max?'':'<th>После (диапазон)</th>'}</tr></thead><tbody>${rows}</tbody></table>${max?'':custom?'<p class="small muted">Особый предмет: стандартный случайный пересчёт не применяется.</p>':`<p class="small muted">После успеха случайно выбираются ${ranges[0]}–${ranges[1]} характеристик. * Может не выпасть. Диапазоны учитывают заточку; точный результат заранее неизвестен.</p>`}<b class="small">Дополнительные свойства сейчас</b>${aff}${max||custom?'':`<p class="small muted">После: ${affRanges[0]}–${affRanges[1]} случайных свойств, прежние могут исчезнуть. Значения зависят от типа свойства и количества выпавших свойств.</p>`}<div class="small">Заклинание: ${ench} (сохраняется)</div></div>`;
+};
  // Migrate existing drops lazily; gear bonus is read-only and does not mutate base character stats.
  (state.gearBag||[]).forEach(ensureItemStats);
  function equippedItems(){return Object.values(state.equippedGear||{}).map(id=>(state.gearBag||[]).find(x=>x&&x.id===id)).filter(Boolean);}
@@ -6508,7 +6528,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
       ${AVA(false,state.level)}
       <div class="v4-hero-txt"><div class="v4-name monarch-profile-name">${esc(state.name||'Монарх')} <button class="monarch-nick-pencil" onclick="openNicknameModal()" aria-label="Изменить ник" title="Изменить ник">✎</button></div>
       <div class="monarch-title-badge">${TITLE()||'Пробуждённый'}</div>
-      <div class="v4-sub monarch-class-rank">${esc(state.className)} · ранг <b class="v4-gold">${hunterRank()}</b></div>
+      <div class="v4-sub monarch-class-rank">${esc(monarchDisplayClass153(state.className))} · ранг <b class="v4-gold">${hunterRank()}</b></div>
       <div class="v4-bar xp monarch-xp-tube"><i style="width:${pct(state.xp,state.xpNeed)}%"></i></div><div class="v4-sub">Опыт <b>${fmt(state.xp)}</b> / ${fmt(state.xpNeed)}</div></div>
     </div>`;
   }
@@ -6517,7 +6537,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   }
   home=function(){
     const u=U(),inGate=state.gateActive;
-    const banner=`<div class="v4-banner" style="--img:url('${classArt(state.className)}')"><div class="v4-banner-txt"><span class="v4-chip-gold">${inGate?'ИДЁТ БОЙ':'ОХОТА ЖДЁТ'}</span><h2>${inGate?esc(currentGate().location):esc(state.className)}</h2><p>${inGate?`Этап ${state.stage+1}/3 · бой ${Math.min(7,state.enemy+1)}/7`:'Врата открыты. Монстры ждут выжившего.'}</p><button class="v4-btn-gold" onclick="${inGate?"go('battle')":"go('gates')"}">${inGate?'Вернуться в бой':'К вратам'}</button></div></div>`;
+    const banner=`<div class="v4-banner" style="--img:url('${classArt(state.className)}')"><div class="v4-banner-txt"><span class="v4-chip-gold">${inGate?'ИДЁТ БОЙ':'ОХОТА ЖДЁТ'}</span><h2>${inGate?esc(currentGate().location):esc(monarchDisplayClass153(state.className))}</h2><p>${inGate?`Этап ${state.stage+1}/3 · бой ${Math.min(7,state.enemy+1)}/7`:'Врата открыты. Монстры ждут выжившего.'}</p><button class="v4-btn-gold" onclick="${inGate?"go('battle')":"go('gates')"}">${inGate?'Вернуться в бой':'К вратам'}</button></div></div>`;
     const secs=SECTIONS.map(([t,items])=>`<h3 class="v4-sec">${t}</h3>`+(u.home==='pictures'
       ?`<div class="v4-tiles ${items.length===3?'three':''}">${items.map(([n,,img,,act])=>`<button class="v4-tile" style="--img:url('${(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img)}')" onclick="${act}"><b>${n}</b></button>`).join('')}</div>`
       :`<div class="v4-itiles">${items.map(([n,,,g,act])=>`<button class="v4-itile" onclick="${act}"><span>${g}</span><b>${n}</b></button>`).join('')}</div>`)).join('');
@@ -6620,7 +6640,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     const inv=[['◉','Золото',state.gold,'catalog'],['◆','Кристаллы',state.premiumCurrency||0,'catalog'],['🧪','Зелья HP',state.potions,'catalog'],['🔮','Банки MP',state.manaPotions,'catalog'],['💎','Камни Варса',state.varsStones||0,'forge'],['📜','Свитки',state.skillScrolls||0,''],['🌿','Травы',state.herbs||0,'work'],['⬢','Ядра',state.monsterCores||0,'work'],['ϟ','Энергия',state.energy+'/'+maxEnergy(),'gates']];
     const invBox=box('ИНВЕНТАРЬ',`<div class="v4-inv">${inv.map(([i,n,v,p])=>`<button ${p?`onclick="go('${p}')"`:''} title="${n}"><span>${i}</span><b>${typeof v==='number'?fmt(v):v}</b><small>${n}</small></button>`).join('')}</div>`);
     const links=[['🛡','Гардероб',"go('wardrobe')"],['🎒','Боевая экипировка '+((state.gearBag||[]).length)+'/140',"go('inventory')"],['✦','Навыки',"go('skills')"],['♟','Классы',"go('classes')"],['✧','Мастерство',"go('mastery')"],['⚒','Кузница',"go('forge')"],['📋','Задания',"go('daily')"]];
-    const head=`<div class="v4-hhead" style="${BGSTYLE()}">${AVA(true,'')}<div><div class="v4-name">${esc(state.name||'Монарх')}</div>${TITLE()}<div class="v4-sub">${esc(state.className)}</div><div class="v4-lvl">УР. <b>${state.level}</b> <span class="v4-rankbox">${hunterRank()}</span></div></div></div>`;
+    const head=`<div class="v4-hhead" style="${BGSTYLE()}">${AVA(true,'')}<div><div class="v4-name">${esc(state.name||'Монарх')}</div>${TITLE()}<div class="v4-sub">${esc(monarchDisplayClass153(state.className))}</div><div class="v4-lvl">УР. <b>${state.level}</b> <span class="v4-rankbox">${hunterRank()}</span></div></div></div>`;
     return `<div class="v4-page">${head}${status}${invBox}<div class="v4-links">${links.map(([i,n,a])=>`<button onclick="${a}"><span>${i}</span>${n}</button>`).join('')}</div></div>`;
   };
 
@@ -6628,7 +6648,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function skillsPage(){
     const info=classInfo(state.className),load=state.skillLoadout||[];
     const rows=info.skills.map(s=>{const on=load.includes(s[0]);return `<button class="v4-row ${on?'on':''}" onclick="monarchV4Skill('${String(s[0]).replace(/'/g,"\\'")}')"><span class="v4-row-i">✦</span><span class="v4-row-t"><b>${esc(s[0])}</b><small>${skillManaCost(s[1])} MP · ${s[2]>0?'урон ×'+s[2]:'защита / лечение'}</small></span><i class="v4-sw"></i></button>`;}).join('');
-    return `<div class="v4-page">${box('НАВЫКИ',`<p class="v4-muted">${esc(state.className)} · в наборе ${load.length}/4. Автобой сам выбирает навык: копит стаки и взрывает их. Как работает механика — в разделе «Механика класса» ниже.</p>${rows}<div class="v4-row static"><span class="v4-row-i">☄</span><span class="v4-row-t"><b>${esc(info.ult)}</b><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></span></div>`)}<section class="v4-box" id="monarch-passives-skills">${monarchPassiveProfile151(state.className)}</section></div>`;
+    return `<div class="v4-page">${box('НАВЫКИ',`<p class="v4-muted">${esc(monarchDisplayClass153(state.className))} · в наборе ${load.length}/4. Автобой сам выбирает навык: копит стаки и взрывает их. Как работает механика — в разделе «Механика класса» ниже.</p>${rows}<div class="v4-row static"><span class="v4-row-i">☄</span><span class="v4-row-t"><b>${esc(info.ult)}</b><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></span></div>`)}<section class="v4-box" id="monarch-passives-skills">${monarchPassiveProfile151(state.className)}</section></div>`;
   }
   window.monarchV4Skill=function(n){const load=state.skillLoadout||[];const on=load.includes(n);if(!on&&load.length>=5){toast('В наборе максимум 5 навыка');return;}toggleLoadout(n,!on);save();render();};
 
@@ -7099,7 +7119,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     const mons=monsterList().map(n=>{const id='mon:'+n,own=!!state.adminUnlockAll||(state.kills[n]||0)>0;return card({id,kind:'avatar',name:n,rar:BOSS_RE.test(n)?'legendary':'rare',preview:avaHTML('md','',{src:MONARCH_MONSTER_ART[n],mon:true,frame:'classic',effect:'none'}),st:cur===id?'on':own?'own':'lock',note:cur===id?'Надето':own?`Побед: ${state.kills[n]||0}`:'Победите в бою'});}).join('');
     const unkOwn=!!state.adminUnlockAll||state.level>=100||state.className==='Боевой танк';
     const unkCard=window.OPLOT_BTN_IMG&&OPLOT_BTN_IMG.void?card({id:'unk',kind:'avatar',name:'НЕИЗВЕСТНО',rar:'unknown',preview:avaHTML('md','',{src:OPLOT_BTN_IMG.void,frame:'unknown',effect:'void',unk:true}),st:cur==='unk'?'on':unkOwn?'own':'lock',note:cur==='unk'?'Надето':unkOwn?'Надеть':'[ДАННЫЕ УДАЛЕНЫ]'}):'';
-    return `${window.monarchDefAvaCards?monarchDefAvaCards(card,avaHTML,cur):''}${unkCard?`<h4 class="v4-group">▓▒░ ОШИБКА СИСТЕМЫ ░▒▓</h4><div class="cz-grid">${unkCard}</div>`:''}${looks?`<h4 class="v4-group">ОБЛИКИ КЛАССА · ${esc(state.className)}</h4><div class="cz-grid two">${looks}</div>`:''}<h4 class="v4-group">КЛАССЫ</h4><div class="cz-grid">${classes}</div><h4 class="v4-group">МОНСТРЫ · ${monsterList().filter(n=>state.kills[n]>0).length}/${monsterList().length}</h4><div class="cz-grid">${mons}</div>`;
+    return `${window.monarchDefAvaCards?monarchDefAvaCards(card,avaHTML,cur):''}${unkCard?`<h4 class="v4-group">▓▒░ ОШИБКА СИСТЕМЫ ░▒▓</h4><div class="cz-grid">${unkCard}</div>`:''}${looks?`<h4 class="v4-group">ОБЛИКИ КЛАССА · ${esc(monarchDisplayClass153(state.className))}</h4><div class="cz-grid two">${looks}</div>`:''}<h4 class="v4-group">КЛАССЫ</h4><div class="cz-grid">${classes}</div><h4 class="v4-group">МОНСТРЫ · ${monsterList().filter(n=>state.kills[n]>0).length}/${monsterList().length}</h4><div class="cz-grid">${mons}</div>`;
   }
   function shopState(list,owned,cur,kind){
     return list.map(([id,name,rar,price,lvl,orn,how])=>{
@@ -8856,7 +8876,7 @@ monarchCore('monarchSkillIcon',monarchSkillIcon);window.monarchSkillIcon=monarch
     const v=__root.querySelector('.v4-page');if(!v)return;
     v.querySelectorAll('.v4-row[onclick*="monarchV4Skill"]').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/monarchV4Skill\('([^']+)'/);const i=b.querySelector('.v4-row-i');if(m&&i&&!i.dataset.ico){i.dataset.ico=1;i.innerHTML=monarchSkillIcon(m[1],22);}if(m&&!b.querySelector('.sk-role')&&window.monarchSkillRole){const role=monarchSkillRole(m[1]);const t=b.querySelector('.v4-row-t');if(role&&t)t.insertAdjacentHTML('beforeend',`<em class="sk-role ${role.cls}${role.ready?' ready':''}" title="${String(role.txt+(role.tip?' — '+role.tip:'')).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}">${role.txt}</em>`);}});
     const R=window.monarchFormRegistry&&monarchFormRegistry()[state.className];
-    if(R){v.querySelectorAll('.v4-box:first-of-type .v4-row[onclick*="monarchV4Skill"]').forEach(x=>x.style.display='none');const mu=v.querySelector('.v4-box .v4-muted');if(mu&&!mu.dataset.fx){mu.dataset.fx=1;mu.textContent=state.className+' · у класса есть формы: набор из 5 навыков выбирается для каждой формы отдельно.';}}
+    if(R){v.querySelectorAll('.v4-box:first-of-type .v4-row[onclick*="monarchV4Skill"]').forEach(x=>x.style.display='none');const mu=v.querySelector('.v4-box .v4-muted');if(mu&&!mu.dataset.fx){mu.dataset.fx=1;mu.textContent=monarchDisplayClass153(state.className)+' · у класса есть формы: набор из 5 навыков выбирается для каждой формы отдельно.';}}
     if(R&&!v.querySelector('.skills-forms')){
       const box=document.createElement('section');box.className='v4-box skills-forms';
       box.innerHTML='<div class="v4-plate"><span class="v4-plate-i">II</span>НАВЫКИ ФОРМ</div><p class="v4-muted">В каждой форме 6 навыков — отметь 4, которые встанут при перевоплощении.</p><div class="prep-embed">'+monarchFormSkillsHTML()+'</div>';
@@ -9000,8 +9020,8 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
       'Он вышел на неоновые улицы в истлевшем камзоле и замер. Люди не убегали — они фотографировали. Здесь не было факелов и кольев, зато было небо, светлое от огней, и монстры, лезущие из разломов, чтобы пожирать его ночь.',
       'Граф быстро понял правила новой эпохи. Сшил костюм у лучшего портного Каннама, купил пентхаус с окнами во всю стену и дал себе клятву: кровь людей он больше не тронет. Её с лихвой заменит кровь тварей из врат — густая, древняя и гораздо вкуснее.',
       'В двух обличьях он выходит на охоту. Граф — изящный хищник, что пьёт врага глоток за глотком. Кровавая луна — князь, чья метка выжигает жертву изнутри. Гильдии выживших до сих пор не решили, считать ли его союзником. Сам он ответил просто: ночь — его, и делиться ею с монстрами он не намерен.']},
-    'Жнец-Кукловод':{title:'Последняя страница',troupe:1,text:['Театр «Фасад» держался на одном человеке. Он ставил свет, писал номера и решал, кто выйдет на сцену. Труппа звала его просто Режиссёр.','В ночь, когда под сценой открылись врата, он не стал спасать декорации. Он открыл гримуар и записал в него всё: иглы Ариэтты, карты и зеркала Иллюзиониста, крики зала. С тех пор номера труппы живут на его страницах.','Он носит косу, потому что пожинает то, что осталось после представления. А когда доходит до последней страницы, сам исчезает в чернилах, и над сценой поднимается кукловод с двумя куклами на нитях. Кто кого ведёт на этих нитях, труппа старается не спрашивать.']},
-    'Иллюзионист':{title:'Фокус, который нельзя повторить',troupe:3,text:['В закрытом театре «Фасад» он открывал вечер: карты, шляпа, зеркала. Публика смеялась, пока не замечала, что её отражения в зеркалах сцены не смеются.','В ночь премьеры, когда под сценой открылись врата, он шагнул в зеркало. Вышел оттуда только он — или его копия. Сам он уже не уверен.','Теперь он выступает рядом с Ариэттой: она ведёт вечер, он его открывает. Выше них в труппе только Режиссёр. Говорят, настоящее лицо Иллюзиониста до сих пор заперто по ту сторону стекла и бьёт оттуда вместе с ним.']},
+    'Жнец-Кукловод':{title:'Последняя страница',troupe:1,text:['Театр «Фасад» держался на одном человеке. Он ставил свет, писал номера и решал, кто выйдет на сцену. Труппа звала его просто Режиссёр.','В ночь, когда под сценой открылись врата, он не стал спасать декорации. Он открыл гримуар и записал в него всё: иглы Ариэтты, карты и зеркала Пересмешника, крики зала. С тех пор номера труппы живут на его страницах.','Он носит косу, потому что пожинает то, что осталось после представления. А когда доходит до последней страницы, сам исчезает в чернилах, и над сценой поднимается кукловод с двумя куклами на нитях. Кто кого ведёт на этих нитях, труппа старается не спрашивать.']},
+    'Иллюзионист':{title:'Фокус, который нельзя повторить',troupe:3,text:['В закрытом театре «Фасад» он открывал вечер: карты, шляпа, зеркала. Публика смеялась, пока не замечала, что её отражения в зеркалах сцены не смеются.','В ночь премьеры, когда под сценой открылись врата, он шагнул в зеркало. Вышел оттуда только он — или его копия. Сам он уже не уверен.','Теперь он выступает рядом с Ариэттой: она ведёт вечер, он его открывает. Выше них в труппе только Режиссёр. Говорят, настоящее лицо Пересмешника до сих пор заперто по ту сторону стекла и бьёт оттуда вместе с ним.']},
     'Ариэтта — Маэстро Багровых Нитей':{title:'Под маской — тоже маска',troupe:2,text:['Ариэтта была примой и конферансье закрытого театра «Фасад»: сама вела вечер и сама пела главную партию. В ночь премьеры под сценой открылись врата. Зрители не вернулись.','Она вышла одна — в маске, которую раньше не носила, и с нитями на пальцах, которые не снимаются. Теперь каждый её бой — спектакль в четырёх актах, а враги становятся труппой.','Никто не видел её лица. Смеётся она всегда не вовремя. Слушается она только одного человека — Режиссёра, главу труппы. Остальные клоуны слушаются её.']},
     'Каэль — Принц Вечной Мерзлоты':{title:'Король без королевства',text:[
       'Каэль был наследным принцем Вальмора — северного королевства по ту сторону врат. Когда с ледяных пустошей пришёл Мор и мёртвые начали подниматься в деревнях, король велел ждать. Принц ждать не стал.',
@@ -9012,7 +9032,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   window.MONARCH_CLASS_LORE=LORE;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let tiles=[],scrollX=null;
-  const TROUPE=[['Жнец-Кукловод','Глава труппы · Режиссёр'],['Ариэтта','Прима и конферансье · правая рука главы'],['Иллюзионист','Фокусник · открывает вечер']];
+  const TROUPE=[['Жнец-Кукловод','Глава труппы · Режиссёр'],['Ариэтта','Прима и конферансье · правая рука главы'],['Пересмешник','Фокусник · открывает вечер']];
   function troupeHTML(n){return `<div class="lore-troupe"><b>🎭 Клоунская труппа «Фасад»</b><small>Место в иерархии: ${n} из ${TROUPE.length}</small><ol>${TROUPE.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
   const CLAN=[['Мать Терний','Глава клана · Владычица Порченого Сада'],['Ассасин','Шип клана · убийца'],['Маг','Чумной доктор клана']];
   function clanHTML(n){return `<div class="lore-troupe clan"><b>🌿 Клан «Ядовитая лоза»</b><small>Место в иерархии: ${n} из ${CLAN.length}</small><ol>${CLAN.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
@@ -9020,19 +9040,19 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
     const t=tiles[i];if(!t)return;const L=LORE[t.name];
     let o=document.getElementById('lore-overlay');if(!o){o=document.createElement('div');o.id='lore-overlay';o.onclick=monarchLoreClose;document.body.appendChild(o);}
     o.innerHTML=`<div class="lore-sheet" onclick="event.stopPropagation()"><div class="lore-art" style="background-image:url('${t.img}')"><button class="lore-x" onclick="monarchLoreClose()">✕</button></div>
-      <div class="lore-body"><small>ИСТОРИЯ</small><h2>${esc(t.name)}</h2>${L?`<h4>${esc(L.title)}</h4>${L.troupe?troupeHTML(L.troupe):''}${L.clan?clanHTML(L.clan):''}${L.text.map(p=>`<p>${esc(p).replace(/\[\[ERR\]\]/g,'<span class="sys-err" data-t="ОШИБКА СИСТЕМЫ">ОШИБКА СИСТЕМЫ</span>')}</p>`).join('')}`:'<p class="lore-none">История этого выжившего ещё не раскрыта.</p>'}
+      <div class="lore-body"><small>ИСТОРИЯ</small><h2>${esc(monarchDisplayClass153(t.name))}</h2>${L?`<h4>${esc(L.title)}</h4>${L.troupe?troupeHTML(L.troupe):''}${L.clan?clanHTML(L.clan):''}${L.text.map(p=>`<p>${esc(p).replace(/\[\[ERR\]\]/g,'<span class="sys-err" data-t="ОШИБКА СИСТЕМЫ">ОШИБКА СИСТЕМЫ</span>')}</p>`).join('')}`:'<p class="lore-none">История этого выжившего ещё не раскрыта.</p>'}
       <div class="lore-actions"><button class="lore-back" onclick="monarchLoreClose()">Назад</button><button class="lore-pick ${t.selected?'on':''}" onclick="monarchLoreClose();monarchClassPick(${i})">${t.selected?'✓ Выбран':'Выбрать класс'}</button></div></div></div>`;
   };
   window.monarchLoreClose=()=>{const o=document.getElementById('lore-overlay');if(o)o.remove();};
   window.monarchClassPick=function(i){const t=tiles[i];if(!t||!t.action)return;const c=document.querySelector('.cls-carousel');if(c)scrollX=c.scrollLeft;try{(new Function(t.action))();}catch(e){}};
   monarchHook('render',function(rr){return function(){const r=rr.apply(this,arguments);try{
     const roster=document.querySelector('#view .class-roster');if(!roster)return r;
-    tiles=[...roster.querySelectorAll('.class-tile')].map(b=>({name:(b.querySelector('.class-name')||{}).textContent||'',img:(b.querySelector('img')||{}).src||'',action:b.getAttribute('onclick')||'',selected:b.classList.contains('selected'),badge:(b.querySelector('.class-badge,.tag,.badge')||{}).textContent||'',locked:b.classList.contains('locked')||b.disabled}));
+    tiles=[...roster.querySelectorAll('.class-tile')].map(b=>({name:b.querySelector('.class-name')?.dataset.classId||(b.querySelector('.class-name')||{}).textContent||'',img:(b.querySelector('img')||{}).src||'',action:b.getAttribute('onclick')||'',selected:b.classList.contains('selected'),badge:(b.querySelector('.class-badge,.tag,.badge')||{}).textContent||'',locked:b.classList.contains('locked')||b.disabled}));
     roster.style.display='none';
     let car=roster.parentElement.querySelector('.cls-carousel');if(car){if(scrollX==null)scrollX=car.scrollLeft;car.remove();}
     car=document.createElement('div');car.className='cls-carousel';
     car.innerHTML=tiles.map((t,i)=>`<div class="cls-card ${t.selected?'sel':''}"><div class="cls-art" data-cls="${esc(t.name)}" style="background-image:url('${t.img}')">${t.badge?`<span class="cls-badge">${esc(t.badge)}</span>`:''}${t.selected?'<span class="cls-cur">✓ Текущий</span>':''}</div>
-      <div class="cls-info"><b>${esc(t.name)}</b><div class="cls-btns"><button class="cls-story" onclick="monarchLoreOpen(${i})">📖 История</button><button class="cls-pick ${t.selected?'on':''}" onclick="monarchClassPick(${i})">${t.selected?'✓ Выбран':'Выбрать класс'}</button></div></div></div>`).join('');
+      <div class="cls-info"><b>${esc(monarchDisplayClass153(t.name))}</b><div class="cls-btns"><button class="cls-story" onclick="monarchLoreOpen(${i})">📖 История</button><button class="cls-pick ${t.selected?'on':''}" onclick="monarchClassPick(${i})">${t.selected?'✓ Выбран':'Выбрать класс'}</button></div></div></div>`).join('');
     roster.after(car);
     const sel=tiles.findIndex(t=>t.selected);
     requestAnimationFrame(()=>{if(scrollX!=null){car.scrollLeft=scrollX;scrollX=null;}else if(sel>=0){const el=car.children[sel];car.scrollLeft=el.offsetLeft-(car.clientWidth-el.clientWidth)/2;}});
@@ -9252,7 +9272,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
       <div class="bag-affixes">${monarchAffixText(x.affixes)||'<span class="muted">Без дополнительных свойств</span>'}</div>
       <div class="bag-actions">
         ${eqSlot?`<button onclick="monarchUnequip('${eqSlot}');monarchBagClose()">Снять</button>`:`<button class="pri" ${lock?'disabled':''} onclick="monarchEquip('${x.id}');monarchBagClose()">${lock?'Нужен ур. '+(x.levelReq||1):'Экипировать'}</button>`}
-        <button onclick="state.forgeItem='${x.id}';monarchBagClose();go('forge')">Заточить</button>
+        <button onclick="monarchForgeOpenItem153('${x.id}')">Заточить</button>
         ${eqSlot?'':`<button class="warn" onclick="monarchDismantle('${x.id}');monarchBagClose()">Разобрать</button>`}
       </div></div>`;
     document.body.appendChild(o);
@@ -9368,6 +9388,19 @@ function altarState(){
   if(!state._altar)state._altar={tab:'forge',targetId:'',sacIds:[],pctLimit:25,useCrystals:false,filter:'all',pickOpen:false};
   return state._altar;
 }
+window.monarchForgeOpenItem153=function(id){
+  const item=(state.gearBag||[]).find(x=>x&&x.id===id);
+  if(!item)return false;
+  const a=altarState();
+  if(a.targetId!==item.id){a.sacIds=[];a.useCrystals=false;}
+  else a.sacIds=(Array.isArray(a.sacIds)?a.sacIds:[]).filter(x=>x!==item.id);
+  a.targetId=item.id;a.pickOpen=false;a.tab='forge';
+  state.forgeItem=item.id;state.enchItem=item.id;
+  if(typeof window.monarchV26Close==='function')window.monarchV26Close();
+  if(typeof window.monarchBagClose==='function')window.monarchBagClose();
+  if(typeof go==='function')go('forge');else if(typeof render==='function')render();
+  return true;
+};
 window.monarchAltarTab=function(t){altarState().tab=t;render();};
 window.monarchAltarPickTarget=function(id){const a=altarState();a.targetId=id;a.sacIds=a.sacIds.filter(x=>x!==id);a.pickOpen=false;render();};
 window.monarchAltarToggleSac=function(id){
@@ -9464,6 +9497,7 @@ window.forge=forge=function(){
           <button type="button" onclick="state._altar.pickOpen=!state._altar.pickOpen;render()">Изменить</button>
         </div>
         ${picker}
+        ${window.monarchAltarPreview153(tgt)}
         <div class="altar-meter">
           <div class="row"><span>Шанс возвышения</span><b>${chance}%</b></div>
           <div class="altar-bar"><i style="width:${chance}%"></i></div>
@@ -10412,7 +10446,7 @@ try{render();}catch(e){console.error(e);}
  window.monarchV26RefreshModal=function(){const el=$('#monarch-v26-preview');if(!el)return;const id=el.dataset.item,slot=el.dataset.slot;window.monarchV26Open(id,slot);};
  window.monarchV26Close=function(){const el=$('#monarch-v26-preview');if(el)el.remove();};
  window.monarchV26Equip=function(id){const x=getItem(id);if(!x)return;if(isEquipped(id)){const slot=equippedSlot(id);if(slot&&typeof monarchUnequip==='function')monarchUnequip(slot);else{delete state.equippedGear[slot];save();render();}}else if(typeof monarchEquip==='function'){monarchEquip(id);}window.monarchV26Open(id,x.slot);};
- window.monarchV26Upgrade=function(id){const x=getItem(id);if(!x)return;state.forgeItem=id;window.monarchV26Close();if(typeof go==='function')go('forge');else if(typeof render==='function')render();};
+ window.monarchV26Upgrade=function(id){return window.monarchForgeOpenItem153(id);};
  window.monarchV26Dismantle=function(id){const x=getItem(id);if(!x)return;if(isEquipped(id)){alert('Сначала сними предмет.');return;}if(!confirm('Разобрать предмет «'+x.name+'»? Это действие нельзя отменить.'))return;if(typeof monarchDismantle==='function')monarchDismantle(id);window.monarchV26Close();};
  // Replace the old doll-slot chooser: equipped item preview first, alternatives remain below it.
  
@@ -13348,7 +13382,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   function decorateTiles(){
     document.querySelectorAll('#view .cls-card').forEach(card=>{
       const art=card.querySelector('.cls-art'),nm=card.querySelector('.cls-info b');if(!art||!nm)return;
-      const cn=nm.textContent.trim();if(!ALL_CLASSES.includes(cn))return;const v=view[cn]||'cover';
+      const cn=art.dataset.cls||nm.textContent.trim();if(!ALL_CLASSES.includes(cn))return;const v=view[cn]||'cover';
       art.classList.add('cv-host');card.classList.toggle('troupe',TROUPE.has(cn));card.classList.toggle('vine',VINE.has(cn));
       let alt=art.querySelector('.cv-alt');if(!alt){alt=document.createElement('span');alt.className='cv-alt';art.appendChild(alt);}
       if(alt.dataset.v!==v){alt.dataset.v=v;alt.innerHTML=viewHTML(cn,v);}
@@ -13730,7 +13764,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
       rules:['Премиум-класс: весь урон Ариэтты ×1,15.','Смена акта не тратит ход и не имеет отката.','Па-де-де: три разные пары подряд — следующий ход ×1,3. Та же пара два хода подряд — связка не срабатывает.'],
       formNames:{base:'🎭 Фасад',conf:'🎩 Конферансье',prima:'🌹 Прима',finale:'🩸 Алый Финал'}},
 
-    'Иллюзионист':{intro:'Премиум-иллюзионист, третий в клоунской труппе «Фасад» после Режиссёра и Ариэтты: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
+    'Иллюзионист':{intro:'Пересмешник, премиум-класс, третий в клоунской труппе «Фасад» после Режиссёра и Ариэтты: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
       forms:{
         base:{lvl:0,passive:['🃏 Карты (до 7): атака картой +1 (каждая 3-я +2 — Шулерская рука), Двойная ставка +1, Ловкость рук +2.','Веер сжигает все карты залпом, Удар скипетром сильнее на 12% за каждую карту и при 5+ оглушает (раз за бой).'],stacks:[],
           skills:{'Веер':'💥 Урон ×0,55 за каждую карту, тратит все; при 7 картах ещё ×1,3 (Полная колода).','Двойная ставка':'Урон, +1 карта, следующий навык ×1,6.','Соты':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага.','Ловкость рук':'Урон, +2 карты, +1 обман, возвращает часть маны.','Удар скипетром':'Урон +12% за карту; 5+ карт — оглушение. После отражения Сот +40% (Ответный звон).','Джокер в рукаве':'Ульта: случайная масть — ♥ лечение 20%, ♦ урон ×1,5, ♣ враг пропускает ход и +3 карты, ♠ Соты и обман на максимум.'}},
@@ -13739,7 +13773,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
         mirror:{lvl:60,passive:['🪞 Копия, запертая в зеркале: пока пробуждена, бьёт из зеркала каждый ход (60% силы) и возвращает врагу 15% полученного урона.','💠 Трещины на враге (до 10): +4% урона за каждую. Зеркальная карта: +1 карта (до 7) и +1 трещина (с копией +2 трещины).'],stacks:[],
           skills:{'Отражение':'Урон, копия на 3 хода (или +3 хода), +1 трещина.','Зеркальный удар':'Урон; копия бьёт вместе с героем на 100%, +2 трещины. Без копии ×1,25. Расходует все карты: отдельный залп ×0,55 за карту.','Зеркальный щит':'Следующий удар врага возвращается к нему ×1,5, +3 трещины.','Подмена':'Копия принимает следующий удар врага, +2 обмана.','Разбить зеркало':'💥 Тратит копию и трещины: +30% за трещину; 10 трещин — враг пропускает ход.','Зал зеркал':'Ульта: 5 ударов из разных отражений, трещины 10/10, затем Разбить зеркало бесплатно.'}}
       },
-      rules:['Премиум-класс: весь урон Иллюзиониста ×1,15.','🌫 Обман (до 5): каждый стак — 8% шанс, что враг ударит по иллюзии; после промаха +1 карта.','Карты, обман и сферы переходят на следующего врага; копия, трещины и щиты — нет.','Связки: Ставка на всё, Полная колода, Ответный звон, Шулер · Радуга, Остановленное время, Из шляпы, Под занавес · Два отражения, Ловушка, Подлог, Треск.','🎭 Маска не падает (с 60 ур.): раз за заход смертельный удар оставляет 1 HP и даёт 3 обмана.'],
+      rules:['Премиум-класс: весь урон Пересмешника ×1,15.','🌫 Обман (до 5): каждый стак — 8% шанс, что враг ударит по иллюзии; после промаха +1 карта.','Карты, обман и сферы переходят на следующего врага; копия, трещины и щиты — нет.','Связки: Ставка на всё, Полная колода, Ответный звон, Шулер · Радуга, Остановленное время, Из шляпы, Под занавес · Два отражения, Ловушка, Подлог, Треск.','🎭 Маска не падает (с 60 ур.): раз за заход смертельный удар оставляет 1 HP и даёт 3 обмана.'],
       formNames:{base:'🃏 Джокер',trick:'🎩 Большой трюк',mirror:'🪞 Мастер зеркал'}},
 
     'Жнец-Кукловод':{intro:'Премиум-класс, глава труппы «Фасад»: +5% ко всему урону. Вместо форм — гримуар: кнопка «Листать» меняет страницу и все навыки, ход не тратит. Жатва — с начала, Багровые нити — 20 ур., Колода зеркал — 30 ур., Эпилог — 45 ур. Стаки каждой страницы остаются в книге.',
@@ -13750,7 +13784,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
           skills:{'Чернильная игла':'Урон, +1 нить.','Двойная строчка':'Урон, +2 нити.','Распороть страницу':'💥 Урон +30% за каждую нить, тратит все.','Вшить душу':'Урон, +2 нити, новая кукла или +1 заряд.','Занавес из теней':'💥 Урон +35% за каждый заряд кукол, тратит кукол.','Маска под маской':'Ульта: +3 нити, каждая кукла +1 заряд.'}},
         mirrors:{lvl:30,passive:['🃏 Карты (до 7): атака картой +1; каждая 2-я атака — ещё +1 сфера.','🪞 Копия в чернильном зеркале бьёт в начале хода врага на 60% силы, только на этой странице. Трещины на враге (до 10) копятся для Надгробного зеркала.'],stacks:[],
           skills:{'Карты судьбы':'💥 Урон ×0,55 за каждую карту, тратит все; при 7 картах ещё ×1,3. От 3 карт — +1 сфера.','Саван из сот':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага, +1 сфера.','Отражение в чернилах':'Урон, копия на 3 хода (или +3), +1 трещина, +1 сфера.','Похоронный салют':'💥 Урон +75% за каждую сферу, тратит все.','Надгробное зеркало':'💥 Урон +30% за каждую трещину, тратит трещины и копию.','Зал отражённых душ':'Ульта: 5 ударов из отражений, трещины 10/10.'}},
-        epilogue:{lvl:45,passive:['🎭 Жнец растворяется в чернилах, над сценой появляется кукловод. За ход — по номеру у куклы Ариэтты и у куклы Иллюзиониста, обе бьют вместе. Пара стоит 80% от суммы маны двух навыков.','🔗 16 связок: у каждой пары свой бонус. Та же пара два хода подряд связку не даёт. Атака — два нажатия: удар куклы Ариэтты (+1 нить), затем куклы Иллюзиониста (+1 карта).'],stacks:[],
+        epilogue:{lvl:45,passive:['🎭 Жнец растворяется в чернилах, над сценой появляется кукловод. За ход — по номеру у куклы Ариэтты и у куклы Пересмешника, обе бьют вместе. Пара стоит 80% от суммы маны двух навыков.','🔗 16 связок: у каждой пары свой бонус. Та же пара два хода подряд связку не даёт. Атака — два нажатия: удар куклы Ариэтты (+1 нить), затем куклы Пересмешника (+1 карта).'],stacks:[],
           skills:{'Петля из строк':'Кукла Ариэтты: урон, +1 нить, следующий удар врага −30%.','Финал труппы':'Ульта: +6% за каждый стак со всех страниц (кроме душ), затем стаки сбрасываются.'}}
       },
       rules:['Премиум-класс: весь урон Жнеца-Кукловода ×1,15.','✒ Строки чернил (до 6): каждый навык +1. Перелистнул страницу при 3+ строках — 🔖 Закладка: первый навык страницы ×1,5.','🎬 Режиссёр: три разные страницы за 3 хода — следующий навык ×1,3.','📖 Книга не горит: при листании стаки страниц остаются. Метки, нити, трещины и копия сбрасываются на новом враге; души, строки, куклы, карты и сферы — нет.','Связки Эпилога: Игла в колоде, Нить в отражении, Шов на надгробии, Прошитые соты · Порванный расклад, Разрез в зеркале, Двойной разрыв, Лоскутный щит · Карточная кукла, Кукла в зеркале, Поклон куклы, Сотканная душа · Петля из карт, Петля отражения, Петля на надгробии, Узел из сот.','📖 Последняя страница (с 45 ур.): раз за заход смертельный удар оставляет 1 HP, гримуар захлопывается на Эпилоге.'],
@@ -13885,7 +13919,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   window.monarchMechOpen=function(c){
     let o=document.getElementById('mech-modal');if(o)o.remove();
     o=document.createElement('div');o.id='mech-modal';
-    o.innerHTML=`<div class="mech-mbox"><div class="mech-mh"><b>⚙ Механика · ${H(c||state.className)}</b><button onclick="document.getElementById('mech-modal').remove()">✕</button></div>${monarchMechHTML(c)}</div>`;
+    o.innerHTML=`<div class="mech-mbox"><div class="mech-mh"><b>⚙ Механика · ${H(monarchDisplayClass153(c||state.className))}</b><button onclick="document.getElementById('mech-modal').remove()">✕</button></div>${monarchMechHTML(c)}</div>`;
     o.addEventListener('click',e=>{if(e.target===o)o.remove();});
     document.body.appendChild(o);
   };
@@ -15632,7 +15666,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   CLASS_DATA[CN]={main:'INT',sub:'WIL',mult:{INT:2,WIL:1.5},role:'Глава труппы «Фасад» · премиум · гримуар',skills:SK.harvest,
     passives:['Глава труппы','Книга не горит','Жатва душ','Закладка','Режиссёр','Последняя страница'],ult:'Занавес жатвы',
     tree:['Хозяин сцены','Переписчик номеров','Жнец-Кукловод'],secret:true,premium:true,
-    mechanic:'Премиум: +5% урона. Вместо форм — гримуар: «Листать» меняет страницу и все навыки, ход не тратит. Стаки каждой страницы остаются в книге. Эпилог: Жнец исчезает, сверху появляется кукловод, а куклы Ариэтты и Иллюзиониста бьют парой.'};
+    mechanic:'Премиум: +5% урона. Вместо форм — гримуар: «Листать» меняет страницу и все навыки, ход не тратит. Стаки каждой страницы остаются в книге. Эпилог: Жнец исчезает, сверху появляется кукловод, а куклы Ариэтты и Пересмешника бьют парой.'};
   if(typeof ALL_CLASSES!=='undefined'&&!ALL_CLASSES.includes(CN))ALL_CLASSES.push(CN);
   const O=window.MONARCH_CLASS_OVERRIDE=window.MONARCH_CLASS_OVERRIDE||{};O[CN]={art:IMG.class_art,sprite:IMG.spr_harvest};
   const AV=window.MONARCH_CLASS_AVATARS=window.MONARCH_CLASS_AVATARS||{};AV[CN]=[IMG.portrait,IMG.class_art];
@@ -15896,7 +15930,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return h;}
   const DESC={harvest:'Своя страница: метки жнеца на враге, души за добивание (+3% урона каждая), строки чернил для закладок.',
     threads:'Номера Ариэтты в версии Жнеца: нити на враге и куклы с зарядом. Куклы бьют в начале хода врага.',
-    mirrors:'Номера Иллюзиониста: карты, сферы, копия в зеркале и трещины.',
+    mirrors:'Номера Пересмешника: карты, сферы, копия в зеркале и трещины.',
     epilogue:'Кукловод над сценой: выбери номер у куклы Ариэтты и у куклы Иллюзиониста — обе бьют вместе. У каждой пары своя связка.'};
   function panel(){const z=Z(),p=z.page,lv=N(state.level),u=unlocked();
     return `<section class="dragon-form-panel rp-panel"><div class="rp-book"><button class="rp-cur" onclick="reaperFlip()" ${u.length<2?'disabled':''} style="--c:${PAGE[p].color}"><i class="mfb-art full" style="background-image:url('${BTN[p]}')"></i><b>${PAGE[p].name}</b><span class="rp-flip"><img src="${IMG.ic_flip}" alt="">Листать</span></button>
@@ -15908,7 +15942,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   function controlsInner(){const p=pg();
     if(p!=='epilogue')return SK[p].map(([n,c])=>btn(n,c)).join('');
     const pk=Z().pick;
-    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b></div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Иллюзиониста</b> · <small>${pairHint(pk)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
+    return `<div class="rp-row rp-a"><b>Кукла Ариэтты</b></div>${A_ROW.map(([n,c])=>btn(n,c,'rp-ra','a')).join('')}<div class="rp-row rp-b"><b>Кукла Пересмешника</b> · <small>${pairHint(pk)}</small></div>${B_ROW.map(([n,c])=>btn(n,c,'rp-rb','b')).join('')}`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;
     h=h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+panel()+'</div><div class="battle-topline">');
     h=h.replace(/<div class="battle-controls">(<button class="battle-control attack"[\s\S]*?<\/button>)[\s\S]*?<\/div>(\s*<div class="battle-bottom-row">)/,(all,atk,tail)=>`<div class="battle-controls il-ctl rp-ctl ${pg()==='epilogue'?'rp-epi':''}">${atk}${controlsInner()}</div>${tail}`);
@@ -15925,7 +15959,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       const pk=p==='epilogue'?(z.pick.a&&z.pick.b?2:z.pick.a||z.pick.b?1:0):0;
       let t=tagHTML(ATAG[p]);
       if(p==='epilogue'){
-        const side=rpAttackSide(z.pick),who=side==='a'?'Ариэтта':'Иллюзионист';
+        const side=rpAttackSide(z.pick),who=side==='a'?'Ариэтта':'Пересмешник';
         t=pk===2?'Куклы готовы · удар!':tagHTML(who+' · '+(side==='a'?'{t}':'{c}')+'+1');
         b.disabled=!!(window.__rpPairBusy||window.__rpAtkBusy||pk===2);
         b.title=pk===2?'Связка выполняется':who+' · обычная атака (0 MP)';
@@ -17970,7 +18004,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     ['h','Что очко даёт всем классам'],
     ['t',[['СИЛ · Сила','вклад в атаку класса и немного пробивания брони'],['ЛОВ · Ловкость','шанс и сила крита, точность, скорость (шанс доп. удара)'],['ВЫН · Выносливость','здоровье (+25 HP за очко), защита, воля, немного вампиризма'],['ИНТ · Интеллект','вклад в атаку класса, мана (+12 MP за очко), воля']]],
     ['h','Главные характеристики классов'],
-    ['t',[['ИНТ + ВЫН','Владыка Некроса, Элдра, Дракула, Каэль, Мать Терний'],['ИНТ + ЛОВ','Маг, Жнец-Кукловод, Иллюзионист'],['ИНТ + СИЛ','Падший Архангел'],['ВЫН + СИЛ','Боевой танк'],['СИЛ + ИНТ','Драконий рыцарь'],['СИЛ + ВЫН','Берсерк'],['СИЛ + ЛОВ','Наёмник (без маны: Интеллект закрыт)'],['ЛОВ + СИЛ','Ассасин, Лучник'],['ЛОВ + ИНТ','Ариэтта']]],
+    ['t',[['ИНТ + ВЫН','Владыка Некроса, Элдра, Дракула, Каэль, Мать Терний'],['ИНТ + ЛОВ','Маг, Жнец-Кукловод, Пересмешник'],['ИНТ + СИЛ','Падший Архангел'],['ВЫН + СИЛ','Боевой танк'],['СИЛ + ИНТ','Драконий рыцарь'],['СИЛ + ВЫН','Берсерк'],['СИЛ + ЛОВ','Наёмник (без маны: Интеллект закрыт)'],['ЛОВ + СИЛ','Ассасин, Лучник'],['ЛОВ + ИНТ','Ариэтта']]],
     ['h','Что спрятано внутри'],
     ['ul',['Крит: база 5%, растёт от Ловкости (до 75%), урон крита от ×1,8.','Защита снижает каждый удар врага, Воля — шанс его крита, Точность — шанс, что враг увернётся.','Скорость даёт шанс дополнительного удара, Вампиризм возвращает часть урона в HP.','Снаряжение и комплекты добавляют эти характеристики напрямую.']],
     ['h','Как раздавать'],
@@ -17983,7 +18017,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
    f:[['h','Выбор класса'],
     ['ul',['«Ещё» → «Классы»: карусель с обложкой, видом в бою и в сумке, историей и навыками.','Смена класса не сбрасывает уровень, характеристики, ресурсы и инвентарь.','Секретные классы (Падший Архангел, Дракула, Каэль, Ариэтта) открываются особыми путями — см. «Секреты мира».']],
     ['h','Формы'],
-    ['ul',['Уровень открытия формы написан на её кнопке. Чаще всего это 30 и 60 уровень, у некоторых классов 20 / 40 / 60.','После любой смены формы следующая доступна через 5 ходов — на кнопках других форм виден таймер ⏳. У части классов сам переход ещё и тратит ход.','В каждой форме 6 навыков — для боя выбираешь 4. У Иллюзиониста, Зверя и Жнеца в бою сразу все навыки формы.']],
+    ['ul',['Уровень открытия формы написан на её кнопке. Чаще всего это 30 и 60 уровень, у некоторых классов 20 / 40 / 60.','После любой смены формы следующая доступна через 5 ходов — на кнопках других форм виден таймер ⏳. У части классов сам переход ещё и тратит ход.','В каждой форме 6 навыков — для боя выбираешь 4. У Пересмешника, Зверя и Жнеца в бою сразу все навыки формы.']],
     ['h','Механика класса'],
     ['p','В окне подготовки к бою есть кнопка «Механика класса» — там подробно расписаны стаки, взрывы, яды, кровотечения и правила каждой формы.'],
     ['go',['Открыть «Классы»',"go('classes')"]]]},
@@ -18133,7 +18167,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
    f:[['h','Секретные классы'],
     ['p','Падший Архангел, Дракула — Князь Ночи, Каэль — Принц Вечной Мерзлоты, Ариэтта — Маэстро Багровых Нитей.'],
     ['h','Кланы'],
-    ['ul',['Труппа «Фасад» — красно-бордовая рамка в галерее классов. Ариэтта, Иллюзионист и Жнец-Кукловод.','Клан «Ядовитая лоза» — чумная зелёная рамка. Мать Терний во главе, с ней Чёрная Орхидея и Носитель Трёх Бедствий.','Истории персонажей и их место в клане — кнопка «📖 История» в галерее классов.']],
+    ['ul',['Труппа «Фасад» — красно-бордовая рамка в галерее классов. Ариэтта, Пересмешник и Жнец-Кукловод.','Клан «Ядовитая лоза» — чумная зелёная рамка. Мать Терний во главе, с ней Чёрная Орхидея и Носитель Трёх Бедствий.','Истории персонажей и их место в клане — кнопка «📖 История» в галерее классов.']],
     ['go',['Секреты мира',"go('secrets')"]]]}
   ];
   const STEPS=[['🧭','Первый день','start'],['⛩','Врата','gates'],['♜','Разрыв','rift'],['✧','Кузница','forge']];
@@ -18303,7 +18337,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     const lv=act?N(state.level):N(c.level)||1,nm=act?(state.name||'Монарх'):(c.name||'Монарх'),rk=act?(rankNow()||c.rank||''):(c.rank||'');
     return `<button class="ch-card ${act?'act':''}" ${act?'':`onclick="monarchCharSwitch('${c.id}')"`}>
       <span class="ch-ava" style="background-image:url('${art(cls)}')"></span><b>${E(nm)}</b>
-      <small>ур. ${lv}${rk?' · '+E(rk):''}</small><em>${act?'Активный':E(cls||'класс не выбран')}</em></button>`;}
+      <small>ур. ${lv}${rk?' · '+E(rk):''}</small><em>${act?'Активный':E(monarchDisplayClass153(cls||'класс не выбран'))}</em></button>`;}
   function sheet(m){
     if(ui.sheet==='switch'){const c=m.list.find(x=>x.id===ui.pick);if(!c)return '';
       return `<div class="ch-sheet"><div class="ch-dlg"><b class="ch-dt">Переключиться на «${E(c.name)}»?</b>
@@ -19173,7 +19207,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   let trial=null;
   window.monarchPolyTrial=function(n){if(!fight())return;resetMeter();trial={n,label:runLabel()};state.fullAuto=true;state.auto=true;state.autoRun=true;try{startAutoTimer();}catch(e){}T('Замер: '+n+' ходов, автобой');render();};
   function runLabel(){let f='';try{const r=monarchFormRegistry()[state.className];if(r){const k=r.get?r.get():state[r.key];f=r.name?r.name(k):k;}}catch(e){}
-    const pr=state.prim||{};return (state.className.split(' — ')[0])+(f?' · '+f:'')+' · СИЛ '+N(pr.STR)+' ЛОВ '+N(pr.AGI)+' ВЫН '+N(pr.END)+' ИНТ '+N(pr.INT);}
+    const pr=state.prim||{};return (monarchDisplayClass153(state.className).split(' — ')[0])+(f?' · '+f:'')+' · СИЛ '+N(pr.STR)+' ЛОВ '+N(pr.AGI)+' ВЫН '+N(pr.END)+' ИНТ '+N(pr.INT);}
   function trialTick(){if(!trial)return;if(M.turns>=trial.n){const t=trial;trial=null;state.auto=false;state.autoRun=false;try{stopAutoTimer();}catch(e){}
     const run={label:runLabel(),n:t.n,dmg:Math.round(M.dmg),avg:Math.round(M.dmg/Math.max(1,M.turns)),max:Math.round(M.max),maxL:M.maxL,crit:M.hits?Math.round(M.crits/M.hits*100):0,
       top:Object.entries(M.by).sort((a,b)=>b[1].d-a[1].d).slice(0,4).map(([k,v])=>[k,Math.round(v.d)]),at:Date.now(),target:curMon()[0]};
@@ -19540,7 +19574,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   const PREM=new Set(['Владыка Некроса','Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Мать Терний — Владычица Порченого Сада','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты']);
   window.MONARCH_PREMIUM=PREM;
   window.monarchClassMeta=function(n){const m=M[n]||[n,'','Класс',2];let main='';try{main=(classInfo(n)||{}).main||'';}catch(e){}
-    const p=n.split(' — ');return {n,name:p[0],sub:p[1]||'',tl:m[0],txt:m[1],role:m[2],diff:m[3],stat:STAT[main]||main,prem:PREM.has(n)};};
+    const p=n.split(' — ');return {n,name:monarchDisplayClass153(p[0]),sub:p[1]||'',tl:m[0],txt:m[1],role:monarchDisplayClass153(m[2]),diff:m[3],stat:STAT[main]||main,prem:PREM.has(n)};};
   window.monarchClassArt=function(n){try{const r=document.querySelector(`#view .class-roster .class-tile img[alt="${CSS.escape(n)}"]`);if(r&&r.getAttribute('src'))return r.getAttribute('src');}catch(e){}
     try{const o=(window.MONARCH_CLASS_OVERRIDE||{})[n];if(o&&o.art)return o.art;}catch(e){}try{return classArt(n);}catch(e){return '';}};
   const own=()=>{state.premOwned=Array.isArray(state.premOwned)?state.premOwned:[];return state.premOwned;};
@@ -19609,7 +19643,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     ov.querySelector('.pm-dim').onclick=()=>ov.remove();
     const st=ov.querySelector('.cg-story');st.onclick=e=>{if(e)e.stopPropagation();ov.remove();
       const cards=[...document.querySelectorAll('#view .cls-card')];
-      const i=cards.findIndex(x=>{const b=x.querySelector('.cls-info b');return b&&b.textContent.trim()===n;});
+      const i=cards.findIndex(x=>{const b=x.querySelector('.cls-info b');return x.querySelector('.cls-art')?.dataset.cls===n||(b&&b.textContent.trim()===monarchDisplayClass153(n));});
       const j=i>=0?i:ALL_CLASSES.indexOf(n);
       setTimeout(()=>{try{monarchLoreOpen(j);}catch(err){console.error(err);}},0);};
     const pk=ov.querySelector('.cg-pick');if(pk)pk.onclick=()=>{ov.remove();selectClass(n);};
@@ -21012,7 +21046,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['t',[['1-я смена','бесплатно'],['2-я смена','◆ 500'],['3-я и каждая следующая','◆ 800'],['Открыл премиум-класс ключом','смена на него бесплатная']]],
     ['p','Счётчик смен общий на всю жизнь персонажа и не сбрасывается. Смена не трогает уровень, характеристики, ресурсы и вещи.'],
     ['h','Премиум-классы'],
-    ['ul',['Владыка Некроса, Падший Архангел, Дракула, Каэль, Ариэтта, Иллюзионист, Жнец-Кукловод, Мать Терний.','Их нельзя купить напрямую. Два пути: 🗝 ключ (собери 100 частей ключа) или выигрыш в рулетке «Монаршья».','Шанс премиум-класса в «Монаршьей» — 1% и растёт на 0,15% за каждую крутку за ◆ (до 6%). После выигрыша снова 1%.']],
+    ['ul',['Владыка Некроса, Падший Архангел, Дракула, Каэль, Ариэтта, Пересмешник, Жнец-Кукловод, Мать Терний.','Их нельзя купить напрямую. Два пути: 🗝 ключ (собери 100 частей ключа) или выигрыш в рулетке «Монаршья».','Шанс премиум-класса в «Монаршьей» — 1% и растёт на 0,15% за каждую крутку за ◆ (до 6%). После выигрыша снова 1%.']],
     ['h','Формы'],
     ['ul',['Уровень открытия формы написан на её кнопке: обычно 20 / 40 / 60 или 30 / 60.','Новый заход во врата всегда начинается с первой формы.','У одних классов смена формы тратит ход и уходит на откат, у других (Архангел, Дракула, Каэль, Зверь, труппа «Фасад», Мать Терний) — бесплатная.','В окне подготовки к бою есть кнопка «Механика класса» — там те же правила с живыми цифрами твоего героя.']],
     ['go',['Открыть «Классы»',"go('classes')"]]]},
@@ -21957,7 +21991,7 @@ button.gh-b{cursor:pointer}
     else if(G.itab==='store'){body=storeView(d);}
     else if(G.itab==='members'){
       const M=(d.members||[]).slice().sort((a,b)=>(RANK[b.role]-RANK[a.role])||(b.contrib-a.contrib));
-      body=`<section class="gd-box">${M.map(m=>`<button class="gd-mem" onclick="monarchGuildMember(${m.uid})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(m.cls):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>`).join('')}</section>`;
+      body=`<section class="gd-box">${M.map(m=>`<button class="gd-mem" onclick="monarchGuildMember(${m.uid})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(monarchDisplayClass153(m.cls)):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>`).join('')}</section>`;
       if(G.sheet!=null){const t=(d.members||[]).find(m=>m.uid===G.sheet);if(t){const tr=RANK[t.role]||1,acts=[];
         if(me.role==='leader'&&t.uid!==me.uid){
           if(t.role!=='deputy')acts.push(`<button onclick="monarchGuildRole(${t.uid},'deputy')">⚜ Сделать заместителем</button>`);
@@ -21965,14 +21999,14 @@ button.gh-b{cursor:pointer}
           if(t.role!=='member')acts.push(`<button onclick="monarchGuildRole(${t.uid},'member')">Сделать участником</button>`);
           acts.push(`<button onclick="monarchGuildRole(${t.uid},'leader')">👑 Передать главенство</button>`);}
         if(rk>=2&&rk>tr&&t.uid!==me.uid)acts.push(`<button class="warn" onclick="monarchGuildKick(${t.uid})">⛔ Исключить</button>`);
-        body+=`<div class="gd-ov" onclick="monarchGuildClose()"></div><div class="gd-sheet"><b>${E(t.name)}</b><small>${ROLE[t.role][1]} · ур. ${t.lvl}${t.cls?' · '+E(t.cls):''} · ${t.online?'🟢 в игре':'не в сети'}</small>
+        body+=`<div class="gd-ov" onclick="monarchGuildClose()"></div><div class="gd-sheet"><b>${E(t.name)}</b><small>${ROLE[t.role][1]} · ур. ${t.lvl}${t.cls?' · '+E(monarchDisplayClass153(t.cls)):''} · ${t.online?'🟢 в игре':'не в сети'}</small>
           <div class="gd-st"><span>Вклад<b>${F(t.contrib)}</b></span><span>Монеты<b>${F(t.coins)}</b></span><span>В гильдии с<b>${new Date(t.joined*1000).toLocaleDateString('ru-RU')}</b></span></div>
           ${acts.join('')||'<p class="gd-empty">Действий нет</p>'}<button class="gd-x" onclick="monarchGuildClose()">Закрыть</button></div>`;}}
     }else if(G.itab==='chat'){
       body=`<section class="gd-box gd-chat"><div id="gc-list">${chatHtml()}</div><div class="gc-in"><input id="gc-in" maxlength="300" placeholder="Сообщение гильдии…" value="${E(G.draft)}" oninput="monarchGuildDraft(this.value)" onkeydown="if(event.key==='Enter')monarchGuildSay()"><button onclick="monarchGuildSay()">➤</button></div></section>`;
       setTimeout(paintChat,0);
     }else if(G.itab==='apps'){
-      body=`<section class="gd-box">${apps.length?apps.map(a=>`<div class="gd-row"><div class="gd-rt"><b>${E(a.name)}</b><small>ур. ${a.lvl}${a.cls?' · '+E(a.cls):''}</small></div><button class="gd-sm" onclick="monarchGuildApp(${a.uid},true)">Принять</button><button class="gd-sm off2" onclick="monarchGuildApp(${a.uid},false)">✕</button></div>`).join(''):'<p class="gd-empty">Новых заявок нет.</p>'}</section>`;
+      body=`<section class="gd-box">${apps.length?apps.map(a=>`<div class="gd-row"><div class="gd-rt"><b>${E(a.name)}</b><small>ур. ${a.lvl}${a.cls?' · '+E(monarchDisplayClass153(a.cls)):''}</small></div><button class="gd-sm" onclick="monarchGuildApp(${a.uid},true)">Принять</button><button class="gd-sm off2" onclick="monarchGuildApp(${a.uid},false)">✕</button></div>`).join(''):'<p class="gd-empty">Новых заявок нет.</p>'}</section>`;
     }else if(G.itab==='manage'){
       const ed=G.edit;
       body=(rk>=3?(ed?`<section class="gd-box"><label class="gd-f">Описание<textarea maxlength="200" oninput="monarchGuildEditSet('descr',this.value)">${E(ed.descr)}</textarea></label>
@@ -23913,7 +23947,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
       <input id="wbCode" maxlength="5" placeholder="КОД" autocomplete="off" oninput="this.value=this.value.toUpperCase()"><button class="wb-btn sm ghost" onclick="monarchWBP('join')">Войти</button></div></section>`;
     const ms=P.members||[],lead=P.leader;
     const slots=Array.from({length:PARTY},(_,i)=>{const m=ms[i];if(!m)return `<div class="wb-pm empty"><i>+</i><small>свободно</small></div>`;
-      return `<div class="wb-pm ${m.me?'me':''}"><b>${m.leader?'👑 ':''}${E(m.me?'Вы':m.name)}</b><small>ур. ${F(m.lvl)}</small><small>${E(m.cls||'—')}</small>${m.joined&&c?'<em>в рейде</em>':''}
+      return `<div class="wb-pm ${m.me?'me':''}"><b>${m.leader?'👑 ':''}${E(m.me?'Вы':m.name)}</b><small>ур. ${F(m.lvl)}</small><small>${E(monarchDisplayClass153(m.cls||'—'))}</small>${m.joined&&c?'<em>в рейде</em>':''}
         ${lead&&!m.me?`<button onclick="monarchWBP('kick',${N(m.uid)})" title="Исключить">✕</button>`:''}</div>`;}).join('');
     const canGo=c&&!c.killed&&!c.joined&&lead&&c.end*1000-now()>60000;
     return `<section class="wb-box wb-pty"><div class="wb-h">👥 Своя пати <small>${ms.length}/${PARTY}</small></div>
@@ -24455,7 +24489,7 @@ window.MONARCH_STICKERS={"merc": ["img/c34862626cee.webp", "img/71c30d78a82a.web
   const SETS=[['Владыка Некроса','necro','Владыка Некроса'],['Наёмник','merc','Наёмник'],['Драконий рыцарь','dragon','Драконий рыцарь'],['Маг','mage','Маг'],
     ['Ассасин','assassin','Ассасин'],['Целитель','druid','Целитель'],['Боевой танк','oplot','Оплот'],['Берсерк','berserk','Берсерк'],
     ['Падший Архангел','angel','Падший Архангел'],['Дракула — Князь Ночи','dracula','Дракула'],['Каэль — Принц Вечной Мерзлоты','kael','Каэль'],['Лучник','archer','Лучник'],
-    ['Ариэтта — Маэстро Багровых Нитей','ariette','Ариэтта'],['Жнец-Кукловод','reaper','Жнец-Кукловод'],['Иллюзионист','illus','Иллюзионист'],
+    ['Ариэтта — Маэстро Багровых Нитей','ariette','Ариэтта'],['Жнец-Кукловод','reaper','Жнец-Кукловод'],['Иллюзионист','illus','Пересмешник'],
     ['Мать Терний — Владычица Порченого Сада','thorn','Мать Терний']];
   const IMG=()=>window.MONARCH_STICKERS||{};
   const ready=k=>Array.isArray(IMG()[k])&&IMG()[k].length===8;
@@ -24671,7 +24705,7 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
   function topList(x){
     if(!x||!x.top.length)return '<p class="cbx-empty">Пока никто не бил. Будь первым!</p>';
     const meIn=x.top.some(t=>N(t.uid)&&x.myRank&&x.top.indexOf(t)===x.myRank-1);
-    return `<ol class="cbx-top">${x.top.map((t,i)=>`<li class="${x.myRank===i+1?'me':''}"><em>${i+1}</em><b>${E(t.name)}</b><small>${E(String(t.cls).split(' — ')[0])} · ур. ${N(t.lvl)}</small><span>${F(t.dmg)}</span></li>`).join('')}
+    return `<ol class="cbx-top">${x.top.map((t,i)=>`<li class="${x.myRank===i+1?'me':''}"><em>${i+1}</em><b>${E(t.name)}</b><small>${E(monarchDisplayClass153(String(t.cls)).split(' — ')[0])} · ур. ${N(t.lvl)}</small><span>${F(t.dmg)}</span></li>`).join('')}
       ${!meIn&&x.myRank?`<li class="me"><em>${x.myRank}</em><b>${E(state.name||'Вы')}</b><small>это ты</small><span>${F(x.myDmg)}</span></li>`:''}</ol>`;
   }
   function pageHTML(){
@@ -24938,7 +24972,7 @@ html body .dv-g::after{display:none!important}
     let aura='';try{aura=window.monarchUqAuraHTML?monarchUqAuraHTML():'';}catch(e){}
     return `<div class="sc-stage ${bg?'has-bg':''} ${full?'full':''}" ${bg?`style="--sc-bg:url('${bg}')"`:''} ${full?'':'onclick="monarchShowcaseFull()"'}>
       <i class="sc-sky"></i><i class="sc-rays"></i>${dust(full?18:12)}
-      <div class="sc-top"><span class="sc-ava">${ava}</span><div class="sc-id"><b class="sc-name">${esc(state.name||'Монарх')}</b><div class="sc-title">${title}</div><small>${esc(state.className||'')} · ур. ${Number(state.level)||1}</small></div></div>
+      <div class="sc-top"><span class="sc-ava">${ava}</span><div class="sc-id"><b class="sc-name">${esc(state.name||'Монарх')}</b><div class="sc-title">${title}</div><small>${esc(monarchDisplayClass153(state.className||''))} · ур. ${Number(state.level)||1}</small></div></div>
       <div class="sc-hero">${aura}<i class="sc-floor"></i><img class="sc-sprite" src="${src}" alt=""></div>
       ${full?'<span class="sc-x">✕</span>':'<span class="sc-hint">⤢</span>'}
     </div>`;
