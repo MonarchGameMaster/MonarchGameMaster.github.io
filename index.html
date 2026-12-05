@@ -4256,7 +4256,20 @@ const SKILL_MANA_MULTIPLIER=0.45;
 var ULTIMATE_MANA_COST=40;
 var skillManaCost;
 var attackDamage;
-function playerAttack(){if(!state.gateActive)return;let hit=attackDamage();damageEnemy(hit.d,hit.crit?'Критический удар':'Атака')}
+// MONARCH 15.7: ordinary action restores 2% of maximum MP once, on a successful hit.
+let monarch157BasicContext=null;
+function monarch157RestoreMana(){
+ if(state.className==='Наёмник'||!(state.maxMp>0)||!(state.hp>0))return 0;
+ const gain=Math.max(0,Math.min(state.maxMp-state.mp,Math.max(1,Math.floor(state.maxMp*.02))));
+ if(gain>0){state.mp+=gain;log('Обычная атака: +'+gain+' MP.');}
+ return gain;
+}
+function monarch157BasicAction(fn){
+ if(monarch157BasicContext)return fn();
+ const action={hit:false};monarch157BasicContext=action;
+ try{return fn();}finally{monarch157BasicContext=null;}
+}
+function playerAttack(){if(!state.gateActive)return;return monarch157BasicAction(()=>{let hit=attackDamage();return damageEnemy(hit.d,hit.crit?'Критический удар':'Атака');});}
 monarchCore('playerAttack',playerAttack);window.playerAttack=monarchDispatch('playerAttack');
 
 var useSkill;
@@ -4277,6 +4290,11 @@ var startAutoTimer;
 var stopAutoTimer;
 var toggleAuto;
 /* автобой разрешён: включён автозапуск в настройках или игрок включил его в этом бою */
+function monarch159LongIllusionFight(){
+  if(!state.gateActive||state.className!=='Иллюзионист'||!state.il||!['base','trick'].includes(state.il.form))return false;
+  let mx=0;try{mx=Number(monsterMaxHp())||0;}catch(e){}
+  return Math.max(mx,Number(state.enemyHp)||0)>35*(30+4*Math.max(0,Number(classStat('INT'))||0));
+}
 function monarchAutoOn(){return !!(state&&(state.autoEnabled||state.autoRun));}
 function toggleCurrentAuto(){if(!state.gateActive)return;if(state.auto){state.auto=false;state.autoRun=false;stopAutoTimer();log('Автобой остановлен в текущем бою.')}else{state.autoRun=true;startAutoTimer();log('Автобой включён в этом бою.')}save();render()}
 function pauseCurrentAuto(){if(!state.gateActive)return;state.auto=false;stopAutoTimer();log('Автобой приостановлен только в текущем бою. Автозапуск для следующих боёв не изменён.');save();render()}
@@ -4330,10 +4348,26 @@ const RARITIES=[['Обычный','#A1A1AA'],['Необычный','#65B96B'],['
 const RELICS=[['Меч начинающего охотника','Обычный','Оружие','Универсальный',120],['Кольчуга странника','Необычный','Броня','Универсальный',260],['Клинок синего пламени','Редкий','Оружие','Универсальный',650],['Маска потерянного мага','Особый','Шлем','Целитель',900],['Перчатки охотника на чудовищ','Элитный','Перчатки','Универсальный',1400],['Посох бездны','Эпический','Оружие','Целитель',2800],['Щит последнего рубежа','Героический','Щит','Боевой танк',4200],['Копьё драконьего наследия','Легендарный','Оружие','Драконий рыцарь',8000],['Корона забытого короля','Древний','Шлем','Универсальный',13000],['Клинок Пожирателя богов','Мифический','Оружие','Универсальный',24000],['Доспех небесного владыки','Божественный','Броня','Универсальный',40000],['Книга первородного света','Священный','Артефакт','Целитель',70000],['Сердце вечного титана','Бессмертный','Аксессуар','Универсальный',110000],['Разломатель реальности','Трансцендентный','Оружие','Маг',180000],['Трон Последнего Монарха','Абсолютный','Артефакт','Владыка Некроса',300000],['Сердце кровавого демона','Мифический · Проклятый','Аксессуар','Универсальный',50000],['Глаз Древнего Дракона','Уникальный','Аксессуар','Универсальный',65000],['Печать Первого Монарха','Эксклюзивный','Артефакт','Универсальный',90000]];
 var bestiary;
 function mastery(){return `<div class="grid"><section class="panel s12"><h2>Мастерство секретных классов</h2><p class="muted">Пять ступеней: Пробуждение, Наследие, Возвышение, Истинная сущность, Абсолютное воплощение.</p>${['Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты','Ариэтта — Маэстро Багровых Нитей'].map(n=>`<div class="skill"><div class="row"><b>${n}</b><span class="tag">Отдельный прогресс</span></div><div class="small">Испытания, уникальные усиления механики, визуальное преображение на III и V ступенях.</div></div>`).join('')}<div class="notice">Путь Абсолюта после V ступени: Могущество, Живучесть, Мастерство, Господство, Совершенство. В текущей локальной версии это описание системы, не полноценный серверный прогресс.</div></section></div>`}
-function adminResourceOptions(){return [['gold','Золото','state.gold'],['premiumCurrency','Премиальная валюта','state.premiumCurrency'],['energy','Энергия','state.energy'],['varsStones','Камни Варса','state.varsStones'],['towerSeals','Печати Разрыва','state.towerSeals'],['xp','Опыт','state.xp'],['points','Очки характеристик','state.points'],['potions','Зелья HP','state.potions'],['manaPotions','Банки MP','state.manaPotions'],['skillScrolls','Свитки заточки','state.skillScrolls'],['herbs','Травы','state.herbs'],['monsterCores','Ядра монстров','state.monsterCores']];}
+function adminResourceOptions(){return [
+ ['gold','Золото','🪙'],['premiumCurrency','Кристаллы','◆'],['energy','Энергия','⚡'],['varsStones','Камни Варса','💎'],['towerSeals','Печати Разрыва','🔱'],['xp','Опыт','✦'],['points','Очки характеристик','✦'],['potions','Зелья HP','🧪'],['manaPotions','Банки MP','🔮'],['skillScrolls','Свитки заточки','📜'],['protScrolls','Свитки защиты заточки','🛡'],['safeScrolls','Свитки от уничтожения','🔰'],['herbs','Травы','🌿'],['monsterCores','Ядра монстров','🔴'],['keyParts','Части ключа премиум-класса','🗝'],['premiumClassTokens','Ключи премиум-класса','🗝'],
+ ...['Обычное','Необычное','Редкое','Эпическое','Легендарное','Мифическое','Божественное'].map((n,i)=>['echo.'+(i+1),n+' эхо','◇']),
+ ['hunt.fangs','Клыки','🦷'],['hunt.hides','Шкуры','◈'],['hunt.trophies','Трофеи Альфы','🏆'],['hunt.bait','Приманки','🪤'],['hunt.meat.game','Мясо дичи','🥩'],['hunt.meat.bird','Мясо птицы','🍗'],['hunt.meat.beast','Мясо твари','🫀'],['hunt.meat.alpha','Мясо Альфы','✨'],
+ ['hunt.dishes.d_roast','Жаркое из кабана','🍲'],['hunt.dishes.d_soup','Похлёбка с болотной птицей','🥣'],['hunt.dishes.d_skewer','Шашлык из огнерогого козла','🍢'],['hunt.dishes.d_frost','Строганина из белого лося','🧊'],['hunt.dishes.d_stew','Рагу из мяса твари','🫕'],['hunt.dishes.d_pie','Пирог следопыта','🥧'],['hunt.dishes.d_alpha','Стейк Альфы','🥩']
+ ];}
+function adminResourceGet(id){return Math.max(0,Number(id.split('.').reduce((o,k)=>o&&o[k],state))||0);}
+function adminResourceWrite(id,n,add){
+ if(!window.monarchIsAdmin||!monarchIsAdmin())return false;
+ if(!adminResourceOptions().some(x=>x[0]===id)||!Number.isSafeInteger(n)||n<0)return false;
+ let v=add?adminResourceGet(id)+n:n;if(!Number.isSafeInteger(v))return false;
+ if(id==='keyParts'){state.premiumClassTokens=(Number(state.premiumClassTokens)||0)+Math.floor(v/100);v%=100;}
+ const path=id.split('.'),key=path.pop();let o=state;for(const k of path){if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};o=o[k];}o[key]=v;
+ if(id==='energy')state.maxEnergy=120;
+ if(id==='xp'){if(add){while(state.xp>=state.xpNeed&&state.level<1500&&state.xpNeed>0)monarchLevelUp();}else state.xp=Math.min(v,state.xpNeed-1);}
+ return true;
+}
 function adminPanel(){
  const resources=adminResourceOptions();
- const resourceRows=resources.map(([id,label])=>`<div class="stat"><span>${label}</span><b>${fmt(Number(state[id])||0)}</b></div>`).join('');
+ const resourceRows=resources.map(([id,label])=>`<div class="stat"><span>${label}</span><b>${fmt(adminResourceGet(id))}</b></div>`).join('');
  const slots=MONARCH_SLOTS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
  const rarities=MONARCH_RARITIES.map(x=>`<option value="${esc(x[0])}">${esc(x[0])}</option>`).join('');
  const stats=MONARCH_STATS.map(x=>`<option value="${x}">${x}</option>`).join('');
@@ -4344,8 +4378,8 @@ function adminPanel(){
  <section class="panel s6"><h2>Инвентарь и сохранение</h2><div class="stat"><span>Предметов экипировки</span><b>${(state.gearBag||[]).length}</b></div><div class="stat"><span>Предметов в сумке</span><b>${(state.inventoryItems||[]).length}</b></div><div class="stat"><span>Уровень персонажа</span><b>${state.level}</b></div><div class="actions"><button onclick="adminClearBattle()">Завершить текущий бой</button><button onclick="save();alert('Сохранение обновлено.')">Сохранить изменения</button></div><p class="small muted">Удаление предметов и сброс сохранения намеренно не добавлены, чтобы случайно не потерять прогресс.</p></section></div>`;
 }
 function adminAmount(){const el=$('admin-resource-amount'),n=Math.floor(Number(el&&el.value));if(!Number.isFinite(n)||n<0){alert('Укажи корректное неотрицательное количество.');return null;}return n;}
-function adminAddResource(){const id=$('admin-resource').value,n=adminAmount();if(n===null)return;state[id]=Math.max(0,Number(state[id])||0)+n;if(id==='energy')state.maxEnergy=120;if(id==='xp')while(state.xp>=state.xpNeed&&state.level<1500)monarchLevelUp();log('Администратор добавил '+n+' · '+adminResourceOptions().find(x=>x[0]===id)[1]+'.');save();render();}
-function adminSetResource(){const id=$('admin-resource').value,n=adminAmount();if(n===null)return;state[id]=n;if(id==='energy')state.maxEnergy=120;if(id==='xp')state.xp=Math.min(n,state.xpNeed-1);log('Администратор установил '+adminResourceOptions().find(x=>x[0]===id)[1]+': '+n+'.');save();render();}
+function adminAddResource(){const id=$('admin-resource').value,n=adminAmount();if(n===null||!adminResourceWrite(id,n,true))return;log('Администратор добавил '+n+' · '+adminResourceOptions().find(x=>x[0]===id)[1]+'.');save();render();}
+function adminSetResource(){const id=$('admin-resource').value,n=adminAmount();if(n===null||!adminResourceWrite(id,n,false))return;log('Администратор установил '+adminResourceOptions().find(x=>x[0]===id)[1]+': '+n+'.');save();render();}
 function adminReadItemDraft(){
  const kind=$('admin-item-kind').value,name=($('admin-item-name').value||'').trim();
  if(!name){alert('Введи название предмета.');return null;}
@@ -4644,7 +4678,8 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  const crit=Math.random()<Math.min(.75,.05+classStat('CRIT')*.004+monarchAffixTotal('critChance')/100);
  const critMult=monarch155CritMult();
  const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?critMult:1))),label,crit,damageTypeForAction(label));
- state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
+ if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
+  state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
  if(state.towerEnemyHp<=0){towerWinFloor();return;}
   monarchNecroGuardianTick('tower');
@@ -4811,7 +4846,7 @@ function damageEnemy(dmg,label){
  if(!/^(атака|критический удар)$/i.test(String(label||'')))dmg=Math.floor(dmg*(1+monarchAffixTotal('skillPower')/100));
  const mob=currentMonster();if(mob&&mob[6])dmg=Math.floor(dmg*(1+monarchAffixTotal('bossDamage')/100));
  const affinity=factionDamageResult(dmg,label);dmg=monarch154DamageBonus(affinity.damage,label,crit,affinity.type);
- const lethal=state.enemyHp-dmg<=0;state.enemyHp-=dmg;
+ if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;state.enemyHp-=dmg;
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
@@ -5177,7 +5212,7 @@ monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarch
 function monarchFarmReward(){if(!state.farmBattleActive)return;state.farmBattleActive=false;state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=gold;if(Math.random()<.12)state.potions++;if(Math.random()<.1)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();if(!window.__farmChain150){state.hp=state.maxHp;state.mp=state.maxMp;}state.xp+=5;checkLevel();log('Победа в фарм-зоне: +'+gold+' золота'+(window.__farmChain150?'.':', HP и MP восстановлены.'));if(state.farmKills>=8000)log('Лимит фарм-зоны на сегодня исчерпан.');save();monarchStopSideAuto();state.auto=false;page='farm';render();}
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const raw=Math.floor((28+classStat(classInfo(state.className).main)*4+classStat('STR')*1.6)*mult);const crit=Math.random()<Math.min(.75,.05+classStat('CRIT')*.004+monarchAffixTotal('critChance')/100);const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?monarch155CritMult():1))),label,crit,damageTypeForAction(label));state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const raw=Math.floor((28+classStat(classInfo(state.className).main)*4+classStat('STR')*1.6)*mult);const crit=Math.random()<Math.min(.75,.05+classStat('CRIT')*.004+monarchAffixTotal('critChance')/100);const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?monarch155CritMult():1))),label,crit,damageTypeForAction(label));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;state.hp=Math.max(0,state.hp-dmg);log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){state.farmBattleActive=false;state.hp=state.maxHp;state.mp=state.maxMp;state.auto=false;monarchStopSideAuto();log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');page='farm';}save();}
@@ -5840,6 +5875,9 @@ function statRoll(item,stat){
         const name=window.monarchAutoPick?monarchAutoPick(loadout):null;
         if(name){ useSkill(name,true); used=true; }
       }
+      if(!state.fullAuto&&state.gateActive&&window.monarchAutoFormAction){
+        const form=monarchAutoFormAction();if(form&&form!=='switched'){useSkill(form,true);used=true;}
+      }
       if(!used && state.gateActive) playerAttack();
       if(state.gateActive) enemyTurn();
       save();
@@ -6028,7 +6066,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
     const JW_EPI=['Охотника','Рубежа','Разлома','Затмения','Монарха','Бездны','Владыки','Вечности'];
     ['ring','necklace','earrings','bracelet'].forEach(slot=>{for(let v=1;v<=8;v++)jewelry.push({kind:'jewel',slot,variant:v,name:JW_WORD[slot]+' '+JW_EPI[v-1]});});
     const unique=[];(window.MONARCH_UNIQUE_SETS||[]).forEach(u=>ARMOR_ORDER.forEach(slot=>armor.push({kind:'unique',uid:u.id,group:'unique',src:u.src,setName:u.name,slot,name:u.name+' · '+SLOT_NAMES[slot]})));
-    const consum=[['potions','Зелье HP','🧪'],['manaPotions','Банка MP','🔮'],['skillScrolls','Свиток заточки навыка','📜'],['varsStones','Камень Варса','💎'],['herbs','Травы','🌿'],['monsterCores','Ядро монстра','🔴'],['towerSeals','Печать Разрыва','🔱'],['protScrolls','Свиток защиты заточки','🛡'],['safeScrolls','Свиток от уничтожения','🔰'],['energy','Энергия','⚡'],['gold','Золото','🪙'],['premiumCurrency','Кристаллы','◆']].map(([key,name,icon])=>({kind:'res',key,name,icon,slot:''}));
+    const consum=adminResourceOptions().map(([key,name,icon])=>({kind:'res',key,name,icon,slot:''}));
     return {weapon:weapons,armor,jewelry,consum};
   }
   let CATALOG=null;
@@ -6088,7 +6126,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   function num(id,label,val,extra){return `<label class="adc-field"><span>${label}</span><input id="${id}" type="number" step="any" value="${esc(String(val))}" ${extra||''}></label>`;}
   function editorView(){
     const e=ui.sel,L=last(),rs=rarities();
-    if(e.kind==='res')return `<div class="adc-edit"><div class="adc-edit-head">${pic(e)}<div><b class="adc-name">${esc(e.name)}</b><small>Сейчас: ${fmt(Number(state[e.key])||0)}</small></div></div>
+    if(e.kind==='res')return `<div class="adc-edit"><div class="adc-edit-head">${pic(e)}<div><b class="adc-name">${esc(e.name)}</b><small>Сейчас: ${fmt(adminResourceGet(e.key))}</small></div></div>
       <div class="adc-two">${num('adc-qty','Количество',L.resQty||100,'min="1"')}</div>
       <div class="adc-chips">${[1,10,100,1000,10000].map(n=>`<button class="adc-chip" onclick="document.getElementById('adc-qty').value=${n}">${n}</button>`).join('')}</div>
       <div class="adc-actions"><button class="adc-back" onclick="monarchAdcBack()">← К списку</button><button class="adc-give" onclick="monarchAdcGive()">Выдать</button></div></div>`;
@@ -6105,7 +6143,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
       <div class="adc-two">${MONARCH_ADMIN_DMG.map(([k,l])=>num('adc-dmg-'+k,l,L.dmg[k]||0)).join('')}</div>
       <label class="adc-field"><span>Описание</span><textarea id="adc-desc" rows="2" placeholder="Необязательно"></textarea></label>
       <div class="adc-two">${num('adc-qty','Количество',L.qty,'min="1" max="999"')}</div>
-      <div class="adc-actions"><button class="adc-back" onclick="monarchAdcBack()">← К списку</button><button class="adc-give" onclick="monarchAdcGive()">Выдать предмет</button></div>
+      <div class="adc-actions"><button class="adc-back" onclick="monarchAdcBack()">← К списку</button><button class="adc-give" onclick="monarchAdcGive()">Выдать вручную</button></div><div class="adc-actions"><button class="adc-give" onclick="monarchAdcGive(true)">🎲 Выдать со случайными статами</button></div><p class="small muted">Случайная выдача: характеристики и дополнительные свойства генерируются как у добычи; для каждого экземпляра отдельно. Ручные поля не учитываются.</p>
     </div>`;
   }
 
@@ -6143,9 +6181,10 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
     if(kind==='stat')MONARCH_STATS.forEach(s=>{const f=document.getElementById('adc-stat-'+s);if(f)f.value=n;});
     else MONARCH_ADMIN_DMG.forEach(([k])=>{if(k==='critMultiplier')return;const f=document.getElementById('adc-dmg-'+k);if(f)f.value=n;});
   };
-  window.monarchAdcGive=function(){
+  window.monarchAdcGive=function(random=false){
+    if(!window.monarchIsAdmin||!monarchIsAdmin())return;
     const e=ui.sel;if(!e)return;
-    if(e.kind==='res'){const el=document.getElementById('adc-qty');const n=Math.max(1,Math.floor(Number(el&&el.value)||1));last().resQty=n;state[e.key]=(Number(state[e.key])||0)+n;log('Администратор выдал: '+e.name+' ×'+n+'.');save();ui.toast='Выдано: '+e.name+' ×'+n+'.';ui.toastUntil=Date.now()+3000;keepScroll(draw);setTimeout(()=>{if(ui.open)keepScroll(draw);},3100);return;}
+    if(e.kind==='res'){const el=document.getElementById('adc-qty');const n=Math.max(1,Math.floor(Number(el&&el.value)||1));last().resQty=n;if(!adminResourceWrite(e.key,n,true))return;log('Администратор выдал: '+e.name+' ×'+n+'.');save();ui.toast='Выдано: '+e.name+' ×'+n+'.';ui.toastUntil=Date.now()+3000;keepScroll(draw);setTimeout(()=>{if(ui.open)keepScroll(draw);},3100);return;}
     const L=readForm();
     const name=((document.getElementById('adc-name')||{}).value||e.name).trim()||e.name;
     const desc=((document.getElementById('adc-desc')||{}).value||'').trim();
@@ -6158,13 +6197,18 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
         name,rank:'ADMIN',level:L.level,itemLevel:L.level,requiredLevel:L.req,levelReq:L.req,upgrade:0,
         stat:'STR',value:0,stats:{...L.stats},damageTypes:{...L.dmg},description:desc,adminCreated:true,adminCustom:true
       });
-      monarchFixAdminItem(item);
+      if(random){
+        for(const k of ['adminCustom','stats','damageTypes','coreStats','affixes','_adminV3644','_admRe','_v627','_v623','_el3','_el3b','ench'])delete item[k];
+        monarchEnsureItemStats(item);
+        if(item.slot==='weapon'&&item.weaponType==='shield')item.coreStats.DEF=(Number(item.coreStats.DEF)||0)+Math.max(1,Math.round(Number(item.value||item.coreStats[item.stat]||0)*.5));
+        if(window.monarchElemMigrate)monarchElemMigrate(item);
+      }else monarchFixAdminItem(item);
       state.gearBag.unshift(item);state.inventoryItems.unshift(item.name+' ['+item.rarity+']');
       state.lootStats.items=(Number(state.lootStats.items)||0)+1;
     }
     log('Администратор выдал: '+name+' ×'+L.qty+' ['+rarities()[L.rarity][0]+'].');
     save();
-    ui.toast='Выдано: «'+name+'» ×'+L.qty+'. Предмет в сумке.';ui.toastUntil=Date.now()+4000;
+    ui.toast='Выдано: «'+name+'» ×'+L.qty+(random?' · случайные характеристики':' · ручные характеристики')+'. Предмет в сумке.';ui.toastUntil=Date.now()+4000;
     keepScroll(draw);setTimeout(()=>{if(ui.open)keepScroll(draw);},4100);
   };
 
@@ -6716,6 +6760,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     if(k==='vibro'){u.vibro=!u.vibro;if(u.vibro&&navigator.vibrate)navigator.vibrate(30);}
     if(k==='fullscreen'){u.fullscreen=!u.fullscreen;try{if(u.fullscreen)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
     if(k==='fullAuto')state.fullAuto=!state.fullAuto;
+    if(k==='autoForms')state.autoForms=!(state.autoForms!==false);
+    if(k==='autoUlt'||k==='autoAllSkills')state[k]=state[k]===false;
     if(k==='autoContinue'){if(!state.premium){toast('Нужен премиум');return;}state.autoContinue=!state.autoContinue;}
     if(k==='premium'){if(monarchCanTestPremium149())togglePremium();return;}
     if(k==='auto'){toggleAuto();return;}
@@ -6740,6 +6786,9 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       ${row('⟳','Автозапуск в каждом бою',sw(state.autoEnabled),"monarchV4Toggle('auto')")}
       ${row('⏩','Скорость',val('×'+(state.battleSpeed||1)),"monarchV4Pick('speed')")}
       ${row('✦','Полный автомат навыков',sw(state.fullAuto),"monarchV4Toggle('fullAuto')",'Умный выбор: копит стаки и взрывает их, лечится и защищается вовремя')}
+      ${row('⟲','Автосмена форм',sw(state.autoForms!==false),"monarchV4Toggle('autoForms')",'Выключено — автобой остаётся в выбранной форме. Не зависит от умного выбора навыков.')}
+      ${row('✹','Ульта в автобое',sw(state.autoUlt!==false),"monarchV4Toggle('autoUlt')",'Автоматическая ульта при умном автобое')}
+      ${row('✧','Все навыки в автобое',sw(state.autoAllSkills!==false),"monarchV4Toggle('autoAllSkills')",'Умный автобой может выбрать навыки вне набора')}
       ${row('✧','Набор навыков',val((state.skillLoadout||[]).length+'/'+((state.ar&&state.className==='Ариэтта — Маэстро Багровых Нитей'&&state.ar.form==='finale'||state.rp&&state.className==='Жнец-Кукловод'&&state.rp.page==='epilogue'||state.tg&&state.className===window.THORN_CN&&state.tg.form==='garden')?8:5)),"go('skills')")}
       <div class="v4-row static"><span class="v4-row-i">🧪</span><span class="v4-row-t"><b>HP-зелье, если HP ниже</b></span><span class="v4-num"><input type="number" min="1" max="95" value="${state.hpThreshold}" onchange="monarchV4Num('hpThreshold',this.value)">%</span></div>
       <div class="v4-row static"><span class="v4-row-i">🔮</span><span class="v4-row-t"><b>MP-банка, если MP ниже</b></span><span class="v4-num"><input type="number" min="1" max="95" value="${state.mpThreshold}" onchange="monarchV4Num('mpThreshold',this.value)">%</span></div>
@@ -9057,8 +9106,8 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
       'Граф быстро понял правила новой эпохи. Сшил костюм у лучшего портного Каннама, купил пентхаус с окнами во всю стену и дал себе клятву: кровь людей он больше не тронет. Её с лихвой заменит кровь тварей из врат — густая, древняя и гораздо вкуснее.',
       'В двух обличьях он выходит на охоту. Граф — изящный хищник, что пьёт врага глоток за глотком. Кровавая луна — князь, чья метка выжигает жертву изнутри. Гильдии выживших до сих пор не решили, считать ли его союзником. Сам он ответил просто: ночь — его, и делиться ею с монстрами он не намерен.']},
     'Жнец-Кукловод':{title:'Последняя страница',troupe:1,text:['Театр «Фасад» держался на одном человеке. Он ставил свет, писал номера и решал, кто выйдет на сцену. Труппа звала его просто Режиссёр.','В ночь, когда под сценой открылись врата, он не стал спасать декорации. Он открыл гримуар и записал в него всё: иглы Ариэтты, карты и зеркала Пересмешника, крики зала. С тех пор номера труппы живут на его страницах.','Он носит косу, потому что пожинает то, что осталось после представления. А когда доходит до последней страницы, сам исчезает в чернилах, и над сценой поднимается кукловод с двумя куклами на нитях. Кто кого ведёт на этих нитях, труппа старается не спрашивать.']},
-    'Иллюзионист':{title:'Фокус, который нельзя повторить',troupe:3,text:['В закрытом театре «Фасад» он открывал вечер: карты, шляпа, зеркала. Публика смеялась, пока не замечала, что её отражения в зеркалах сцены не смеются.','В ночь премьеры, когда под сценой открылись врата, он шагнул в зеркало. Вышел оттуда только он — или его копия. Сам он уже не уверен.','Теперь он выступает рядом с Ариэттой: она ведёт вечер, он его открывает. Выше них в труппе только Режиссёр. Говорят, настоящее лицо Пересмешника до сих пор заперто по ту сторону стекла и бьёт оттуда вместе с ним.']},
-    'Ариэтта — Маэстро Багровых Нитей':{title:'Под маской — тоже маска',troupe:2,text:['Ариэтта была примой и конферансье закрытого театра «Фасад»: сама вела вечер и сама пела главную партию. В ночь премьеры под сценой открылись врата. Зрители не вернулись.','Она вышла одна — в маске, которую раньше не носила, и с нитями на пальцах, которые не снимаются. Теперь каждый её бой — спектакль в четырёх актах, а враги становятся труппой.','Никто не видел её лица. Смеётся она всегда не вовремя. Слушается она только одного человека — Режиссёра, главу труппы. Остальные клоуны слушаются её.']},
+    'Иллюзионист':{title:'Фокус, который нельзя повторить',troupe:2,text:['В закрытом театре «Фасад» он открывал вечер: карты, шляпа, зеркала. Публика смеялась, пока не замечала, что её отражения в зеркалах сцены не смеются.','В ночь премьеры, когда под сценой открылись врата, он шагнул в зеркало. Вышел оттуда только он — или его копия. Сам он уже не уверен.','Теперь он выступает рядом с Ариэттой: она ведёт вечер, он его открывает. Выше них в труппе только Режиссёр. Говорят, настоящее лицо Пересмешника до сих пор заперто по ту сторону стекла и бьёт оттуда вместе с ним.','В иерархии «Фасада» Пересмешник занимает второе место после Жнеца. Но разве это означает, что он слабее Режиссёра? А может, всё совсем наоборот? Кто знает… Ведь за маской не разглядеть истинную реальность.']},
+    'Ариэтта — Маэстро Багровых Нитей':{title:'Под маской — тоже маска',troupe:3,text:['Ариэтта была примой и конферансье закрытого театра «Фасад»: сама вела вечер и сама пела главную партию. В ночь премьеры под сценой открылись врата. Зрители не вернулись.','Она вышла одна — в маске, которую раньше не носила, и с нитями на пальцах, которые не снимаются. Теперь каждый её бой — спектакль в четырёх актах, а враги становятся труппой.','Никто не видел её лица. Смеётся она всегда не вовремя. Слушается она только одного человека — Режиссёра, главу труппы. На сцене она ведёт представление и задаёт такт остальным клоунам.']},
     'Каэль — Принц Вечной Мерзлоты':{title:'Король без королевства',text:[
       'Каэль был наследным принцем Вальмора — северного королевства по ту сторону врат. Когда с ледяных пустошей пришёл Мор и мёртвые начали подниматься в деревнях, король велел ждать. Принц ждать не стал.',
       'В гробнице на вершине мира он нашёл рунный клинок, вмёрзший в вечный лёд. Клинок обещал силу спасти всех. Каэль взял его — и сердце его покрылось инеем. Мёртвые склонились перед ним, Мор отступил, но вместе с ним ушло всё, что делало принца человеком. Вальмор он не спас. Королевство замёрзло целиком, а его трон опустел.',
@@ -9068,7 +9117,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   window.MONARCH_CLASS_LORE=LORE;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let tiles=[],scrollX=null;
-  const TROUPE=[['Жнец-Кукловод','Глава труппы · Режиссёр'],['Ариэтта','Прима и конферансье · правая рука главы'],['Пересмешник','Фокусник · открывает вечер']];
+  const TROUPE=[['Жнец-Кукловод','Глава труппы · Режиссёр'],['Пересмешник','Фокусник · открывает вечер'],['Ариэтта','Прима и конферансье · правая рука главы']];
   function troupeHTML(n){return `<div class="lore-troupe"><b>🎭 Клоунская труппа «Фасад»</b><small>Место в иерархии: ${n} из ${TROUPE.length}</small><ol>${TROUPE.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
   const CLAN=[['Мать Терний','Глава клана · Владычица Порченого Сада'],['Ассасин','Шип клана · убийца'],['Маг','Чумной доктор клана']];
   function clanHTML(n){return `<div class="lore-troupe clan"><b>🌿 Клан «Ядовитая лоза»</b><small>Место в иерархии: ${n} из ${CLAN.length}</small><ol>${CLAN.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
@@ -11619,67 +11668,67 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 
   /* ---------- ИСТОРИИ ФРАКЦИЙ ---------- */
   const LORE={
-   elves:{story:'Два народа одного сожжённого леса. Тёмные эльфы заключили договор с Тьмой и ушли в тень, кровавые — выпили силу умирающего мира и теперь платят за неё кровью. Фракталы привели обе расы через Врата и стравливают их с людьми, а Королевы ждут, кто из них первой займёт человеческий трон.',
+   elves:{story:'Два народа одного сожжённого леса. Тёмные эльфы заключили договор с Тьмой и ушли в тень, кровавые — выпили силу умирающего мира и теперь платят за неё кровью. Падшие привели обе расы через Врата и стравливают их с людьми, а Королевы ждут, кто из них первой займёт человеческий трон.',
      fight:'Тёмные бьют издалека и из засады: лучники держат дистанцию, танцующие с клинками заходят со спины, звероловы натравливают теневых волков. Кровавые давят магией крови: маги и чародейки выжигают здоровье, рыцари держат строй.',
      strong:'Тёмную расу почти не берёт тень, кровавую — огонь и кровотечение: кровь у них давно стала оружием. Обе расы быстрые и точные.',
      weak:'Тёмных эльфов выжигает святой свет и бьёт электричество. Кровавые не переносят холода: лёд останавливает кровь, на которой держится их магия. Свет опасен и тем, и другим.'},
-   eternalWinter:{story:'Мир, который Фракталы заморозили целиком, чтобы остановить его время. Его жители не умерли — они стали льдом. Бесы, мёртвые стражи, звери и рыцари Вечной Зимы служат Ледяному Монарху, который несёт холод через Врата в каждый мир.',
+   eternalWinter:{story:'Мир, который Падшие заморозили целиком, чтобы остановить его время. Его жители не умерли — они стали льдом. Бесы, мёртвые стражи, звери и рыцари Вечной Зимы служат Ледяному Монарху, который несёт холод через Врата в каждый мир.',
      fight:'Бесы и скелеты принимают первый удар, вендиго и рыцари ломают защиту, голем держит строй, а Король-чародей замораживает поле боя.',
      strong:'Лёд — их тело и их оружие, ледяные атаки почти бесполезны. Высокая защита у рыцарей и голема.',
      weak:'Огонь растапливает их тела, а электричество раскалывает лёд изнутри.'},
-   undead:{story:'Павшие воины и твари десятков миров, уничтоженных Фракталами. Мёртвые не ушли: их подняли три генерала — Король личей, Владыка Синего Пламени и Чумной Генерал. Каждый ведёт свою часть армии, и никто не знает, кто из них встанет на пути выжившего следующим.',
+   undead:{story:'Павшие воины и твари десятков миров, уничтоженных Падшими. Мёртвые не ушли: их подняли три генерала — Король личей, Владыка Синего Пламени и Чумной Генерал. Каждый ведёт свою часть армии, и никто не знает, кто из них встанет на пути выжившего следующим.',
      fight:'Скелеты-лучники, пауки и упыри изматывают, призраки и личи проклинают, рыцари смерти и палачи ломают защиту, а костяной дракон и вампир-граф добивают. На каждом этапе стражем становится один из трёх генералов.',
      strong:'Мёртвой плоти не страшны яд и кровотечение, а тьма — их родная стихия.',
      weak:'Святой свет и огонь разрушают некромантию, которая держит их кости вместе.'},
-   goblins:{story:'Мелкий, но невероятно живучий народ из подземных шахт мира, разорённого Фракталами. Гоблинам пообещали все сокровища Земли, если они проложат дорогу через Врата. Их Король собрал кланы в орду мародёров и подрывников. Гоблины не понимают, что для Фракталов они лишь расходный авангард, который первым проверяет защиту людей.',
+   goblins:{story:'Мелкий, но невероятно живучий народ из подземных шахт мира, разорённого Падшими. Гоблинам пообещали все сокровища Земли, если они проложат дорогу через Врата. Их Король собрал кланы в орду мародёров и подрывников. Гоблины не понимают, что для Падших они лишь расходный авангард, который первым проверяет защиту людей.',
      fight:'Навязывают суматошный бой: разведчики и лучники обстреливают, подрывники швыряют бомбы, крушители лезут вперёд с молотами, шаманы подлечивают и ускоряют своих.',
      strong:'Живут в ядовитых шахтах с рождения, отравы почти не чувствуют. Много мелких атак и взрывной урон.',
      weak:'Примитивная защита: электричество бьёт их сквозь металлический хлам, а чистая магия ломает примитивные шаманские обереги.'},
-   demons:{story:'Адские легионы — древние враги Божеств, которых те когда-то заперли в отдельном измерении. Фракталы нашли эту темницу и раскрыли её, предложив демонам месть. Теперь каждые Врата для демонов — плацдарм для вторжения, а Князь демонов собирает души павших выживших, чтобы открыть путь самому Владыке Бездны. Свет Божеств до сих пор жжёт их сильнее всего.',
+   demons:{story:'Адские легионы — древние враги Божеств, которых те когда-то заперли в отдельном измерении. Падшие нашли эту темницу и раскрыли её, предложив демонам месть. Теперь каждые Врата для демонов — плацдарм для вторжения, а Князь демонов собирает души павших выживших, чтобы открыть путь самому Владыке Бездны. Свет Божеств до сих пор жжёт их сильнее всего.',
      fight:'Бесы и крушители берут натиском, демоны пустоты наносят коварные удары из теней, адские маги обрушивают пламя, рыцари преисподней держат передовую.',
      strong:'Рождены в адском пламени: огонь и тьма им почти не вредят. Высокий урон и стойкость.',
      weak:'Святой урон — их главный страх. Вода гасит внутреннее пламя, а яд разъедает демоническую плоть, не привыкшую к земным токсинам.'},
-   dragons:{story:'Наследники драконов, правивших миром задолго до людей. Божества низвергли их за жажду власти, и Фракталы подобрали уцелевших. Полудракон-архонт рождён из драконьей крови и фрактальной сущности. Он обещает своему роду вернуть эпоху крыльев и огня, если Земля падёт. Драконьи гнёзда во вратах растут быстрее, чем выжившие успевают их закрывать.',
+   dragons:{story:'Наследники драконов, правивших миром задолго до людей. Божества низвергли их за жажду власти, и Падшие подобрали уцелевших. Полудракон-архонт рождён из драконьей крови и сущности Падших. Он обещает своему роду вернуть эпоху крыльев и огня, если Земля падёт. Драконьи гнёзда во вратах растут быстрее, чем выжившие успевают их закрывать.',
      fight:'Огненное дыхание и удары когтями. Виверны атакуют с неба, магистры колдуют, полководцы командуют и прикрывают строй.',
      strong:'Огнеупорная чешуя: огонь их только злит. Много здоровья и высокий урон.',
      weak:'Холодная кровь медленно разогревается — лёд их замедляет и ранит. Пробивающие атаки находят щели между чешуёй, а яд действует, попав в кровь через такие раны.'},
-   spiders:{story:'Выводок, выращенный Фракталами в подземных гротах их измерения. Пауки — живые строители: их паутина укрепляет Врата изнутри и не даёт им закрыться. Поэтому они затягивают целые этажи зданий и превращают их в гнёзда. Матриарх выводка непрерывно откладывает кладки, и пока она жива, Врата вокруг гнезда держатся дольше.',
+   spiders:{story:'Выводок, выращенный Падшими в подземных гротах их измерения. Пауки — живые строители: их паутина укрепляет Врата изнутри и не даёт им закрыться. Поэтому они затягивают целые этажи зданий и превращают их в гнёзда. Матриарх выводка непрерывно откладывает кладки, и пока она жива, Врата вокруг гнезда держатся дольше.',
      fight:'Отравленные укусы, сети, атаки из засады. Выжившие быстро сокращают дистанцию, матроны и стражи кладки держат оборону гнезда.',
      strong:'Ядовиты сами, поэтому яд против них бесполезен. Сильно давят ядом и замедлением.',
      weak:'Паутина и хитин легко горят, а холод сковывает членистые лапы и замедляет весь выводок.'},
-   abyss:{story:'Обитатели затонувшего мира, который Фракталы утопили целиком. Его народ не погиб, а изменился и стал частью глубин. Через Врата они поднимаются по рекам и каналам, а Абиссальный левиафан мечтает затопить сушу так же, как когда-то был затоплен их дом. Сирены заманивают выживших песнями прямо в воду разломов.',
+   abyss:{story:'Обитатели затонувшего мира, который Падшие утопили целиком. Его народ не погиб, а изменился и стал частью глубин. Через Врата они поднимаются по рекам и каналам, а Абиссальный левиафан мечтает затопить сушу так же, как когда-то был затоплен их дом. Сирены заманивают выживших песнями прямо в воду разломов.',
      fight:'Утопленники и охотники хватают и тянут на дно, сирены оглушают и сбивают с толку, стражи храма бьют трезубцами, левиафаны давят массой.',
      strong:'Привыкли к ледяной воде глубин: водный и ледяной урон почти не наносят им вреда. Очень живучи.',
      weak:'Мокрые тела отлично проводят электричество, а святой свет выжигает тьму глубин, из которой они родом.'},
-   humans:{story:'Не все люди приняли сторону Божеств. Наёмники, мародёры и бывшие выжившие, лишённые лицензии, услышали шёпот Фракталов: силу без Пробуждения и богатство из Врат в обмен на службу. Они грабят разломы, срывают зачистки и охотятся на других выживших. Божества не лишают их силы, но и не защищают: свой выбор эти люди сделали сами.',
+   humans:{story:'Не все люди приняли сторону Божеств. Наёмники, мародёры и бывшие выжившие, лишённые лицензии, услышали шёпот Падших: силу без Пробуждения и богатство из Врат в обмен на службу. Они грабят разломы, срывают зачистки и охотятся на других выживших. Божества не лишают их силы, но и не защищают: свой выбор эти люди сделали сами.',
      fight:'Слаженные отряды: разведчики, воины в тяжёлой броне, арбалетчики, алхимики со склянками. Командир наёмников координирует атаку и усиливает своих.',
      strong:'Хорошая экипировка, тактика и дисциплина. Никаких особых сопротивлений, но и явных провалов в защите почти нет.',
      weak:'Обычные люди: от яда их не спасёт никакая броня.'},
-   vampires:{story:'Кровавый двор — древняя знать, которую Божества изгнали с Земли много веков назад. Вампиры скитались между мирами, пока их не приютили Фракталы. Теперь двор вернулся через Врата, и каждый крупный разлом для них пир. Владыка кровавого двора верит, что после победы Фракталов Земля станет его охотничьими угодьями. Изгнавший их свет по-прежнему оставляет незаживающие раны.',
+   vampires:{story:'Кровавый двор — древняя знать, которую Божества изгнали с Земли много веков назад. Вампиры скитались между мирами, пока их не приютили Падшие. Теперь двор вернулся через Врата, и каждый крупный разлом для них пир. Владыка кровавого двора верит, что после победы Падших Земля станет его охотничьими угодьями. Изгнавший их свет по-прежнему оставляет незаживающие раны.',
      fight:'Быстрые дуэлянты и охотницы, вытягивающие жизнь с каждым ударом. Кровавые маги управляют чужой кровью, рыцари крови держат строй.',
      strong:'Тьма — их стихия, а собственная кровь им подвластна, поэтому кровотечение не работает. Восстанавливаются за счёт урона.',
      weak:'Святой свет и огонь — древние проклятия рода: раны от них не заживают.'},
-   deadLegion:{story:'Это не просто нежить, а целая армия, павшая в первой войне Божеств и Фракталов, ещё до того, как битва пришла на Землю. Фракталы подняли легион вместе со знамёнами, и Император мёртвых легионов до сих пор ведёт ту войну, не замечая, что прошли тысячелетия. В высших вратах легион идёт строем, как и тогда.',
+   deadLegion:{story:'Это не просто нежить, а целая армия, павшая в первой войне Божеств и Падших, ещё до того, как битва пришла на Землю. Падшие подняли легион вместе со знамёнами, и Император мёртвых легионов до сих пор ведёт ту войну, не замечая, что прошли тысячелетия. В высших вратах легион идёт строем, как и тогда.',
      fight:'Строй и дисциплина: легионеры и копейщики держат фронт, центурионы ведут атаку, знаменосцы усиливают соседей, рыцари смерти прорывают оборону.',
      strong:'Мёртвая плоть не кровоточит и не травится, а могильный холод для них привычен: яд, кровотечение и лёд почти бесполезны. Очень высокая защита.',
      weak:'Святой урон разрушает некромантию, а электричество разрывает связь, которой Император держит весь легион.'},
-   fallenAngels:{story:'Когда Божества решили довериться человечеству и даровать людям Пробуждение, часть небесного воинства восстала: ангелы считали людей слабыми и недостойными. Фракталы приняли мятежников. Падшие ангелы — самые опасные слуги Фракталов, потому что знают замыслы Божеств изнутри. Их предводитель всё ещё носит обломки нимба и называет войну на Земле «очищением».',
+   fallenAngels:{story:'Когда Божества решили довериться человечеству и даровать людям Пробуждение, часть небесного воинства восстала: ангелы считали людей слабыми и недостойными. Падшие приняли мятежников. Падшие ангелы — самые опасные слуги Падших, потому что знают замыслы Божеств изнутри. Их предводитель всё ещё носит обломки нимба и называет войну на Земле «очищением».',
      fight:'Лучники-серафимы бьют с неба, инквизиторы сковывают цепями, херувимы-палачи наносят мощные удары. Поддерживают друг друга светом.',
      strong:'Сами состоят из света: святой урон и огонь им почти не вредят. Высокий урон и мощные удары по одной цели.',
      weak:'Падение открыло в них трещины: тьма проникает в эти раны, а чистая магия разрушает остатки небесной благодати.'},
-   orcHorde:{story:'Железная орда — кланы орков, закалённые в бесконечных войнах своего мира. Фракталы не стали их покорять: они просто открыли Врата и показали Железному хану новый мир для завоевания. Орки идут через высшие разломы целыми армиями и верят, что воюют за себя, хотя каждый их шаг выгоден Фракталам.',
+   orcHorde:{story:'Железная орда — кланы орков, закалённые в бесконечных войнах своего мира. Падшие не стали их покорять: они просто открыли Врата и показали Железному хану новый мир для завоевания. Орки идут через высшие разломы целыми армиями и верят, что воюют за себя, хотя каждый их шаг выгоден Падшим.',
      fight:'Грубая сила: налётчики и берсерки идут в лоб, метатели обрушивают град топоров, кровавые шаманы разжигают ярость, чёрные орки-разрушители проламывают любую защиту.',
      strong:'Толстая шкура и бешеная живучесть: кровотечение и яд почти не работают. Высокое здоровье и урон.',
      weak:'Сила есть, ума мало: магия обходит их защиту. Пришли из жарких степей, поэтому лёд сковывает и замедляет их.'},
-   stormTitans:{story:'Небесные исполины, когда-то служившие Божествам как хранители бурь. Фракталы раскололи их Грозовой шпиль, и Владыка шпиля, ослеплённый яростью, решил, что его предали боги, а не враги. Теперь титаны спускаются через Врата, и над городом неделями не утихает буря: так они мстят тем, кого Божества выбрали вместо них.',
+   stormTitans:{story:'Небесные исполины, когда-то служившие Божествам как хранители бурь. Падшие раскололи их Грозовой шпиль, и Владыка шпиля, ослеплённый яростью, решил, что его предали боги, а не враги. Теперь титаны спускаются через Врата, и над городом неделями не утихает буря: так они мстят тем, кого Божества выбрали вместо них.',
      fight:'Молнии и удары копьями: дети грозы и копейщики атакуют в ближнем бою, метатели молний и заклинатели бурь бьют стихией, колоссы закрывают всех собой.',
      strong:'Рождены грозой: электричество им не вредит. Каменно-грозовые тела почти не пробиваются, пробивающие атаки ослаблены.',
      weak:'Яд действует изнутри, минуя прочную оболочку. Лёд замораживает влагу их грозовых облаков и замедляет.'},
-   chronoOrder:{story:'Стражи времени, хранившие ход истории всех миров. Орден должен был сохранять нейтралитет в войне, но Фракталы убедили его, что Врата и пробуждённые люди — опасная аномалия. Хранитель Края времён намерен «стереть» человечество из потока времени, чтобы у Божеств не осталось союзников.',
+   chronoOrder:{story:'Стражи времени, хранившие ход истории всех миров. Орден должен был сохранять нейтралитет в войне, но Падшие убедили его, что Врата и пробуждённые люди — опасная аномалия. Хранитель Края времён намерен «стереть» человечество из потока времени, чтобы у Божеств не осталось союзников.',
      fight:'Шестерёночные стражи держат оборону, хронолучники стреляют из будущего, хрономанты замедляют и откатывают время, палачи мгновений бьют сериями ударов.',
      strong:'Механические тела и защита от магии: аркана и кровотечение почти не работают. Опасные контроль и замедление.',
      weak:'Электричество замыкает их механизмы, а тьма скрывает цель от предвидения хрономантов.'},
-   voidDevourers:{story:'Порождения самой Пустоты, ближайшие к Фракталам существа. Говорят, именно из Пустоты Фракталы и вышли. Пожиратели не воюют, они едят: пространство, звёзды, сами реальности. Пожиратель миров уже поглотил несколько миров и чувствует наш через открытые Врата. Если Божества проиграют, Землю ждёт та же участь.',
+   voidDevourers:{story:'Порождения самой Пустоты, ближайшие к Падшим существа. Говорят, именно из Пустоты Падшие и вышли. Пожиратели не воюют, они едят: пространство, звёзды, сами реальности. Пожиратель миров уже поглотил несколько миров и чувствует наш через открытые Врата. Если Божества проиграют, Землю ждёт та же участь.',
      fight:'Ловчие хватают и рвут, многоокие оракулы бьют пустотной магией, пожиратели звёзд вытягивают силы, стражи горизонта событий притягивают и не дают уйти.',
      strong:'Пустота поглощает тьму, яд и магию: эти типы урона почти не работают. Огромный урон и живучесть.',
      weak:'Свет и огонь — то, чего в пустоте нет: священное пламя для них как звезда, которую невозможно поглотить.'},
@@ -11692,37 +11741,37 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
      strong:'Железная дисциплина и тяжёлые щиты: яд и пробивающие атаки им почти не страшны.',
      weak:'Электричество бьёт по всей стальной броне сразу, а лёд сковывает строй.'}
   };
-  const CHRONICLE='Задолго до появления людей во вселенной шла война между Божествами и Фракталами, существами из измерения, где реальность дробится и пожирает сама себя. Фракталы поглощали мир за миром, а их обитателей превращали в своих солдат. Когда Божества ослабели, они нашли новую надежду: человечество. Фракталы ответили тем, что пробили в наш мир Врата и сделали Землю полем последней битвы. С тех пор через разломы идут существа из покорённых ими миров. Божества не могут сражаться на Земле сами, поэтому даровали людям Пробуждение: так появились выжившие. Каждые закрытые Врата — победа Божеств, каждые прорвавшиеся — шаг Фракталов к поглощению Земли.';
+  const CHRONICLE='Задолго до появления людей во вселенной шла война между Божествами и Падшими, существами из измерения, где реальность дробится и пожирает сама себя. Падшие поглощали мир за миром, а их обитателей превращали в своих солдат. Когда Божества ослабели, они нашли новую надежду: человечество. Падшие ответили тем, что пробили в наш мир Врата и сделали Землю полем последней битвы. С тех пор через разломы идут существа из покорённых ими миров. Божества не могут сражаться на Земле сами, поэтому даровали людям Пробуждение: так появились выжившие. Каждые закрытые Врата — победа Божеств, каждые прорвавшиеся — шаг Падших к поглощению Земли.';
   const TOWER_LORE={
-   story:'Девятнадцать лет назад, в ночь, которую теперь называют Ночью Падения, небо раскололось над всей планетой. Высоко над облаками Божества и Фракталы сошлись в битве за Небесную Цитадель, последний оплот Божеств рядом с нашим миром. Фракталы не смогли её захватить и сделали иначе: ударили по самой ткани мира. Трещины прошли по небу над Сеулом и Токио, Нью-Йорком и Москвой, Лондоном, Парижем, Шанхаем, Мумбаи, Каиром и Рио-де-Жанейро. Глубже всего рассекло небо над Сеулом: там сквозь пласты между мирами открылся Разрыв измерений — бездонная трещина, нижние слои которой уходят прямо в измерение Фракталов. За одну ночь из Разрыва вышли тысячи тварей. Город спасли первые пробудившиеся выжившие: Божества, понимая, что сами на Землю спуститься не могут, в ту же ночь даровали людям Пробуждение.',
+   story:'Девятнадцать лет назад, в ночь, которую теперь называют Ночью Падения, небо раскололось над всей планетой. Высоко над облаками Божества и Падшие сошлись в битве за Небесную Цитадель, последний оплот Божеств рядом с нашим миром. Падшие не смогли её захватить и сделали иначе: ударили по самой ткани мира. Трещины прошли по небу над Сеулом и Токио, Нью-Йорком и Москвой, Лондоном, Парижем, Шанхаем, Мумбаи, Каиром и Рио-де-Жанейро. Глубже всего рассекло небо над Сеулом: там сквозь пласты между мирами открылся Разрыв измерений — бездонная трещина, нижние слои которой уходят прямо в измерение Падших. За одну ночь из Разрыва вышли тысячи тварей. Город спасли первые пробудившиеся выжившие: Божества, понимая, что сами на Землю спуститься не могут, в ту же ночь даровали людям Пробуждение.',
    seals:'',
    tiers:[
-    ['Глубины 1–49 · Верхние слои','Обломки улиц и подземелий, затянутые в разлом. Сюда Фракталы бросают своих слабейших слуг: рядовых гоблинов, тёмных эльфов и нежить. Именно отсюда хлынули твари в Ночь Падения.'],
-    ['Глубины 51–99 · Средние слои','Осколки поглощённых миров, парящие над бездной и захваченные армиями Фракталов. Чем глубже, тем сильнее отряды: драконы, вампиры, мёртвые легионы.'],
-    ['Глубины 101 и ниже · Бездна','Ближе всего к Пустоте: реальность здесь дробится, а время течёт неправильно. Здесь стоят сильнейшие армии Фракталов, и дна у Разрыва никто ещё не видел.']
+    ['Глубины 1–49 · Верхние слои','Обломки улиц и подземелий, затянутые в разлом. Сюда Падшие бросают своих слабейших слуг: рядовых гоблинов, тёмных эльфов и нежить. Именно отсюда хлынули твари в Ночь Падения.'],
+    ['Глубины 51–99 · Средние слои','Осколки поглощённых миров, парящие над бездной и захваченные армиями Падших. Чем глубже, тем сильнее отряды: драконы, вампиры, мёртвые легионы.'],
+    ['Глубины 101 и ниже · Бездна','Ближе всего к Пустоте: реальность здесь дробится, а время течёт неправильно. Здесь стоят сильнейшие армии Падших, и дна у Разрыва никто ещё не видел.']
    ]
   };
   const TOWER_NOTES={
    'Король гоблинов':'В Разрыве не получил собственной глубины: охраняет спуск среди рядовых и собирает дань с каждого, кто проходит мимо.',
    'Кровавая королева':'Её разведчики первыми изучили Разрыв после Ночи Падения. В Разрыве он следит за каждым, кто спускается глубже.',
    'Король личей':'Устроил в Разрыве кладбище. Каждый неудачный спуск пополняет его армию мертвецов.',
-   'Матриарх выводка':'Её паутина скрепляет слои Разрыва, и Фракталы перекраивают их по её нитям.',
-   'Командир наёмников':'Этот человек продался Фракталам за силу без Пробуждения. В Ночь Падения его отряд первым начал грабить Разрыв.',
-   'Князь демонов':'Наместник Фракталов в Разрыве. Именно он руководит еженедельным раскрытием Разрыва.',
+   'Матриарх выводка':'Её паутина скрепляет слои Разрыва, и Падшие перекраивают их по её нитям.',
+   'Командир наёмников':'Этот человек продался Падшим за силу без Пробуждения. В Ночь Падения его отряд первым начал грабить Разрыв.',
+   'Князь демонов':'Наместник Падших в Разрыве. Именно он руководит еженедельным раскрытием Разрыва.',
    'Абиссальный левиафан':'Затопил свою глубину водами утонувшего мира. Выжившие выходят оттуда промокшими до костей, если вообще выходят.',
    'Владыка кровавого двора':'Устроил в Разрыве бальный зал своего двора. Свет Божеств туда почти не проникает.',
    'Ледяной Монарх':'Принёс в Разрыв вечную метель. Его глубина промёрзла настолько, что лёд там не тает даже от драконьего пламени.',
    'Полудракон-архонт':'Охраняет обломок Небесной Цитадели, на котором, по преданию, когда-то сидели древние драконы.',
-   'Предводитель падшего воинства':'Падший ангел, когда-то охранявший Небесную Цитадель. Рухнул на Землю вместе со шпилем и теперь держит глубину для Фракталов.',
+   'Предводитель падшего воинства':'Падший ангел, когда-то охранявший Небесную Цитадель. Рухнул на Землю вместе со шпилем и теперь держит глубину для Падших.',
    'Император мёртвых легионов':'Его легион занял глубину ещё в первый год после Ночи Падения и с тех пор не отступил ни на шаг.',
    'Железный хан орды':'Привёл Железную орду в Разрыв и стоит лагерем в нижних слоях, считая весь Разрыв своей добычей.',
    'Владыка Грозового шпиля':'Когда-то служил Божествам, а теперь мстит им бурей, которая никогда не стихает над его глубиной.',
    'Хранитель Края времён':'Глава Ордена Безвременья. На его глубине время течёт по его воле: он стремится стереть путь в глубину из самой истории.',
-   'Пожиратель миров':'Сильнейший из слуг Фракталов. Если его не остановить, Земля станет следующим поглощённым миром.'
+   'Пожиратель миров':'Сильнейший из слуг Падших. Если его не остановить, Земля станет следующим поглощённым миром.'
   };
 
 
-  const GENERIC={story:'Эту фракцию Фракталы прислали через Врата недавно, и Ассоциация выживших ещё собирает о ней сведения.',fight:'Тактика пока не изучена.',strong:'Сильные стороны пока не изучены.',weak:'Слабые места пока не изучены.'};
+  const GENERIC={story:'Эту фракцию Падшие прислали через Врата недавно, и Ассоциация выживших ещё собирает о ней сведения.',fight:'Тактика пока не изучена.',strong:'Сильные стороны пока не изучены.',weak:'Слабые места пока не изучены.'};
 
   /* ---- учёт побед в Разрыве (раньше Разрыв не записывалась в бестиарий) ---- */
   if(typeof towerClaimFloorReward==='function'&&!towerClaimFloorReward.__bx){
@@ -11816,7 +11865,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
       factions[key]={key,name:f.name,type:f.type,mons,aff:(typeof FACTION_AFFINITIES!=='undefined'&&FACTION_AFFINITIES[key])||{},where:where[key]||{main:[],mix:[]}};
     }
     const tower=[];
-    Object.keys(towerFloors).forEach(n=>{const fm=known.has(n),src=fm&&Object.values(factions).flatMap(x=>x.mons).find(m=>m.name===n)||{};if(!fm)known.add(n);tower.push({fm,hp:src.hp,atk:src.atk,def:src.def,leader:false,name:n,emoji:(fm&&Object.values(factions).flatMap(x=>x.mons).find(m=>m.name===n)||{}).emoji||(towerBossFloors[n]?'👑':'⚔️'),boss:!!towerBossFloors[n],floors:towerFloors[n],trial:/Испытани/.test(n),note:TOWER_NOTES[n]||(towerBossFloors[n]||fm?'':'Создание Фракталов, заселяющее слои Разрыва после еженедельного раскрытия.')});});
+    Object.keys(towerFloors).forEach(n=>{const fm=known.has(n),src=fm&&Object.values(factions).flatMap(x=>x.mons).find(m=>m.name===n)||{};if(!fm)known.add(n);tower.push({fm,hp:src.hp,atk:src.atk,def:src.def,leader:false,name:n,emoji:(fm&&Object.values(factions).flatMap(x=>x.mons).find(m=>m.name===n)||{}).emoji||(towerBossFloors[n]?'👑':'⚔️'),boss:!!towerBossFloors[n],floors:towerFloors[n],trial:/Испытани/.test(n),note:TOWER_NOTES[n]||(towerBossFloors[n]||fm?'':'Создание Падших, заселяющее слои Разрыва после еженедельного раскрытия.')});});
     tower.sort((a,b)=>a.floors[0]-b.floors[0]);
     const other=[];
     
@@ -11874,7 +11923,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
       return `<button class="bx-ftile${isMain?' main':''}" onclick="monarchBx('fac','${k}')"><div class="bx-fimg">${factionArt(f)}</div><div><b>${esc(f.name)}</b><div class="bx-fmeta">${esc(f.type)}<br>Врата: ${esc([...new Set(gl[k])].join(', '))}<br>${prog(f.mons)}</div><div class="bx-fmeta">Слабости: ${icons(f.aff.weak)}</div><span class="bx-role">${isMain?'Основные обитатели':'Встречаются примесью'}</span></div></button>`;}).join('');
     const g0=gates[0];
     return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Врата ранга ${r}</h3><span class="muted">${g0?'Доступны с '+g0.level+' уровня · ':''}фракций: ${order.length}</span></div>
-      <details class="bx-box" style="margin:10px 0 12px"><summary style="cursor:pointer;color:#b09aff;font-weight:700;letter-spacing:.06em">📖 ХРОНИКА ВРАТ: БОЖЕСТВА И ФРАКТАЛЫ</summary><div style="margin-top:8px">${esc(CHRONICLE)}</div></details><p class="muted" style="margin:6px 0 12px">Нажмите на фракцию, чтобы прочитать её историю, тактику и слабые места.</p><div class="bx-ftiles">${tiles||'<div class="bx-empty">Нет данных.</div>'}</div></div></section>`;
+      <details class="bx-box" style="margin:10px 0 12px"><summary style="cursor:pointer;color:#b09aff;font-weight:700;letter-spacing:.06em">📖 ХРОНИКА ВРАТ: БОЖЕСТВА И ПАДШИЕ</summary><div style="margin-top:8px">${esc(CHRONICLE)}</div></details><p class="muted" style="margin:6px 0 12px">Нажмите на фракцию, чтобы прочитать её историю, тактику и слабые места.</p><div class="bx-ftiles">${tiles||'<div class="bx-empty">Нет данных.</div>'}</div></div></section>`;
   }
   function factionView(k){
     const f=CAT.factions[k];if(!f)return '';const L=LORE[k]||GENERIC,w=f.where;
@@ -11887,7 +11936,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
       <section class="bx-fhero"><div class="bx-fimg">${factionArt(f)}</div><div><h2>${esc(f.name)}</h2><div class="muted">${esc(f.type)} · ${prog(f.mons)}</div>
         <div class="bx-aff" style="margin-top:10px"><span><b>Слабости:</b>${icons(f.aff.weak)}</span><span><b>Сопротивления:</b>${icons(f.aff.resist)}</span></div></div></section>
       <div class="bx-lore">
-        <div class="bx-box full"><h4>📜 История фракции</h4>${esc(L.story)}<div class="muted" style="margin-top:8px;font-size:12.5px">Сторона в войне: <b style="color:#ff9aac">армия Фракталов</b>. Священный свет выживших — дар Божеств; ${(f.aff.weak||[]).includes('holy')?'эта фракция особенно уязвима к нему.':(f.aff.resist||[]).includes('holy')?'эта фракция научилась ему сопротивляться.':'против этой фракции он действует как обычный урон.'}</div></div>
+        <div class="bx-box full"><h4>📜 История фракции</h4>${esc(L.story)}<div class="muted" style="margin-top:8px;font-size:12.5px">Сторона в войне: <b style="color:#ff9aac">армия Падших</b>. Священный свет выживших — дар Божеств; ${(f.aff.weak||[]).includes('holy')?'эта фракция особенно уязвима к нему.':(f.aff.resist||[]).includes('holy')?'эта фракция научилась ему сопротивляться.':'против этой фракции он действует как обычный урон.'}</div></div>
         <div class="bx-box full"><h4>⚔ Как сражаются</h4>${esc(L.fight)}</div>
         <div class="bx-box strong"><h4>🛡 Сильные стороны</h4>${esc(L.strong)}${resList?`<ul>${resList}</ul>`:'<ul><li>Особых сопротивлений нет</li></ul>'}</div>
         <div class="bx-box weak"><h4>🎯 Слабые места</h4>${esc(L.weak)}${weakList?`<ul>${weakList}</ul>`:''}</div>
@@ -11898,7 +11947,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   function towerView(){
     const bosses=CAT.tower.filter(m=>m.boss).sort((a,b)=>a.floors[0]-b.floors[0]),normals=CAT.tower.filter(m=>!m.boss);
     const n50=esc(towerEnemy(50)),n100=esc(towerEnemy(100)),n150=esc(towerEnemy(150));
-    const seals=`Божества пытались зашить Разрыв Печатями Испытаний — на каждой 50-й глубине. Фракталы захватили их все: на 50-й глубине Печать держит ${n50}, на 100-й — ${n100}, на 150-й — ${n150}, а ниже их сменяют всё более сильные порождения. Победа освобождает Печать на время и открывает путь глубже. Каждую неделю Разрыв смыкается и раскрывается заново, Фракталы заселяют его и возвращают себе Печати — поэтому раз в семь дней спуск начинается сначала.`;
+    const seals=`Божества пытались зашить Разрыв Печатями Испытаний — на каждой 50-й глубине. Падшие захватили их все: на 50-й глубине Печать держит ${n50}, на 100-й — ${n100}, на 150-й — ${n150}, а ниже их сменяют всё более сильные порождения. Победа освобождает Печать на время и открывает путь глубже. Каждую неделю Разрыв смыкается и раскрывается заново, Падшие заселяют его и возвращают себе Печати — поэтому раз в семь дней спуск начинается сначала.`;
     const lore=`<div class="bx-lore" style="margin:10px 0 14px"><div class="bx-box full"><h4>🕳 Ночь Падения · 19 лет назад</h4>${esc(TOWER_LORE.story)}</div><div class="bx-box full"><h4>✧ Печати Божеств</h4>${seals}</div>${TOWER_LORE.tiers.map(t=>`<div class="bx-box"><h4>${esc(t[0])}</h4>${esc(t[1])}</div>`).join('')}</div>`;
     const lbl=m=>{const f=Object.values(CAT.factions).find(x=>x.mons.some(y=>y.name===m.name));return (f?esc(f.name)+' · ':'')+'глубина '+rangeText(m.floors);};
     return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Разрыв измерений</h3><span class="bx-fac-prog">${prog(CAT.tower)}</span></div>${lore}
@@ -12261,14 +12310,14 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
     const row=(k,lbl)=>{const z=S[k]||{};return `<tr><td><b>${lbl}</b></td><td>${esc(z.desc||'')}</td><td>×${(CFG.reward||3)*(z.M||1)}</td><td>${pct(ch[k]||0)}</td></tr>`;};
     return `<section class="panel s12 rge">
       <div class="rge-hero"><div class="rge-portal"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></div>
-        <div><h2>КРАСНЫЕ ВРАТА</h2><div class="rge-sub">Редкое событие: обычные врата в момент входа превращаются в Красные. Внутри — только элита Фракталов, а награды в разы выше.</div>
+        <div><h2>КРАСНЫЕ ВРАТА</h2><div class="rge-sub">Редкое событие: обычные врата в момент входа превращаются в Красные. Внутри — только элита Падших, а награды в разы выше.</div>
         ${inside?`<div class="mr-red-hint">🔴 Сейчас вы внутри: <b>${esc(inside.label)}</b> (${esc(inside.id)}). Закройте их, чтобы забрать награду.</div>`:''}</div></div>
       <div class="rge-stats"><div><b>${fmt(cnt('normal'))}</b><span>Красных врат закрыто</span></div><div><b>${fmt(cnt('big'))}</b><span>Больших закрыто</span></div><div><b>${fmt(cnt('huge'))}</b><span>Огромных закрыто</span></div><div><b>${ACH.filter(a=>done(a[0])).length}/${ACH.length}</b><span>Достижений</span></div></div>
       <div class="rge-cols">
         <div class="rge-box full"><h4>📜 Лор: откуда берутся Красные врата</h4>
-          Обычные Врата Фракталы пробивают в наш мир осторожно: Божества успевают окутать их своим светом, и разлом держится стабильно, а выживший всегда может отступить. Но иногда Фракталы вливают в один разлом слишком много силы своего измерения. Свет Божеств не выдерживает и сгорает. Небо над такими вратами становится багровым, и вход захлопывается за спиной выжившего.
-          <br><br>Это и есть Красные врата. Внутри нет слабых тварей: Фракталы отправляют туда только свою элиту, чтобы раздавить выжившего, пока Божества не видят, что происходит. Чем сильнее выживший, тем охотнее Фракталы тянут его в крупные разломы. Поэтому опытным выжившим чаще попадаются Большие и Огромные Красные врата.
-          <br><br><b>Большие Красные врата</b> возникают, когда Фракталы стягивают в один разлом армии из врат ранга A и выше. <b>Огромные</b> — это прорыв самого Багрового Пульса: туда идут элита и стражи сильнейших фракций из врат ранга SS и выше, а выход запечатан до тех пор, пока ядро разлома не уничтожено. Тот, кто закрывает Красные врата, возвращает свету Божеств целый кусок нашего мира. Божества щедро награждают таких выживших.<br><br><b>Наблюдатель</b> — голос Системы, который Божества оставили следить за войной на Земле. Он не вмешивается в бой, но каждые закрытые Красные врата записывает в летопись и лично передаёт выжившему дары Божеств.</div>
+          Обычные Врата Падшие пробивают в наш мир осторожно: Божества успевают окутать их своим светом, и разлом держится стабильно, а выживший всегда может отступить. Но иногда Падшие вливают в один разлом слишком много силы своего измерения. Свет Божеств не выдерживает и сгорает. Небо над такими вратами становится багровым, и вход захлопывается за спиной выжившего.
+          <br><br>Это и есть Красные врата. Внутри нет слабых тварей: Падшие отправляют туда только свою элиту, чтобы раздавить выжившего, пока Божества не видят, что происходит. Чем сильнее выживший, тем охотнее Падшие тянут его в крупные разломы. Поэтому опытным выжившим чаще попадаются Большие и Огромные Красные врата.
+          <br><br><b>Большие Красные врата</b> возникают, когда Падшие стягивают в один разлом армии из врат ранга A и выше. <b>Огромные</b> — это прорыв самого Багрового Пульса: туда идут элита и стражи сильнейших фракций из врат ранга SS и выше, а выход запечатан до тех пор, пока ядро разлома не уничтожено. Тот, кто закрывает Красные врата, возвращает свету Божеств целый кусок нашего мира. Божества щедро награждают таких выживших.<br><br><b>Наблюдатель</b> — голос Системы, который Божества оставили следить за войной на Земле. Он не вмешивается в бой, но каждые закрытые Красные врата записывает в летопись и лично передаёт выжившему дары Божеств.</div>
         <div class="rge-box"><h4>⚙ Как появляются</h4><ul>
           <li>При входе в любые врата любой сложности есть шанс <b>${pct(CFG.chance||.02)}</b>, что вместо них откроются Красные врата того же ранга.</li>
           <li>Размер выбирается сразу при появлении. Чем выше ваш уровень, тем чаще выпадают Большие и Огромные.</li>
@@ -12305,9 +12354,9 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
 /* NEW (Claude): системное окно Наблюдателя после закрытия Красных врат: поздравление, награды, полученные достижения и титулы. */
 (function(){try{
   const LINES={
-    normal:['Красные врата закрыты. Свет Божеств вернулся в этот разлом.','Фракталы рассчитывали, что ты не выйдешь отсюда. Ты их разочаровал. Это хорошо.'],
-    big:['Большие Красные врата закрыты. Армии Фракталов отброшены назад, за грань.','Немногие выжившие выходят из такого разлома живыми. Божества запомнят твоё имя.'],
-    huge:['Огромные Красные врата уничтожены. Багровый Пульс угас.','Я наблюдаю за этой войной с Ночи Падения и редко видел подобное. Сегодня Фракталы потеряли больше, чем армию: они потеряли уверенность.']
+    normal:['Красные врата закрыты. Свет Божеств вернулся в этот разлом.','Падшие рассчитывали, что ты не выйдешь отсюда. Ты их разочаровал. Это хорошо.'],
+    big:['Большие Красные врата закрыты. Армии Падших отброшены назад, за грань.','Немногие выжившие выходят из такого разлома живыми. Божества запомнят твоё имя.'],
+    huge:['Огромные Красные врата уничтожены. Багровый Пульс угас.','Я наблюдаю за этой войной с Ночи Падения и редко видел подобное. Сегодня Падшие потеряли больше, чем армию: они потеряли уверенность.']
   };
   const FX={1:'rgN',2:'rgB',3:'rgH',4:'rgX'};
   window.monarchRedObserver=function(d){
@@ -13800,7 +13849,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
       rules:['Премиум-класс: весь урон Ариэтты ×1,15.','Смена акта не тратит ход и не имеет отката.','Па-де-де: три разные пары подряд — следующий ход ×1,3. Та же пара два хода подряд — связка не срабатывает.'],
       formNames:{base:'🎭 Фасад',conf:'🎩 Конферансье',prima:'🌹 Прима',finale:'🩸 Алый Финал'}},
 
-    'Иллюзионист':{intro:'Пересмешник, премиум-класс, третий в клоунской труппе «Фасад» после Режиссёра и Ариэтты: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
+    'Иллюзионист':{intro:'Пересмешник, премиум-класс, второй в иерархии клоунской труппы «Фасад» после Режиссёра: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
       forms:{
         base:{lvl:0,passive:['🃏 Карты (до 7): атака картой +1 (каждая 3-я +2 — Шулерская рука), Двойная ставка +1, Ловкость рук +2.','Веер сжигает все карты залпом, Удар скипетром сильнее на 12% за каждую карту и при 5+ оглушает (раз за бой).'],stacks:[],
           skills:{'Веер':'💥 Урон ×0,55 за каждую карту, тратит все; при 7 картах ещё ×1,3 (Полная колода).','Двойная ставка':'Урон, +1 карта, следующий навык ×1,6.','Соты':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага.','Ловкость рук':'Урон, +2 карты, +1 обман, возвращает часть маны.','Удар скипетром':'Урон +12% за карту; 5+ карт — оглушение. После отражения Сот +40% (Ответный звон).','Джокер в рукаве':'Ульта: случайная масть — ♥ лечение 20%, ♦ урон ×1,5, ♣ враг пропускает ход и +3 карты, ♠ Соты и обман на максимум.'}},
@@ -14369,7 +14418,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(combo){comboFlash(combo);if(['Строчка по разрезу'].includes(combo))pm*=1.10;}
     const order=key==='Гильотина|Сквозной стежок'?[p,s]:[s,p];let cut=false;
     const doRecutNow=recutReady();
-    for(const n of order){const r=dollHit(n,pm,combo,cut);if(n==='Раскрой'||n==='Гильотина')cut=true;if(r.killed)break;}
+    const pairHits=()=>{for(const n of order){const r=dollHit(n,pm,combo,cut);if(n==='Раскрой'||n==='Гильотина')cut=true;if(r.killed)break;}};if(s==='__atk_s'&&p==='__atk_p')monarch157BasicAction(pairHits);else pairHits();
     if(state.gateActive&&state.enemyHp>0&&doRecutNow)doRecut(false);
     if(state.gateActive&&state.enemyHp>0&&z.bis){z.bis=0;log('🔁 Бис после поклона: куклы повторяют пару вполсилы.');for(const n of order){const r=dollHit(n,.5,combo,cut);if(r.killed)break;}}
     if(z.hist.length===3&&new Set(z.hist).size===3){z.padede=1;z.hist=[];}
@@ -15294,7 +15343,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 })();
 </script>
 <script>
-/* Иллюзионист — третий в клоунской труппе «Фасад» (после Жнеца-Кукловода и Ариэтты). Премиум-класс (+15% урона). Вне врат — Мастер зеркал (костюм).
+/* Иллюзионист — второй в иерархии клоунской труппы «Фасад» (после Жнеца-Кукловода). Премиум-класс (+15% урона). Вне врат — Мастер зеркал (костюм).
    Во вратах три формы: Джокер (1 ур.) — карты 🃏, Большой трюк (30 ур.) — сферы 🔮 и фокус хода, Мастер зеркал (60 ур.) — копия в зеркале и трещины.
    Общие стаки: карты, обман (шанс промаха врага), соты (щит с отражением). В каждой форме 5 навыков сразу + базовая атака картой + ульта. */
 (function(){
@@ -15318,7 +15367,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const CUSTOM={'Соты':2,'Часовой трюк':4,'Зеркальный щит':2,'Подмена':2};
   window.ILLUSIONIST_FORMS={base:{name:'Джокер',skills:SK.base},trick:{name:'Большой трюк',skills:SK.trick},mirror:{name:'Мастер зеркал',skills:SK.mirror}};
   window.ILLUSIONIST_CN=CN;
-  CLASS_DATA[CN]={main:'INT',sub:'AGI',mult:{INT:2,AGI:1.5},role:'Труппа «Фасад», 3-й · премиум · три формы',skills:SK.base,
+  CLASS_DATA[CN]={main:'INT',sub:'AGI',mult:{INT:2,AGI:1.5},role:'Труппа «Фасад», 2-й · премиум · три формы',skills:SK.base,
     passives:['Премьера','Игра в тени','Ничего в руках','Шулерская рука','Аплодисменты','Отражённая боль','Маска не падает'],ult:'Джокер в рукаве',
     tree:['Шут из колоды','Хозяин зеркал','Иллюзионист'],secret:true,premium:true,
     mechanic:'Премиум-класс: +5% ко всему урону. Джокер копит карты 🃏 и сжигает их Веером. Большой трюк — фокус каждого хода и сферы 🔮 для Фейерверка. Мастер зеркал — копия, запертая в зеркале, бьёт вместе с ним; трещины 💠 обрушиваются Разбитым зеркалом. Обман 🌫 — шанс, что враг промахнётся.'};
@@ -15567,6 +15616,36 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     const ok=n=>{const d=SK[f].find(x=>x[0]===n);if(!d)return false;if(window.monarchSkillUnlockedNow&&!monarchSkillUnlockedNow(n))return false;if(window.monarchCdLeft&&monarchCdLeft(n)>0)return false;return state.mp>=skillManaCost(d[1])||z.free;};
     const dmgAll=SK[f].filter(x=>x[2]>0).map(x=>x[0]).sort((a,b)=>SK[f].find(x=>x[0]===b)[2]-SK[f].find(x=>x[0]===a)[2]);
     const pick=arr=>arr.find(ok)||dmgAll.find(ok)||null;
+    // MONARCH 15.9: independent long-fight strategy for Joker and Grand Trick.
+    if((f==='base'||f==='trick')&&monarch159LongIllusionFight()){
+      const available=n=>state.skillLoadout.includes(n)&&ok(n);
+      const hp=state.hp/Math.max(1,state.maxHp),mp=state.mp/Math.max(1,state.maxMp);
+      const enemyMax=Math.max(1,Number(state.enemyMaxHp)||Number(state.enemyMax)||mx);
+      const ep=state.enemyHp/enemyMax;
+      const canUlt=()=>state.autoUlt!==false&&(!window.monarchUltUnlocked||monarchUltUnlocked())&&(!window.monarchCdLeft||monarchCdLeft('__ult')===0)&&state.mp>=ULTIMATE_MANA_COST;
+      const c=z.cards,s=z.spheres.length;
+      if(f==='base'){
+        const scept=available('Удар скипетром');
+        const choose=arr=>arr.find(available)||dmgAll.find(available)||null;
+        if(hp<.4&&z.hex<=0&&available('Соты'))return 'Соты';
+        if(canUlt()&&!z.dbl&&c<=2&&mp>.35&&hp<.65)return '__ult';
+        if(c>=5&&!z.stunUsed&&scept&&!z.dbl)return 'Удар скипетром';
+        if(c>=6)return z.dbl?choose(['Веер','Удар скипетром']):choose(['Двойная ставка','Веер','Удар скипетром']);
+        if(c<=2)return choose(['Ловкость рук','Двойная ставка']);
+        if(z.hexRefl&&scept)return 'Удар скипетром';
+        return choose(['Двойная ставка','Ловкость рук','Удар скипетром']);
+      }
+      const hat=available('Шляпа фокусника'),clock=available('Часовой трюк'),fire=available('Фейерверк'),reveal=available('Раскрытие'),fin=available('Последний фокус');
+      if(hp<.28&&clock&&!z.free&&z.focus!=='slip')return 'Часовой трюк';
+      if(s>=4&&fire){if(clock&&!z.free&&z.last!=='Часовой трюк'&&z.focus!=='fire'&&z.focus!=='double')return 'Часовой трюк';return 'Фейерверк';}
+      if(fin&&ep<(z.finBoost?.45:.30)&&c>=4&&s<4)return 'Последний фокус';
+      if(canUlt()&&s+c+z.deceit>=10&&s<4&&!z.free&&mp>.40&&hp<.30)return '__ult';
+      if(reveal&&z.deceit+(z.last==='Шляпа фокусника'&&z.hatNext?2:0)>=5&&s<4)return 'Раскрытие';
+      if(hat&&s<4)return 'Шляпа фокусника';
+      if(clock&&!z.free&&s>=3&&c>=3&&z.focus!=='slip')return 'Часовой трюк';
+      if(fire&&s>=3&&c>=5&&mp<.15)return 'Фейерверк';
+      return null;
+    }
     if(f==='base'){
       if(hpP<.4&&z.hex<=0&&ok('Соты'))return 'Соты';
       if(z.cards>=5&&!z.stunUsed&&ok('Удар скипетром'))return 'Удар скипетром';
@@ -15852,8 +15931,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       if(t==='conv'){const n=Math.floor(z.threads/2);z.cracks=cap(z.cracks+n,10);}
       if(t==='carddoll'&&z.cards>=3){z.cards-=3;if(z.dolls.length<3)z.dolls.push(3);else z.dolls[z.dolls.indexOf(Math.min(...z.dolls))]=3;}
       if(t==='dollgrave'){const c=charges();pm*=1+.2*c;z.dolls=[];if(c)log('🎎 Поклон куклы: '+c+' зарядов в надгробие.');}}
-    let killed=dollHit(a,pm,combo,'a');
-    if(!killed)killed=dollHit(b,pm,combo,'b');
+    let killed;const pairHits=()=>{killed=dollHit(a,pm,combo,'a');if(!killed)killed=dollHit(b,pm,combo,'b');};if(bothBasic)monarch157BasicAction(pairHits);else pairHits();
     if(combo&&!killed){const t=combo[1];
       if(t==='cards')add('cards',1,7);if(t==='cards2')add('cards',2,7);if(t==='cr')add('cracks',2,10);if(t==='hex'&&z.hex>0)z.hex=Math.floor(z.hex+state.maxHp*.05);
       if(t==='heal')heal(.08);if(t==='soul')add('souls',1,10);if(t==='dollcopy'){z.copyT=Math.min(6,z.copyT+2);if(z.dolls.length)z.dolls[0]=Math.min(3,z.dolls[0]+1);}
@@ -16937,7 +17015,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     const FN=window.MONARCH_RIFT_FIGHTS||9,P=window.monarchRiftPlan?monarchRiftPlan(f):null,last=P?P.list[FN-1]:{name:towerEnemy(f),base:towerEnemy(f)};
     let a0={hp:0,atk:0},a1={hp:0,atk:0};try{a0=monarchRiftPeek(f,0);a1=monarchRiftPeek(f,FN-1);}catch(e){}
     const a=art(last.base||last.name);
-    const note=k==='trial'?'Последний бой — испытание: Печать Божеств в руках Фракталов. Награда ×2 и +5 🔱.':k==='boss'?'Последний бой — босс измерения, лидер одной из фракций.':k==='mile'?'Рубеж сезона: за первое прохождение — сундук с наградой.':'';
+    const note=k==='trial'?'Последний бой — испытание: Печать Божеств в руках Падших. Награда ×2 и +5 🔱.':k==='boss'?'Последний бой — босс измерения, лидер одной из фракций.':k==='mile'?'Рубеж сезона: за первое прохождение — сундук с наградой.':'';
     const mile=f%25===0&&!(state.towerMilestones||[]).includes(f)?`<span class="twr-chip gold">🎁 сундук: ${F(1200+f*45)} ◉ · 5 🔱 · 3+3 🧪</span>`:'';
     const roster=P?`<div class="twr-roster">${P.list.map((m,i)=>`<span class="${m.last?'last':''}" title="${E(m.name)}">${i+1}. ${E(m.base)}</span>`).join('')}</div>`:'';
     return `<section class="twr-next k-${k}">
@@ -19387,16 +19465,20 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   function wantUlt(){let mx=1;try{mx=N(monsterMaxHp());}catch(e){}const ep=mx>0?N(state.enemyHp)/mx:1;let boss=false;try{boss=!!currentMonster()[6];}catch(e){}
     return boss||ep>.35;}
   const hpP=()=>N(state.maxHp)>0?N(state.hp)/N(state.maxHp):1;
+  window.monarchAutoFormAction=function(){
+    if(!state.gateActive||state.autoForms===false||hpP()<=.3)return null;
+    const b=bestForm(),c=cur();if(!b||!c||b===c||left()!==0)return null;
+    if(TURN.has(state.className))return '__form:'+b;
+    return autoSwitch(b)?'switched':null;
+  };
   const prevPick=window.monarchAutoPick;
   if(typeof prevPick==='function'){
     window.monarchAutoPick=function(loadout){
-      try{if(state.gateActive&&state.fullAuto&&state.autoForms!==false&&hpP()>.3){
-        const b=bestForm(),c=cur();
-        if(b&&c&&b!==c&&left()===0){
-          if(TURN.has(state.className))return '__form:'+b;
-          if(autoSwitch(b))return window.monarchAutoPick.call(this,(state.skillLoadout||[]).slice(0,5));
-        }
-        if(state.autoUlt!==false&&ultReady()&&wantUlt()){
+      try{if(state.gateActive&&state.fullAuto&&hpP()>.3){
+        const form=window.monarchAutoFormAction();
+        if(form&&form!=='switched')return form;
+        if(form==='switched')return window.monarchAutoPick.call(this,(state.skillLoadout||[]).slice(0,5));
+        if(!monarch159LongIllusionFight()&&state.autoUlt!==false&&ultReady()&&wantUlt()){
           if(state.className==='Наёмник'){useUltimate(true);const A=allSkills(state.skillLoadout);return prevPick.call(this,A.length?A:(state.skillLoadout||[]).slice(0,5));}
           return '__ult';
         }
@@ -19408,7 +19490,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   if(typeof prevUse==='function'){
     window.useSkill=function(name,fromAuto){
       if(name==='__ult'){const mp0=N(state.mp);useUltimate(true);if(N(state.mp)===mp0&&state.gateActive&&!window.__fcUltOk){/* ульта не сработала — обычная атака */try{playerAttack();}catch(e){}}return;}
-      if(typeof name==='string'&&name.indexOf('__form:')===0){if(!autoSwitch(name.slice(7))){try{playerAttack();}catch(e){}}return;}
+      if(typeof name==='string'&&name.indexOf('__form:')===0){if(state.autoForms===false||!autoSwitch(name.slice(7))){try{playerAttack();}catch(e){}}return;}
       return prevUse.apply(this,arguments);};
   }
   /* ---------- метки отката на кнопках форм ---------- */
@@ -19422,11 +19504,6 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
         else{b.classList.remove('fc5-cd');if(t)t.remove();}});}}catch(e){}
     return r;};});
   window.monarchAfToggle=function(k){state[k]=state[k]===false;save();render();};
-  monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{if(monarchCurPage()==='autobattle'){
-    const fa=[...document.querySelectorAll('#view .v4-row')].find(b=>/monarchV4Toggle\('fullAuto'\)/.test(b.getAttribute('onclick')||''));
-    if(fa&&!document.querySelector('#view .af-row')){const row=(k,ic,t,d)=>`<button class="v4-row af-row" onclick="monarchAfToggle('${k}')"><span class="v4-row-i">${ic}</span><span class="v4-row-t"><b>${t}</b><small>${d}</small></span><i class="v4-sw ${state[k]!==false?'on':''}"></i></button>`;
-      fa.insertAdjacentHTML('afterend',row('autoUlt','✹','Ульта в автобое','Применяет ультимейт, как только он готов и хватает маны (не тратит на почти добитого врага)')+row('autoForms','⟲','Смена форм в автобое','Переходит в сильнейшую открытую форму, когда откат формы готов')+row('autoAllSkills','✧','Все навыки в автобое','Автобой берёт все навыки формы, а не только 4 из набора: сначала набор, потом остальные'));}
-  }}catch(e){}return r;};});
   const st=document.createElement('style');
   st.textContent='#view .fc5-cd{filter:grayscale(.55) brightness(.8)}#view .fc5-tag{position:absolute;right:4px;top:4px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.7);color:#ffd978;font-style:normal;font-size:11px;font-weight:800;pointer-events:none;z-index:3}#view [onclick*="SetForm"],#view [onclick*="moonbowForm"],#view [onclick*="reaperFlip"]{position:relative}';
   document.head.appendChild(st);
@@ -19603,7 +19680,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
    'Дракула — Князь Ночи':['Граф, которого разбудил новый мир','Древний князь из-за багровых врат. Магия крови и вампиризм.','Маг крови',3],
    'Каэль — Принц Вечной Мерзлоты':['Король без королевства','Падший принц Вальмора: рыцарь стужи и повелитель мёртвых.','Рыцарь · формы',3],
    'Ариэтта — Маэстро Багровых Нитей':['Прима труппы «Фасад»','Кукловод четырёх актов: нити, куклы и марионетка, которая заставляет врага бить самого себя.','Кукловод',3],
-   'Иллюзионист':['Третий из труппы «Фасад»','Карты, фокусы и зеркальный двойник, который бьёт вместе с ним.','Иллюзионист',3],
+   'Иллюзионист':['Второй в иерархии труппы «Фасад»','Карты, фокусы и зеркальный двойник, который бьёт вместе с ним.','Иллюзионист',3],
    'Жнец-Кукловод':['Глава труппы «Фасад»','Вместо форм — гримуар: каждая страница меняет все навыки.','Маг-кукловод',3],
    'Мать Терний — Владычица Порченого Сада':['Глава клана «Ядовитая лоза»','Семена, шипы и чума. В финале — древо, на котором бьются Орхидея и Чумной доктор.','Маг природы',3]};
   const STAT={STR:'Сила',AGI:'Ловкость',END:'Выносливость',INT:'Интеллект',VIT:'Выносливость',DEF:'Выносливость'};
@@ -19696,14 +19773,14 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   const I=window.INTRO_IMG||{};
   const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const SL=[
-    ['war','Задолго до людей во вселенной шла война. Божества сражались с Фракталами — существами из измерения, где реальность дробится и пожирает сама себя. Мир за миром исчезал в их пустоте.','kb1'],
-    ['citadel','Когда Божества ослабели, они нашли новую надежду — человечество. Девятнадцать лет назад Фракталы ударили по Небесной Цитадели, последнему оплоту Божеств рядом с Землёй.','kb2'],
+    ['war','Задолго до людей во вселенной шла война. Божества сражались с Падшими — существами из измерения, где реальность дробится и пожирает сама себя. Мир за миром исчезал в их пустоте.','kb1'],
+    ['citadel','Когда Божества ослабели, они нашли новую надежду — человечество. Девятнадцать лет назад Падшие ударили по Небесной Цитадели, последнему оплоту Божеств рядом с Землёй.','kb2'],
     ['planet','Взять Цитадель они не смогли. Тогда они ударили по самой ткани мира. Эту ночь потом назовут Ночью Падения.','kb3'],
     ['cities','Сеул. Токио. Нью-Йорк. Москва. Лондон, Париж, Каир, Рио-де-Жанейро… Небо треснуло над всей планетой.','kbpan'],
     ['seoul','Глубже всего рассекло небо над Сеулом. Там открылся Разрыв измерений, и за одну ночь из него вышли тысячи тварей.','kb2'],
     ['awaken','Божества не могут спуститься на Землю. Поэтому в ту же ночь они даровали людям Пробуждение. Так появились Выжившие.','kb1'],
-    ['battle','Девятнадцать лет Выжившие закрывают Врата и спускаются в Разрыв — туда, где правят слуги Фракталов.','fight'],
-    ['call','Каждые закрытые Врата — победа Божеств. Каждые прорвавшиеся — шаг Фракталов к поглощению Земли. Сегодня Разрыв позвал тебя.','kb3']];
+    ['battle','Девятнадцать лет Выжившие закрывают Врата и спускаются в Разрыв — туда, где правят слуги Падших.','fight'],
+    ['call','Каждые закрытые Врата — победа Божеств. Каждые прорвавшиеся — шаг Падших к поглощению Земли. Сегодня Разрыв позвал тебя.','kb3']];
   const isP=n=>!!(window.MONARCH_PREMIUM&&MONARCH_PREMIUM.has(n));
   const FREE=()=>ALL_CLASSES.filter(n=>!isP(n)); /* на старте — только бесплатные классы; премиум видно в смене класса и магазине */
   let ov=null,idx=0,typing=null,ci=0;
@@ -20553,11 +20630,11 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   const W={
     sword:['Меч новобранца','Клинок Ночной стражи','Меч Разлома','Клинок Пепельного рыцаря','Меч Монарха','Клинок Падения'],
     shield:['Меч и щит ополченца','Страж ворот','Бастион Ассоциации','Эгида Последнего рубежа','Цитадель Божеств','Щит Пожирателя миров'],
-    staff:['Посох ученика','Посох Лунного шёпота','Посох Бури','Посох Фрактала','Скипетр Небесной Цитадели','Посох Ночи Падения'],
+    staff:['Посох ученика','Посох Лунного шёпота','Посох Бури','Посох Падшего','Скипетр Небесной Цитадели','Посох Ночи Падения'],
     dagger:['Ножи выжившего','Кинжалы Тени','Клыки Гадюки','Багровые Жала','Кинжалы Безмолвной луны','Клыки Пустоты'],
     spear:['Копьё дозорного','Пика Северного ветра','Глефа Разрыва','Копьё Драконьего зуба','Копьё Небесного суда','Копьё Божеств'],
     bow:['Охотничий лук','Лук Серебряной лани','Лук Бури','Лук Кровавой луны','Лук Звездопада','Лук Разорванного неба'],
-    knuckle:['Перчатки уличного бойца','Железные кулаки','Кулаки Грома','Когти Зверя','Длани Титана','Кулаки Фрактала']
+    knuckle:['Перчатки уличного бойца','Железные кулаки','Кулаки Грома','Когти Зверя','Длани Титана','Кулаки Падшего']
   };
   const TYPE_RU={sword:'Меч',shield:'Меч и щит',staff:'Посох',dagger:'Парные кинжалы',spear:'Копьё',bow:'Лук',knuckle:'Боевые перчатки'};
   const BY_NAME={};for(const [t,arr] of Object.entries(W))arr.forEach((n,i)=>BY_NAME[n]={t,i,key:t+(i+1),lvl:LV[i]});
@@ -25277,4 +25354,13 @@ html body #view#view#view .battle-screen .battle-controls.il-ctl:not(.rp-epi):no
 #view .battle-stage .m147-il-fx.m147-ult{inset:0;width:100%;height:100%;object-fit:fill;z-index:10}
 #view .battle-stage .m147-il-fx.m147-joker{inset:5% 0;width:100%;height:90%;object-fit:contain;z-index:10}
 </style>
+<script id="m157-mana-basic-ui">monarchViewPart(function(root){if(state.className==='Наёмник')return;root.querySelectorAll('.battle-controls .battle-control.attack small').forEach(el=>{if(el.textContent.trim()==='Без затрат')el.textContent='+2% MP за удар';});});</script>
+<script id="m157-legacy-lore-names">
+(function(){
+ const oldWord='\u0424\u0440\u0430\u043a\u0442\u0430\u043b\u0430';
+ const rename=t=>typeof t==='string'?t.split('Посох '+oldWord).join('Посох Падшего').split('Кулаки '+oldWord).join('Кулаки Падшего'):t;
+ monarchHook('render',prev=>function(){for(const key of ['gearBag','inventoryItems'])for(const it of (Array.isArray(state[key])?state[key]:[])){if(it&&typeof it.name==='string')it.name=rename(it.name);}return prev.apply(this,arguments);});
+ monarchViewPart(root=>{const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode()){const v=rename(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}});
+})();
+</script>
 </body></html>
