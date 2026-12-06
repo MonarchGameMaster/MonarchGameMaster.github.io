@@ -4676,7 +4676,7 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  if(mana>state.mp){log('Недостаточно маны для навыка.');return;}
  state.mp-=mana;
  const main=classInfo(state.className).main;
- const raw= Math.floor((28+classStat(main)*4+classStat('STR')*1.6)*mult);
+ const raw=monarchSpecSideRaw(main,mult,label);
  const crit=Math.random()<monarchCritChance();
  const critMult=monarch155CritMult();
  const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?critMult:1))),label,crit,damageTypeForAction(label));
@@ -4817,7 +4817,7 @@ function monarchNecroGuardianTick(mode){
   }
   state.necroGuardTurn=(Number(state.necroGuardTurn)||0)+1;
   const multFn=typeof window.monarchSkillMult==='function'?window.monarchSkillMult:()=>1;
-  const baseAtk=Math.max(12,Math.floor((18+classStat('INT')*1.55+classStat('STR')*0.85)*0.75));
+  const baseAtk=Math.max(12,Math.floor((18+classStat('INT')*1.55+classStat(monarchSpecEnabled()?'VIT':'STR')*0.85)*0.75));
   const crit=Math.random()<Math.min(.65,monarchCritChance(0,.75,false));
   const cm=crit?monarch155CritMult():1;
   const heavy=(state.necroGuardTurn%3===0);
@@ -4844,11 +4844,56 @@ function monarchNecroGuardianCut(){
   return Math.min(0.32,0.12*multFn('Дух защитника: Щит вассала'));
 }
 
+/* MONARCH — specialization v1: attack source and elemental type are distinct. */
+function monarchSpecEnabled(){
+ if(!state||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return false;
+ if(state.farmBattleActive||state.towerBattleActive||state.defFight||state.towerGate)return true;
+ if(state.gateActive)return GATES.includes(currentGate())&&!state.redGate;
+ return true;
+}
+function monarchSpecForm(){const r=window.monarchFormRegistry&&monarchFormRegistry()[state.className];return r?(r.get?r.get():state[r.key])||'base':'base';}
+function monarchSpecProfile(){
+ const c=state.className,f=monarchSpecForm(),ci=classInfo(c),v=k=>Math.max(0,Number(classStat(k))||0),base=k=>(Number(BASE.stats[k])||0)*(Number(ci.mult&&ci.mult[k])||1);
+ // Baseline ordinary noncritical hits, measured before the change with empty gear and base stats.
+ const rows={
+ 'Владыка Некроса':['INT','VIT',46,2,1,'magic'],
+ 'Маг':['INT','AGI',46,2,1,'magic'],
+ 'Целитель':['SPR','INT',45,2,1,'magic'],
+ 'Иллюзионист':['INT','AGI',57,2,1.2,'magic'],
+ 'Мать Терний — Владычица Порченого Сада':['INT','VIT',46,2,1,'magic'],
+ 'Берсерк':['STR','VIT',46,2,1,'physical'],
+ 'Ассасин':['AGI','STR',54,2,1.2,'physical'],
+ 'Лучник':['AGI','STR',54,2,1.2,'physical'],
+ 'Боевой танк':['VIT','DEF',46,2,1.2,f==='base'?'physical':'magic'],
+ 'Драконий рыцарь':['STR','INT',47,2,1.2,f==='base'?'physical':'magic'],
+ 'Падший Архангел':['INT','STR',46,2,1,'magic'],
+ 'Дракула — Князь Ночи':['INT','VIT',40,2,1,f==='base'?'physical':'magic'],
+ 'Каэль — Принц Вечной Мерзлоты':['INT','DEF',46,2,1,f==='frost'?'magic':'physical'],
+ 'Ариэтта — Маэстро Багровых Нитей':['AGI','INT',54,2,1.2,(['base','finale'].includes(f)?'physical':'magic')],
+ 'Жнец-Кукловод':['INT','AGI',46,2,1,f==='base'?'physical':f==='epilogue'?'both':'magic']};
+ if(c==='Наёмник'){const t=window.ZERO_TUNE||{atkS:2.1,atkA:1.2},atk=Math.floor(18+v('STR')*t.atkS+v('AGI')*t.atkA);return {atk,physical:atk,magic:0,main:'STR',sub:'AGI',form:f};}
+ const [main,sub,b,a,z,school]=rows[c]||[ci.main,ci.sub,46,2,1,'physical'];
+ const atk=Math.max(1,Math.floor(b+a*(v(main)-base(main))+z*(v(sub)-base(sub))));
+ return {atk,physical:school==='magic'?0:atk,magic:school==='physical'?0:atk,main,sub,form:f};
+}
+function monarchSpecSkillStat(main){
+ // The tank channels its existing VIT into all forms; defense adds a modest extra contribution.
+ const value=Number(classStat(main))||0;
+ if(!monarchSpecEnabled()||state.className!=='Боевой танк'||monarchSpecForm()!=='void')return value;
+ const base=BASE.stats.DEF*(Number(classInfo(state.className).mult.DEF)||1);
+ return value+Math.max(0,(Number(classStat('DEF'))||0)-base)*.25;
+}
+function monarchSpecSideRaw(main,mult,label){
+ if(!monarchSpecEnabled())return Math.floor((28+classStat(main)*4+classStat('STR')*1.6)*mult);
+ if(state.className==='Наёмник')return Math.floor((28+classStat(main)*4+classStat('STR')*1.6)*mult);
+ const p=monarchSpecProfile(),ci=classInfo(state.className),base=k=>(Number(BASE.stats[k])||0)*(Number(ci.mult&&ci.mult[k])||1);
+ return Math.floor((28+monarchSpecSkillStat(main)*4+Math.max(0,classStat(p.sub)-base(p.sub)+base('STR'))*1.6)*mult);
+}
 function attackDamage(){
  const critChance=monarchCritChance();
  const crit=Math.random()<critChance;
  const critMult=monarch155CritMult();
- const raw=state.className==='Иллюзионист'?18+classStat('STR')*2+classStat('AGI')*1.2+classStat('INT')*2:18+classStat('STR')*2+classStat('INT')*1.2+(classInfo(state.className).main==='AGI'?classStat('AGI')*2:0);
+ const raw=monarchSpecEnabled()?monarchSpecProfile().atk:state.className==='Иллюзионист'?18+classStat('STR')*2+classStat('AGI')*1.2+classStat('INT')*2:18+classStat('STR')*2+classStat('INT')*1.2+(classInfo(state.className).main==='AGI'?classStat('AGI')*2:0);
  return {d:Math.floor(raw*(crit?critMult:1)),crit};
 }
 monarchCore('attackDamage',attackDamage);window.attackDamage=monarchDispatch('attackDamage');
@@ -5280,7 +5325,7 @@ monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarch
 function monarchFarmReward(){if(!state.farmBattleActive)return;state.farmBattleActive=false;state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.1)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();if(!window.__farmChain150){state.hp=state.maxHp;state.mp=state.maxMp;}state.xp+=monarchTavernReward(5,'xp');checkLevel();log('Победа в фарм-зоне: +'+gold+' золота'+(window.__farmChain150?'.':', HP и MP восстановлены.'));if(state.farmKills>=8000)log('Лимит фарм-зоны на сегодня исчерпан.');save();monarchStopSideAuto();state.auto=false;page='farm';render();}
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const raw=Math.floor((28+classStat(classInfo(state.className).main)*4+classStat('STR')*1.6)*mult);const crit=Math.random()<monarchCritChance();const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?monarch155CritMult():1))),label,crit,damageTypeForAction(label));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const raw=monarchSpecSideRaw(classInfo(state.className).main,mult,label);const crit=Math.random()<monarchCritChance();const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?monarch155CritMult():1))),label,crit,damageTypeForAction(label));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;state.hp=Math.max(0,state.hp-dmg);log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){state.farmBattleActive=false;state.hp=state.maxHp;state.mp=state.maxMp;state.auto=false;monarchStopSideAuto();log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');page='farm';}save();}
@@ -5687,6 +5732,21 @@ monarchCore('goBack',goBack);window.goBack=monarchDispatch('goBack');
   }
   function damageTypeForAction(label){
     const raw=String(label||'').trim().replace(/\s+·\s+(?:критический удар|крит)$/i,'');
+    if(monarchSpecEnabled()&&/^(?:Атака|Критический удар|Рывок скорости|Удар выжившего)$/i.test(raw)){
+      const c=state.className,f=monarchSpecForm();
+      const el={
+        'Боевой танк':{base:'physical',curse:'fire',paradise:'holy',void:'shadow'},
+        'Драконий рыцарь':{base:'physical',fire:'space',lightning:'lightning',evil:'shadow'},
+        'Маг':{base:'arcane',warlock:'shadow',eclipse:'fire',plague:'poison'},
+        'Владыка Некроса':{base:'arcane',legion:'shadow',shroud:'shadow',avatar:'shadow'},
+        'Целитель':{base:'arcane',heal:'holy',rose:'bleed'},
+        'Ассасин':{base:'physical',shadow:'shadow',moon:'bleed',venom:'poison'},
+        'Лучник':{base:'pierce',storm:'lightning',venom:'poison',void:'shadow'},
+        'Падший Архангел':{base:'holy',holy:'holy',fallen:'shadow'},
+        'Дракула — Князь Ночи':{base:'bleed',count:'bleed',moon:'shadow'},
+        'Каэль — Принц Вечной Мерзлоты':{base:'physical',frost:'ice',lord:'physical'}
+      }[c];if(el&&el[f])return el[f];
+    }
     const explicit=explicitClassElement(raw,typeof state==='undefined'?null:state);
     if(explicit)return explicit;
     /* FIX: у Монарха драконов стихия навыка формы задана явно — берём её, а не угадываем по названию */
@@ -5982,7 +6042,7 @@ function statRoll(item,stat){
     const cost=skillManaCost(def[1]);
     if(state.mp<cost){log('Недостаточно маны.');return;}
     state.mp-=cost;
-    const dmg=def[2]>0?Math.floor(30+classStat(classInfo(state.className).main)*4*def[2]):0;
+    const dmg=def[2]>0?Math.floor(30+monarchSpecSkillStat(classInfo(state.className).main)*4*def[2]):0;
     if(dmg>0)damageEnemy(dmg,name);
     else {const heal=Math.floor(state.maxHp*.1);state.hp=Math.min(state.maxHp,state.hp+heal);log(name+': защитный эффект активирован.');}
     if(!fromAuto && state.gateActive) enemyTurn();
@@ -5993,7 +6053,7 @@ monarchCore('useSkill',useSkill);window.useSkill=monarchDispatch('useSkill');
   window.useUltimate=function(fromAuto){
     if(!state.gateActive||state.mp<ULTIMATE_MANA_COST)return;
     state.mp-=ULTIMATE_MANA_COST;
-    const d=classInfo(state.className),dmg=Math.floor(120+classStat(d.main)*12);
+    const d=classInfo(state.className),dmg=Math.floor(120+monarchSpecSkillStat(d.main)*12);
     damageEnemy(dmg,d.ult);log('Ультимейт активирован!');
     if(!fromAuto && state.gateActive) enemyTurn();
     save();if(page==='battle'||page==='gates')render();
@@ -6775,7 +6835,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     if(zero){const t=window.ZERO_TUNE||{atkS:2.1,atkA:1.2};physical=18+st('STR')*t.atkS+st('AGI')*t.atkA;magic=0;}
     else{const base=physical+magic,isMagic=k=>['INT','WIL','SPR'].includes(k),altP=18+(isMagic(ci.main)?0:2*st(ci.main))+(isMagic(ci.sub)?0:st(ci.sub)),altM=(isMagic(ci.main)?2*st(ci.main):0)+(isMagic(ci.sub)?st(ci.sub):0),alt=altP+altM;
       if(alt>base&&base>0){const actual=Math.floor(Math.floor(base)*alt/base);physical=actual*altP/alt;magic=actual-physical;}}
-    const atk=Math.round(Math.floor(physical+magic+1e-8));physical=Math.floor(physical);magic=atk-physical;
+    let atk=Math.round(Math.floor(physical+magic+1e-8));physical=Math.floor(physical);magic=atk-physical;
+    if(monarchSpecEnabled()){const p=monarchSpecProfile();atk=p.atk;physical=p.physical;magic=p.magic;}
     const crit=monarchCritChance()*100;
     const cm=monarch155CritMult();
     const will=zero?0:st('WIL'),resist=window.monarchWillCritResist?monarchWillCritResist():0;
@@ -6795,7 +6856,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       <div class="v4-line"><div class="v4-bar mp"><i style="width:${pct(state.mp,state.maxMp)}%"></i></div><span>MP ${fmt(state.mp)}/${fmt(state.maxMp)}</span></div>
       <div class="v4-line"><div class="v4-bar xp"><i style="width:${pct(state.xp,state.xpNeed)}%"></i></div><span>Опыт ${fmt(state.xp)}/${fmt(state.xpNeed)}</span></div>
       <div class="v4-grid2">${cells.map(([i,n,v])=>`<div class="v4-cell"><span>${i}</span><small>${n}</small><b>${v}</b></div>`).join('')}</div>
-      <p class="v4-muted">Физическая и магическая атака — составляющие базового удара до крита, бонусов формы и навыков. Воля уменьшает шанс крита врага и часть его дополнительного критического урона. Базовый критический урон ×1,5; потолок ×3,0 (растёт с уровнем героя). Обычный шанс крита не выше 75%, специальные эффекты — до 100%.</p><div class="v4-cards2"><div><small>⚔ Боевая мощь</small><b>${fmt(d.power)}</b></div><div onclick="go('wardrobe')"><small>🛡 Экипировка</small><b>${equippedCount()}<span>/12</span></b></div></div>
+      <p class="v4-muted">Атака зависит от специализации и текущей формы. Показана базовая сила обычного удара до крита, пассивок и навыков. Стихия удара может отличаться от источника его силы (например, тьма от живучести и защиты). В парных формах показатели могут отражать общую базу каждой куклы. Воля уменьшает шанс крита врага и часть его дополнительного критического урона. Базовый критический урон ×1,5; потолок ×3,0 (растёт с уровнем героя). Обычный шанс крита не выше 75%, специальные эффекты — до 100%.</p><div class="v4-cards2"><div><small>⚔ Боевая мощь</small><b>${fmt(d.power)}</b></div><div onclick="go('wardrobe')"><small>🛡 Экипировка</small><b>${equippedCount()}<span>/12</span></b></div></div>
       <div class="v4-sub-h">Характеристики ${state.points>0?`<span class="v4-chip-gold">+${state.points} очков</span>`:''}</div>
       <div class="v4-bstats">${base}</div>
       <p class="v4-muted">${window.monarchPrimNote?monarchPrimNote():`Метки ×N — сколько даёт очко: главная и вторая характеристики класса ${esc(monarchStatLabelRU(info.main))} и ${esc(monarchStatLabelRU(info.sub))}.`}</p><button class="v4-btn-gold" style="width:100%;margin-top:10px" onclick="if(confirm('Сбросить все вложенные очки характеристик? Уровень, экипировка и навыки сохранятся. Сброс бесплатный.')){monarchRespec();save();render();}">↺ Сбросить очки характеристик</button>`);
@@ -11588,7 +11649,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   /* сила бойца = % от итоговой атаки Каэля (статы со снаряжением и множителями), шанс призыва */
   const PCT={'Скелет-лучник':.35,'Проклятый рыцарь':.45,'Рыцарь смерти':.55,'Кровавый лич-маг':.65,'Лич-хронист':.70,'Багровый палач':.80};
   const CHANCE={'Скелет-лучник':.90,'Проклятый рыцарь':.70,'Рыцарь смерти':.70,'Кровавый лич-маг':.55,'Лич-хронист':.55,'Багровый палач':.70};
-  const ownerAtk=()=>{try{return Math.max(1,18+N(classStat('STR'))*2+N(classStat('INT'))*1.2+(classInfo(CN).main==='AGI'?N(classStat('AGI'))*2:0));}catch(e){return power();}};
+  const ownerAtk=()=>{try{return monarchSpecEnabled()?monarchSpecProfile().atk:Math.max(1,18+N(classStat('STR'))*2+N(classStat('INT'))*1.2+(classInfo(CN).main==='AGI'?N(classStat('AGI'))*2:0));}catch(e){return power();}};
   window.kaelArmyStats=()=>({atk:Math.floor(ownerAtk()),units:Object.keys(PCT).map(u=>({u,pct:PCT[u],chance:CHANCE[u],dmg:Math.floor(ownerAtk()*PCT[u])}))});
   const armyDmg=()=>{const a=ownerAtk();return Math.floor(Z().army.reduce((s,u)=>s+a*(PCT[u]||.35),0));};
   const knights=()=>Z().army.filter(u=>(UNIT[u]||{}).r==='knight').length;
@@ -14366,7 +14427,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(was&&c){z.cuts=Math.min(4,c.cuts);z.seams=Math.min(4,c.seams);z.pierce=Math.min(6,c.pierce);}
     z.carry=null;}
   const P=()=>30+N(classStat('AGI'))*4;                     /* база навыка, как в useSkill */
-  const ATK=()=>Math.max(1,18+N(classStat('STR'))*2+N(classStat('INT'))*1.2+N(classStat('AGI'))*2);
+  const ATK=()=>monarchSpecEnabled()?monarchSpecProfile().atk:Math.max(1,18+N(classStat('STR'))*2+N(classStat('INT'))*1.2+N(classStat('AGI'))*2);
   const heal=f=>{const h=Math.max(0,Math.floor(state.maxHp*f));if(h>0)state.hp=Math.min(state.maxHp,state.hp+h);return h;};
   const healAbs=n=>{n=Math.max(0,Math.floor(n));if(n>0)state.hp=Math.min(state.maxHp,state.hp+n);return n;};
   function enemyType(){let m=null;try{m=currentMonster();}catch(e){}if(!m)return 'pawn';if(m[6])return 'nutcracker';if(state.redGate)return 'harlequin';
@@ -24386,7 +24447,7 @@ html body #view .battle-figure.oplot-dome:before{border:0!important;box-shadow:n
 
   /* сила обычной атаки: + главная и вторая характеристики класса */
   monarchHook('attackDamage',function(p){return function(){const r=p.apply(this,arguments);
-    try{if(state.className==='Наёмник'||!r||!r.d)return r;const ci=classInfo(state.className)||{},cs=k=>N(classStat(k));
+    try{if(monarchSpecEnabled()||state.className==='Наёмник'||!r||!r.d)return r;const ci=classInfo(state.className)||{},cs=k=>N(classStat(k));
       const base=state.className==='Иллюзионист'?18+cs('STR')*2+cs('AGI')*1.2+cs('INT')*2:18+cs('STR')*2+cs('INT')*1.2+(ci.main==='AGI'?cs('AGI')*2:0);
       const alt=18+cs(ci.main)*2+cs(ci.sub)*1;
       if(base>0&&alt>base)r.d=Math.floor(r.d*alt/base);}catch(x){}
