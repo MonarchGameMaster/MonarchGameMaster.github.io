@@ -6622,7 +6622,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     let el=document.getElementById('v4nav');
     if(!el){el=document.createElement('nav');el.id='v4nav';document.body.appendChild(el);}
     const a=activeTab();
-    el.innerHTML=TABS.map(([p,n,i])=>`<button class="${a===p?'on':''}" onclick="monarchV4Tab('${p}')">${(window.MONARCH_NAV_IMG||{})[p]?'<img class="nav-img" src="'+MONARCH_NAV_IMG[p]+'" alt="">':ic(i)}<span>${n}</span></button>`).join('');
+    el.innerHTML=TABS.map(([p,n,i])=>`<button class="${a===p?'on':''}" onclick="monarchV4Tab('${p}')"${p==='chat'?' data-chat-unread="all"':''}>${(window.MONARCH_NAV_IMG||{})[p]?'<img class="nav-img" src="'+MONARCH_NAV_IMG[p]+'" alt="">':ic(i)}<span>${n}</span>${p==='chat'?'<i class="ch-unread-dot" aria-hidden="true" hidden></i>':''}</button>`).join('');
   }
   window.monarchV4Tab=function(p){
     if(p==='chat'&&state.chatChannel==='Гильдейский'){state.chatChannel='Общий';}
@@ -22833,6 +22833,12 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
 })();
 </script>
 <style id="chat2-css">
+/* New chat messages: small red marker, independent of chat theme. */
+body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{position:relative}
+#v4nav .ch-unread-dot,.ch-tabs .ch-unread-dot{position:absolute;display:block;width:9px;height:9px;border-radius:50%;background:#ff414d!important;border:1px solid #fff3f4;box-shadow:0 0 6px #ff414d88;pointer-events:none;z-index:5;top:3px;right:4px}
+#v4nav .ch-unread-dot{right:calc(50% - 17px);top:3px;width:11px;height:11px}
+#v4nav .ch-unread-dot[hidden],.ch-tabs .ch-unread-dot[hidden]{display:none!important}
+
 /* серверный чат: ссылка на вещь, просмотр вещи, отправка вещи */
 .ch-item{display:inline;padding:0 2px;margin:0;border:0;background:none;color:var(--rc,#cfd6e4);font:inherit;font-weight:800;cursor:pointer;text-shadow:0 0 8px color-mix(in srgb,var(--rc) 45%,transparent);text-decoration:underline dotted 1px;text-underline-offset:3px}
 .ch-join{margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid var(--chl,#4a3a7a);background:var(--cha,#8b5cf6);color:var(--chi,#0b0918);font-weight:800}
@@ -22879,7 +22885,25 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
   const ROLE={leader:'👑',officer:'⚜',member:''};
   const SN={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Шанс крита (рейтинг)',CDMG:'Критический урон',HST:'Скорость атаки',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
   const cur=()=>{const c=state.chatChannel;const f=CH.find(x=>x[1]===c||x[0]===c);return f?f[0]:'gen';};
-  const S={};const box=k=>S[k]||(S[k]={msgs:[],at:0,err:'',loaded:false,busy:false});
+  const S={};const box=k=>S[k]||(S[k]={msgs:[],at:0,err:'',loaded:false,busy:false,initialized:false,unread:false});
+  // Read only the channel actually displayed, not every channel on opening Chat.
+  function visibleChannel(){
+    if(document.hidden)return '';
+    if(page==='chat'&&document.getElementById('chList')?.dataset.chatChannel===cur())return cur();
+    if(page==='guild'&&document.getElementById('gc-list'))return 'guild';
+    return '';
+  }
+  function paintUnread(){
+    const shown=visibleChannel();if(shown)box(shown).unread=false;
+    const any=CH.some(([key])=>box(key).unread);
+    document.querySelectorAll('button[data-chat-unread]').forEach(el=>{
+      const key=el.dataset.chatUnread,active=key==='all'?any:box(key).unread;
+      const dot=el.querySelector('.ch-unread-dot');if(dot&&dot.hidden===active)dot.hidden=!active;
+      const label=key==='all'?'Чат':(CH.find(x=>x[0]===key)||[])[2]||'Чат';
+      const aria=label+(active?' — есть новые сообщения':'');if(el.getAttribute('aria-label')!==aria)el.setAttribute('aria-label',aria);
+    });
+  }
+  monarchHook('nav',prev=>function(){const r=prev.apply(this,arguments);paintUnread();return r;});
   let reply=null;
   const tm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
   const day=ts=>{const d=new Date(ts),t=new Date();if(d.toDateString()===t.toDateString())return 'Сегодня';const y=new Date(t-864e5);if(d.toDateString()===y.toDateString())return 'Вчера';return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});};
@@ -22910,11 +22934,28 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
   /* ---------- загрузка ---------- */
   function load(k,force){const b=box(k);if(b.busy)return;b.busy=true;
     post('chat_list',{ch:k,after:b.at}).then(j=>{b.busy=false;b.loaded=true;
-      if(!j.ok){b.err=j.err||'net';if(page==='chat'&&cur()===k)paint();return;}b.err='';
-      const m=j.msgs||[];if(!m.length&&!force&&b.msgs.length)return;
-      const ids=new Set(b.msgs.map(x=>x.id));m.forEach(x=>{if(!ids.has(x.id))b.msgs.push(x);});b.msgs=b.msgs.slice(-200);
-      if(b.msgs.length)b.at=b.msgs[b.msgs.length-1].ts;if(page==='chat'&&cur()===k)paint();});}
+      if(!j.ok){b.err=j.err||'net';if(k==='guild'&&b.err==='ch_none'){b.msgs=[];b.at=0;b.initialized=false;b.unread=false;}
+        if(page==='chat'&&cur()===k)paint();paintUnread();return;}b.err='';
+      const m=Array.isArray(j.msgs)?j.msgs:[],ids=new Set(b.msgs.map(x=>x.id));let changed=false;
+      for(const x of m){if(ids.has(x.id))continue;ids.add(x.id);b.msgs.push(x);changed=true;
+        const own=MYID?Number(x.uid)===MYID:x.name===state.name;
+        if(b.initialized&&!own&&visibleChannel()!==k)b.unread=true;
+      }
+      b.msgs=b.msgs.slice(-200);
+      if(m.length)b.at=Math.max(b.at,...m.map(x=>N(x.ts)));
+      else if(!b.initialized)b.at=N(j.now)||0;
+      b.initialized=true;
+      if(page==='chat'&&cur()===k&&(changed||force||!b.msgs.length))paint();paintUnread();});}
   setInterval(()=>{try{if(typeof page!=='undefined'&&page==='chat'&&!document.hidden)load(cur());}catch(e){}},3000);
+  // Reuse the existing chat API, one background channel at a time.
+  // First successful fetch establishes the baseline; old history is not a notification.
+  let unreadRound=0,lastVisible='';
+  function unreadPoll(){if(!init||!MYID||document.hidden)return;
+    for(let i=0;i<CH.length;i++){const k=CH[unreadRound++%CH.length][0];
+      if(k!==visibleChannel()&&!box(k).busy){load(k);break;}}
+  }
+  setTimeout(unreadPoll,1000);setInterval(unreadPoll,5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintUnread();const k=visibleChannel();if(k)load(k,true);unreadPoll();}});
 
   function msgsHtml(k){const b=box(k);
     if(k==='guild'&&b.err==='ch_none')return `<div class="ch-empty">Ты пока не в гильдии.<br><button class="ch-join" onclick="go('guild')">Найти гильдию</button></div>`;
@@ -22948,10 +22989,10 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
     const k=cur();
     if(state.gateActive&&!state.partyActive)return `<section class="panel"><h2>Чат скрыт</h2><p class="muted">В одиночном бою чат полностью скрыт.</p></section>`;
     const b=box(k);if(!b.loaded&&!b.busy)setTimeout(()=>load(k,true),0);
-    const tabs=`<div class="ch-tabs">${CH.map(([key,old,l])=>`<button class="${k===key?'on':''}" onclick="monarchChatTab('${key}')">${l}</button>`).join('')}</div>`;
+    const tabs=`<div class="ch-tabs">${CH.map(([key,old,l])=>`<button class="${k===key?'on':''}" onclick="monarchChatTab('${key}')" data-chat-unread="${key}">${l}<i class="ch-unread-dot" aria-hidden="true" hidden></i></button>`).join('')}</div>`;
     const ro=k==='news';
     return `<div class="ch-wrap"><div class="ch-cap"><span>💬 ЧАТ</span></div>${tabs}
-      <div class="ch-list" id="chList">${msgsHtml(k)}</div>
+      <div class="ch-list" id="chList" data-chat-channel="${k}">${msgsHtml(k)}</div>
       <button class="ch-down" id="chDown" onclick="monarchChatDown()">↓ К последним</button>
       ${reply?`<div class="ch-replybar"><div><b>Ответ: ${E(reply.name)}</b><span>${E(reply.text)}</span></div><button onclick="monarchChatReply(null)">✕</button></div>`:''}
       <div class="ch-input"><input id="chatText" maxlength="300" ${ro?'disabled placeholder="Здесь пишет только администрация"':'placeholder="Сообщение..."'} onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()" aria-label="Отправить" ${ro?'disabled':''}>▶</button></div>
@@ -22967,7 +23008,7 @@ h2>.mi-e,h3>.mi-e,h4>.mi-e{width:1.5em;height:1.5em;vertical-align:-.35em;margin
   window.monarchChatReply=function(id){if(id===null){reply=null;render();return;}const m=box(cur()).msgs.find(x=>x.id===id);if(!m)return;
     reply={name:m.name,text:(m.text||(m.item&&'['+m.item.name+']')||'').slice(0,80)};render();setTimeout(()=>{const i=document.getElementById('chatText');if(i)i.focus();},30);};
   window.monarchChatDown=function(inst){const l=document.getElementById('chList');if(l)l.scrollTo({top:l.scrollHeight,behavior:inst?'auto':'smooth'});};
-  monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);try{if(page==='chat'){const l=document.getElementById('chList'),d=document.getElementById('chDown');if(l){l.scrollTop=l.scrollHeight;l.onscroll=()=>{if(d)d.classList.toggle('on',l.scrollHeight-l.scrollTop-l.clientHeight>120);};}}}catch(e){}return r;});
+  monarchHook('render',prev=>function(){const r=prev.apply(this,arguments);try{if(page==='chat'){const l=document.getElementById('chList'),d=document.getElementById('chDown');if(l){l.scrollTop=l.scrollHeight;l.onscroll=()=>{if(d)d.classList.toggle('on',l.scrollHeight-l.scrollTop-l.clientHeight>120);};}}const k=visibleChannel();paintUnread();if(k&&k!==lastVisible)setTimeout(()=>{if(visibleChannel()===k)load(k,true);},0);lastVisible=k;}catch(e){}return r;});
 
   /* ---------- «В чат» из сумки: выбор чата и комментарий ---------- */
   window.monarchChatShare=function(id){const x=(state.gearBag||[]).find(i=>String(i.id)===String(id));if(!x)return;
