@@ -19736,7 +19736,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
       <p class="pm-note">Премиум-класс: уникальная механика и +5% ко всему урону. Открывается один раз — навсегда.</p>
       <div class="pm-btns">
         <button class="pm-key ${k?'':'off'}" ${k?`onclick="monarchPremKey('${E(n)}')"`:''}>🗝 Открыть ключом <b>${k?'(у тебя '+k+')':'— нет ключей'}</b></button>
-        <button onclick="document.getElementById('pm-ov').remove();state.caseTab=4;go('lavka')">🎰 Рулетка «Монаршья» <b>шанс ${(window.monarchWheelClassChance?monarchWheelClassChance():1).toFixed(2).replace('.',',')}%</b></button>
+        <button onclick="document.getElementById('pm-ov').remove();state.lavkaCat='cases';state.caseTab=Math.max(0,(window.MONARCH_WHEELS||[]).findIndex(x=>x.id==='w5'));go('lavka')">🎰 Рулетка «Монаршья» <b>шанс ${(window.monarchWheelClassChance?monarchWheelClassChance():1).toFixed(2).replace('.',',')}%</b></button>
         <button onclick="monarchTryClass('${E(n)}')">🎯 Попробовать на Полигоне <b>бесплатно</b></button>
         ${adm?`<button onclick="monarchPremGrant('${E(n)}')">♛ Выдать себе (админ)</button>`:''}
       </div><p class="pm-hint">Ключ собирается из 100 частей: они падают в рулетке и в Защите населения. В «Монаршьей» рулетке класс может выпасть сразу.</p></div>`;
@@ -21316,7 +21316,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['ul',['100 частей автоматически превращаются в 1 ключ.','Ключ открывает любой премиум-класс на выбор: «Классы» → премиум-класс → «🗝 Открыть ключом».','Переход на класс, открытый ключом, бесплатный.']],
     ['h','Премиум и рулетка'],
     ['p','С премиумом раз в день можно бесплатно крутить «Пробуждённую» — кнопка под рулеткой.'],
-    ['go',['Открыть кейсы',"state.caseTab=4;go('lavka')"]]]},
+    ['go',['Открыть кейсы',"state.lavkaCat='cases';state.caseTab=4;go('lavka')"]]]},
 
   {g:'Добыча и ремесло',id:'premium',ic:'♛',t:'Премиум-аккаунт',line:'Что даёт и сколько стоит',
    s:'Премиум ускоряет всё: больше опыта и добычи, быстрый автобой, бесплатная энергия и крутка рулетки каждый день. Покупается за ◆ или звёзды Telegram.',
