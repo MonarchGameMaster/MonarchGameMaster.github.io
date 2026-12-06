@@ -6854,7 +6854,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function equippedCount(){return Object.values(state.equippedGear||{}).filter(id=>(state.gearBag||[]).some(x=>x.id===id)).length;}
   hunter=function(){
     const d=derived(),info=classInfo(state.className),r1=v=>Math.round(v*10)/10;
-    const cells=[['⚔','ФИЗ. АТАКА',fmt(d.physical)],['✦','МАГ. АТАКА',fmt(d.magic)],['🛡','ЗАЩ',fmt(Math.round(d.def))],['✦','ШАНС КРИТА',d.crit.toFixed(2).replace('.',',')+'%'],['✸','КРИТ. УРОН','×'+d.cm.toFixed(4).replace(/0+$/,'').replace(/\.$/,'').replace('.',',')],['◆','ВОЛЯ',fmt(Math.round(d.will))],['🛡','СОПР. КРИТУ',r1(d.resist*100)+'%'],['◎','ТОЧН',fmt(Math.round(d.acc))],['➶','СКОР',fmt(Math.round(d.hst))],['➹','ПРОБ',fmt(Math.round(d.pen))],['◆','МАНА',fmt(state.maxMp)],['🩸','ВАМП',fmt(Math.round(d.vamp))],['✧','НАВЫКИ','+'+r1(d.skill)+'%']];
+    const cells=[['⚔','ФИЗ. АТАКА',fmt(d.physical)],['✦','МАГ. АТАКА',fmt(d.magic)],['🛡','ЗАЩ',fmt(Math.round(d.def))],['✦','ШАНС КРИТА',d.crit.toFixed(2).replace('.',',')+'%'],['✸','КРИТ. УРОН','×'+d.cm.toFixed(2).replace('.',',')],['◆','ВОЛЯ',fmt(Math.round(d.will))],['🛡','СОПР. КРИТУ',r1(d.resist*100)+'%'],['◎','ТОЧН',fmt(Math.round(d.acc))],['➶','СКОР',fmt(Math.round(d.hst))],['➹','ПРОБ',fmt(Math.round(d.pen))],['◆','МАНА',fmt(state.maxMp)],['🩸','ВАМП',fmt(Math.round(d.vamp))],['✧','НАВЫКИ','+'+r1(d.skill)+'%']];
     const base=window.monarchPrimHTML?monarchPrimHTML():Object.keys(state.stats).map(k=>{const m=info.mult&&info.mult[k];return `<div class="v4-bstat ${m?'main':''}">${m?`<em>×${m}</em>`:''}<span>${STAT_RU[k]||k}</span><b>${fmt(state.stats[k])}</b>${state.points>0?`<button onclick="addStat('${k}')">+</button>`:''}${window.monarchStatLine?monarchStatLine(k):''}</div>`;}).join('');
     const status=box('СТАТУС',`
       <div class="v4-line"><div class="v4-bar hp"><i style="width:${pct(state.hp,state.maxHp)}%"></i></div><span>HP ${fmt(state.hp)}/${fmt(state.maxHp)}</span></div>
@@ -6889,7 +6889,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   const MORE=[
     ['ДОБЫЧА И ТОРГОВЛЯ',[['⚔','Фарм-зона',"go('farm')"],['⚒','Работа',"go('work')"],['♜','Разрыв',"go('tower')"],['⚖','Аукцион',"go('auction')"],['♦','Магазин',"go('catalog')"],['✧','Кузница',"go('forge')"]]],
     ['ГЕРОЙ',[['📋','Ежедневка',"go('daily')"],['🎒','Боевая экипировка',"go('inventory')"],['🛡','Гардероб',"go('wardrobe')"],['✦','Навыки',"go('skills')"],['♟','Классы',"go('classes')"],['✹','Мастерство',"go('mastery')"]]],
-    ['СООБЩЕСТВО',[['⚑','Гильдия','openGuild()'],['☷','Чат',"monarchV4Tab('chat')"],['✺','События',"go('events')"],['📰','Новости игры','monarchOpenGameNews()']]],
+    ['СООБЩЕСТВО',[['⚑','Гильдия','openGuild()'],['☷','Чат',"monarchV4Tab('chat')"],['✺','События',"go('events')"],['👥','Друзья','monarchFriendsOpen()'],['✉','Личные сообщения','monarchMessagesOpen()'],['⚑','Приглашения в клан','monarchInvitesOpen()'],['📰','Новости игры','monarchOpenGameNews()']]],
     ['ЗНАНИЯ',[['☠','Бестиарий',"go('bestiary')"],['✶','Секреты мира',"go('secrets')"]]]
   ];
   monarchMisc=function(){
@@ -6943,6 +6943,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       ${row('📳','Вибрация',sw(u.vibro),"monarchV4Toggle('vibro')",'Короткий отклик на критический удар')}
       ${row('⛶','Полный экран',sw(u.fullscreen),"monarchV4Toggle('fullscreen')",'Прячет строку браузера')}
       ${row('⚔','Кнопки в бою',val(label(BTNS,u.btns)),"monarchV4Pick('btns')")}
+      <h4 class="v4-group">СООБЩЕСТВО</h4>
+      ${row('👥','Друзья',val('Открыть'),"monarchFriendsOpen()",'Список друзей и заявки')}${row('🔒','Приватность экипировки',val('Настроить'),"monarchPrivacyOpen()",'Кто видит надетые вещи')}${row('✉','Личные сообщения',val('Открыть'),"monarchMessagesOpen()",'Переписка игроков')}${row('⚑','Приглашения в клан',val('Открыть'),"monarchInvitesOpen()",'Входящие приглашения')}
       <p class="v4-muted">MONARCH V3.8.0</p>`;
     if(sTab==='auto')body=`<h4 class="v4-group">АВТОБОЙ</h4>
       ${row('⟳','Автозапуск в каждом бою',sw(state.autoEnabled),"monarchV4Toggle('auto')")}
@@ -7277,6 +7279,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function bgStyle(){const c=C();if(!c.bg)return '';if(String(c.bg).startsWith('def:')){const u=window.monarchDefBgSrc&&monarchDefBgSrc(c.bg);return u?`background:linear-gradient(90deg,color-mix(in srgb,var(--v-bg) 88%,transparent),color-mix(in srgb,var(--v-bg) 55%,transparent)),url('${u}') center/cover;`:'';}const g=GATES.find(x=>x.id===c.bg);if(!g||!bgUnlocked(g))return '';return `background:linear-gradient(90deg,color-mix(in srgb,var(--v-bg) 88%,transparent),color-mix(in srgb,var(--v-bg) 55%,transparent)),url('${g.locationImage}') center/cover;`;}
   window.monarchCosmAvatar=(big,badge)=>avaHTML(big?'lg':'md',badge);window.monarchCosmAva=(s,b,o)=>avaHTML(s,b,o);window.monarchCosmTitleHTML=()=>titleHTML();
   window.monarchCosmTitle=()=>titleHTML();
+  window.monarchPublicTitle=id=>{const t=TITLES.find(x=>x[0]===id);return t?(window.monarchTitleSpan?monarchTitleSpan(t[1],t[2],t[5]):`<span class="cz-title t-${t[2]}">${esc(t[1])}</span>`):'';};
   window.monarchCosmBg=bgStyle;
   const topBefore=topbar;
   topbar=function(){
@@ -11045,7 +11048,7 @@ window.ZERO_IMG={"avatar": "img/daa8428e3201.webp", "btn_base": "img/5470bd95205
     if(!isZ())return;
     __root.querySelectorAll('.v4-cell').forEach(c=>{const t=c.querySelector('small'),b=c.querySelector('b');if(!t||!b)return;
       if(t.textContent==='МАНА'){t.textContent='УКЛОНЕНИЕ';const a=Math.max(0,cs('AGI'));b.textContent=Math.round(Math.min(.55,.10+.45*a/(a+200))*100)+'%';const i=c.querySelector('span');if(i)i.textContent='≋';}
-      if(t.textContent==='КРИТ. УРОН'){b.textContent='×'+(+monarch155CritMult().toFixed(2));}});
+      if(t.textContent==='КРИТ. УРОН'){b.textContent='×'+monarch155CritMult().toFixed(2).replace('.',',');}});
     __root.querySelectorAll('.v4-line').forEach(l=>{const sp=l.querySelector('span');if(sp&&/^MP\s/.test(sp.textContent))l.style.display='none';});
     const v=__root;if(!v)return;
     v.querySelectorAll('button[onclick^="addStat(\'INT\')"],button[onclick^="addStat(\'WIL\')"],button[onclick^="addStat(\'SPR\')"]').forEach(b=>{b.disabled=true;b.classList.add('zero-lock');b.title='Нет маны';});
@@ -15465,6 +15468,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     const list=forms(cls);const sk=(state.dollSkin||{})[cls];
     return list.includes(sk)?sk:(list.includes(DEFAULT[cls])?DEFAULT[cls]:'base');
   }
+  window.monarchPublicDoll=function(cls,k,level){
+    const r=reg(cls);if(!r)return '';const list=r.order.filter(v=>!(EXCLUDE[cls]||[]).includes(v)&&Number(level)>=reqLv(cls,v));
+    const pick=r.order.includes(k)&&!(EXCLUDE[cls]||[]).includes(k)?k:(list.includes(DEFAULT[cls])?DEFAULT[cls]:'base');
+    return pick?sprite(cls,pick):'';
+  };
   window.monarchDollSkinInfo=function(){const cls=state.className,list=forms(cls),k=chosen(cls);
     return {n:list.length,pos:list.indexOf(k)+1,name:formName(cls,k),src:list.includes(k)?sprite(cls,k):null};};
   window.monarchDollSkin=function(dir){
@@ -22151,7 +22159,7 @@ button.gh-b{cursor:pointer}
   const COST=200000,CREATE_LVL=15;
   const ROLE={leader:['👑','Глава'],deputy:['⚜','Заместитель'],officer:['🎖','Офицер'],member:['','Участник']};
   const RANK={leader:4,deputy:3,officer:2,member:1};
-  const ERR={ch_fast:'Не так быстро: одно сообщение в 2–3 секунды',ch_none:'Ты не в гильдии',lvl:'Нужен '+CREATE_LVL+' уровень',name:'Название: от 3 до 20 символов',tag:'Тег: 2–4 буквы или цифры',emblem:'Выбери эмблему',taken:'Такое название или тег уже заняты',
+  const ERR={item_unsynced:'Вещь ещё не сохранена на сервере. Повтори после синхронизации.',ch_fast:'Не так быстро: одно сообщение в 2–3 секунды',ch_none:'Ты не в гильдии',lvl:'Нужен '+CREATE_LVL+' уровень',name:'Название: от 3 до 20 символов',tag:'Тег: 2–4 буквы или цифры',emblem:'Выбери эмблему',taken:'Такое название или тег уже заняты',
     in_guild:'Ты уже в гильдии',minlvl:'Твой уровень ниже требования гильдии',apps_max:'Не больше 5 заявок одновременно',full:'В гильдии нет мест',rights:'Недостаточно прав',
     leader:'Сначала передай главенство другому участнику',store_full:'На складе нет мест',st_rights:'Брать со склада тебе пока нельзя',st_limit:'Лимит на сегодня исчерпан',st_qty:'На складе столько нет',rkey:'Это нельзя положить на склад',item_big:'Вещь слишком большая',limit:'Лимит на эту роль уже занят',gone:'Уже неактуально',done:'Сегодня уже отмечался',small:'Минимум ◉ 1 000 или 1 ядро',
     bld_rights:'Улучшать постройки могут Глава и заместители',bld_money:'В казне не хватает золота или ядер',bld_req:'Требование для улучшения не выполнено',bld_max:'Уже максимальный уровень',bld_stale:'Данные устарели — открой ещё раз',
@@ -22229,7 +22237,7 @@ button.gh-b{cursor:pointer}
   setInterval(()=>{if(onPage()&&!document.hidden&&G.itab!=='chat')load(false);},30000);
   const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
   function chatHtml(){const my=G.data&&G.data.me&&G.data.me.uid;
-    return G.chat.length?G.chat.map(m=>`<div class="gc-m ${m.uid===my?'me':''}"><b>${ROLE[m.role]?ROLE[m.role][0]:''} <span class="gc-nm">${E(m.name)}</span><i>${hm(m.ts)}</i></b><p>${E(m.text)}${m.item&&window.monarchChatItemLink?' '+monarchChatItemLink(m.id,m.item):''}</p></div>`).join(''):'<p class="gd-empty">Сообщений пока нет. Напиши первым!</p>';}
+    return G.chat.length?G.chat.map(m=>`<div class="gc-m ${m.uid===my?'me':''}"><b>${ROLE[m.role]?ROLE[m.role][0]:''} <span class="gc-nm" ${Number(m.uid)>0?`data-social-player="${Number(m.uid)}" role="button" tabindex="0"`: ''}>${E(m.name)}</span><i>${hm(m.ts)}</i></b><p>${E(m.text)}${m.item&&window.monarchChatItemLink?' '+monarchChatItemLink(m.id,m.item):''}</p></div>`).join(''):'<p class="gd-empty">Сообщений пока нет. Напиши первым!</p>';}
   function paintChat(){const box=document.getElementById('gc-list');if(!box)return;const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHtml();if(atBottom||!box.dataset.init){box.scrollTop=box.scrollHeight;box.dataset.init=1;}try{window.monarchNickApply&&monarchNickApply();}catch(e){}}
 
   /* ---------- общие части ---------- */
@@ -22280,7 +22288,7 @@ button.gh-b{cursor:pointer}
     else if(G.itab==='store'){body=storeView(d);}
     else if(G.itab==='members'){
       const M=(d.members||[]).slice().sort((a,b)=>(RANK[b.role]-RANK[a.role])||(b.contrib-a.contrib));
-      body=`<section class="gd-box">${M.map(m=>`<button class="gd-mem" onclick="monarchGuildMember(${m.uid})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(monarchDisplayClass153(m.cls)):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>`).join('')}</section>`;
+      body=`<section class="gd-box">${M.map(m=>`<div class="gd-member-row"><button class="gd-mem" onclick="monarchPlayerOpen(${Number(m.uid)})"><i class="gd-dot ${m.online?'on':''}"></i><div class="gd-rt"><b>${E(m.name)}${m.uid===me.uid?' (ты)':''}</b><small>${ROLE[m.role][0]} ${ROLE[m.role][1]} · ур. ${m.lvl}${m.cls?' · '+E(monarchDisplayClass153(m.cls)):''}</small></div><span class="gd-c">вклад<b>${F(m.contrib)}</b></span></button>${m.uid!==me.uid&&rk>=2&&(me.role==='leader'||rk>(RANK[m.role]||1))?`<button class="gd-member-manage" aria-label="Управление участником" onclick="monarchGuildMember(${Number(m.uid)})">⚙</button>`:''}</div>`).join('')}</section>`;
       if(G.sheet!=null){const t=(d.members||[]).find(m=>m.uid===G.sheet);if(t){const tr=RANK[t.role]||1,acts=[];
         if(me.role==='leader'&&t.uid!==me.uid){
           if(t.role!=='deputy')acts.push(`<button onclick="monarchGuildRole(${t.uid},'deputy')">⚜ Сделать заместителем</button>`);
@@ -22952,7 +22960,7 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
   /* ключ · старое имя канала (для меню и кнопки гильдии) · подпись */
   const CH=[['gen','Общий','Общий'],['trade','Торговый','Торговля'],['guild','Гильдейский','Гильдия'],['lfg','Поиск группы','Группа'],['raid','Чат рейдов','Рейды'],['news','Объявления','Новости']];
-  const ERR={ch_fast:'Не так быстро: одно сообщение в 2–3 секунды',ch_ro:'В Новостях пишет только администрация',ch_none:'Ты не в гильдии',empty:'Пустое сообщение',net:'Нет связи с сервером'};
+  const ERR={item_unsynced:'Вещь ещё не сохранена на сервере. Повтори после синхронизации.',ch_fast:'Не так быстро: одно сообщение в 2–3 секунды',ch_ro:'В Новостях пишет только администрация',ch_none:'Ты не в гильдии',empty:'Пустое сообщение',net:'Нет связи с сервером'};
   const ROLE={leader:'👑',officer:'⚜',member:''};
   const SN={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Шанс крита (рейтинг)',CDMG:'Критический урон',HST:'Скорость атаки',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
   const cur=()=>{const c=state.chatChannel;const f=CH.find(x=>x[1]===c||x[0]===c);return f?f[0]:'gen';};
@@ -22984,17 +22992,18 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     return `<button class="ch-item" style="--rc:${E(it.color||'#cfd6e4')}" onclick="event.stopPropagation();monarchChatItem('${E(ref)}')">[${E(it.name)}${up?' +'+up:''}]</button>`;}
   const IT={};const keep=(id,it)=>{IT[id]=it;return id;};
   window.monarchChatItemLink=(id,it)=>it?itemLink(it,keep(String(id),it)):'';
+  window.monarchPublicItem=function(it){const ref="profile_"+Math.random().toString(36).slice(2);keep(ref,it);window.monarchChatItem(ref);};
   window.monarchChatItem=function(ref){const it=IT[ref];if(!it)return;
     document.querySelectorAll('.ch-ipv').forEach(x=>x.remove());
     let vis='';try{vis=monarchItemVisual(Object.assign({id:'chat_'+ref},it),true);}catch(e){}
-    const cs=Object.entries(it.coreStats||{}),af=it.affixes||[];
+    const cs=Object.entries(it.coreStats||{}),af=it.affixes||[],up=Math.max(0,N(it.upgrade));
     const el=document.createElement('div');el.className='ch-ipv';
     el.innerHTML=`<div class="ch-ipv-in" style="--rc:${E(it.color||'#cfd6e4')}"><button class="ch-ipv-x" onclick="this.closest('.ch-ipv').remove()">✕</button>
       <div class="ch-ipv-h"><div class="ch-ipv-a">${vis}</div><div><small>${E(it.rarity||'')}</small><b>${E(it.name)}${N(it.upgrade)?' +'+N(it.upgrade):''}</b><span>${E(it.slotName||it.slot||'')}${it.levelReq?' · ур. '+N(it.levelReq):''}</span></div></div>
-      ${cs.length?`<div class="ch-ipv-s">${cs.map(([k,v],i)=>`<div class="${i?'':'main'}"><span>${E(SN[k]||k)}</span><b>+${F(v)}</b></div>`).join('')}</div>`:''}
+      ${cs.length?`<div class="ch-ipv-s">${cs.map(([k,v],i)=>`<div class="${i?'':'main'}"><span>${E(SN[k]||k)}</span><b>+${F(Math.round(N(v)*(1+up*.08)))}</b></div>`).join('')}</div>`:''}
       ${af.length?`<div class="ch-ipv-s aff">${af.map(a=>`<div><span>${E(a.name)}</span><b>${a.unit==='x'?'×'+E(a.value):'+'+E(a.value)+(a.unit==='%'?'%':E(a.unit||''))}</b></div>`).join('')}</div>`:''}
-      ${it.setName?`<p class="ch-ipv-set">Комплект «${E(it.setName)}»</p>`:''}
-      <p class="ch-ipv-n">Вещь показана из чата. Чтобы купить или обменяться — напиши владельцу.</p></div>`;
+      ${it.ench?`<p class="ch-ipv-set">Заклинание: ${E(SN[it.ench.k]||it.ench.k)} +${E(it.ench.v)}</p>`:''}${it.bound?'<p class="ch-ipv-set">Привязано к владельцу</p>':''}${it.setName?`<p class="ch-ipv-set">Комплект «${E(it.setName)}»</p>`:''}
+      <p class="ch-ipv-n">Снимок характеристик предмета. Обмен не предусмотрен в этой версии.</p></div>`;
     el.addEventListener('click',e=>{if(e.target===el)el.remove();});document.body.appendChild(el);};
   /* снимок вещи для отправки: только то, что нужно для просмотра */
   function snap(x){try{if(window.ensureItemStats)ensureItemStats(x);}catch(e){}
@@ -23046,8 +23055,8 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
       const q=m.reply&&m.reply.name?`<div class="ch-quote"><b>${E(m.reply.name)}</b><span>${E(m.reply.text)}</span></div>`:'';
       const it=m.item?' '+itemLink(m.item,keep(m.id,m.item)):'';
       html+=`<div class="ch-msg ${same?'cont':''} ${own?'own':''}" onclick="monarchChatReply('${E(m.id)}')">
-        <div class="ch-left">${same?'':ava}</div>
-        <div class="ch-bub">${same?'':`<div class="ch-head">${icon}<b class="ch-name ${nk?nk.cls:''}" ${nk&&nk.style?`style="${nk.style}"`:''}>${ROLE[m.role]?ROLE[m.role]+' ':''}${E(own?(state.name||m.name):m.name)}</b><span class="ch-lvl">${N(m.lvl)||''}</span></div>`}
+        <div class="ch-left" ${!same&&Number(m.uid)>0?`data-social-player="${Number(m.uid)}" role="button" tabindex="0" aria-label="Профиль игрока"`:''}>${same?'':ava}</div>
+        <div class="ch-bub">${same?'':`<div class="ch-head">${icon}<b ${Number(m.uid)>0?`data-social-player="${Number(m.uid)}" role="button" tabindex="0"`: ''} class="ch-name ${nk?nk.cls:''}" ${nk&&nk.style?`style="${nk.style}"`:''}>${ROLE[m.role]?ROLE[m.role]+' ':''}${E(own?(state.name||m.name):m.name)}</b><span class="ch-lvl">${N(m.lvl)||''}</span></div>`}
           ${q}<div class="ch-text">${E(m.text)}${it}<span class="ch-time">${tm(m.ts)}</span></div></div></div>`;
       prev=m;}
     return html;}
@@ -23062,7 +23071,7 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     const b=box(k);if(!b.loaded&&!b.busy)setTimeout(()=>load(k,true),0);
     const tabs=`<div class="ch-tabs">${CH.map(([key,old,l])=>`<button class="${k===key?'on':''}" onclick="monarchChatTab('${key}')" data-chat-unread="${key}">${l}<i class="ch-unread-dot" aria-hidden="true" hidden></i></button>`).join('')}</div>`;
     const ro=k==='news';
-    return `<div class="ch-wrap"><div class="ch-cap"><span>💬 ЧАТ</span></div>${tabs}
+    return `<div class="ch-wrap"><div class="ch-cap"><span>💬 ЧАТ</span></div>${tabs}${k==='gen'?'<button class="ms-chat-btn" onclick="monarchFriendsOpen()">👥 Друзья и заявки</button><button class="ms-chat-btn" onclick="monarchMessagesOpen()">✉ Личные сообщения</button>':''}
       <div class="ch-list" id="chList" data-chat-channel="${k}">${msgsHtml(k)}</div>
       <button class="ch-down" id="chDown" onclick="monarchChatDown()">↓ К последним</button>
       ${reply?`<div class="ch-replybar"><div><b>Ответ: ${E(reply.name)}</b><span>${E(reply.text)}</span></div><button onclick="monarchChatReply(null)">✕</button></div>`:''}
@@ -23086,13 +23095,13 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     document.querySelectorAll('.ch-share').forEach(e=>e.remove());let vis='';try{vis=monarchItemVisual(x);}catch(e){}
     const el=document.createElement('div');el.className='ch-share';el.dataset.id=id;
     el.innerHTML=`<div class="ch-share-in"><b>Отправить в чат</b><div class="ch-share-it">${vis}<span style="color:${E(x.color||'#fff')}">[${E(x.name)}${N(x.upgrade)?' +'+N(x.upgrade):''}]</span></div>
-      <input id="chShareText" maxlength="200" placeholder="Комментарий: продам, обмен, хвастаюсь…">
-      <div class="ch-share-b"><button onclick="monarchChatShareTo('guild')">⚑ Гильдия</button><button onclick="monarchChatShareTo('gen')">💬 Общий</button><button onclick="monarchChatShareTo('trade')">⚖ Торговля</button></div>
+      <input id="chShareText" maxlength="200" placeholder="Комментарий к предмету…">
+      <div class="ch-share-b"><button onclick="monarchChatShareTo('guild')">⚑ Гильдия</button><button onclick="monarchChatShareTo('gen')">💬 Общий</button><button onclick="monarchChatShareTo('trade')">⚖ Торговля</button><button onclick="monarchChatShareTo('lfg')">Группа</button><button onclick="monarchChatShareTo('raid')">Рейды</button><button onclick="monarchChatShareTo('news')">Новости (админ)</button></div>
       <button class="ch-share-x" onclick="this.closest('.ch-share').remove()">Отмена</button></div>`;
     el.addEventListener('click',e=>{if(e.target===el)el.remove();});document.body.appendChild(el);};
   window.monarchChatShareTo=function(k){const el=document.querySelector('.ch-share');if(!el)return;const x=(state.gearBag||[]).find(i=>String(i.id)===String(el.dataset.id));if(!x)return;
     const t=(document.getElementById('chShareText')||{}).value||'';
-    post('chat_send',{ch:k,text:t.trim(),item:snap(x)}).then(j=>{if(!j.ok){T_(ERR[j.err]||'Не отправлено');return;}el.remove();
+    post('chat_send',{ch:k,text:t.trim(),item_id:String(x.id)}).then(j=>{if(!j.ok){T_(ERR[j.err]||'Не отправлено');return;}el.remove();
       const f=CH.find(c=>c[0]===k);T_('Вещь отправлена в чат «'+(f?f[2]:k)+'»');box(k).loaded=false;});};
   /* кнопка в окне вещи */
   const prevOpen=window.monarchV26Open;
@@ -23100,7 +23109,7 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     try{const a=document.querySelector('#monarch-v26-preview .v26-actions');if(a&&!a.querySelector('.ch-sharebtn')){
       const dis=a.querySelector('button.disabled[disabled]');const b=document.createElement('button');b.className='ch-sharebtn';b.textContent='💬 В чат';
       b.setAttribute('onclick',`monarchChatShare('${String(id).replace(/'/g,'')}')`);if(dis)dis.replaceWith(b);else a.appendChild(b);
-      const meta=document.querySelector('#monarch-v26-preview .v26-meta');if(meta&&/Продажа пока недоступна/.test(meta.textContent))meta.textContent='Продать или обменять вещь можно через «В чат» → Торговля или на аукционе.';}}catch(e){}
+      const meta=document.querySelector('#monarch-v26-preview .v26-meta');if(meta&&/Продажа пока недоступна/.test(meta.textContent))meta.textContent='Показать характеристики предмета другим игрокам можно через «В чат». Передача вещей между игроками пока недоступна.';}}catch(e){}
     return r;};
 })();
 </script>
@@ -25838,4 +25847,49 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
   monarchHook('render',p=>function(){const changed=monarchCritMigrate();const r=p.apply(this,arguments);if(changed)try{save();}catch(e){}return r;});
 })();
 </script>
+<style id="monarch-social-v1-style">
+[data-social-player]{cursor:pointer;touch-action:manipulation}[data-social-player]:focus-visible{outline:2px solid #d5b9ff;outline-offset:3px}.ch-name[data-social-player]:hover{text-decoration:underline}.ms-chat-btn{width:100%;margin:5px 0 7px;padding:8px 12px;border:1px solid #625089;border-radius:10px;background:#1a1933;color:#e4d6ff;font-size:13px;font-weight:700}
+.ms-overlay{position:fixed;inset:0;z-index:11000;background:#080713c9;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(5px)}.ms-card{box-sizing:border-box;width:min(100%,480px);max-height:85dvh;overflow:auto;background:var(--v-bg,#151527);color:var(--v-text,#eee);border:1px solid #67528d;border-radius:18px;padding:17px;box-shadow:0 12px 45px #0009}.ms-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px}.ms-top b{font-size:16px;color:#d9c4ff;letter-spacing:.07em}.ms-card button{color:inherit;background:#211e39;border:1px solid #625089;border-radius:10px;min-height:38px;padding:8px 11px;font-size:13px;font-weight:700}.ms-card button:disabled{opacity:.55}.ms-card .ms-primary{background:linear-gradient(135deg,#8159cf,#6042a2);color:white}.ms-header{display:flex;align-items:center;gap:15px;min-width:0;margin:6px 0 18px}.ms-header>div:last-child{min-width:0;overflow-wrap:anywhere}.ms-name{font-size:21px;font-weight:800}.ms-meta{font-size:13px;color:var(--v-muted,#bfb3e8);line-height:1.55}.ms-online{color:#69dba0}.ms-offline{color:#a7a4be}.ms-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.ms-row button{flex:1}.ms-list{display:grid;gap:7px}.ms-person{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-width:0}.ms-person .ms-desc{flex:1;min-width:0;overflow-wrap:anywhere}.ms-person small{display:block;color:var(--v-muted,#bfb3e8);font-weight:400}.ms-section{font-size:13px;color:#c5a6fa;font-weight:700;margin:16px 0 8px}.ms-empty{padding:10px 0;color:var(--v-muted,#bfb3e8);font-size:14px}.ms-gear{display:grid;gap:5px;font-size:12px}.ms-gear div{background:#ffffff08;padding:8px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}.ms-gear span{color:var(--v-muted,#bfb3e8)}.ms-fallback{display:grid;place-items:center;flex:none;width:52px;height:52px;background:#25203e;border:1px solid #7d68a9;border-radius:50%;font-weight:800}.ms-message{font-size:13px;color:#e5b6b6;margin:8px 0}.ms-card .cz-ava{flex:none}
+ .gd-member-row{display:flex;align-items:center;gap:6px}.gd-member-row .gd-mem{flex:1;min-width:0}.gd-member-manage{flex:none;padding:8px;border:1px solid #625089;border-radius:8px;background:#211e39;color:#e4d6ff;font-size:17px}.ms-center{text-align:center}.ms-doll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:5px;margin:12px 0;align-items:stretch}.ms-doll.ms-hidden{grid-template-columns:1fr}.ms-col{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;min-width:0}.ms-card .ms-slot{min-width:0;min-height:58px;padding:3px 1px;border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;overflow:hidden}.ms-slot b{font-size:10px;overflow-wrap:anywhere;line-height:1.15}.ms-slot small{font-size:10px;opacity:.8}.ms-slot img{width:32px!important;height:32px!important;object-fit:contain}.ms-slot .monarch-item-icon{width:32px!important;height:32px!important}.ms-doll-mid{display:flex;flex-direction:column;align-items:center;min-width:0;overflow:hidden}.ms-sprite{width:100%;height:100%;max-height:430px;min-height:0;object-fit:contain;flex:1}.ms-hidden .ms-sprite{max-height:300px;width:65%}.ms-dm-log{max-height:42dvh;overflow:auto;display:grid;gap:6px}.ms-dm-msg{background:#ffffff09;padding:8px;overflow-wrap:anywhere;border-radius:8px}.ms-dm-msg small{opacity:.7}.ms-dm-text{box-sizing:border-box;width:100%;min-height:64px;background:#141325;color:inherit;border:1px solid #625089;border-radius:8px;padding:8px;margin-top:8px}.ms-dm-attach{margin-top:8px;font-size:13px}.ms-dm-item{display:block;width:100%;margin-top:5px;padding:8px;color:inherit;background:#211e39;border:1px solid #625089;border-radius:8px}.ms-dm-error{color:#f5a4a4}.ch-ipv{z-index:12000!important}
+</style>
+<script id="monarch-social-v1">
+(function(){
+ 'use strict';
+ const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const valid=n=>Number.isSafeInteger(Number(n))&&Number(n)>0;
+ let overlay=null, mode='', selected=0, fromList=false, token=0, busy=false, lastFocus=null, shown=null, dmTarget=0, dmTimer=null;
+ const status=p=>`<span class="${p.online?'ms-online':'ms-offline'}">● ${p.online?'В сети':'Не в сети'}</span>`;
+ const cls=p=>{try{return E(monarchDisplayClass153(p.cls||''));}catch(e){return E(p.cls||'');}};
+ const guild=p=>p.guild?` · ${E(p.tag?'['+p.tag+'] ':'')}${E(p.guild)}`:'';
+ function avatar(p,size){try{const c=p.cos||{},a=monarchAvaSrcOf(c.av||'',p.cls||'');if(a.src)return monarchCosmAva(size,'',{frame:c.fr||'classic',effect:c.fx||'none',src:a.src,mon:a.mon,unk:c.av==='unk'});}catch(e){}return `<span class="ms-fallback">${E((p.name||'?')[0])}</span>`;}
+ const errors={item_unsynced:'Вещь ещё не сохранена на сервере. Повтори после синхронизации.',rights:'Недостаточно прав для приглашения.',in_guild:'Игрок уже в гильдии.',minlvl:'Уровень игрока ниже требований гильдии.',full:'В гильдии нет свободных мест.',gone:'Приглашение больше недоступно.',ch_fast:'Подожди 2–3 секунды.',auth:'Открой игру через Telegram, чтобы пользоваться друзьями.',social_missing:'Профиль пока не сохранён на сервере.',social_limit:'Слишком много исходящих заявок. Отмени ненужные.',social_target:'Некорректный игрок.',social_self:'Нельзя добавить самого себя.',no_route:'Система друзей пока недоступна на сервере.',net:'Нет связи с сервером.'};
+ async function post(a,target,extra={}){const init=window.Telegram?.WebApp?.initData;if(!init)return {ok:false,err:'auth'};const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);try{const r=await fetch(API+'chat_social_'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:init,...(target?{target:Number(target)}:{}),...extra}),signal:ac.signal});return await r.json();}catch(e){return {ok:false,err:'net'};}finally{clearTimeout(t);}}
+ function close(){clearInterval(dmTimer);dmTimer=null;token++;busy=false;if(overlay)overlay.remove();overlay=null;mode='';if(lastFocus?.isConnected)lastFocus.focus();}
+ function ensure(){if(overlay)return;lastFocus=document.activeElement;overlay=document.createElement('div');overlay.className='ms-overlay';overlay.innerHTML='<section class="ms-card" role="dialog" aria-modal="true" aria-label="Сообщество" tabindex="-1"><div class="ms-top"><b></b><button type="button" data-ms="close" aria-label="Закрыть">✕</button></div><div class="ms-content" aria-live="polite"></div></section>';document.body.append(overlay);overlay.querySelector('.ms-card').focus();overlay.addEventListener('click',ev=>{if(ev.target===overlay){close();return;}const b=ev.target.closest('button[data-ms]');if(!b)return;const a=b.dataset.ms;if(a==='close')close();else if(a==='list')list();else if(a==='profile')profile(b.dataset.uid,true);else if(a==='retry')({list,privacy,inbox,invites,dm:()=>dm(dmTarget)}[mode]||(()=>profile(selected,fromList)))();else if(a==='privacy')privacy();else if(a==='hide'||a==='show')privacy(a==='hide');else if(a==='inbox')inbox();else if(a==='dm')dm(Number(b.dataset.uid)||selected);else if(a==='dm-send')dmSend();else if(a==='item'){const it=shown?.gear?.find(x=>x.slot===b.dataset.slot);if(it)monarchPublicItem(it);}else if(a==='dm-item'){const it=dmItems[Number(b.dataset.i)];if(it)monarchPublicItem(it);}else if(a==='invites')invites();else if(a==='invite')invite();else if(a==='invite-accept'||a==='invite-decline')inviteAnswer(a,b.dataset.gid);else if(['request','accept','remove'].includes(a))mutate(a);});overlay.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();close();}});}
+ function paint(title,html){if(mode!=='dm'){clearInterval(dmTimer);dmTimer=null;}ensure();overlay.querySelector('.ms-top b').textContent=title;overlay.querySelector('.ms-content').innerHTML=html;}
+ function fail(title,j){paint(title,`<p class="ms-message">${E(errors[j.err]||'Не удалось получить данные. Попробуй ещё раз.')}</p><div class="ms-row"><button data-ms="retry">Повторить</button>${mode==='profile'&&fromList?'<button data-ms="list">К списку друзей</button>':''}</div>`);}
+ function person(p){return valid(p.uid)?`<button type="button" class="ms-person" data-ms="profile" data-uid="${Number(p.uid)}">${avatar(p,'sm')}<span class="ms-desc">${E(p.name)}<small>ур. ${E(p.level)} · ${cls(p)}${guild(p)}</small><small>${status(p)}</small></span><span>›</span></button>`:'';}
+ async function list(){const id=++token;mode='list';selected=0;fromList=false;busy=false;paint('ДРУЗЬЯ','<p class="ms-empty">Загрузка…</p>');const j=await post('list');if(id!==token||!overlay)return;if(!j.ok){fail('ДРУЗЬЯ',j);return;}const p=Array.isArray(j.players)?j.players:[];const groups=[['friend','Друзья'],['incoming','Входящие заявки'],['outgoing','Исходящие заявки']];paint('ДРУЗЬЯ',`<div class="ms-row"><button data-ms="retry">↻ Обновить</button><button data-ms="inbox">Сообщения</button><button data-ms="invites">Приглашения</button><button data-ms="privacy">Приватность</button></div>${groups.map(([k,n])=>{const a=p.filter(x=>x.relation===k);return `<div class="ms-section">${n} · ${a.length}</div><div class="ms-list">${a.length?a.map(person).join(''):'<div class="ms-empty">'+(k==='friend'?'Добавляй игроков, нажав на их ник или аватар в чате.':'Нет заявок.')+'</div>'}</div>`;}).join('')}`);}
+ function actions(p){const a={none:'<button class="ms-primary" data-ms="request">＋ Добавить в друзья</button>',incoming:'<button class="ms-primary" data-ms="accept">Принять заявку</button><button data-ms="remove">Отклонить</button>',outgoing:'<button data-ms="remove">Отменить заявку</button>',friend:'<button data-ms="remove">Удалить из друзей</button>',self:''};return `<div class="ms-row">${a[p.relation]||''}${p.relation!=='self'?'<button data-ms="dm">✉ Написать сообщение</button>':'<button data-ms="privacy">🔒 Приватность</button>'}${p.canInvite?'<button data-ms="invite">Пригласить в клан</button>':''}${fromList?'<button data-ms="list">К списку друзей</button>':''}</div>`;}
+ async function profile(uid,back=false){if(!valid(uid))return;const id=++token;mode='profile';selected=Number(uid);fromList=back;busy=false;paint('ПРОФИЛЬ ИГРОКА','<p class="ms-empty">Загрузка…</p>');const j=await post('profile',selected);if(id!==token||!overlay)return;if(!j.ok||!j.player){fail('ПРОФИЛЬ ИГРОКА',j);return;}const p=j.player;let title='';try{title=monarchPublicTitle(p.title);}catch(e){}shown=p;paint('ПРОФИЛЬ ИГРОКА',`<div class="ms-name ms-center">${E(p.name)} ${title}</div><div class="ms-meta ms-center">${cls(p)} · ур. ${E(p.level)} · ${status(p)}<br>${p.guild?'Гильдия: '+E((p.tag?'['+p.tag+'] ':'')+p.guild):'Без гильдии'}</div>${doll(p)}<div class="ms-meta">${{friend:'✓ В друзьях',outgoing:'Заявка отправлена',incoming:'Игрок хочет добавить тебя в друзья',self:'Твой профиль'}[p.relation]||''}</div>${actions(p)}`);}
+ const LEFT=[['helmet','Шлем','⛑'],['armor','Туловище','🛡'],['shoulders','Наплечники','◭'],['gloves','Перчатки','🧤'],['legs','Штаны','👖'],['boots','Ботинки','🥾']],RIGHT=[['weapon','Оружие','⚔'],['necklace','Ожерелье','📿'],['earrings','Серьги','✧'],['ring','Кольцо','💍'],['bracelet','Браслет','⌀'],['belt','Пояс','▭']];
+ function doll(p){const a=Array.isArray(p.gear)?p.gear:[], hidden=p.gearHidden&&p.relation!=='self';let src='';try{src=monarchPublicDoll(p.cls,p.dollSkin,p.level)||classArt(p.cls);}catch(e){}const col=slots=>slots.map(([k,n,g])=>{const x=a.find(y=>y.slot===k);let icon='';if(x)try{icon=monarchItemVisual({id:'public_'+k,...x});}catch(e){}return `<button class="ms-slot ${x?'':'ms-slot-empty'}" ${x?'data-ms="item" data-slot="'+k+'"':'disabled'} style="--rc:${E(/^#[a-f0-9]{3,8}$/i.test(x?.color||'')?x.color:'#55516c')}">${icon||E(g)}<b>${n}${x?.upgrade?' +'+E(x.upgrade):''}</b><small>${x?'ур. '+E(x.levelReq||x.level||1):'пусто'}</small></button>`;}).join('');return `<div class="ms-doll ${hidden?'ms-hidden':''}">${hidden?'':`<div class="ms-col">${col(LEFT)}</div>`}<div class="ms-doll-mid">${avatar(p,'md')}<small>ур. ${E(p.level)}</small>${src?`<img class="ms-sprite" src="${E(src)}" alt="${cls(p)}">`:''}</div>${hidden?'':`<div class="ms-col">${col(RIGHT)}</div>`}</div>${hidden?'<p class="ms-empty ms-center">Игрок пожелал скрыть свою экипировку</p>':''}`;}
+ async function privacy(hidden){const id=++token;mode='privacy';paint('ПРИВАТНОСТЬ','<p>Загрузка…</p>');const j=await post('privacy',0,typeof hidden==='boolean'?{hidden}:{});if(id!==token||!overlay)return;if(!j.ok){fail('ПРИВАТНОСТЬ',j);return;}paint('ПРИВАТНОСТЬ',`<p>Экипировка: <b>${j.hidden?'скрыта':'видна другим игрокам'}</b></p><p class="ms-meta">Аватар, выбранный облик, уровень и гильдия остаются видимыми. Уже опубликованные в чате снимки вещей не удаляются.</p><div class="ms-row"><button class="ms-primary" data-ms="${j.hidden?'show':'hide'}">${j.hidden?'Показывать экипировку':'Скрыть экипировку'}</button></div>`);}
+ async function inbox(){const id=++token;mode='inbox';paint('ЛИЧНЫЕ СООБЩЕНИЯ','<p>Загрузка…</p>');const j=await post('inbox');if(id!==token||!overlay)return;if(!j.ok){fail('ЛИЧНЫЕ СООБЩЕНИЯ',j);return;}paint('ЛИЧНЫЕ СООБЩЕНИЯ',`<div class="ms-row"><button data-ms="retry">Обновить</button><button data-ms="list">Друзья</button></div>${(j.players||[]).map(x=>`<div class="ms-row"><button data-ms="dm" data-uid="${Number(x.uid)}">${E(x.name)} · ${status(x)}</button></div>`).join('')||'<p class="ms-empty">Открой профиль игрока, чтобы начать переписку.</p>'}`);}
+ let dmItems=[];
+ async function dm(uid){if(!valid(uid))return;clearInterval(dmTimer);const id=++token;dmTarget=Number(uid);mode='dm';paint('ЛИЧНЫЕ СООБЩЕНИЯ',`<div class="ms-row"><button data-ms="inbox">Диалоги</button><button data-ms="profile" data-uid="${dmTarget}">Профиль</button></div><div class="ms-dm-log"></div><textarea class="ms-dm-text" maxlength="300" placeholder="Сообщение…"></textarea><details class="ms-dm-attach"><summary>Прикрепить предмет</summary><select class="ms-dm-item" aria-label="Выбрать предмет"><option value="">Без предмета</option>${(Array.isArray(state.gearBag)?state.gearBag:[]).filter(x=>x&&x.id!=null).map(x=>`<option value="${E(x.id)}">${E(x.name)}${x.upgrade?' +'+E(x.upgrade):''} · ур. ${E(x.levelReq||x.level||1)}</option>`).join('')}</select></details><div class="ms-row"><button class="ms-primary" data-ms="dm-send">Отправить</button></div><div class="ms-dm-error"></div>`);await dmLoad(id);if(id===token&&mode==='dm')dmTimer=setInterval(()=>{if(!document.hidden&&mode==='dm'&&id===token)dmLoad(id);},5000);}
+ async function dmLoad(id){const j=await post('dm_list',dmTarget);if(id!==token||!overlay||mode!=='dm')return;const el=overlay.querySelector('.ms-dm-log');if(!el)return;if(!j.ok){el.textContent=errors[j.err]||'Не удалось загрузить сообщения.';return;}dmItems=[];el.innerHTML=(j.msgs||[]).map(m=>{const item=m.item?`<button data-ms="dm-item" data-i="${dmItems.push(m.item)-1}">[${E(m.item.name)}]</button>`:'';return `<div class="ms-dm-msg"><b>${E(m.name)}</b> <small>${E(new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))}</small><div>${E(m.text)} ${item}</div></div>`;}).join('')||'<p class="ms-empty">Пока нет сообщений.</p>';}
+ async function dmSend(){if(busy||mode!=='dm')return;const t=overlay.querySelector('.ms-dm-text'),sel=overlay.querySelector('.ms-dm-item'),text=t.value.trim(),item_id=sel?.value;if(!text&&!item_id)return;busy=true;const id=token;const j=await post('dm_send',dmTarget,{text,...(item_id?{item_id}:{})});busy=false;if(id!==token||!overlay)return;if(j.ok){t.value='';if(sel)sel.value='';await dmLoad(id);}else overlay.querySelector('.ms-dm-error').textContent=errors[j.err]||'Не отправлено.';}
+ async function invites(){const id=++token;mode='invites';paint('ПРИГЛАШЕНИЯ В КЛАН','<p>Загрузка…</p>');const j=await post('invites');if(id!==token||!overlay)return;if(!j.ok){fail('ПРИГЛАШЕНИЯ В КЛАН',j);return;}paint('ПРИГЛАШЕНИЯ В КЛАН',`<div class="ms-row"><button data-ms="retry">Обновить</button></div>${(j.invites||[]).map(g=>`<div class="ms-section">${E(g.tag)} ${E(g.name)}</div><p>Пригласил: ${E(g.sender)}</p><div class="ms-row"><button class="ms-primary" data-ms="invite-accept" data-gid="${E(g.gid)}">Принять</button><button data-ms="invite-decline" data-gid="${E(g.gid)}">Отклонить</button></div>`).join('')||'<p class="ms-empty">Нет приглашений.</p>'}`);}
+ async function invite(){if(busy||!selected)return;busy=true;const id=token;const j=await post('invite_send',selected);busy=false;if(id!==token||!overlay)return;const b=overlay.querySelector('[data-ms=invite]');if(j.ok&&b){b.textContent='Приглашение отправлено';b.disabled=true;}else{const el=document.createElement('p');el.className='ms-message';el.textContent=errors[j.err]||'Не удалось пригласить.';overlay.querySelector('.ms-content').append(el);}}
+ async function inviteAnswer(a,gid){if(busy)return;busy=true;const id=token;const j=await post(a.replace('-','_'),0,{gid});busy=false;if(id!==token||!overlay)return;if(j.ok){await invites();if(a==='invite-accept'){try{window.monarchGuildReload?.();}catch(e){}const el=document.createElement('p');el.textContent='Ты вступил в гильдию.';overlay.querySelector('.ms-content').prepend(el);}}else{const el=document.createElement('p');el.className='ms-message';el.textContent=errors[j.err]||'Приглашение недоступно.';overlay.querySelector('.ms-content').append(el);}}
+
+ async function mutate(a){if(busy||!selected||!overlay)return;busy=true;const id=token,uid=selected;overlay.querySelectorAll('button[data-ms]').forEach(x=>{if(['request','accept','remove'].includes(x.dataset.ms))x.disabled=true;});const j=await post(a,uid);if(id!==token||!overlay)return;busy=false;if(!j.ok){const el=document.createElement('p');el.className='ms-message';el.textContent=errors[j.err]||'Не удалось выполнить действие.';overlay.querySelector('.ms-content').prepend(el);overlay.querySelectorAll('button').forEach(x=>x.disabled=false);return;}profile(uid,fromList);}
+ window.monarchFriendsOpen=list;window.monarchPlayerOpen=profile;window.monarchPrivacyOpen=privacy;window.monarchMessagesOpen=inbox;window.monarchInvitesOpen=invites;
+ function activate(ev){const el=ev.target.closest('[data-social-player]');if(!el||!valid(el.dataset.socialPlayer))return;ev.preventDefault();ev.stopPropagation();profile(el.dataset.socialPlayer);}
+ document.addEventListener('click',activate,true);document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.closest('[data-social-player]'))activate(ev);},true);
+})();
+</script>
+
 </body></html>
