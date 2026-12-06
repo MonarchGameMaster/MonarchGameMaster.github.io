@@ -4741,7 +4741,32 @@ monarchCore('render',render);window.render=monarchDispatch('render');
 
 
 
-function classStat(k){let bonus=0,mul=1;for(const id of Object.values(state.equippedGear||{})){const x=(state.gearBag||[]).find(a=>a.id===id);if(!x)continue;const upM=1+(Number(x.upgrade)||0)*0.08;const cs=x.coreStats&&x.coreStats[k]?Math.round(x.coreStats[k]*upM):(x.stat===k?x.value:0);bonus+=cs;if(Array.isArray(x.affixes)){for(const a of x.affixes){if(a.key==='mul_'+k||(a.key==='mul_ATK'&&(k==='STR'||k==='INT'||k==='AGI')))mul*=(Number(a.value)||1);}}}return Math.max(k==='CDMG'?0:1,Math.round(((Number(state.stats[k])||0)+bonus*mul)*(classInfo(state.className).mult[k]|| (k==='CDMG'?classInfo(state.className).mult.CRIT:1)||1)));}
+/* MONARCH — first-pass PvE hero growth curve. No changes to saved points, gear or raid stats. */
+const MONARCH_PVE_HERO_SHARE=Object.freeze([[1,90],[10,75],[20,65],[30,55],[45,45],[60,40],[75,35],[90,30],[120,25],[150,20]].map(Object.freeze));
+function monarchPvEHeroGrowth(level){
+  const L=Math.max(1,Number(level)||1),t=MONARCH_PVE_HERO_SHARE;
+  if(L<=1)return 1;
+  // Interpolate effective earned points, not the multiplier: growth cannot fall between anchors.
+  for(let i=1;i<t.length;i++){const [a,x]=t[i-1],[b,y]=t[i];if(L<=b){
+    const p=(a-1)*x/90,q=(b-1)*y/90;
+    return (p+(q-p)*(L-a)/(b-a))/(L-1);
+  }}
+  return t[t.length-1][1]/90;
+}
+let monarchPvEUnscaledVitals=0;
+function monarchPvEHeroActive(){
+  if(!state||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return false;
+  if(state.farmBattleActive||state.towerBattleActive)return true;
+  if(!state.gateActive)return false;
+  if(state.defFight||state.towerGate)return true;
+  return typeof window.monarchFixedRegularGate==='function'&&monarchFixedRegularGate(currentGate());
+}
+function monarchPvEHeroBase(k){
+  const v=Number(state.stats[k])||0,b=Number(BASE.stats[k])||0;
+  if(monarchPvEUnscaledVitals||!monarchPvEHeroActive())return v;
+  return b+(v-b)*monarchPvEHeroGrowth(state.level);
+}
+function classStat(k){let bonus=0,mul=1;for(const id of Object.values(state.equippedGear||{})){const x=(state.gearBag||[]).find(a=>a.id===id);if(!x)continue;const upM=1+(Number(x.upgrade)||0)*0.08;const cs=x.coreStats&&x.coreStats[k]?Math.round(x.coreStats[k]*upM):(x.stat===k?x.value:0);bonus+=cs;if(Array.isArray(x.affixes)){for(const a of x.affixes){if(a.key==='mul_'+k||(a.key==='mul_ATK'&&(k==='STR'||k==='INT'||k==='AGI')))mul*=(Number(a.value)||1);}}}return Math.max(k==='CDMG'?0:1,Math.round((monarchPvEHeroBase(k)+bonus*mul)*(classInfo(state.className).mult[k]|| (k==='CDMG'?classInfo(state.className).mult.CRIT:1)||1)));}
 monarchCore('classStat',classStat);window.classStat=monarchDispatch('classStat');
 </script>
 <script>'use strict';
@@ -5210,7 +5235,7 @@ state.farmEnemyMaxHp=Number(state.farmEnemyMaxHp)||0;
 let monarchSideAutoTimer=null;
 function monarchStopSideAuto(){if(monarchSideAutoTimer){clearTimeout(monarchSideAutoTimer);monarchSideAutoTimer=null;}}
 function monarchSideCombatActive(){return !!(state.towerBattleActive||state.farmBattleActive);}
-function monarchFarmEnemy(){return {name:'Гоблин-разведчик',hp:Math.max(180,Math.floor(180+state.level*24)),atk:Math.max(12,Math.floor(12+state.level*2.2))};}
+function monarchFarmEnemy(){const level=1,r=monarchFixedPvE(level);return {name:'Гоблин-разведчик',level,hp:Math.max(1,Math.round(r.hp*.85)),atk:Math.max(1,Math.round(r.atk*.8))};}
 function monarchFarmStart(){
   if(isCharacterWorking()){showWorkCombatLock();return;}
   if(state.farmKills>=8000){state.farmNotice='Лимит фарм-зоны 8 000 убийств исчерпан. Дождись следующего цикла.';save();render();return;}
@@ -7195,7 +7220,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   };
   
   window.monarch154SetInfo=setInfo;window.monarch154SetPct=k=>Number((setInfo().stats||{})[k]||0)/100;
-  monarchHook('classStat',function(csBefore){return function(k){const stats=setInfo().stats||{};let b=csBefore(k);if(k==='CRIT'||k==='CDMG'){const mult=classInfo(state.className).mult.AGI||1;const raw=csBefore('AGI')/mult-(state.stats.AGI||0);b+=Math.round(Math.max(0,raw)*(k==='CRIT'?.09:.2)*(classInfo(state.className).mult.CRIT||1));}const sb=stats[k]||0;if(sb)b+=sb*((classInfo(state.className).mult||{})[k]||1);if(k==='DEF'||k==='VIT')b=Math.round(b*(1+(stats['pct'+k]||0)/100));return b;};});
+  monarchHook('classStat',function(csBefore){return function(k){const stats=setInfo().stats||{};let b=csBefore(k);if(k==='CRIT'||k==='CDMG'){const mult=classInfo(state.className).mult.AGI||1;const raw=csBefore('AGI')/mult-monarchPvEHeroBase('AGI');b+=Math.round(Math.max(0,raw)*(k==='CRIT'?.09:.2)*(classInfo(state.className).mult.CRIT||1));}const sb=stats[k]||0;if(sb)b+=sb*((classInfo(state.className).mult||{})[k]||1);if(k==='DEF'||k==='VIT')b=Math.round(b*(1+(stats['pct'+k]||0)/100));return b;};});
 
   /* ---------- экран ---------- */
   let tab='gear';
@@ -7468,7 +7493,7 @@ function monarchVitalPct(x){x=Math.max(0,Number(x)||0);return MONARCH_VIT_CAP*x/
   function gearPart(k){const m=(classInfo(state.className).mult||{})[k]||1;return Math.max(0,(Number(classStat(k))||0)-(Number(state.stats[k])||0)*m);}
   let busy=false;
   function sync(){
-    if(busy)return;busy=true;
+    if(busy)return;busy=true;monarchPvEUnscaledVitals++;
     try{
       // 15.6: additive form-specific base HP; no extra VIT.
       const hpFormRegistry=monarchFormRegistry()[state.className];
@@ -7494,7 +7519,7 @@ function monarchVitalPct(x){x=Math.max(0,Number(x)||0);return MONARCH_VIT_CAP*x/
       if(mirrorHpFraction!==null)state.hp=Math.round(state.maxHp*mirrorHpFraction);
        if(window.monarchTavernFood){const food=monarchTavernFood();for(const [maxKey,curKey,oldKey,active] of [['maxHp','hp','tavernHpApplied',food===0],['maxMp','mp','tavernMpApplied',food===1]]){const old=Number(state[oldKey])||0,base=Math.max(0,(Number(state[maxKey])||0)-old),wanted=active?Math.floor(base*.02):0;if(wanted!==old){state[maxKey]=base+wanted;state[curKey]=Math.min(state[maxKey],Number(state[curKey])||0);state[oldKey]=wanted;}}}
        if(state.hp>state.maxHp)state.hp=state.maxHp;if(state.mp>state.maxMp)state.mp=state.maxMp;
-    }catch(e){}finally{busy=false;}
+    }catch(e){}finally{monarchPvEUnscaledVitals--;busy=false;}
   }
   window.monarchGearHpSync=sync;
   monarchHook('save',function(saveBefore){return function(){sync();return saveBefore.apply(this,arguments);};});
@@ -11292,6 +11317,27 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 
 
 
+<script id="monarch-fixed-pve-balance">
+/* Fixed PvE targets. Only gates, farm, population defense and dimensional rifts. */
+(function(){
+  const HP=[[1,85],[5,150],[15,650],[30,1800],[45,3800],[60,7500],[75,12500],[90,20000],[102,30000],[150,44000]];
+  const ATK=[[1,6],[5,9],[15,23],[30,46],[45,76],[60,115],[75,165],[90,235],[102,320],[150,470]];
+  function curve(table,L){L=Math.max(1,Number(L)||1);for(let i=1;i<table.length;i++){const [a,x]=table[i-1],[b,y]=table[i];if(L<=b)return x*Math.pow(y/x,(L-a)/(b-a));}return table[table.length-1][1];}
+  window.monarchFixedPvE=function(level){return {hp:curve(HP,level),atk:curve(ATK,level)};};
+  window.monarchFixedRegularGate=function(g){return !!(g&&GATES.includes(g)&&!state.wbRaid&&!state.cbFight&&!state.defFight&&!state.huntFight&&!state.towerGate&&!window.__riftPeek&&!window.__poly);};
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  window.monarchFixedGateMonster=function(m,g){
+    const r=monarchFixedPvE(g.level),x=m.slice(),fs=factionsForGate(g),base=[];
+    for(const f of fs){const a=f.members||[],n=Math.max(1,a.length-Math.max(1,Number(f.generals)||1));base.push(...a.slice(0,n));}
+    const mean=k=>base.length?base.reduce((a,b)=>a+(Number(b[k])||1),0)/base.length:1;
+    const h=clamp(Number(x[2])/mean(2),.75,1.35),a=clamp(Number(x[3])/mean(3),.75,1.35);
+    // Existing engine applies stage, selected difficulty, red-gate multiplier and guardian bonuses once.
+    x[2]=r.hp*h*(x[6]?1.30:1)/g.mult;
+    x[3]=r.atk*a*(x[6]?1.15:1)/(g.mult*(1+Math.pow(g.level,.75)*.018));
+    return x;
+  };
+})();
+</script>
 <script id="monarch-balance-v2">
 /* Баланс v2: монстры врат крепче (особенно в начале), стражи заметно сильнее; опыт растёт медленнее;
    формы, недоступные по уровню, сбрасываются в базовую. */
@@ -11302,7 +11348,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   const dmgMul=()=>{const l=L();return l<=20?1.6:Math.max(1,1.6-.6*(l-20)/40);};
   const cm=window.currentMonster;
   if(typeof cm==='function'){
-    window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments);if(!Array.isArray(m))return m;const x=m.slice();
+    window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments);if(!Array.isArray(m))return m;if(monarchFixedRegularGate(currentGate()))return m;const x=m.slice();
       x[2]=Math.round((Number(x[2])||1)*hpMul()*(x[6]?1.6:1));x[3]=(Number(x[3])||1)*dmgMul();return x;};
   }
   /* опыт: пересчитать порог текущего уровня по новой формуле */
@@ -12587,7 +12633,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
   };
 
   /* HP: монстр × множитель уровня (раньше рос почти не завися от силы героя) */
-  monsterLevelScale=function(){return monarchMobScale().hp*(GATES.includes(currentGate())?.7:1);};
+  monsterLevelScale=function(){if(monarchFixedRegularGate(currentGate()))return 1;return monarchMobScale().hp*(GATES.includes(currentGate())?.7:1);};
   window.monsterLevelScale=monsterLevelScale;
 
   /* атака и HP стража: правим характеристики самого монстра, до всех классовых поправок
@@ -12595,6 +12641,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
   const cm=currentMonster;
   window.currentMonster=currentMonster=function(){
     const m=cm.apply(this,arguments);if(!Array.isArray(m))return m;
+    if(monarchFixedRegularGate(currentGate()))return monarchFixedGateMonster(m,currentGate());
     const x=m.slice();
     if(x[6]){x[2]=Math.max(1,x[2]*B.guardHp*(GATES.includes(currentGate())?1.6:1));x[3]=x[3]*(B.guardAtk||1);}
     const s=monarchMobScale();x[3]=x[3]*s.atk/oldAtk(lv())*(GATES.includes(currentGate())?.75:1);
@@ -16638,9 +16685,10 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const oldAtk=L=>1+Math.pow(Math.max(0,L),.75)*.018;
   function towerMonster(){
     const f=floorNow(),P=dimPlan(f),e=P.list[fightIdx()];
-    let s=1,k={h:1,a:1};try{s=monarchMobScale().atk/oldAtk(Math.max(1,N(state.level)));k=K(f);}catch(err){}
     const label=e.label+' · измерение '+f+' · бой '+(fightIdx()+1)+'/'+FIGHTS+(e.trial?' · ИСПЫТАНИЕ':e.boss?' · БОСС':'');
-    const t=window.monarchV13RiftTarget?monarchV13RiftTarget(f,fightIdx()):null;if(t){const g=vgate(),lv=oldAtk(Math.max(1,N(state.level)));return [e.name,e.icon,t.hp,Math.max(1,t.atk/(lv*(e.last?1.12:1)*g.mult)),e.lv,label,!!e.last];}return [e.name,e.icon,Math.max(1,e.hp*k.h),Math.max(1,e.atk*s*k.a),e.lv,label,!!e.last];
+    const t=window.monarchV13RiftTarget?monarchV13RiftTarget(f,fightIdx()):null;if(t){const g=vgate(),lv=oldAtk(g.level);return [e.name,e.icon,t.hp,t.atk/(lv*(e.last?1.12:1)*g.mult),e.lv,label,!!e.last];}
+    let s=1,k={h:1,a:1};try{s=monarchMobScale().atk/oldAtk(Math.max(1,N(state.level)));k=K(f);}catch(err){}
+    return [e.name,e.icon,Math.max(1,e.hp*k.h),Math.max(1,e.atk*s*k.a),e.lv,label,!!e.last];
   }
   function vgate(){
     const f=floorNow(),g=gateOf(f);
@@ -16653,7 +16701,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   window.monarchRiftPeek=function(f,idx){
     const keep=window.__riftPeek,st=state.stage;window.__riftPeek={f,idx};state.stage=0;
     try{const m=currentMonster();let hp=1;try{hp=monsterMaxHp();}catch(e){}
-      const lvS=1+Math.pow(Math.max(0,N(state.level||1)),.75)*.018,atk=Math.max(1,Math.floor(m[3]*lvS*(m[6]?1.12:1)*currentGate().mult));
+      const lvS=1+Math.pow(Math.max(0,N(currentGate().level||1)),.75)*.018,atk=Math.max(1,Math.floor(m[3]*lvS*(m[6]?1.12:1)*currentGate().mult));
       return {name:m[0],hp,atk,last:!!m[6]};}
     finally{window.__riftPeek=keep;state.stage=st;}
   };
@@ -20271,16 +20319,15 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
   const fight=()=>!!(DF()&&state.gateActive);
   window.monarchDefFightActive=fight;
   function pickFoe(t){
-    const L=N(state.level),open=GATES.filter(g=>g.level<=L);const g=open[open.length-1]||GATES[0];
+    const L=city(t.cid).lvl,g=GATES.filter(g=>g.level<=L).at(-1)||GATES[0];
     const ty=TYPES[t.kind],boss=t.kind==='siege'&&t.i===t.n-1;
     let m=null,fac=null;try{const fs=factionsForGate(g);fac=fs[Math.floor(Math.random()*fs.length)]||fs[0];const M=fac.members,Gn=Math.max(1,N(fac.generals)||1),nn=Math.max(1,M.length-Gn);
       m=boss?M[M.length-1-Math.floor(Math.random()*Gn)]:M[Math.floor(Math.random()*nn)];}catch(e){}
     if(!m)m=['Порождение прорыва','👹',300,30,L];
     let label='Порождение прорыва';try{if(fac)label=monarchMemberLabel(fac,m);}catch(e){}
     let fk='';try{fk=Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===fac)||'';}catch(e){}
-    /* враги обороны слабее монстров врат, но не «на один удар»: HP ≈ 70% среднего моба врат 1-го этапа (×1,28), атака ≈ 75%;
-       к концу угрозы крепчают на 30%, Страж Разрыва — ×1,6 HP */
-    const prog=(ty.hard||1)*(1+.3*t.i/Math.max(1,t.n-1)),ref=gateRef(g);
+    /* Защита населения: фиксированная сила по уровню города; прежняя формула оставлена только как резерв. */
+    const prog=(ty.hard||1)*(1+.3*t.i/Math.max(1,t.n-1)),ref=window.monarchV13DefenseTarget?null:gateRef(g);
     const target=window.monarchV13DefenseTarget?monarchV13DefenseTarget(L,t):null;
     const hp=target?target.hp:(ref?ref.hp*1.28*.7*prog*(boss?1.6:1):N(m[2])*1.3*prog*(boss?1.25:1));
     const atk=target?target.atk/((1+Math.pow(Math.max(0,L),.75)*.018)*(boss?1.12:1)*g.mult):(ref?ref.atk*.75*prog*(boss?1.25:1):N(m[3])*1.3*prog*(boss?1.25:1));
@@ -20296,7 +20343,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
     return Object.assign({},g,{name:'Защита населения',location:'Защита · '+c.name+' · '+dist(c,t.did)[1],locationImage:IMG('loc_'+t.cid)||IMG(t.cid)||g.locationImage,defFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
   let baseMonster=null;
-  wrap('currentMonster',prev=>{baseMonster=prev;return function(){return fight()?DF().foe.m.slice():prev.apply(this,arguments);};});
+  wrap('currentMonster',prev=>{baseMonster=prev;return function(){if(!fight())return prev.apply(this,arguments);const t=DF(),g=vgate(),m=t.foe.m.slice(),L=city(t.cid).lvl,r=monarchV13DefenseTarget(L,t);m[2]=r.hp;m[3]=r.atk/((1+Math.pow(g.level,.75)*.018)*(m[6]?1.12:1)*g.mult);return m;};});
   /* средний обычный монстр врат g (без стража): по нему считаем силу врагов обороны */
   function gateRef(g){const sv={gid:state.selectedGateId,st:state.stage,en:state.enemy,rg:state.redGate};let hp=0,atk=0,n=0;
     try{state.selectedGateId=g.id;state.stage=1;if(state.redGate)delete state.redGate;
@@ -25174,21 +25221,17 @@ html body .dv-g::after{display:none!important}
    Only Dimensional Rift and Population Defense use the new HP/attack targets. */
 (function(){
   'use strict';
-  const REF=[[1,229],[15,1314],[30,3414],[45,7525],[60,13386],[75,15832],[90,18205],[100,22496],[150,33586]];
-  function refDamage(L){L=Math.max(1,Number(L)||1);for(let i=1;i<REF.length;i++){const [a,x]=REF[i-1],[b,y]=REF[i];if(L<=b)return .8*Math.exp(Math.log(x)+(Math.log(y)-Math.log(x))*(L-a)/(b-a));}return .8*REF[REF.length-1][1];}
-  // Progressively stronger dimensions, even when two adjacent gates have the same entry level.
+  // Mode difficulty relative to an ordinary gate at the same location level.
   const h=[],a=[];
   function depth(f){f=Math.max(1,Math.floor(Number(f)||1));const top=Math.min(f,GATES.length);for(let i=h.length;i<top;i++){
-    const L=Math.max(1,Number(GATES[i].level)||1);h[i]=Math.max(refDamage(L),i?h[i-1]*1.05:0);a[i]=Math.max((465+35*L)*.085,i?a[i-1]*1.04:0);
-  }const extra=Math.pow(1.09,Math.max(0,f-top));return {h:h[top-1]*extra,a:a[top-1]*extra};}
-  function tier(f,i){const p=monarchRiftPlan(f),e=p.list[i]||p.list[0];return e.trial?[19,1.35]:e.boss?[16,1.22]:i>=6?[7.5+(i-6)*.65,1.1]:[4.4+i*.24,1+i*.025];}
-  window.monarchV13RiftTarget=(f,i)=>{const d=depth(f),t=tier(f,i);return {hp:Math.max(1,Math.round(d.h*t[0])),atk:Math.max(1,Math.round(d.a*t[1])),turns:t[0]};};
-  window.monarchV13DefenseTarget=(L,t)=>{const i=Math.max(0,Number(t.i)||0),progress=i/Math.max(1,(Number(t.n)||1)-1),boss=t.kind==='siege'&&i===t.n-1,hard=t.kind==='cap'||t.kind==='siege'||t.kind==='rift';
-    const turns=boss?4.6:hard?3.0+progress*.8:2.1+progress*.5;
-    return {hp:Math.max(1,Math.round(refDamage(L)*turns)),atk:Math.max(1,Math.round((465+35*L)*(boss?.062:hard?.040:.027)*(1+progress*.20))),turns};};
+    const r=monarchFixedPvE(GATES[i].level);h[i]=Math.max(r.hp,i?h[i-1]*1.015:0);a[i]=Math.max(r.atk,i?a[i-1]*1.015:0);
+  }const extra=Math.pow(1.03,Math.max(0,f-top));return {h:h[top-1]*extra,a:a[top-1]*extra};}
+  window.monarchV13RiftTarget=(f,i)=>{const d=depth(f),p=monarchRiftPlan(f),e=p.list[i]||p.list[0],r=1+.025*i,k=e.trial?1.8:e.boss?1.6:e.last?1.4:1;return {hp:Math.max(1,Math.round(d.h*1.50*r*k)),atk:Math.max(1,Math.round(d.a*1.35*r*(e.trial?1.35:e.boss?1.25:e.last?1.12:1)))};};
+  window.monarchV13DefenseTarget=(L,t)=>{const i=Math.max(0,Number(t.i)||0),progress=i/Math.max(1,(Number(t.n)||1)-1),boss=t.kind==='siege'&&i===t.n-1,hard=t.kind==='cap'||t.kind==='siege'||t.kind==='rift',r=monarchFixedPvE(L),k=hard?1.10:1;
+    return {hp:Math.max(1,Math.round(r.hp*1.25*k*(1+progress*.18)*(boss?1.4:1))),atk:Math.max(1,Math.round(r.atk*1.20*k*(1+progress*.12)*(boss?1.15:1)))};};
   window.monarchV13ModeHP=(g)=>{
     if(g&&g.id==='tower'&&g.towerFloor){const p=window.__riftPeek,i=Math.max(0,Math.min(8,Number(p?p.idx:state.enemy)||0));return monarchV13RiftTarget(g.towerFloor,i).hp;}
-    if(g&&g.defFight&&state.defFight&&state.defFight.foe)return monarchV13DefenseTarget(state.level,state.defFight).hp;
+    if(g&&g.defFight&&state.defFight&&state.defFight.foe)return monarchV13DefenseTarget(({seoul:1,tokyo:15,ny:30,moscow:45,london:60})[state.defFight.cid]||g.level,state.defFight).hp;
     return null;
   };
 })();
