@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
+<script>document.documentElement.classList.add('mt-wait');setTimeout(function(){document.documentElement.classList.remove('mt-wait');},4000);</script>
+<style>html.mt-wait img.mi,html.mt-wait img.mi-e,html.mt-wait img.nav-img{visibility:hidden!important} img.sc-sprite{transition:opacity .15s} img.sc-sprite:not([data-tr="1"]){opacity:0}</style>
 <script id="m153-class-display">
 function monarchDisplayClass153(n){return n==='Иллюзионист'?'Пересмешник':n;}
 function monarchDisplayClassText153(t){return String(t).replace(/иллюзионист(ами|ах|ам|ов|ом|а|у|е|ы)?(?![а-яё])/gi,(m,end)=> (m[0]==='И'?'Пересмешник':'пересмешник')+(end||''));}
@@ -16820,32 +16822,16 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const PAL={"monarch": ["#140c3d", "#3a2bb8", "#8a4dff", "#7fd0ff"], "system": ["#041a2e", "#0f4f7a", "#2f8fd8", "#7ff0ff"], "sapphire": ["#071733", "#1a3f8a", "#2a7fd4", "#f5d985"], "blood": ["#24050f", "#8e0f3a", "#e0283a", "#ffc070"], "ink": ["#161616", "#3c3c3c", "#8a8a8a", "#e6e6e6"], "emerald": ["#03201f", "#0d6e62", "#21c07a", "#d8ff6a"], "inferno": ["#1e0a03", "#7a2108", "#e8590c", "#ffd27a"], "frost": ["#08182a", "#1f4a6e", "#6aa8d8", "#e6f6ff"], "sakura": ["#22071c", "#6e1a52", "#e0559f", "#ffd1e8"], "mono": ["#050505", "#444444", "#9a9a9a", "#ffffff"], "imperial": ["#1e1206", "#7a3f12", "#c8902a", "#fff0b0"]};
   const SEAL="img/30caeb9b2559.webp";
   PAL.unknown=["#0d0d0d","#373737","#868686","#e5e5e5"];window.MONARCH_ART_GRAY=GRAY;window.MONARCH_ART_PAL=PAL;
-  const hx=h=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));};
-  function lut(p,top){
-    const st=[[0,hx('#04030a')],[.22,hx(p[0])],[.45,hx(p[1])],[.68,hx(p[2])],[.86,hx(p[3])],[1,hx(top||'#f6f8ff')]];
-    const L=new Uint8ClampedArray(768);
-    for(let v=0;v<256;v++){const x=v/255;let j=0;while(j<st.length-2&&x>st[j+1][0])j++;const [a,ca]=st[j],[b,cb]=st[j+1],t=Math.min(1,Math.max(0,(x-a)/(b-a)));
-      for(let c=0;c<3;c++)L[v*3+c]=ca[c]+(cb[c]-ca[c])*t;}
-    return L;
-  }
-  const IMG={};let ready=false;
-  const load=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
-  const jobs=[];
-  for(const g in GRAY)for(const k in GRAY[g])jobs.push(load(GRAY[g][k]).then(i=>{IMG[g+'/'+k]=i;}));
-  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-  function paint(img,L){
-    cv.width=img.naturalWidth;cv.height=img.naturalHeight;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0);
-    const d=cx.getImageData(0,0,cv.width,cv.height),p=d.data;
-    for(let i=0;i<p.length;i+=4){const v=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8,o=v*3;p[i]=L[o];p[i+1]=L[o+1];p[i+2]=L[o+2];}
-    cx.putImageData(d,0,0);return cv.toDataURL('image/webp',.9);
-  }
+  /* Перекраска делается заранее (файлы img/tint/<тема>/<группа>_<ключ>.webp), а не в браузере:
+     раньше игра показывала серые/старые значки, ждала загрузки всех ~95 картинок, красила их на canvas
+     и резко подменяла — отсюда мерцание. Теперь нужный файл подставляется сразу, при первом же рендере. */
+  const ready=true;
   const cache={};
   function build(t){
-    const own=(window.MONARCH_THEME_ART||{})[t];
-    const L=lut(PAL[t]||PAL.monarch,(t==='ink'||t==='mono'||t==='unknown')?'#ffffff':null),out={tiles:{},nav:{},icons:{}};
+    const own=(window.MONARCH_THEME_ART||{})[t],dir=PAL[t]?t:'monarch',out={tiles:{},nav:{},icons:{}};
     for(const g in GRAY)for(const k in GRAY[g]){
       const o=own&&own[g]&&own[g][k];
-      out[g][k]=o||(IMG[g+'/'+k]?paint(IMG[g+'/'+k],L):GRAY[g][k]);
+      out[g][k]=o||('img/tint/'+dir+'/'+g+'_'+k+'.webp');
     }
     return out;
   }
@@ -16862,8 +16848,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const themeNow=()=>{const b=document.body;if(!b)return 'monarch';const c=[...b.classList].find(x=>x.startsWith('theme-'));return c?c.slice(6):'monarch';};
   function tag(){document.querySelectorAll('img.mi,img.nav-img').forEach(i=>{const on=TINT.has(i.getAttribute('src'));i.classList.toggle('mt',on);});}
   if(window.MONARCH_ICONS)MONARCH_ICONS.seal=SEAL;
-  let inner=null;
-  monarchHook('render',function(rr){inner=rr;return function(){
+  /* сразу ставим значки текущей темы и перерисовываем то, что игра уже успела нарисовать,
+     пока значки скрыты классом mt-wait (см. <head>) — старые картинки так и не появляются на экране */
+  try{cur=themeNow();apply(cur);if(typeof render==='function'&&document.getElementById('v4nav'))render();}catch(e){console.error('MONARCH art tint',e);}
+  document.documentElement.classList.remove('mt-wait');
+  monarchHook('render',function(rr){return function(){
     const r=rr.apply(this,arguments);
     try{
       const t=themeNow();
@@ -16872,7 +16861,6 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     }catch(e){console.error('MONARCH art tint',e);}
     return r;
   };});
-  Promise.all(jobs).then(()=>{ready=true;try{render();}catch(e){}});
   const st=document.createElement('style');
   st.textContent='html body.v4 img.mt{--ic-f:saturate(1)!important}';
   document.head.appendChild(st);
