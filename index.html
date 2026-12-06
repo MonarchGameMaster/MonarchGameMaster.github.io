@@ -12348,7 +12348,9 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
       return `<div class="rga-card t${tier}${ok?'':' lock'}">${ok?`<button class="rga-play" onclick="monarchRgaPlay('${id}')">▶ анимация</button>`:''}<div class="rga-emb">${emblemSVG(tier)}<span>${icon}</span></div>
         <div style="min-width:0;flex:1"><b>${esc(name)}</b><small>${esc(desc)}</small><div class="rga-bar"><i style="width:${(have/need*100).toFixed(0)}%"></i></div><small>${fmt(have)}/${fmt(need)}${ok?' · открыто':''}</small></div></div>`;}).join('');
     const titles=ACH.map(a=>{const ok=done(a[0]);return `<div class="rge-t${ok?'':' lock'}">${window.monarchTitleSpan(a[1],a[6],FX[a[5]])}<small>${ok?'Открыт · надевается в Гардеробе → Титулы':'🔒 '+esc(a[4])}</small></div>`;}).join('');
-    const row=(k,lbl)=>{const z=S[k]||{};return `<tr><td><b>${lbl}</b></td><td>${esc(z.desc||'')}</td><td>×${(CFG.reward||3)*(z.M||1)}</td><td>${pct(ch[k]||0)}</td></tr>`;};
+    const MOB={normal:['Гоблин-разведчик','img/94d6cd0ef23d.webp','слабый моб'],big:['Орк-берсерк','img/4560ee46b9d8.webp','средний моб'],huge:['Ледяной Монарх','img/ee48eb10311a.webp','страж врат']};
+    const mob=k=>{const m=MOB[k];if(!m)return '';const src=(window.MONARCH_MONSTER_ART&&MONARCH_MONSTER_ART[m[0]])||m[1];return `<div class="rge-mob s-${k}"><img src="${src}" alt="" loading="lazy"><small>${esc(m[0])}<br>${m[2]}</small></div>`;};
+    const row=(k,lbl)=>{const z=S[k]||{};return `<tr><td><b>${lbl}</b>${mob(k)}</td><td>${esc(z.desc||'')}</td><td>×${(CFG.reward||3)*(z.M||1)}</td><td>${pct(ch[k]||0)}</td></tr>`;};
     return `<section class="panel s12 rge">
       <div class="rge-hero"><div class="rge-portal"><i class="d"></i><i class="a"></i><i class="b"></i><i class="c"></i></div>
         <div><h2>КРАСНЫЕ ВРАТА</h2><div class="rge-sub">Редкое событие: обычные врата в момент входа превращаются в Красные. Внутри — только элита Падших, а награды в разы выше.</div>
@@ -25474,6 +25476,11 @@ setInterval(clock,1000);document.addEventListener('visibilitychange',()=>{if(!do
 window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.title,words:b.chapters.reduce((n,c)=>n+c.text.trim().split(/\s+/).length,0)})),dialogues:NPC.map(n=>({name:n.name,count:n.lines.length})),assets:Object.keys(ART),roster,readCount};
 })();
 </script>
+<style id="red-size-mobs-css">
+.rge-mob{display:flex;flex-direction:column;align-items:center;margin-top:6px;gap:3px}.rge-mob img{object-fit:contain;filter:drop-shadow(0 4px 8px #000a)}
+.rge-mob.s-normal img{height:52px}.rge-mob.s-big img{height:72px}.rge-mob.s-huge img{height:96px;filter:drop-shadow(0 0 10px #ff3b3b88) drop-shadow(0 4px 8px #000a)}
+.rge-mob small{font-size:10px;line-height:1.2;color:#c9a9a9;text-align:center}
+</style>
 <style id="starter-gift-css">
 .sg-card{display:flex;align-items:center;gap:12px;margin:8px 0;padding:12px 14px;border-radius:16px;border:1px solid #b8892e;
   background:radial-gradient(120% 140% at 0% 100%,#5a3a0a 0%,transparent 60%),linear-gradient(160deg,#201608,#110c06);box-shadow:0 0 18px #ffbd5533}
