@@ -10308,7 +10308,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
   }
   window.monarchBuyCrystals=function(){T('Оплата появится после запуска игры в Telegram');};
   /* ---------- Премиум ---------- */
-  const PERKS=[['✦','+15% опыта за всё'],['🎁','+10% к выпадению добычи во вратах'],['⚡','Автобой ×3 и фоновый автобой: бой идёт, даже когда игра свёрнута'],['🔋','+120 энергии бесплатно раз в день'],['🎰','1 бесплатная крутка рулетки «Пробуждённая» в день'],['⟳','Автопрохождение врат по кругу и авто-спуск в Разрыве'],['♛','Значок премиума в профиле и чате']];
+  const PERKS=[['✦','+10% опыта за всё'],['◉','+15% золота за бои, Разрыв, фарм и работу'],['🎁','+10% к выпадению вещей, расходников, ядер и материалов'],['⚡','Автобой ×3 и фоновый автобой: бой идёт, даже когда игра свёрнута'],['🔋','+120 энергии бесплатно раз в день'],['🎰','1 бесплатная крутка рулетки «Пробуждённая» в день'],['⟳','Автопрохождение врат по кругу и авто-спуск в Разрыве'],['♛','Значок премиума в профиле и чате']];
   const PREM_CR=[[1,90],[7,500],[30,1800]];
   const PREM_ST=[[1,200,0],[3,540,10],[6,1020,15],[12,1920,20]];
   function premium(){
@@ -20540,7 +20540,7 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
 .pr-free.off{background:#1a1430;border-color:#5a4a20;color:#cdbb8a;box-shadow:none;font-weight:600}
 </style>
 <script id="premium-v1">
-/* MONARCH — премиум-аккаунт: +15% опыта, +10% к выпадению добычи, автобой ×3 (уже был),
+/* MONARCH — премиум-аккаунт: +10% опыта (золото +15% и расходники +10% — в premium-v2), +10% к выпадению добычи, автобой ×3 (уже был),
    1 бесплатная крутка «Пробуждённой» в день, «+120 энергии» раз в день бесплатно.
    Восполнение энергии без премиума: 60 → 200 → 400 → 600 ◆ (счёт сбрасывается каждый день). */
 (function(){
@@ -20552,10 +20552,10 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
   const PRICES=[60,200,400,600],PRICES_P=[0,200,400,600];
   const price=()=>{const n=P().en,L=prem()?PRICES_P:PRICES;return L[Math.min(n,L.length-1)];};
   window.monarchEnergyPrice=price;
-  /* +15% опыта: прибавка считается к опыту, набранному с прошлой проверки уровня */
+  /* +10% опыта: прибавка считается к опыту, набранному с прошлой проверки уровня */
   { const ck=window.checkLevel;
     if(typeof ck==='function')window.checkLevel=function(){
-      try{const seen=state._xpSeen;if(prem()&&seen!=null&&N(state.xp)>N(seen)){const b=Math.floor((N(state.xp)-N(seen))*.15);if(b>0)state.xp=N(state.xp)+b;}}catch(e){}
+      try{const seen=state._xpSeen;if(prem()&&seen!=null&&N(state.xp)>N(seen)){const b=Math.floor((N(state.xp)-N(seen))*.10);if(b>0)state.xp=N(state.xp)+b;}}catch(e){}
       const r=ck.apply(this,arguments);state._xpSeen=N(state.xp);return r;};
     /* +10% к шансу добычи во вратах */
     const mp=window.monarchProfile;
@@ -20568,7 +20568,7 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
     const sub=free?'бесплатно · премиум, раз в день':`◆ ${F(pr)} · у тебя ◆ ${F(state.premiumCurrency)}`;
     const next=n+1<PRICES.length?`Следующее восполнение сегодня: ◆ ${F((prem()?PRICES_P:PRICES)[Math.min(n+1,3)])}`:'Дальше — по ◆ 600 до конца дня';
     const opts=[['buy',free?'Восполнить +120 энергии бесплатно':`Восполнить +120 энергии за ◆ ${F(pr)}`,sub],['gates','К вратам',`сейчас ⚡ ${F(state.energy)}`],['no','Закрыть',next]];
-    if(!prem())opts.splice(2,0,['prem','♛ С премиумом — бесплатно раз в день','и ещё +15% опыта, +10% добычи, автобой ×3']);
+    if(!prem())opts.splice(2,0,['prem','♛ С премиумом — бесплатно раз в день','и ещё +10% опыта, +15% золота, +10% добычи']);
     try{monarchV4Sheet('ЭНЕРГИЯ',opts,'',v=>{
       if(v==='gates'){go('gates');return;}
       if(v==='prem'){state.shop2Tab='premium';go('catalog');return;}
@@ -21320,9 +21320,9 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
 
   {g:'Добыча и ремесло',id:'premium',ic:'♛',t:'Премиум-аккаунт',line:'Что даёт и сколько стоит',
    s:'Премиум ускоряет всё: больше опыта и добычи, быстрый автобой, бесплатная энергия и крутка рулетки каждый день. Покупается за ◆ или звёзды Telegram.',
-   c:['+15% опыта','+10% добычи','автобой ×3'],
+   c:['+10% опыта','+15% золота','+10% добычи'],
    f:[['h','Что даёт'],
-    ['ul',['+15% опыта за всё.','+10% к шансу выпадения добычи во вратах.','Автобой ×3 и фоновый автобой: бой идёт, даже когда игра свёрнута.','Автопрохождение врат по кругу и авто-спуск в Разрыве.','+120 энергии бесплатно раз в день (первое восполнение по кнопке ⚡).','1 бесплатная крутка рулетки «Пробуждённая» в день.','Значок премиума в профиле и чате.']],
+    ['ul',['+10% опыта за всё.','+15% золота за бои, Разрыв, фарм и работу.','+10% к выпадению вещей, расходников (зелья, свитки), ядер монстров и материалов.','Автобой ×3 и фоновый автобой: бой идёт, даже когда игра свёрнута.','Автопрохождение врат по кругу и авто-спуск в Разрыве.','+120 энергии бесплатно раз в день (первое восполнение по кнопке ⚡).','1 бесплатная крутка рулетки «Пробуждённая» в день.','Значок премиума в профиле и чате.']],
     ['h','Цена за кристаллы'],
     ['t',[['1 день','◆ 90'],['7 дней','◆ 500'],['30 дней','◆ 1 800']]],
     ['h','Цена за звёзды ★'],
@@ -25472,6 +25472,174 @@ function clock(){const t=now(),f=monarchTavernFood(),d=monarchTavernDrink(),slee
  document.querySelectorAll('[data-tv-until]').forEach(el=>el.textContent=fmtTime(N(el.dataset.tvUntil)-t));document.querySelectorAll('[data-tv-since]').forEach(el=>el.textContent=fmtTime(t-N(el.dataset.tvSince)));const en=document.getElementById('tv-energy'),bar=document.getElementById('tv-energybar');if(en)en.textContent=F(state.energy)+' / '+F(state.maxEnergy);if(bar)bar.style.width=Math.min(100,100*N(state.energy)/Math.max(1,N(state.maxEnergy)))+'%';}
 setInterval(clock,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock();});
 window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.title,words:b.chapters.reduce((n,c)=>n+c.text.trim().split(/\s+/).length,0)})),dialogues:NPC.map(n=>({name:n.name,count:n.lines.length})),assets:Object.keys(ART),roster,readCount};
+})();
+</script>
+<style id="starter-gift-css">
+.sg-card{display:flex;align-items:center;gap:12px;margin:8px 0;padding:12px 14px;border-radius:16px;border:1px solid #b8892e;
+  background:radial-gradient(120% 140% at 0% 100%,#5a3a0a 0%,transparent 60%),linear-gradient(160deg,#201608,#110c06);box-shadow:0 0 18px #ffbd5533}
+.sg-card .sg-ic{font-size:34px;line-height:1;filter:drop-shadow(0 0 8px #ffbd55aa)}
+.sg-card .sg-tx{flex:1;min-width:0}.sg-card b{display:block;color:#ffd98a;font-size:15px}.sg-card small{display:block;color:#d9c59a;font-size:12px;line-height:1.35;margin-top:2px}
+.sg-card button{flex:0 0 auto;padding:9px 14px;border-radius:12px;border:1px solid #ffbd55;background:linear-gradient(180deg,#ffbd55,#c9821c);color:#1a1004;font-weight:800;font-size:13px}
+#sg-ov{position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+#sg-ov .sg-sheet{width:100%;max-width:420px;max-height:88vh;overflow:auto;border-radius:18px;border:1px solid #b8892e;background:linear-gradient(180deg,#1d1409,#0f0b07);padding:16px;color:#eee;box-shadow:0 0 40px #ffbd5544}
+#sg-ov h3{margin:0 0 4px;color:#ffd98a;font-size:18px;text-align:center}#sg-ov p{margin:0 0 12px;color:#cdb98d;font-size:12.5px;text-align:center}
+#sg-ov .sg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#sg-ov .sg-it{border:1px solid #ffbd55;border-radius:12px;background:#2a1c08;padding:6px;text-align:center;font-size:10.5px;line-height:1.2;color:#f3dfb4;animation:sgIn .45s both}
+#sg-ov .sg-it img{width:100%;aspect-ratio:1;object-fit:contain;display:block;margin-bottom:4px}
+#sg-ov .sg-row{display:flex;gap:8px;margin-top:14px}#sg-ov .sg-row button{flex:1;padding:11px;border-radius:12px;font-weight:800;border:1px solid #ffbd55}
+#sg-ov .sg-row .sg-main{background:linear-gradient(180deg,#ffbd55,#c9821c);color:#1a1004}#sg-ov .sg-row .sg-sec{background:#2a1c08;color:#ffd98a}
+@keyframes sgIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.sg-free{display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;border:1px solid #ffbd55;background:linear-gradient(180deg,#ffbd55,#c9821c);color:#1a1004;font-weight:800}
+</style>
+<script id="starter-gift-v1">
+/* MONARCH — подарок каждому выжившему (новым и уже зарегистрированным), один раз:
+   1) «Сундук Монарха»: легендарное оружие 1 ур. под класс + легендарный набор брони 1 ур. (7 частей, без бижутерии);
+   2) одна бесплатная крутка рулетки «Монаршья» — игрок крутит сам в лавке.
+   Флаги в state.starterGift: {chest:1 — сундук открыт, spin:1 — крутка использована}. */
+(function(){
+  const N=v=>Number(v)||0;
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T=t=>{try{monarchV4Toast(t);}catch(e){try{toast(t);}catch(_){}}};
+  const G=()=>{let g=state.starterGift;if(!g||typeof g!=='object')g=state.starterGift={chest:0,spin:0};return g;};
+  const ready=()=>!!(state&&state.onboarded&&state.className);
+  const SLOT_RU={helmet:'Шлем',armor:'Нагрудник',shoulders:'Наплечники',gloves:'Перчатки',belt:'Пояс',legs:'Поножи',boots:'Сапоги'};
+
+  /* оружие под класс — та же логика, что у сетов мировых боссов (+ щит для танка) */
+  function weaponType(){const c=String(state.className||'');let m='';try{m=classInfo(c).main;}catch(e){}
+    if(/Боевой танк|Оплот/.test(c))return 'shield';
+    if(/Лучник/.test(c))return 'bow';if(/Берсерк|Наёмник/.test(c))return 'knuckle';if(/Драконий|Монарх драконов|Жнец/.test(c))return 'spear';
+    if(/Ассасин|Ариэтта|Иллюзионист/.test(c))return 'dagger';if(m==='INT'||/Маг|Целитель|Элдра|Некрос|Архангел|Терний|Носитель/.test(c))return 'staff';return 'sword';}
+  /* тип брони под класс */
+  function armorType(){const c=String(state.className||'');let m='';try{m=classInfo(c).main;}catch(e){}
+    if(m==='INT'||/Маг|Целитель|Элдра|Некрос|Архангел|Терний|Носитель/.test(c))return 'magic';
+    if(/Боевой танк|Оплот|Драконий|Монарх драконов|Каэль/.test(c))return 'heavy';
+    if(/Ассасин|Лучник|Ариэтта|Иллюзионист|Наёмник|Жнец/.test(c))return 'light';
+    return 'medium';}
+
+  function legend(){return MONARCH_RARITIES.find(r=>r[0]==='Легендарная')||MONARCH_RARITIES[4];}
+  function base(slotWanted){
+    /* берём обычную генерацию игры, чтобы предмет был совместим со всеми системами, и подгоняем слот */
+    let it=null;
+    for(let i=0;i<300;i++){const x=monarchNewItem(legend());if(!x)continue;if(slotWanted==='weapon'?x.slot==='weapon':MONARCH_ARMOR_SLOTS.includes(x.slot)){it=x;if(x.slot===slotWanted)break;}}
+    return it;
+  }
+  function restat(it){
+    it.levelReq=1;it.level=1;it.itemLevel=1;if(it.requiredLevel!=null)it.requiredLevel=1;it.upgrade=0;
+    for(const k of ['coreStats','affixes','stats','damageTypes','_v627','_el3','_el3b','ench','upHist'])delete it[k];
+    try{(window.monarchEnsureItemStats||ensureItemStats)(it);}catch(e){console.warn('starter restat',e);}
+    if(it.slot==='weapon'&&it.weaponType==='shield'){it.coreStats=it.coreStats||{};it.coreStats.DEF=N(it.coreStats.DEF)+Math.max(1,Math.round(N(it.value)*.5));}
+    try{if(window.monarchElemMigrate)monarchElemMigrate(it);}catch(e){}
+    it.levelReq=1;it.level=1;
+    return it;
+  }
+  const uid=p=>'starter_'+p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+  function makeWeapon(){
+    const it=base('weapon');if(!it)return null;
+    const t=weaponType(),W=window.MONARCH_WEAPONS2;
+    it.weaponType=t;it._w2=1;it.weaponTier=1;
+    it.name=(W&&W.W[t]&&W.W[t][0])||({sword:'Меч',shield:'Меч и щит',staff:'Посох',dagger:'Кинжалы',spear:'Копьё',bow:'Лук',knuckle:'Кастеты'}[t]+' новобранца');
+    it.image=(window.WEAPON_IMG&&WEAPON_IMG[t+'1'])||it.image;
+    it.id=uid('w');it.starterGift=1;return restat(it);
+  }
+  function makeArmor(slot,typ){
+    const it=base(slot);if(!it)return null;
+    const rar=monarchRarityMeta(it.tier),v=1;
+    it.slot=slot;it.slotName=SLOT_RU[slot];it.gearType=typ;it.armorType=typ;it.visualVariant=v;
+    it.setKey=`${rar[1]}_${typ}_${v}`;it.setName=(MONARCH_SET_NAMES[typ]||[])[v-1]||'Набор Монарха';
+    it.name=it.setName+' · '+SLOT_RU[slot];
+    try{it.image=monarchGearAsset(it);}catch(e){}
+    it.id=uid(slot);it.starterGift=1;return restat(it);
+  }
+  function put(it){
+    state.gearBag=Array.isArray(state.gearBag)?state.gearBag:[];state.inventoryItems=Array.isArray(state.inventoryItems)?state.inventoryItems:[];
+    state.lootStats=state.lootStats||{items:0,stones:0,dismantled:0};
+    state.gearBag.unshift(it);state.inventoryItems.unshift(it.name+' ['+it.rarity+']');state.lootStats.items=N(state.lootStats.items)+1;
+  }
+  const art=it=>{try{return window.monarchItemArt?monarchItemArt(it):it.image;}catch(e){return it.image;}};
+
+  window.monarchStarterOpen=function(){
+    if(!ready())return;const g=G();if(g.chest){T('Сундук уже открыт');return;}
+    if(state.gateActive||state.towerBattleActive||state.farmBattleActive){T('Сначала заверши бой');return;}
+    const items=[];
+    try{const w=makeWeapon();if(w)items.push(w);
+      const typ=armorType();for(const s of MONARCH_ARMOR_SLOTS){const a=makeArmor(s,typ);if(a)items.push(a);}}catch(e){console.error('starter chest',e);}
+    if(!items.length){T('Не удалось открыть сундук, попробуй ещё раз');return;}
+    items.slice().reverse().forEach(put);
+    g.chest=1;g.chestAt=Date.now();g.ids=items.map(x=>x.id);
+    log('🎁 Сундук Монарха открыт: '+items.map(x=>x.name).join(', ')+'.');
+    save();render();show(items);
+  };
+  window.monarchStarterEquip=function(){
+    const g=G();const ids=g.ids||[];let n=0;state.equippedGear=state.equippedGear||{};
+    for(const id of ids){const x=(state.gearBag||[]).find(a=>a&&a.id===id);if(x){state.equippedGear[x.slot]=x.id;n++;}}
+    log('🎁 Надет набор из Сундука Монарха ('+n+' предм.).');save();render();T('Набор надет');
+  };
+  function show(items){
+    let o=document.getElementById('sg-ov');if(o)o.remove();
+    o=document.createElement('div');o.id='sg-ov';
+    o.innerHTML=`<div class="sg-sheet"><h3>🎁 Сундук Монарха</h3><p>Легендарное оружие под твой класс и легендарный набор брони. Всё уже лежит в сумке.</p>
+      <div class="sg-grid">${items.map((x,i)=>`<div class="sg-it" style="animation-delay:${i*.08}s"><img src="${E(art(x))}" alt="">${E(x.name)}</div>`).join('')}</div>
+      <div class="sg-row"><button class="sg-main" onclick="monarchStarterEquip();document.getElementById('sg-ov').remove()">Надеть всё</button><button class="sg-sec" onclick="document.getElementById('sg-ov').remove()">Позже</button></div>
+      ${G().spin?'':`<div class="sg-row"><button class="sg-sec" onclick="document.getElementById('sg-ov').remove();monarchStarterToSpin()">🎰 К бесплатной крутке «Монаршьей»</button></div>`}</div>`;
+    o.addEventListener('click',e=>{if(e.target===o)o.remove();});
+    document.body.appendChild(o);
+  }
+
+  /* бесплатная крутка «Монаршьей» — игрок крутит сам в лавке */
+  window.monarchStarterToSpin=function(){const W=window.MONARCH_WHEELS||[],i=W.findIndex(x=>x.id==='w5');state.lavkaCat='cases';state.caseTab=i>=0?i:4;go('lavka');try{window.scrollTo(0,0);}catch(e){}};
+  window.monarchStarterSpin=function(){
+    if(!ready())return;const g=G();if(g.spin){T('Бесплатная крутка уже использована');return;}
+    const w=(window.MONARCH_WHEELS||[]).find(x=>x.id==='w5');if(!w){T('Рулетка недоступна');return;}
+    if(document.getElementById('roul-ov'))return;
+    const cur=w.cur||'premiumCurrency',before=N(state[cur]);
+    state[cur]=before+N(w.price);
+    try{monarchSpin('w5',1);}catch(e){console.error(e);}
+    if(N(state[cur])>before){state[cur]=before;T('Подожди, пока докрутится рулетка');return;}  /* крутка не прошла — ничего не тратим */
+    g.spin=1;g.spinAt=Date.now();save();
+  };
+
+  /* карточки на главной и кнопка в лавке */
+  if(typeof monarchHook==='function')monarchHook('render',function(prev){return function(){const r=prev.apply(this,arguments);try{
+    if(!ready())return r;const g=G(),v=document.getElementById('view');if(!v)return r;
+    if(typeof page!=='undefined'&&page==='home'&&!v.querySelector('.sg-card')&&(!g.chest||!g.spin)){
+      const cards=[];
+      if(!g.chest)cards.push(`<div class="sg-card"><span class="sg-ic">🎁</span><div class="sg-tx"><b>Сундук Монарха</b><small>Подарок каждому выжившему: легендарное оружие под твой класс и легендарный набор брони 1 ур.</small></div><button onclick="monarchStarterOpen()">Открыть</button></div>`);
+      if(!g.spin)cards.push(`<div class="sg-card"><span class="sg-ic">🎰</span><div class="sg-tx"><b>Бесплатная крутка «Монаршьей»</b><small>Один раз, бесплатно. Шанс на премиум-класс, кристаллы и премиум.</small></div><button onclick="monarchStarterToSpin()">Крутить</button></div>`);
+      const host=v.querySelector('.v4-home,.hm,.home')||v;host.insertAdjacentHTML('afterbegin',cards.join(''));
+    }
+    if(!g.spin){const c=v.querySelector('.lv-case.r5');if(c&&!v.querySelector('.sg-free'))c.insertAdjacentHTML('afterend',`<button class="sg-free" onclick="monarchStarterSpin()">🎁 Бесплатная крутка «Монаршьей» · подарок</button>`);}
+  }catch(e){console.error('starter gift ui',e);}return r;};});
+})();
+</script>
+<script id="premium-v2">
+/* MONARCH — премиум, дополнение: +15% золота и +10% к выпадению расходников, ядер монстров и материалов.
+   Считается по приросту за одно игровое действие (удар, этап, фарм, этаж Разрыва, работа), вложенные вызовы не удваиваются.
+   Покупки, обмены, продажа и крафт сюда не входят — их функции не оборачиваются. (+10% опыта и +10% к шансу вещей — в premium-v1.) */
+(function(){
+  const N=v=>Number(v)||0;
+  const prem=()=>!!(state&&state.premium);
+  const GOLD=.15,DROP=.10;
+  const RES=['potions','manaPotions','monsterCores','varsStones','skillScrolls','protScrolls','safeScrolls','herbs'];
+  const HUNT=['fangs','hides','trophies'];
+  const roll=d=>{const x=d*DROP,f=Math.floor(x);return f+(Math.random()<x-f?1:0);};
+  function snap(){const h=state.hunt||{},m=h.meat||{};const s={gold:N(state.gold)};RES.forEach(k=>s[k]=N(state[k]));HUNT.forEach(k=>s['h_'+k]=N(h[k]));for(const k in m)s['m_'+k]=N(m[k]);return s;}
+  function bonus(a){
+    const dg=N(state.gold)-a.gold;if(dg>0)state.gold=N(state.gold)+Math.floor(dg*GOLD);
+    const extra=[];
+    RES.forEach(k=>{const d=N(state[k])-a[k];if(d>0){const b=roll(d);if(b>0){state[k]=N(state[k])+b;extra.push(k);}}});
+    const h=state.hunt;if(h){HUNT.forEach(k=>{const d=N(h[k])-a['h_'+k];if(d>0){const b=roll(d);if(b>0)h[k]=N(h[k])+b;}});
+      const m=h.meat;if(m)for(const k in m){const d=N(m[k])-N(a['m_'+k]);if(d>0){const b=roll(d);if(b>0)m[k]=N(m[k])+b;}}}
+  }
+  let depth=0;
+  function wrap(fn){if(typeof fn!=='function'||fn.__premV2)return fn;
+    const w=function(){if(depth>0||!prem())return fn.apply(this,arguments);
+      const a=snap();depth++;let r;try{r=fn.apply(this,arguments);}finally{depth--;}
+      try{bonus(a);}catch(e){console.error('premium v2',e);}return r;};
+    w.__premV2=1;return w;}
+  if(typeof monarchHook==='function')['damageEnemy','completeStage','monarchFarmReward','farmBatch'].forEach(n=>{try{monarchHook(n,wrap);}catch(e){}});
+  try{const t=window.towerClaimFloorReward;if(typeof t==='function')window.towerClaimFloorReward=towerClaimFloorReward=wrap(t);}catch(e){}
+  try{const c=window.claimWork;if(typeof c==='function')window.claimWork=claimWork=wrap(c);}catch(e){}
+  window.monarchPremBonus={gold:GOLD,drop:DROP};
 })();
 </script>
 </body></html>
