@@ -4763,10 +4763,12 @@ function monarchPvEHeroActive(){
 }
 function monarchPvEHeroBase(k){
   const v=Number(state.stats[k])||0,b=Number(BASE.stats[k])||0;
+  if((k==='CRIT'||k==='CDMG')&&monarchAllocatedCritEnabled())return b;
   if(monarchPvEUnscaledVitals||!monarchPvEHeroActive())return v;
   return b+(v-b)*monarchPvEHeroGrowth(state.level);
 }
-function classStat(k){let bonus=0,mul=1;for(const id of Object.values(state.equippedGear||{})){const x=(state.gearBag||[]).find(a=>a.id===id);if(!x)continue;const upM=1+(Number(x.upgrade)||0)*0.08;const cs=x.coreStats&&x.coreStats[k]?Math.round(x.coreStats[k]*upM):(x.stat===k?x.value:0);bonus+=cs;if(Array.isArray(x.affixes)){for(const a of x.affixes){if(a.key==='mul_'+k||(a.key==='mul_ATK'&&(k==='STR'||k==='INT'||k==='AGI')))mul*=(Number(a.value)||1);}}}return Math.max(k==='CDMG'?0:1,Math.round((monarchPvEHeroBase(k)+bonus*mul)*(classInfo(state.className).mult[k]|| (k==='CDMG'?classInfo(state.className).mult.CRIT:1)||1)));}
+function monarchGearCorePart(k){let bonus=0,mul=1;for(const id of Object.values(state.equippedGear||{})){const x=(state.gearBag||[]).find(a=>a.id===id);if(!x)continue;const upM=1+(Number(x.upgrade)||0)*0.08;const cs=x.coreStats&&x.coreStats[k]?Math.round(x.coreStats[k]*upM):(x.stat===k?x.value:0);bonus+=cs;if(Array.isArray(x.affixes)){for(const a of x.affixes){if(a.key==='mul_'+k||(a.key==='mul_ATK'&&(k==='STR'||k==='INT'||k==='AGI')))mul*=(Number(a.value)||1);}}}return bonus*mul;}
+function classStat(k){return Math.max(k==='CDMG'?0:1,Math.round((monarchPvEHeroBase(k)+monarchGearCorePart(k))*(classInfo(state.className).mult[k]|| (k==='CDMG'?classInfo(state.className).mult.CRIT:1)||1)));}
 monarchCore('classStat',classStat);window.classStat=monarchDispatch('classStat');
 </script>
 <script>'use strict';
@@ -4922,13 +4924,16 @@ function monarchCritNormalizeItem(x){
  return changed;
 }
 function monarchCritMigrate(){let changed=false;for(const x of [...(state.gearBag||[]),...(state.shopRefreshItems||[])])if(monarchCritNormalizeItem(x))changed=true;return changed;}
-function monarchCritChance(extra=0,ratingScale=1,useAffixes=true){const rating=Math.max(0,(Number(classStat('CRIT'))||0)-5)*ratingScale,aff=useAffixes?(Number(monarchAffixTotal('critChance'))||0)/100:0;const ch=Math.max(0,Math.min(.75,monarchCritLimit(state.level,2),.05+rating*.002+aff));return Math.max(0,Math.min(1,ch+(Number(extra)||0)));}
+// Separate invested agility from equipment, without modifying saved stats or existing gear.
+function monarchAllocatedCritEnabled(){return !!state&&!state.wbRaid&&!state.cbFight;}
+function monarchAllocatedCritBonus(){const p=Math.max(0,Number(state.prim&&state.prim.AGI)||0);return {chance:Math.min(.25,p*.0012),damage:Math.min(.50,p*.0024)};}
+function monarchCritChance(extra=0,ratingScale=1,useAffixes=true){const rating=Math.max(0,(Number(classStat('CRIT'))||0)-5)*ratingScale,aff=useAffixes?(Number(monarchAffixTotal('critChance'))||0)/100:0;const ch=Math.max(0,Math.min(.75,monarchCritLimit(state.level,2),.05+rating*.002+aff+(monarchAllocatedCritEnabled()?monarchAllocatedCritBonus().chance:0)));return Math.max(0,Math.min(1,ch+(Number(extra)||0)));}
 function monarch155CritMult(){
  const rate=state.className==='Наёмник'?.006:.004;
  const aff=monarchEquippedAffixes().filter(a=>a.key==='critMultiplier').reduce((sum,a)=>sum+Math.max(0,a.unit==='x'?(Number(a.value)-1)*100:Number(a.value)||0),0)/100;
  const set=window.monarch154SetPct?Math.max(0,monarch154SetPct('pctCrit')):0;
  const form=state.className==='Наёмник'&&state.zeroForm==='blade'?.15:0;
- return Math.max(1.5,Math.min(3,monarchCritLimit(state.level),1.5+Math.max(0,Number(classStat('CDMG'))||0)*rate+aff+set+form));
+ return Math.max(1.5,Math.min(3,monarchCritLimit(state.level),1.5+Math.max(0,Number(classStat('CDMG'))||0)*rate+aff+set+form+(monarchAllocatedCritEnabled()?monarchAllocatedCritBonus().damage:0)));
 }
 function monarchDerivedBalance(fn){const prev=window.__derivedBalance;window.__derivedBalance={used:false};try{return fn();}finally{window.__derivedBalance=prev;}}
 function monarch154ResolvedHit(fn,ctx,dmg,label,crit){const prev=window.__monarch154Resolved;const mark={label:String(label||''),crit:!!crit,used:false};window.__monarch154Resolved=mark;try{return fn.call(ctx,dmg,label);}finally{window.__monarch154Resolved=prev;}}
@@ -6849,7 +6854,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function equippedCount(){return Object.values(state.equippedGear||{}).filter(id=>(state.gearBag||[]).some(x=>x.id===id)).length;}
   hunter=function(){
     const d=derived(),info=classInfo(state.className),r1=v=>Math.round(v*10)/10;
-    const cells=[['⚔','ФИЗ. АТАКА',fmt(d.physical)],['✦','МАГ. АТАКА',fmt(d.magic)],['🛡','ЗАЩ',fmt(Math.round(d.def))],['✦','ШАНС КРИТА',r1(d.crit)+'%'],['✸','КРИТ. УРОН','×'+(+d.cm.toFixed(2))],['◆','ВОЛЯ',fmt(Math.round(d.will))],['🛡','СОПР. КРИТУ',r1(d.resist*100)+'%'],['◎','ТОЧН',fmt(Math.round(d.acc))],['➶','СКОР',fmt(Math.round(d.hst))],['➹','ПРОБ',fmt(Math.round(d.pen))],['◆','МАНА',fmt(state.maxMp)],['🩸','ВАМП',fmt(Math.round(d.vamp))],['✧','НАВЫКИ','+'+r1(d.skill)+'%']];
+    const cells=[['⚔','ФИЗ. АТАКА',fmt(d.physical)],['✦','МАГ. АТАКА',fmt(d.magic)],['🛡','ЗАЩ',fmt(Math.round(d.def))],['✦','ШАНС КРИТА',d.crit.toFixed(2).replace('.',',')+'%'],['✸','КРИТ. УРОН','×'+d.cm.toFixed(4).replace(/0+$/,'').replace(/\.$/,'').replace('.',',')],['◆','ВОЛЯ',fmt(Math.round(d.will))],['🛡','СОПР. КРИТУ',r1(d.resist*100)+'%'],['◎','ТОЧН',fmt(Math.round(d.acc))],['➶','СКОР',fmt(Math.round(d.hst))],['➹','ПРОБ',fmt(Math.round(d.pen))],['◆','МАНА',fmt(state.maxMp)],['🩸','ВАМП',fmt(Math.round(d.vamp))],['✧','НАВЫКИ','+'+r1(d.skill)+'%']];
     const base=window.monarchPrimHTML?monarchPrimHTML():Object.keys(state.stats).map(k=>{const m=info.mult&&info.mult[k];return `<div class="v4-bstat ${m?'main':''}">${m?`<em>×${m}</em>`:''}<span>${STAT_RU[k]||k}</span><b>${fmt(state.stats[k])}</b>${state.points>0?`<button onclick="addStat('${k}')">+</button>`:''}${window.monarchStatLine?monarchStatLine(k):''}</div>`;}).join('');
     const status=box('СТАТУС',`
       <div class="v4-line"><div class="v4-bar hp"><i style="width:${pct(state.hp,state.maxHp)}%"></i></div><span>HP ${fmt(state.hp)}/${fmt(state.maxHp)}</span></div>
@@ -6876,10 +6881,15 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   window.monarchV4Skill=function(n){const load=state.skillLoadout||[];const on=load.includes(n);if(!on&&load.length>=5){toast('В наборе максимум 5 навыка');return;}toggleLoadout(n,!on);save();render();};
 
   /* ---------- ЕЩЁ ---------- */
+  window.monarchOpenGameNews=function(){
+    const url='https://t.me/monarch_game_news';
+    try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&typeof tg.openTelegramLink==='function'){tg.openTelegramLink(url);return;}}catch(e){}
+    window.open(url,'_blank','noopener,noreferrer');
+  };
   const MORE=[
     ['ДОБЫЧА И ТОРГОВЛЯ',[['⚔','Фарм-зона',"go('farm')"],['⚒','Работа',"go('work')"],['♜','Разрыв',"go('tower')"],['⚖','Аукцион',"go('auction')"],['♦','Магазин',"go('catalog')"],['✧','Кузница',"go('forge')"]]],
     ['ГЕРОЙ',[['📋','Ежедневка',"go('daily')"],['🎒','Боевая экипировка',"go('inventory')"],['🛡','Гардероб',"go('wardrobe')"],['✦','Навыки',"go('skills')"],['♟','Классы',"go('classes')"],['✹','Мастерство',"go('mastery')"]]],
-    ['СООБЩЕСТВО',[['⚑','Гильдия','openGuild()'],['☷','Чат',"monarchV4Tab('chat')"],['✺','События',"go('events')"]]],
+    ['СООБЩЕСТВО',[['⚑','Гильдия','openGuild()'],['☷','Чат',"monarchV4Tab('chat')"],['✺','События',"go('events')"],['📰','Новости игры','monarchOpenGameNews()']]],
     ['ЗНАНИЯ',[['☠','Бестиарий',"go('bestiary')"],['✶','Секреты мира',"go('secrets')"]]]
   ];
   monarchMisc=function(){
@@ -7308,7 +7318,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   };
   
   window.monarch154SetInfo=setInfo;window.monarch154SetPct=k=>Number((setInfo().stats||{})[k]||0)/100;
-  monarchHook('classStat',function(csBefore){return function(k){const stats=setInfo().stats||{};let b=csBefore(k);if(k==='CRIT'||k==='CDMG'){const mult=classInfo(state.className).mult.AGI||1;const raw=csBefore('AGI')/mult-monarchPvEHeroBase('AGI');b+=Math.round(Math.max(0,raw)*(k==='CRIT'?.09:.2)*(classInfo(state.className).mult.CRIT||1));}const sb=stats[k]||0;if(sb)b+=sb*((classInfo(state.className).mult||{})[k]||1);if(k==='DEF'||k==='VIT')b=Math.round(b*(1+(stats['pct'+k]||0)/100));return b;};});
+  monarchHook('classStat',function(csBefore){return function(k){const stats=setInfo().stats||{};let b=csBefore(k);if(k==='CRIT'||k==='CDMG'){const mult=classInfo(state.className).mult.AGI||1;const raw=monarchAllocatedCritEnabled()?monarchGearCorePart('AGI')+equippedItems().reduce((n,[,x])=>n+(x.ench&&x.ench.k==='AGI'?(Number(x.ench.v)||0):0),0):csBefore('AGI')/mult-monarchPvEHeroBase('AGI');b+=Math.round(Math.max(0,raw)*(k==='CRIT'?.09:.2)*(classInfo(state.className).mult.CRIT||1));}const sb=stats[k]||0;if(sb)b+=sb*((classInfo(state.className).mult||{})[k]||1);if(k==='DEF'||k==='VIT')b=Math.round(b*(1+(stats['pct'+k]||0)/100));return b;};});
 
   /* ---------- экран ---------- */
   let tab='gear';
@@ -17025,7 +17035,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   };
   const GEN_TXT={
     STR:'пробитие брони, вклад в атаку',
-    AGI:'шанс крита, точность, скорость',
+    AGI:'крит +0,12 п.п. / крит. урон +0,24 п.п. за очко, точность, скорость',
     END:'здоровье, защита, воля, вампиризм',
     INT:'мана, воля, вклад в атаку'
   };
@@ -17106,7 +17116,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return P.map(q=>{
       let mk=2;try{const ci=classInfo(state.className)||{};mk=Math.max(2,N((ci.mult||{})[ci.main])||2);}catch(e){}
       const w=W(q,a)*mk/2,lock=q==='INT'&&noMana(),cls=q===a[0]?'main':q===a[1]?'main sub':'';
-      return `<div class="v4-bstat prim ${cls}${lock?' locked':''}"><em>×${F1(w)}</em><span>${q==='END'&&window.monarchIcon?monarchIcon('vit','')+' ':''}${RU[q]}</span><b>${fmt(p[q])}</b>${pts>0&&!lock?`<button onclick="addStat('${q}')" aria-label="Вложить очко в ${FULL[q]}">+</button>`:''}<small class="prim-line">${lock?'нет маны — закрыто':`атака ×${F1(w)} · ${GEN_TXT[q]}`}</small></div>`;
+      return `<div class="v4-bstat prim ${cls}${lock?' locked':''}"><em>×${F1(w)}</em><span>${q==='END'&&window.monarchIcon?monarchIcon('vit','')+' ':''}${RU[q]}</span><b>${fmt(p[q])}</b>${pts>0&&!lock?`<button onclick="addStat('${q}')" aria-label="Вложить очко в ${FULL[q]}">+</button>`:''}<small class="prim-line">${lock?'нет маны — закрыто':`атака ×${F1(w)} · ${GEN_TXT[q]}${q==='AGI'?' · от очков: +'+(monarchAllocatedCritBonus().chance*100).toFixed(2).replace('.',',')+' / 25% шанс, +'+(monarchAllocatedCritBonus().damage*100).toFixed(2).replace('.',',')+' / 50% крит. урон'+(p.AGI>=209?' · лимит достигнут':''):''}`}</small></div>`;
     }).join('');
   };
   window.monarchPrimNote=function(){
@@ -18281,11 +18291,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
    f:[['h','Атака класса'],
     ['p','У каждого класса есть главная и вторая характеристика. Очко в главную даёт атаке ×2, во вторую — ×1,4, в остальные две — ×0,5. Метка ×N видна прямо на карточке в разделе «Выживший». Урон навыков растёт от этой атаки.'],
     ['h','Что очко даёт всем классам'],
-    ['t',[['СИЛ · Сила','вклад в атаку класса и немного пробивания брони'],['ЛОВ · Ловкость','шанс и сила крита, точность, скорость (шанс доп. удара)'],['ВЫН · Выносливость','здоровье (+25 HP за очко), защита, воля, немного вампиризма'],['ИНТ · Интеллект','вклад в атаку класса, мана (+12 MP за очко), воля']]],
+    ['t',[['СИЛ · Сила','вклад в атаку класса и немного пробивания брони'],['ЛОВ · Ловкость','за очко +0,12 п.п. шанса крита и +0,24 п.п. крит. урона; лимиты от очков +25% и +50% (209 очков); также точность и скорость'],['ВЫН · Выносливость','здоровье (+25 HP за очко), защита, воля, немного вампиризма'],['ИНТ · Интеллект','вклад в атаку класса, мана (+12 MP за очко), воля']]],
     ['h','Главные характеристики классов'],
     ['t',[['ИНТ + ВЫН','Владыка Некроса, Элдра, Дракула, Каэль, Мать Терний'],['ИНТ + ЛОВ','Маг, Жнец-Кукловод, Пересмешник'],['ИНТ + СИЛ','Падший Архангел'],['ВЫН + СИЛ','Боевой танк'],['СИЛ + ИНТ','Драконий рыцарь'],['СИЛ + ВЫН','Берсерк'],['СИЛ + ЛОВ','Наёмник (без маны: Интеллект закрыт)'],['ЛОВ + СИЛ','Ассасин, Лучник'],['ЛОВ + ИНТ','Ариэтта']]],
     ['h','Что спрятано внутри'],
-    ['ul',['Крит: база 5%, растёт от Ловкости (до 75%), урон крита от ×1,8.','Защита снижает каждый удар врага, Воля — шанс его крита, Точность — шанс, что враг увернётся.','Скорость даёт шанс дополнительного удара, Вампиризм возвращает часть урона в HP.','Снаряжение и комплекты добавляют эти характеристики напрямую.']],
+    ['ul',['Крит: база 5% и ×1,5. От вложенной ЛОВ максимум +25 п.п. шанса и +50 п.п. крит. урона. Дальше — экипировка и особые бонусы класса; общие потолки 75% и ×3, с ограничениями по уровню. Для мировых и клановых боссов прежний расчёт сохранён.','Защита снижает каждый удар врага, Воля — шанс его крита, Точность — шанс, что враг увернётся.','Скорость даёт шанс дополнительного удара, Вампиризм возвращает часть урона в HP.','Снаряжение и комплекты добавляют эти характеристики напрямую.']],
     ['h','Как раздавать'],
     ['ul',['Каждый уровень: +5 очков, +35 HP, +18 MP.','Начни с главной характеристики класса, затем Выносливость — чтобы не падать от стражей.']],
     ['go',['Открыть «Выживший»',"go('hunter')"]]]},
