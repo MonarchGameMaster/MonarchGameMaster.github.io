@@ -4637,9 +4637,10 @@ function towerEnemy(f){
  return normal[(f*7+Math.floor(f/3))%normal.length];
 }
 function towerEnemyStats(f){
- const boss=towerIsBoss(f),trial=towerIsTrial(f),scale=1+(f-1)*.105;
- const hp=Math.floor((180+state.level*18)*scale*(boss?3.2:1)*(trial?1.7:1));
- const atk=Math.floor((9+state.level*1.15+f*.72)*(boss?1.45:1)*(trial?1.25:1));
+ const boss=towerIsBoss(f),trial=towerIsTrial(f);f=Math.max(1,Math.floor(Number(f)||1));
+ const g=GATES[Math.min(GATES.length-1,f-1)]||GATES[0],base=window.monarchFixedPvE?monarchFixedPvE(g.level):{hp:85,atk:6};
+ const t=window.monarchV13RiftTarget?monarchV13RiftTarget(f,(window.MONARCH_RIFT_FIGHTS||9)-1):{hp:Math.round(base.hp*1.5),atk:Math.round(base.atk*1.35)};
+ const hp=t.hp,atk=t.atk;
  return {hp,atk,boss,trial,name:towerEnemy(f)};
 }
 function towerClock(){const ms=Math.max(0,towerSeasonEnd()-Date.now()),days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000),mins=Math.floor(ms%3600000/60000);return `${days} дн. ${hours} ч. ${mins} мин.`;}
@@ -4679,7 +4680,7 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  const raw=monarchSpecSideRaw(main,mult,label);
  const crit=Math.random()<monarchCritChance();
  const critMult=monarch155CritMult();
- const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?critMult:1))),label,crit,damageTypeForAction(label));
+ const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?critMult:1))),label,crit,damageTypeForAction(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
@@ -4767,7 +4768,7 @@ function monarchPvEHeroBase(k){
   if(monarchPvEUnscaledVitals||!monarchPvEHeroActive())return v;
   return b+(v-b)*monarchPvEHeroGrowth(state.level);
 }
-function monarchGearCorePart(k){let bonus=0,mul=1;for(const id of Object.values(state.equippedGear||{})){const x=(state.gearBag||[]).find(a=>a.id===id);if(!x)continue;const upM=1+(Number(x.upgrade)||0)*0.08;const cs=x.coreStats&&x.coreStats[k]?Math.round(x.coreStats[k]*upM):(x.stat===k?x.value:0);bonus+=cs;if(Array.isArray(x.affixes)){for(const a of x.affixes){if(a.key==='mul_'+k||(a.key==='mul_ATK'&&(k==='STR'||k==='INT'||k==='AGI')))mul*=(Number(a.value)||1);}}}return bonus*mul;}
+function monarchGearCorePart(k){let bonus=0;for(const id of Object.values(state.equippedGear||{})){const x=(state.gearBag||[]).find(a=>a.id===id);if(!x)continue;const upM=1+(Number(x.upgrade)||0)*0.08;const cs=x.coreStats&&x.coreStats[k]?Math.round(x.coreStats[k]*upM):(x.stat===k?x.value:0);bonus+=cs;}return bonus;}
 function classStat(k){return Math.max(k==='CDMG'?0:1,Math.round((monarchPvEHeroBase(k)+monarchGearCorePart(k))*(classInfo(state.className).mult[k]|| (k==='CDMG'?classInfo(state.className).mult.CRIT:1)||1)));}
 monarchCore('classStat',classStat);window.classStat=monarchDispatch('classStat');
 </script>
@@ -4783,12 +4784,14 @@ const MONARCH_ELEMENT_AFFIXES=[
 ];
 const MONARCH_COMBAT_AFFIXES=[
  ['critChance','Шанс крита','%'],['critMultiplier','Бонус крит. урона','%'],
- ['skillPower','Сила навыков','%'],['bossDamage','Урон стражам и боссам','%'],
- ['mul_VIT','HP','x'],['mul_SPR','Мана','x'],['mul_DEF','Защита','x'],['mul_ATK','Атака','x'],['mul_HST','Скорость','x'],['mul_VAMP','Вампиризм','x']
+ ['skillPower','Сила навыков','%'],['bossDamage','Урон стражам и боссам','%']
 ];
+// Remove obsolete multiplicative item properties, not additive critical/elemental bonuses.
+function monarchAllowedAffix(a){return !!a&&a.unit!=='x'&&!String(a.key||'').startsWith('mul_');}
+function monarchStripMultiplierAffixes(item){if(!item||!Array.isArray(item.affixes))return false;const a=item.affixes.filter(monarchAllowedAffix);if(a.length===item.affixes.length)return false;item.affixes=a;return true;}
 function monarchAffixText(a){
  if(!a)return '';
- return a.map(x=>`<span class="gear-affix">${esc(x.name)} <b>${x.unit==='x'?'×'+x.value:x.value+'%'}</b></span>`).join('');
+ return a.filter(monarchAllowedAffix).map(x=>`<span class="gear-affix">${esc(x.name)} <b>${x.unit==='x'?'×'+x.value:x.value+'%'}</b></span>`).join('');
 }
 function monarchNewItemAffixBaseV3641(rarity){
  const s=MONARCH_SLOTS[Math.floor(Math.random()*MONARCH_SLOTS.length)],idx=Math.floor(Math.random()*s[2].length),rar=rarity||monarchRarity(),stat=MONARCH_STATS[Math.floor(Math.random()*MONARCH_STATS.length)],lvEst=Math.max(1,Number(state.level)||1),tMult=[1,1.2,1.45,1.75,2.1,2.55,3.1][(rar[3]||1)-1]||1,slotMult=s[0]==='weapon'?1.55:(['ring','necklace','earrings','bracelet'].includes(s[0])?0.8:1.0),value=Math.max(1,Math.round((1.5+lvEst*0.65)*tMult*slotMult));
@@ -4796,7 +4799,7 @@ function monarchNewItemAffixBaseV3641(rarity){
  item.affixes=monarchRollAffixes(item); return item;
 }
 function monarchEquippedAffixes(){
- const out=[];for(const id of Object.values(state.equippedGear||{})){const item=(state.gearBag||[]).find(x=>x.id===id);if(item&&Array.isArray(item.affixes))out.push(...item.affixes);}
+ const out=[];for(const id of Object.values(state.equippedGear||{})){const item=(state.gearBag||[]).find(x=>x.id===id);if(item&&Array.isArray(item.affixes))out.push(...item.affixes.filter(monarchAllowedAffix));}
  return out;
 }
 function monarchAffixTotal(key){return monarchEquippedAffixes().filter(x=>x.key===key).reduce((s,x)=>s+(Number(x.value)||0),0);}
@@ -4921,9 +4924,10 @@ function monarchCritNormalizeItem(x){
   a.unit='%';if(a.key==='critMultiplier')a.name='Бонус крит. урона';a.b=b;a.value=monarchCritRound(b*enh);a._critV1=1;changed=true;
  }
  const e=x.ench;if(e&&['CRIT','CDMG','critChance'].includes(e.k)&&!e._critV1&&!x.adminCustom){const m=1+.12*Math.max(0,Number(e.lv)||0),old=num(e.b!=null?e.b:num(e.v)/m);e.b=e.k==='critChance'?Math.max(.1,monarchCritRound(monarchCritEnchBudget(x)*Math.max(.8,Math.min(1.2,old/([0,.6,.8,1,1.3,1.7,2.2,3][t]))))):Math.max(1,Math.round(old*.5));e.v=e.k==='critChance'?monarchCritRound(e.b*m):Math.round(e.b*m);e._critV1=1;changed=true;}
+ if(monarchStripMultiplierAffixes(x))changed=true;
  return changed;
 }
-function monarchCritMigrate(){let changed=false;for(const x of [...(state.gearBag||[]),...(state.shopRefreshItems||[])])if(monarchCritNormalizeItem(x))changed=true;return changed;}
+function monarchCritMigrate(){let changed=false;for(const x of [...(state.gearBag||[]),...(state.shopRefreshItems||[])])if(monarchCritNormalizeItem(x))changed=true;for(const lot of state.auctionLots||[])if(monarchStripMultiplierAffixes(lot&&lot.item))changed=true;return changed;}
 // Separate invested agility from equipment, without modifying saved stats or existing gear.
 function monarchAllocatedCritEnabled(){return !!state&&!state.wbRaid&&!state.cbFight;}
 function monarchAllocatedCritBonus(){const p=Math.max(0,Number(state.prim&&state.prim.AGI)||0);return {chance:Math.min(.25,p*.0012),damage:Math.min(.50,p*.0024)};}
@@ -4941,6 +4945,13 @@ function monarch154Armor(raw,def,level){const a=monarchArch(),group=a[0]==='END'
 function monarch154DamageCategory(type){return ['physical','pierce','bleed'].includes(String(type).toLowerCase())?'physical':'magic';}
 function monarch154Basic(label){return /^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim())||/^(?:✂ Штопка · удар|🪡 Пуговка · укол|🎎 Кукла Ариэтты · удар|🃏 Кукла Иллюзиониста · удар|🟣 Орхидея · удар|☠ Доктор · удар)(?: · крит(?:ический удар)?)?$/i.test(String(label||''));}
 function monarch154DamageBonus(dmg,label,crit,type){const p=window.monarch154SetPct||(()=>0);/* Critical set bonus is included once in monarch155CritMult. */if(!monarch154Basic(label)&&label!=='Удар выжившего')dmg=Math.floor(dmg*(1+p(monarch154DamageCategory(type)==='physical'?'pctPhysical':'pctMagic')));return window.monarchNamedOutgoing?monarchNamedOutgoing(dmg,label,type):dmg;}
+function monarchPvEMobArmor(dmg,level,guardian=false){
+ const L=Math.max(1,Number(level)||1), rating=Math.min(.32,.08+L*.0016+(guardian?.04:0));
+ // Penetration can remove at most the armor, never amplify damage beyond its raw value.
+ const pen=Math.max(0,Number(classStat('PEN'))||0), mitigation=rating*(1-Math.min(.85,pen/(pen+25+L*2)));
+ const raw=Math.max(0,Number(dmg)||0);return raw>0?Math.max(1,Math.floor(raw*(1-mitigation))):0;
+}
+function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6]);}
 function damageEnemy(dmg,label){
  const mark=window.__monarch154Resolved;const resolved=!!(mark&&!mark.used&&mark.label===String(label||''));if(resolved)mark.used=true;
  const precrit=resolved?mark.crit:/^(?:критический удар)$|(?: · крит(?:ический удар)?)$/i.test(String(label||''));
@@ -4950,7 +4961,7 @@ function damageEnemy(dmg,label){
  }
  if(!/^(атака|критический удар)$/i.test(String(label||'')))dmg=Math.floor(dmg*(1+monarchAffixTotal('skillPower')/100));
  const mob=currentMonster();if(mob&&mob[6])dmg=Math.floor(dmg*(1+monarchAffixTotal('bossDamage')/100));
- const affinity=factionDamageResult(dmg,label);dmg=monarch154DamageBonus(affinity.damage,label,crit,affinity.type);
+ const affinity=factionDamageResult(dmg,label);dmg=monarchPvEMobArmorGate(monarch154DamageBonus(affinity.damage,label,crit,affinity.type),mob);
  if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;state.enemyHp-=dmg;
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
@@ -5319,7 +5330,12 @@ state.farmEnemyMaxHp=Number(state.farmEnemyMaxHp)||0;
 let monarchSideAutoTimer=null;
 function monarchStopSideAuto(){if(monarchSideAutoTimer){clearTimeout(monarchSideAutoTimer);monarchSideAutoTimer=null;}}
 function monarchSideCombatActive(){return !!(state.towerBattleActive||state.farmBattleActive);}
-function monarchFarmEnemy(){const level=1,r=monarchFixedPvE(level);return {name:'Гоблин-разведчик',level,hp:Math.max(1,Math.round(r.hp*.85)),atk:Math.max(1,Math.round(r.atk*.8))};}
+function monarchFarmLocation(){const unlocked=GATES.filter(g=>g.level<=state.level);return unlocked.find(g=>g.id===state.farmLocationId)||unlocked[unlocked.length-1]||GATES[0];}
+function monarchFarmSelect(id){if(state.farmBattleActive)return;const g=GATES.find(g=>g.id===id&&g.level<=state.level);if(!g)return;state.farmLocationId=g.id;save();render();}
+function monarchFarmRoll(g,previous){const pool=factionsForGate(g).flatMap(f=>f.members.slice(0,Math.max(1,f.members.length-Math.max(1,Number(f.generals)||1))));const choices=pool.filter(m=>m[0]!==previous),list=choices.length?choices:pool,m=list[Math.floor(Math.random()*list.length)]||['Гоблин-разведчик'];const r=monarchFixedPvE(g.level),mean=k=>pool.reduce((a,b)=>a+(Number(b[k])||1),0)/Math.max(1,pool.length),ratio=k=>Math.max(.82,Math.min(1.18,(Number(m[k])||mean(k))/Math.max(1,mean(k))));return {name:m[0],level:g.level,gid:g.id,hp:Math.max(1,Math.round(r.hp*.85*ratio(2))),atk:Math.max(1,Math.round(r.atk*.80*ratio(3)))};}
+function monarchFarmSpawn(g){const e=monarchFarmRoll(g,state.farmOpponent?.name);state.farmOpponent=e;state.farmEnemyMaxHp=e.hp;state.farmEnemyHp=e.hp;return e;}
+function monarchFarmEnemy(){if(state.farmBattleActive){if(!state.farmOpponent){const pct=Math.max(0,Math.min(1,state.farmEnemyHp/Math.max(1,state.farmEnemyMaxHp)));const e=monarchFarmSpawn(monarchFarmLocation());state.farmEnemyHp=Math.max(1,Math.ceil(e.hp*pct));}return state.farmOpponent;}const g=monarchFarmLocation(),r=monarchFixedPvE(g.level);return {name:'Противники: '+g.location,level:g.level,gid:g.id,hp:Math.round(r.hp*.85),atk:Math.round(r.atk*.8)};}
+function monarchFarmExit(){state.farmSeries=null;state.farmOpponent=null;state.farmBattleActive=false;state.auto=false;state.autoRun=false;monarchStopSideAuto();state.hp=state.maxHp;state.mp=state.maxMp;page='farm';save();render();}
 function monarchFarmStart(){
   if(isCharacterWorking()){showWorkCombatLock();return;}
   if(state.farmKills>=8000){state.farmNotice='Лимит фарм-зоны 8 000 убийств исчерпан. Дождись следующего цикла.';save();render();return;}
@@ -5327,21 +5343,27 @@ function monarchFarmStart(){
   /* Never fail silently when another combat mode is still active. Preserve its progress and return to it. */
   if(state.gateActive){page='battle';log('Сначала заверши текущий бой во Вратах.');render();return;}
   if(state.towerBattleActive){page='tower';log('Сначала заверши текущий бой в Разрыве.');render();return;}
-  const e=monarchFarmEnemy();
-  state.farmEnemyMaxHp=e.hp;state.farmEnemyHp=e.hp;state.farmBattleActive=true;
-  state.battleMode='farm';state.farmNotice='';state.autoRun=false;state.auto=!!state.autoEnabled;page='farmbattle';
+  if(!window.__monarchFarmBatchEntry)state.farmSeries=null;const g=monarchFarmLocation();state.farmLocationId=g.id;monarchFarmSpawn(g);state.farmBattleActive=true;
+  state.battleMode='farm';state.farmNotice='';state.autoRun=!!state.farmSeries;state.auto=!!state.farmSeries||!!state.autoEnabled;page='farmbattle';
   log('Начат бой в бесплатной фарм-зоне.');save();render();
   if(state.auto)monarchStartSideAuto();
 }
 monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarchDispatch('monarchFarmStart');
 
-function monarchFarmReward(){if(!state.farmBattleActive)return;state.farmBattleActive=false;state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.1)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();if(!window.__farmChain150){state.hp=state.maxHp;state.mp=state.maxMp;}state.xp+=monarchTavernReward(5,'xp');checkLevel();log('Победа в фарм-зоне: +'+gold+' золота'+(window.__farmChain150?'.':', HP и MP восстановлены.'));if(state.farmKills>=8000)log('Лимит фарм-зоны на сегодня исчерпан.');save();monarchStopSideAuto();state.auto=false;page='farm';render();}
+function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)return;
+ const series=state.farmSeries,continuous=!series&&state.auto&&state.autoEnabled;
+ state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.1)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();state.xp+=monarchTavernReward(5,'xp');checkLevel();
+ state.cdTick=(Number(state.cdTick)||0)+1;if(series)series.done++;log('Победа в фарм-зоне: +'+gold+' золота.');
+ if(state.farmKills<8000&&(series?series.done<series.total:continuous)){monarchFarmSpawn(monarchFarmLocation());page='farmbattle';save();render();return;}
+ if(series)state.farmNotice='Серия завершена: '+series.done+'/'+series.total+' побед.';
+ if(state.farmKills>=8000)log('Лимит фарм-зоны на сегодня исчерпан.');monarchFarmExit();}
+
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const raw=monarchSpecSideRaw(classInfo(state.className).main,mult,label);const crit=Math.random()<monarchCritChance();const dmg=monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?monarch155CritMult():1))),label,crit,damageTypeForAction(label));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?hit.d:monarchSpecSideRaw(classInfo(state.className).main,mult,label);const crit=basic?hit.crit:Math.random()<monarchCritChance();const amount=basic?raw:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
-function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){state.farmBattleActive=false;state.hp=state.maxHp;state.mp=state.maxMp;state.auto=false;monarchStopSideAuto();log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');page='farm';}save();}
+function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){const ser=state.farmSeries;if(ser)state.farmNotice='Серия прервана: '+ser.done+'/'+ser.total+' побед.';log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');monarchFarmExit();}save();}
 monarchCore('monarchFarmEnemyTurn',monarchFarmEnemyTurn);window.monarchFarmEnemyTurn=monarchDispatch('monarchFarmEnemyTurn');
 
 function monarchFarmSkill(name){const def=classInfo(state.className).skills.find(x=>x[0]===name);if(!def)return;const cost=skillManaCost(def[1]);if(state.mp<cost)return;monarchFarmStrike(def[2]>0?Math.max(.7,def[2]):1.15,name,cost);}
@@ -5355,11 +5377,11 @@ function monarchSideAutoTick(){if(!monarchSideCombatActive()||!state.auto||isCha
  save();if(monarchSideCombatActive()&&state.auto){render();monarchSideAutoTimer=setTimeout(monarchSideAutoTick,monarchTurnMs());}}
 function monarchStartSideAuto(){monarchStopSideAuto();if(!monarchSideCombatActive())return;state.auto=true;monarchSideAutoTimer=setTimeout(monarchSideAutoTick,250);save();}
 function monarchToggleSideAuto(){if(!monarchSideCombatActive())return;if(state.auto){state.auto=false;state.autoRun=false;monarchStopSideAuto();log('Автобой приостановлен в текущем сражении.');}else{state.autoRun=true;monarchStartSideAuto();log('Автобой включён в этом бою.');}save();render();}
-function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattleFloor||state.towerFloor||1,e=tower?towerEnemyStats(f):monarchFarmEnemy(),enemyHp=tower?state.towerEnemyHp:state.farmEnemyHp,enemyMax=tower?state.towerEnemyMaxHp:state.farmEnemyMaxHp,enemyName=tower?e.name:e.name;const skills=(state.skillLoadout||[]).slice(0,5).map((n,i)=>{const d=classInfo(state.className).skills.find(x=>x[0]===n),cost=d?skillManaCost(d[1]):0;return `<button class="battle-control skill" onclick="${tower?'towerUseSkill':'monarchFarmSkill'}('${String(n).replace(/'/g,"\\'")}')" ${!d||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧'][i]}</span><span>${esc(n)}</span><small>${cost} MP</small></button>`}).join('');const top=tower?`РАЗРЫВ ИЗМЕРЕНИЙ · ЭТАЖ ${f}/150 · ${e.boss?'БОСС':'СТРАЖ'}`:`БЕСПЛАТНАЯ ФАРМ-ЗОНА · ПОБЕД ${state.farmKills}/8000`;return `<section class="battle-screen"><div class="battle-topline"><span>${top}</span><span class="turn">${state.auto?'АВТОБОЙ':'БОЙ'}</span></div><div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25));background-size:cover;background-position:center"><div class="battle-side"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${100*state.hp/state.maxHp}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${100*state.mp/state.maxMp}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}"></div></div><div class="battle-side enemy"><div class="battle-unit-name">${esc(enemyName)}</div><div class="battle-unit-sub">${tower?'Страж Разрыва · этаж '+f:'Тренировочный противник'}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(enemyMax)}</b></div><div class="battle-bar hp"><i style="width:${100*enemyHp/Math.max(1,enemyMax)}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${tower?(e.boss?'Критическая':'Повышенная'):'Обычная'}</b></div><div class="battle-figure">${monarchMonsterArtMarkup(enemyName)}</div></div></div><div class="battle-message">✧ ${esc(enemyName)} преграждает путь<small>${state.auto?'Автобой активен · управление доступно':'Выбери действие · противник ответит после атаки'}</small></div><div class="battle-controls"><button class="battle-control attack" onclick="${tower?'towerPlayerStrike()':'monarchFarmStrike()'}"><span class="glyph">⚔</span><span>Атака</span><small>Без затрат</small></button>${skills}</div><div class="battle-bottom-row"><button class="battle-control battle-ultimate" onclick="${tower?`towerPlayerStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`:`monarchFarmStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`}" ${state.mp<ULTIMATE_MANA_COST?'disabled':''}><span class="glyph">✦</span><span>${esc(classInfo(state.className).ult)}</span><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('hp')`:`monarchFarmPotion('hp')`}" ${state.potions<=0?'disabled':''}><span class="glyph">🧪</span><span>Зелье HP</span><small>${state.potions||0} шт.</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('mp')`:`monarchFarmPotion('mp')`}" ${state.manaPotions<=0?'disabled':''}><span class="glyph">🔮</span><span>Банка MP</span><small>${state.manaPotions||0} шт.</small></button><button class="battle-control ${state.auto?'auto-on':''}" onclick="monarchToggleSideAuto()"><span class="glyph">⟳</span><span>Авто ${state.auto?'ВКЛ':'ВЫКЛ'}</span><small>×${state.battleSpeed||1}</small></button><button class="battle-control settings" onclick="go('autobattle')"><span class="glyph">⚙</span><span>Настройки</span><small>Автобой</small></button><button class="battle-control utility" onclick="${tower?'towerRetreat()':`state.farmBattleActive=false;state.auto=false;monarchStopSideAuto();page='farm';save();render()`}"><span class="glyph">↩</span><span>Отступить</span><small>Выйти из боя</small></button></div><div class="battle-journal"><button onclick="go('${tower?'tower':'farm'}')">Журнал боя ▾</button></div></section>`;}
+function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattleFloor||state.towerFloor||1,e=tower?towerEnemyStats(f):monarchFarmEnemy(),enemyHp=tower?state.towerEnemyHp:state.farmEnemyHp,enemyMax=tower?state.towerEnemyMaxHp:state.farmEnemyMaxHp,enemyName=tower?e.name:e.name;const skills=(state.skillLoadout||[]).slice(0,5).map((n,i)=>{const d=classInfo(state.className).skills.find(x=>x[0]===n),cost=d?skillManaCost(d[1]):0;return `<button class="battle-control skill" onclick="${tower?'towerUseSkill':'monarchFarmSkill'}('${String(n).replace(/'/g,"\\'")}')" ${!d||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧'][i]}</span><span>${esc(n)}</span><small>${cost} MP</small></button>`}).join('');const top=tower?`РАЗРЫВ ИЗМЕРЕНИЙ · ЭТАЖ ${f}/150 · ${e.boss?'БОСС':'СТРАЖ'}`:`ФАРМ-ЗОНА · ${state.farmSeries?'БОЙ '+(state.farmSeries.done+1)+'/'+state.farmSeries.total:'ПОБЕД '+state.farmKills+'/8000'}`;return `<section class="battle-screen"><div class="battle-topline"><span>${top}</span><span class="turn">${state.auto?'АВТОБОЙ':'БОЙ'}</span></div><div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25));background-size:cover;background-position:center"><div class="battle-side"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${100*state.hp/state.maxHp}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${100*state.mp/state.maxMp}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}"></div></div><div class="battle-side enemy"><div class="battle-unit-name">${esc(enemyName)}</div><div class="battle-unit-sub">${tower?'Страж Разрыва · этаж '+f:'ур. '+e.level}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(enemyMax)}</b></div><div class="battle-bar hp"><i style="width:${100*enemyHp/Math.max(1,enemyMax)}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${tower?(e.boss?'Критическая':'Повышенная'):'Обычная'}</b></div><div class="battle-figure">${monarchMonsterArtMarkup(enemyName)}</div></div></div><div class="battle-message">✧ ${esc(enemyName)} преграждает путь<small>${state.auto?'Автобой активен · управление доступно':'Выбери действие · противник ответит после атаки'}</small></div><div class="battle-controls"><button class="battle-control attack" onclick="${tower?'towerPlayerStrike()':'monarchFarmStrike()'}"><span class="glyph">⚔</span><span>Атака</span><small>Без затрат</small></button>${skills}</div><div class="battle-bottom-row"><button class="battle-control battle-ultimate" onclick="${tower?`towerPlayerStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`:`monarchFarmStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`}" ${state.mp<ULTIMATE_MANA_COST?'disabled':''}><span class="glyph">✦</span><span>${esc(classInfo(state.className).ult)}</span><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('hp')`:`monarchFarmPotion('hp')`}" ${state.potions<=0?'disabled':''}><span class="glyph">🧪</span><span>Зелье HP</span><small>${state.potions||0} шт.</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('mp')`:`monarchFarmPotion('mp')`}" ${state.manaPotions<=0?'disabled':''}><span class="glyph">🔮</span><span>Банка MP</span><small>${state.manaPotions||0} шт.</small></button><button class="battle-control ${state.auto?'auto-on':''}" onclick="monarchToggleSideAuto()"><span class="glyph">⟳</span><span>Авто ${state.auto?'ВКЛ':'ВЫКЛ'}</span><small>×${state.battleSpeed||1}</small></button><button class="battle-control settings" onclick="go('autobattle')"><span class="glyph">⚙</span><span>Настройки</span><small>Автобой</small></button><button class="battle-control utility" onclick="${tower?'towerRetreat()':`monarchFarmExit()`}"><span class="glyph">↩</span><span>Отступить</span><small>Выйти из боя</small></button></div><div class="battle-journal"><button onclick="go('${tower?'tower':'farm'}')">Журнал боя ▾</button></div></section>`;}
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
-farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div></section></div>`;};
+farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div></section></div>`;};
 
 monarchHook('towerPlayerStrike',function(monarchOriginalTowerPlayerStrike){return function(mult=1,label='Удар выжившего',mana=0){monarchOriginalTowerPlayerStrike(mult,label,mana);if(state.towerBattleActive&&state.auto&&!monarchSideAutoTimer)monarchStartSideAuto();};});
 
@@ -5371,7 +5393,7 @@ monarchHook('towerStart',function(monarchOriginalTowerStart){return function(){c
 
 monarchHook('towerWinFloor',function(monarchOriginalTowerWin){return function(){monarchStopSideAuto();state.auto=false;monarchOriginalTowerWin();};});
 
-farmBatch=function(n){if(isCharacterWorking())return showWorkCombatLock();for(let i=0;i<n&&state.farmKills<8000;i++){const gold=monarchGold(8+Math.floor(Math.random()*18));state.farmKills++;state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.1)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();if(!window.__farmChain150){state.hp=state.maxHp;state.mp=state.maxMp;}state.xp+=monarchTavernReward(5,'xp');checkLevel();}save();render();};
+farmBatch=function(n){if(isCharacterWorking())return showWorkCombatLock();if(state.farmBattleActive||state.gateActive||state.towerBattleActive||state.wbRaid||state.cbFight)return;const total=Math.min(10,Math.max(1,Math.floor(Number(n)||10)),8000-state.farmKills);if(total<=0)return;state.farmSeries={total,done:0};window.__monarchFarmBatchEntry=true;try{monarchFarmStart();}finally{window.__monarchFarmBatchEntry=false;}if(!state.farmBattleActive){state.farmSeries=null;return;}if(!state.auto)monarchStartSideAuto();save();render();};
 monarchCore('farmBatch',farmBatch);window.farmBatch=monarchDispatch('farmBatch');
 
 
@@ -5579,8 +5601,7 @@ function monarchMonsterArtMarkup(name){
     if(page==='battle' && state.gateActive){stopGate();return;}
     if((page==='tower' || page==='towerbattle') && state.towerBattleActive){towerRetreat();return;}
     if((page==='farmbattle' || page==='farm') && state.farmBattleActive){
-      state.farmBattleActive=false;state.auto=false;monarchStopSideAuto();state.hp=state.maxHp;state.mp=state.maxMp;
-      page='farm';log('Бой в бесплатной фарм-зоне остановлен.');save();render();return;
+      log('Бой в бесплатной фарм-зоне остановлен.');monarchFarmExit();return;
     }
     let previous=null;
     while(pageHistory.length && !previous){const candidate=pageHistory.pop();if(candidate!==page && validPages.has(candidate))previous=candidate;}
@@ -5614,19 +5635,6 @@ monarchCore('goBack',goBack);window.goBack=monarchDispatch('goBack');
 
   // Farm victories now chain into the next opponent when continuous autobattle is enabled.
   
-  monarchHook('monarchFarmReward',function(farmRewardBeforeChain){return function(){
-    const continueFarming=!!(state.farmBattleActive && state.auto && state.autoEnabled && state.farmKills<7999);
-    window.__farmChain150=continueFarming;try{farmRewardBeforeChain();}finally{window.__farmChain150=false;}
-    if(continueFarming && state.farmKills<8000){
-      state.auto=!!state.autoEnabled;
-      save();
-      setTimeout(()=>{
-        if(!state.autoEnabled || !state.auto || state.farmBattleActive || state.farmKills>=8000 || page!=='farm'){if(!state.gateActive&&!state.towerBattleActive&&!state.farmBattleActive){state.hp=state.maxHp;state.mp=state.maxMp;save();render();}return;}
-        monarchFarmStart();
-      },350);
-    }
-  };});
-
   // A tower defeat must fully stop its timer; a victory's V3.6.6 ascent wrapper remains intact.
   
   monarchHook('towerEnemyStrike',function(towerEnemyStrikeBeforeStop){return function(){
@@ -5906,7 +5914,7 @@ function statRoll(item,stat){
   return Math.max(1,Math.round((baseByStat[stat]||(0.6+lv*0.3))*tierScale*slotMult*(['CRIT','CDMG'].includes(stat)?.5:1)));
 }
  function ensureItemStats(item){
-  if(item&&item.adminCustom&&item.stats&&typeof item.stats==='object'){if(!item._admRe&&window.monarchRefixAdminItem)monarchRefixAdminItem(item);item._v627=true;return item;}
+  if(item&&item.adminCustom&&item.stats&&typeof item.stats==='object'){if(!item._admRe&&window.monarchRefixAdminItem)monarchRefixAdminItem(item);monarchStripMultiplierAffixes(item);item._v627=true;return item;}
   if(!item||item._v627){monarchCritNormalizeItem(item);return item;}item._v627=true;
   const t=Math.max(1,Math.min(7,Number(item.tier)||1));
   const isJewelry=['ring','necklace','earrings','bracelet'].includes(item.slot);
@@ -5939,9 +5947,6 @@ function statRoll(item,stat){
     let value;
     if(a[0]==='critMultiplier'){
       value=monarchCritRollAffix(item,a[0]);
-    }else if(a[2]==='x'){
-      const lo=0.76+t*0.04, hi=1.08+t*0.09;
-      value=+((lo+Math.random()*(hi-lo))*(affComp>1?1.22:1)).toFixed(2);
     }else if(a[0]==='critChance'){
       value=monarchCritRollAffix(item,a[0]);
     }else{
@@ -6155,11 +6160,11 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
     ['fire','Огонь'],['ice','Лёд'],['lightning','Молния'],['shadow','Тьма (теневой)'],
     ['poison','Яд'],['holy','Святость'],['arcane','Магия'],['water','Вода'],
     ['bleed','Кровотечение'],['pierce','Пробивание'],['physical','Физический'],
-    ['critChance','Шанс крита, %'],['critMultiplier','Множитель крита, ×'],['skillPower','Сила навыков, %'],['bossDamage','Урон боссам, %']
+    ['critChance','Шанс крита, %'],['skillPower','Сила навыков, %'],['bossDamage','Урон боссам, %']
   ];
   const NAMES={};
   [...MONARCH_ELEMENT_AFFIXES,...MONARCH_COMBAT_AFFIXES].forEach(a=>NAMES[a[0]]=[a[1],a[2]]);
-  NAMES.physical=['Физический урон','%'];NAMES.critMultiplier=['Множитель крита','x'];
+  NAMES.physical=['Физический урон','%'];delete NAMES.critMultiplier; // old admin input was a multiplier, not percentage points
   const LEGACY={dark:'shadow',void:'shadow'}; // старые поля формы
   function fixAdminItem(item){
     if(!item||!item.adminCustom||item._adminV3644)return item;
@@ -9991,7 +9996,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
   const cards=entries.map((x,i)=>`<button class="monarch-shop-card" style="--shop-rarity:${x.color}" onclick="monarchShopOpen(${i})"><span class="shop-rarity">${esc(x.rarity)}</span><span class="shop-art"><img src="${monarchItemArt(x)}" alt="${esc(x.name)}" loading="lazy"></span><b class="shop-name">${esc(x.name)}</b><span class="shop-kind">${esc(x.slotName||x.slot)} · ${esc(x.setName||x.shopClass||'Универсальный')}</span><span class="shop-kind">Треб. ур. ${x.levelReq||1}</span><strong class="shop-price">◉ ${fmt(x.shopPrice||0)}</strong><span class="shop-inspect">Нажми для характеристик</span></button>`).join('');
   const modal=detail?`<div class="shop-modal-backdrop" onclick="if(event.target===this)monarchShopClose()"><section class="shop-modal" style="--shop-rarity:${detail.color}"><div class="row"><h2>Осмотр предмета</h2><button onclick="monarchShopClose()">✕</button></div><div class="shop-detail-head"><img src="${monarchItemArt(detail)}" alt="${esc(detail.name)}"><div><span class="shop-rarity">${esc(detail.rarity)}</span><h3>${esc(detail.name)}</h3><p>${esc(detail.slotName||detail.slot)} · ${esc(detail.shopClass||'Универсальный')}</p></div></div><div class="shop-detail-stats"><h3>Характеристики</h3>${(()=>{const SN={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Шанс крита (рейтинг)',CDMG:'Критический урон',HST:'Скорость атаки',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};try{if(!detail.coreStats&&typeof ensureItemStats==='function'){delete detail._v627;detail.affixes=[];ensureItemStats(detail);save();}}catch(e){}
   const cs=Object.entries(detail.coreStats||{});return (cs.length?cs.map(([k,v],i)=>`<div class="stat ${i?'':'main'}"><span>${esc(SN[k]||k)}</span><b>+${fmt(v)}</b></div>`).join(''):(detail.stat?`<div class="stat main"><span>${esc(SN[detail.stat]||detail.stat)}</span><b>+${esc(detail.value||0)}</b></div>`:''))
-   +(detail.affixes||[]).slice(0,6).map(a=>`<div class="stat aff"><span>${esc(a.name||a.label||a.key||'Свойство')}</span><b>${a.unit==='x'?'×'+esc(a.value):'+'+esc(a.value||a.amount||0)+(a.unit==='%'?'%':esc(a.unit||''))}</b></div>`).join('');})()}<div class="stat"><span>Требуемый уровень</span><b>${detail.levelReq||1}</b></div><div class="stat"><span>Редкость</span><b>${esc(detail.rarity)}</b></div></div><div class="shop-buy-row"><strong>◉ ${fmt(detail.shopPrice||0)} золота</strong><button class="primary" onclick="monarchShopBuy(${detail.shopStockId})" ${state.level<(detail.levelReq||1)?'disabled':''}>Купить предмет</button></div></section></div>`:'';
+   +(detail.affixes||[]).filter(monarchAllowedAffix).slice(0,6).map(a=>`<div class="stat aff"><span>${esc(a.name||a.label||a.key||'Свойство')}</span><b>${a.unit==='x'?'×'+esc(a.value):'+'+esc(a.value||a.amount||0)+(a.unit==='%'?'%':esc(a.unit||''))}</b></div>`).join('');})()}<div class="stat"><span>Требуемый уровень</span><b>${detail.levelReq||1}</b></div><div class="stat"><span>Редкость</span><b>${esc(detail.rarity)}</b></div></div><div class="shop-buy-row"><strong>◉ ${fmt(detail.shopPrice||0)} золота</strong><button class="primary" onclick="monarchShopBuy(${detail.shopStockId})" ${state.level<(detail.levelReq||1)?'disabled':''}>Купить предмет</button></div></section></div>`:'';
   const used=Number(state.shopRefreshCount)||0,remaining=SHOP_LIMIT-used;
   return `<div class="grid"><section class="panel s12"><div class="row"><div><div class="eyebrow">ЕЖЕДНЕВНАЯ ТОРГОВАЯ ВИТРИНА</div><h2>Магазин экипировки</h2></div><span class="tag gold">Золото: ${fmt(state.gold)}</span></div><p class="small">Случайный ассортимент оружия, брони и бижутерии. Доступны все редкости, кроме божественной. Обновление меняет весь ассортимент.</p><div class="row shop-refresh-row"><div><b>Обновления сегодня: ${used}/${SHOP_LIMIT}</b><div class="small">Осталось обновлений: ${remaining}</div></div><button class="primary" onclick="monarchShopRefresh()" ${remaining<=0?'disabled':''}>⟳ Обновить магазин</button></div><div class="monarch-shop-grid">${cards}</div></section></div>${modal}`;
  };
@@ -10697,7 +10702,7 @@ try{render();}catch(e){console.error(e);}
  function rarityClass(x){const map={'Обычная':'common','Необычная':'uncommon','Редкая':'rare','Эпическая':'epic','Легендарная':'legendary','Мифическая':'mythic','Божественная':'divine'};const raw=String(x&&x.rarity||'').trim();if(map[raw])return map[raw];const tier=Number(x&&(x.tier??x.rarityTier));return ({1:'common',2:'uncommon',3:'rare',4:'epic',5:'legendary',6:'mythic',7:'divine'})[tier]||'common';}
  function rarityFx(x,extra=''){const r=rarityClass(x);return `rx rx-${r}${r==='divine'?' divine-item dv-g':''}${extra?' '+extra:''}`;}
  function rarityFxMarkup(x){return rarityClass(x)==='divine'?'<i class="dv-f"></i><i class="dv-f f2"></i><i class="dv-f f3"></i>':'';}
- function affixHtml(x){const arr=Array.isArray(x.affixes)?x.affixes:[];return arr.map(a=>`<div class="v26-stat-chip">${esc(a.name||a.key||'Доп. свойство')} <b>${a.unit==='x'?'×'+esc(a.value):'+'+esc(a.value)+(a.unit==='%'?'%':(a.unit||''))}</b></div>`).join('');}
+ function affixHtml(x){const arr=Array.isArray(x.affixes)?x.affixes.filter(monarchAllowedAffix):[];return arr.map(a=>`<div class="v26-stat-chip">${esc(a.name||a.key||'Доп. свойство')} <b>${a.unit==='x'?'×'+esc(a.value):'+'+esc(a.value)+(a.unit==='%'?'%':(a.unit||''))}</b></div>`).join('');}
  function coreHtml(x){
   const o=x.coreStats&&typeof x.coreStats==='object'?x.coreStats:{};
   const eqId=(state.equippedGear||{})[x.slot];
@@ -11449,8 +11454,8 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 <script id="monarch-fixed-pve-balance">
 /* Fixed PvE targets. Only gates, farm, population defense and dimensional rifts. */
 (function(){
-  const HP=[[1,85],[5,150],[15,650],[30,1800],[45,3800],[60,7500],[75,12500],[90,20000],[102,30000],[150,44000]];
-  const ATK=[[1,6],[5,9],[15,23],[30,46],[45,76],[60,115],[75,165],[90,235],[102,320],[150,470]];
+  const HP=[[1,85],[5,240],[15,1200],[20,1910],[30,3600],[45,8200],[60,16000],[75,27000],[90,42000],[102,62000],[150,100000]];
+  const ATK=[[1,6],[5,17],[15,55],[20,70],[30,145],[45,260],[60,450],[75,720],[90,1150],[102,1450],[150,2600]];
   function curve(table,L){L=Math.max(1,Number(L)||1);for(let i=1;i<table.length;i++){const [a,x]=table[i-1],[b,y]=table[i];if(L<=b)return x*Math.pow(y/x,(L-a)/(b-a));}return table[table.length-1][1];}
   window.monarchFixedPvE=function(level){return {hp:curve(HP,level),atk:curve(ATK,level)};};
   window.monarchFixedRegularGate=function(g){return !!(g&&GATES.includes(g)&&!state.wbRaid&&!state.cbFight&&!state.defFight&&!state.huntFight&&!state.towerGate&&!window.__riftPeek&&!window.__poly);};
@@ -21103,7 +21108,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
       <button class="au-back" onclick="monarchAucPick('','')">‹ Выбрать другое</button></div>`;
   }
   function stats(it){const cs=it.coreStats||{};const a=Object.entries(cs).filter(([,v])=>N(v)).map(([k,v])=>`<span>${STAT[k]||k} <b>+${F(v)}</b></span>`);
-    const af=(it.affixes||[]).map(x=>`<span>${E(x.name)} <b>+${E(x.value)}${x.unit==='%'?'%':''}</b></span>`);if(it.ench&&window.monarchEnchText)af.push(`<span class="au-ench">${E(monarchEnchText(it))}</span>`);return a.length||af.length?`<div class="au-stats">${a.concat(af).join('')}</div>`:'';}
+    const af=(it.affixes||[]).filter(monarchAllowedAffix).map(x=>`<span>${E(x.name)} <b>+${E(x.value)}${x.unit==='%'?'%':''}</b></span>`);if(it.ench&&window.monarchEnchText)af.push(`<span class="au-ench">${E(monarchEnchText(it))}</span>`);return a.length||af.length?`<div class="au-stats">${a.concat(af).join('')}</div>`:'';}
   function detail(){const l=V.detail;if(!l)return '';
     let it=null;if(l.kind==='gear'){try{it=JSON.parse(l.data);}catch(e){}}
     const can=l.cur==='gems'?N(state.premiumCurrency)>=l.price:N(state.gold)>=l.price;
@@ -21251,7 +21256,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
     if(typeof eq==='function')window.monarchEquippedAffixes=function(){
       const out=[];
       for(const id of Object.values(state.equippedGear||{})){const it=(state.gearBag||[]).find(x=>x&&x.id===id);
-        if(it){monarchCritNormalizeItem(it);if(Array.isArray(it.affixes))it.affixes.forEach(a=>out.push({...a,value:N(a.value)}));}}
+        if(it){monarchCritNormalizeItem(it);if(Array.isArray(it.affixes))it.affixes.filter(monarchAllowedAffix).forEach(a=>out.push({...a,value:N(a.value)}));}}
       const el=out.filter(a=>EL.has(a.key)),sum=el.reduce((s,a)=>s+N(a.value),0);
       if(sum>EL_CAP){const k=EL_CAP/sum;el.forEach(a=>a.value=+(N(a.value)*k).toFixed(2));}
       return out;}; }
@@ -21385,7 +21390,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['h','Характеристики вещи'],
     ['p','Сила, Ловкость, Интеллект, Выносливость, Защита, Воля, Точность, Крит, Скорость, Пробитие, Дух, Вампиризм. Они прибавляются к твоим. У оружия главная характеристика зависит от типа: посох и катализатор — Интеллект, кинжал и лук — Ловкость, остальное — Сила. Щит ещё добавляет Защиту.'],
     ['h','Свойства (строки снизу на карточке)'],
-    ['ul',['«Огненный урон 5%» и другие стихии — к каждому твоему удару добавляется ещё 5% урона этой стихией. По монстру, слабому к стихии, — больше, по устойчивому — меньше.','Все стихии со всех надетых вещей складываются, но общий дополнительный урон стихиями — не больше +100%. Выше потолка вещи уже ничего не добавляют.','«Атака ×1,2», «HP ×1,1» — множители: усиливают то, что вещи дают к этой характеристике.','«Шанс крита», «Крит. урон», «Сила навыков», «Урон стражам и боссам» — работают как написано.','✨ Бирюзовая строка — бонус заклинания, наложенного тобой в кузнице. Он всегда выделен этим цветом.']],
+    ['ul',['«Огненный урон 5%» и другие стихии — к каждому твоему удару добавляется ещё 5% урона этой стихией. По монстру, слабому к стихии, — больше, по устойчивому — меньше.','Все стихии со всех надетых вещей складываются, но общий дополнительный урон стихиями — не больше +100%. Выше потолка вещи уже ничего не добавляют.','«Сила навыков +2%», «HP ×1,1» — множители: усиливают то, что вещи дают к этой характеристике.','«Шанс крита», «Крит. урон», «Сила навыков», «Урон стражам и боссам» — работают как написано.','✨ Бирюзовая строка — бонус заклинания, наложенного тобой в кузнице. Он всегда выделен этим цветом.']],
     ['h','Сумка'],
     ['ul',['Вмещает 140 предметов. Нажми на вещь — откроется карточка со сравнением с надетой.','🔒 Закреплённые вещи стоят первыми и защищены от продажи и жертвы в кузнице.','Ненужное: продать за золото, выставить на аукцион, разобрать (камни Варса + ✨ Эхо) или отдать в жертву при возвышении.']],
     ['go',['Открыть экипировку',"go('inventory')"]]]},
@@ -21445,7 +21450,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['p','Размер бонуса зависит от редкости и уровня вещи. Пример: мифическая вещь 40 уровня даёт характеристику около +15…+22 или шанс крита около +1,8…+2,6%.'],
     ['h','Шаг 3 — усилить или поменять'],
     ['t',[['⬆ Усилить заклинание','+12% к бонусу за уровень, до 5 уровня (×1,6). Цена: 1, 2, 3, 4, 5 Эха'],['⟳ Перезаклясть','2 Эха: бонус меняется на случайный, уровень сохраняется'],['⬆ Усилить свойства','+4% ко всем свойствам вещи за уровень, до 10 (+40%). Цена: 1, 1, 2, 2, 3, 3, 4, 4, 5, 5 Эха']]],
-    ['p','Свойства — это строки «Огненный урон», «Шанс крита», «Атака ×1,2» и т.д. Раньше их усиливала заточка, теперь только Заклинания.'],
+    ['p','Свойства — это строки «Огненный урон», «Шанс крита», «Сила навыков +2%» и т.д. Раньше их усиливала заточка, теперь только Заклинания.'],
     ['h','Как отличить'],
     ['ul',['Бонус заклинания всегда показан бирюзовым цветом со значком ✨: в карточке вещи, в кузнице и на аукционе.','На вещах с заклинанием в списке кузницы стоит бирюзовая ✨.','В карточке вещи также видно «свойства усилены +N%».']],
     ['h','Почему выгодно разбирать'],
@@ -22537,7 +22542,7 @@ button.gh-b{cursor:pointer}
         return `<button class="gs-it" style="--c:${rarCol(x.tier)}" onclick="monarchGuildDetail('${x.id}')">${a?`<img src="${E(a)}" alt="">`:'▣'}<b>${E(x.name)}</b><small>ур. ${x.lvl}${it.upgrade?' · +'+it.upgrade:''}</small></button>`;}).join('')}</div>`:'<p class="gd-empty">Склад пуст. Нажми «📥 Положить».</p>'}</section>`;
     if(G.detail){const x=S.items.find(i=>i.id===G.detail);if(x){let it={};try{it=JSON.parse(x.data)||{};}catch(e){}
       const cs=Object.entries(it.coreStats||{}).map(([k,v])=>`<span>${STAT[k]||k} <b>+${F(Math.round(N(v)*(1+N(it.upgrade)*.08)))}</b></span>`).join('');
-      const af=(it.affixes||[]).map(a=>`<span>${E(a.name)} <b>${a.unit==='x'?'×'+a.value:a.value+'%'}</b></span>`).join('');
+      const af=(it.affixes||[]).filter(monarchAllowedAffix).map(a=>`<span>${E(a.name)} <b>${a.unit==='x'?'×'+a.value:a.value+'%'}</b></span>`).join('');
       const en=it.ench&&window.monarchEnchText?`<span class="gs-en">${E(monarchEnchText(it))}</span>`:'';
       body+=`<div class="gd-ov" onclick="monarchGuildDetail(null)"></div><div class="gd-sheet"><div class="gs-dh" style="--c:${rarCol(x.tier)}">${art(it)?`<img src="${E(art(it))}" alt="">`:''}<div><b>${E(x.name)}</b><small style="color:${rarCol(x.tier)}">${rarName(x.tier)}</small><small>ур. ${x.lvl}${it.upgrade?' · заточка +'+it.upgrade:''} · положил ${E(x.by)}</small></div></div>
         <div class="gs-stats">${cs}${af}${en}</div>
@@ -23042,7 +23047,7 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     document.querySelectorAll('.ch-ipv').forEach(x=>x.remove());
     if(it.resource===true||it.resourceKey||it.inventory===true){const el=document.createElement('div');el.className='ch-ipv';const key=it.resourceKey||'',art=resourceImage(key),label=RESOURCE_CATALOG[key];el.innerHTML=`<div class="ch-ipv-in"><button class="ch-ipv-x" onclick="this.closest('.ch-ipv').remove()">✕</button><div class="ch-ipv-h"><div class="ch-ipv-a">${art?`<img src="${E(art)}" alt="">`:E(label?.[1]||'▣')}</div><div><small>${it.resource?'Ресурс / расходник':'Предмет сумки'}</small><b>${E(it.name)}</b>${it.resource?`<span>Количество на момент публикации: ${F(it.quantity)}</span>`:''}</div></div><p class="ch-ipv-n">Просмотр предмета. Ничего не передаётся.</p></div>`;el.addEventListener('click',e=>{if(e.target===el)el.remove();});document.body.appendChild(el);return;}
     let vis='';try{vis=monarchItemVisual(Object.assign({id:'chat_'+ref},it),true);}catch(e){}
-    const cs=Object.entries(it.coreStats||{}),af=it.affixes||[],up=Math.max(0,N(it.upgrade));
+    const cs=Object.entries(it.coreStats||{}),af=(it.affixes||[]).filter(monarchAllowedAffix),up=Math.max(0,N(it.upgrade));
     const el=document.createElement('div');el.className='ch-ipv';
     el.innerHTML=`<div class="ch-ipv-in" style="--rc:${E(it.color||'#cfd6e4')}"><button class="ch-ipv-x" onclick="this.closest('.ch-ipv').remove()">✕</button>
       <div class="ch-ipv-h"><div class="ch-ipv-a">${vis}</div><div><small>${E(it.rarity||'')}</small><b>${E(it.name)}${N(it.upgrade)?' +'+N(it.upgrade):''}</b><span>${E(it.slotName||it.slot||'')}${it.levelReq?' · ур. '+N(it.levelReq):''}</span></div></div>
@@ -23055,7 +23060,7 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
   function snap(x){try{if(window.ensureItemStats)ensureItemStats(x);}catch(e){}
     const o={};for(const k of ['name','rarity','color','slot','slotName','setName','uniqueSet','weaponType','gearType','jewelryType','rank','tier','levelReq','upgrade','visualVariant','value'])if(x[k]!=null&&x[k]!=='')o[k]=x[k];
     if(x.image&&!/^data:/.test(String(x.image)))o.image=String(x.image).slice(0,80);
-    o.coreStats=x.coreStats||{};o.affixes=(x.affixes||[]).slice(0,8).map(a=>({name:a.name||a.key||'',value:a.value,unit:a.unit||''}));return o;}
+    o.coreStats=x.coreStats||{};o.affixes=(x.affixes||[]).filter(monarchAllowedAffix).slice(0,8).map(a=>({name:a.name||a.key||'',value:a.value,unit:a.unit||''}));return o;}
 
   /* ---------- загрузка ---------- */
   function load(k,force){const b=box(k);if(b.busy)return;b.busy=true;
@@ -25420,7 +25425,7 @@ html body .dv-g::after{display:none!important}
   const h=[],a=[];
   function depth(f){f=Math.max(1,Math.floor(Number(f)||1));const top=Math.min(f,GATES.length);for(let i=h.length;i<top;i++){
     const r=monarchFixedPvE(GATES[i].level);h[i]=Math.max(r.hp,i?h[i-1]*1.015:0);a[i]=Math.max(r.atk,i?a[i-1]*1.015:0);
-  }const extra=Math.pow(1.03,Math.max(0,f-top));return {h:h[top-1]*extra,a:a[top-1]*extra};}
+  }const n=Math.max(0,f-top),ramp=Math.min(n,Math.max(0,150-top)),tail=Math.pow(1.03,n-ramp);return {h:h[top-1]*Math.pow(1.023,ramp)*tail,a:a[top-1]*Math.pow(1.015,ramp)*tail};}
   window.monarchV13RiftTarget=(f,i)=>{const d=depth(f),p=monarchRiftPlan(f),e=p.list[i]||p.list[0],r=1+.025*i,k=e.trial?1.8:e.boss?1.6:e.last?1.4:1;return {hp:Math.max(1,Math.round(d.h*1.50*r*k)),atk:Math.max(1,Math.round(d.a*1.35*r*(e.trial?1.35:e.boss?1.25:e.last?1.12:1)))};};
   window.monarchV13DefenseTarget=(L,t)=>{const i=Math.max(0,Number(t.i)||0),progress=i/Math.max(1,(Number(t.n)||1)-1),boss=t.kind==='siege'&&i===t.n-1,hard=t.kind==='cap'||t.kind==='siege'||t.kind==='rift',r=monarchFixedPvE(L),k=hard?1.10:1;
     return {hp:Math.max(1,Math.round(r.hp*1.25*k*(1+progress*.18)*(boss?1.4:1))),atk:Math.max(1,Math.round(r.atk*1.20*k*(1+progress*.12)*(boss?1.15:1)))};};
@@ -25891,6 +25896,7 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
 (function(){
   if(monarchCritMigrate())try{save();}catch(e){}
   monarchHook('render',p=>function(){const changed=monarchCritMigrate();const r=p.apply(this,arguments);if(changed)try{save();}catch(e){}return r;});
+  monarchHook('save',p=>function(){monarchCritMigrate();return p.apply(this,arguments);});
 })();
 </script>
 <style id="monarch-social-v1-style">
