@@ -6771,8 +6771,8 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
 
   /* ---------- ГЛАВНАЯ ---------- */
   const SECTIONS=[
-    ['Сражения',[['Врата','gates',49,'⛩','go(\'gates\')'],['Разрыв измерений','tower',34,'♜','go(\'tower\')'],['Защита населения','defense',49,'🛡','go(\'defense\')']]],
-    ['Добыча и ремесло',[['Фарм-зона','farm',29,'⚔','go(\'farm\')'],['Работа','work',3,'⚒','go(\'work\')'],['Кузница','forge',38,'✧','go(\'forge\')']]],
+    ['Сражения',[['Врата','gates',49,'⛩','go(\'gates\')'],['Разрыв измерений','tower',34,'♜','go(\'tower\')'],['Защита населения','defense',49,'🛡','go(\'defense\')'],['Фарм-зона','farm',29,'⚔','go(\'farm\')']]],
+    ['Добыча и ремесло',[['Таверна','tavern',29,'☕','monarchTavernOpen()'],['Работа','work',3,'⚒','go(\'work\')'],['Кузница','forge',38,'✧','go(\'forge\')']]],
     ['Город',[['Магазин','catalog',22,'♦','go(\'catalog\')'],['Аукцион','auction',33,'⚖','go(\'auction\')']]],
     ['Сообщество',[['Гильдия','guild',39,'⚑','openGuild()'],['Чат','chat',4,'☷','monarchV4Tab(\'chat\')'],['События','events',11,'✹','go(\'events\')']]]
   ];
@@ -6792,7 +6792,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     const u=U(),inGate=state.gateActive;
     const banner=`<div class="v4-banner" style="--img:url('${classArt(state.className)}')"><div class="v4-banner-txt"><span class="v4-chip-gold">${inGate?'ИДЁТ БОЙ':'ОХОТА ЖДЁТ'}</span><h2>${inGate?esc(currentGate().location):esc(monarchDisplayClass153(state.className))}</h2><p>${inGate?`Этап ${state.stage+1}/3 · бой ${Math.min(7,state.enemy+1)}/7`:'Врата открыты. Монстры ждут выжившего.'}</p><button class="v4-btn-gold" onclick="${inGate?"go('battle')":"go('gates')"}">${inGate?'Вернуться в бой':'К вратам'}</button></div></div>`;
     const secs=SECTIONS.map(([t,items])=>`<h3 class="v4-sec">${t}</h3>`+(u.home==='pictures'
-      ?`<div class="v4-tiles ${items.length===3?'three':''}">${items.map(([n,,img,,act])=>`<button class="v4-tile" style="--img:url('${(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img)}')" onclick="${act}"><b>${n}</b></button>`).join('')}</div>`
+      ?`<div class="v4-tiles ${items.length===4?'four':items.length===3?'three':''}">${items.map(([n,,img,,act])=>`<button class="v4-tile" style="--img:url('${(n==='Таверна'?'img/20051c5873c9.webp':(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img))}')" onclick="${act}"><b>${n}</b></button>`).join('')}</div>`
       :`<div class="v4-itiles">${items.map(([n,,,g,act])=>`<button class="v4-itile" onclick="${act}"><span>${g}</span><b>${n}</b></button>`).join('')}</div>`)).join('');
     return `<div class="v4-page">${box('',heroHead()+resPills(),'v4-headbox').replace('<section class="v4-box v4-headbox"','<section class="v4-box v4-headbox" style="'+BGSTYLE()+'"')}${banner}${secs}</div>`;
   };
@@ -22267,7 +22267,7 @@ button.gh-b{cursor:pointer}
   const EG=[['b','Звери'],['d','Тьма'],['m','Мифические'],['n','Магия и природа'],['s','Стихии и небо'],['w','Оружие и знаки']];
   const emb=k=>(window.EMBLEM_IMG&&EMBLEM_IMG[k])||'';
   window.monarchGuildEmblem=emb;
-  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'hall',list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
+  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'overview',list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
     egOpen:{b:true},chat:[],chatAt:0,draft:'',sheet:null,edit:null};
   const onPage=()=>{try{return monarchCurPage()==='guild';}catch(e){return false;}};
   const rr=()=>{if(onPage())render();};
@@ -22378,7 +22378,7 @@ button.gh-b{cursor:pointer}
       <div class="gd-xp"><i style="width:${pct}%"></i><span>Ур. ${g.lvl}${g.max?' · максимум':` · ${F(g.xp)} / ${F(g.need)}`}</span></div>
       <small>👥 ${g.members}/${g.cap} · казна ◉ ${F(g.bank)} · 🔴 ${F(g.cores)}</small></div></section>
       <div class="gd-coins">🪙 Монеты гильдии: <b>${F(me.coins)}</b> · вклад: <b>${F(me.contrib)}</b></div>`;
-    const tabs=`<div class="gd-tabs">${[['hall','🏛 Зал'],['board','📋 Задания'],['overview','Обзор'],['shop','🛒 Магазин'],['store','📦 Склад'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
+    const tabs=`<div class="gd-tabs">${[['hall','Территория гильдии'],['board','📋 Задания'],['overview','Обзор'],['shop','🛒 Магазин'],['store','📦 Склад'],['members','Участники'],['chat','Чат'],...(rk>=2?[['apps','Заявки'+(apps.length?' · '+apps.length:'')]]:[]),['manage','Управление']].map(([k,n])=>`<button class="${G.itab===k?'on':''}" onclick="monarchGuildITab('${k}')">${n}</button>`).join('')}</div>`;
     let body='';
     if(G.itab==='hall'){body=hallView(d);}
     else if(G.itab==='shop'){body=shopView(d);}
@@ -22421,7 +22421,7 @@ button.gh-b{cursor:pointer}
           <div class="gd-q">${[1000,10000,50000,100000].map(v=>`<button onclick="monarchGuildQuick('gd-gold',${v})">${F(v)}</button>`).join('')}</div>
           <div class="gd-don"><span>🔴 Ядра <small>есть ${F(state.monsterCores)}</small></span><input id="gd-cores" type="number" min="1" placeholder="от 1"><button onclick="monarchGuildDonate('cores')">Внести</button></div>
           <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии тратятся в 🛒 Магазине гильдии. Сокровищница увеличивает доход монет.</p></section>
-        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📋','Доска заданий','общие цели гильдии на неделю'],['🐉','Мировой босс','2 раза в день, один на всех'],['👹','Боссы гильдии','2 босса на неделю']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
+        <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📋','Доска заданий','общие цели гильдии на неделю'],['👹','Боссы гильдии','2 босса на неделю']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
         <section class="gd-box"><div class="gd-h">Журнал</div>${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</section>`;
     }
     return top+tabs+body;
@@ -22444,6 +22444,60 @@ button.gh-b{cursor:pointer}
     if(!confirm('Улучшить «'+BD[k][0]+'» до '+(b.lvl+1)+' ур. за ◉ '+F(b.gold)+' и ядра ×'+b.cores+' из казны гильдии?'))return;
     post('g_build',{b:k,lvl:b.lvl}).then(j=>{if(!j.ok){err(j);load(true);return;}T('«'+BD[k][0]+'» — '+j.lvl+' ур.!');G.bsheet=null;load(true);});
   };
+  /* Territory heraldry: reuse the current guild emblem, independent of building art/level. */
+  const gtHeraldrySlots={
+    ground:[[50,14.7,3.8,4.2],[35.3,19.5,2.4,3.3],[64.7,19.5,2.4,3.3],[8.2,21.4,2.7,3.6],[92.4,21.4,2.7,3.6],[29.6,24,1.9,2.7],[70.4,24,1.9,2.7],[4.3,31.1,1.8,3],[96.1,31.1,1.8,3],[3.3,56.9,2.3,3.3],[96.5,56.9,2.3,3.3],[33.7,67.1,2.4,3.3],[65.4,67.1,2.4,3.3],[32.6,82.8,4.1,5],[67.4,82.8,4.1,5]],
+    hall1:[[44.5,36.9,5.6,11.5]],
+    hall2:[[21,45.1,4.5,10],[73,41.8,4.5,10]],
+    hall3:[[19.9,56,4.5,9],[73.8,56.5,4.5,9],[27.5,84.8,3.3,5.5],[58.3,84.4,3.3,5.5]],
+    store:[[66,40.5,6.6,11.5],[8.1,55.8,4.6,9],[95,46.6,3.6,7.5]],
+    altar:[[21.1,34.2,4.5,9],[78.9,34.2,4.5,9],[50,89.5,5.5,7.5]],
+    treasury:[[59.7,28.5,6.8,9],[37.6,51,5,9.5],[81.8,45.5,4,8],[9,53,2.2,6]],
+    shop:[[10.1,43,3.8,8],[60,36.1,3.3,6.5],[75.4,33.6,3,6],[94.7,45.6,4.2,9],[69.5,76.4,5.6,7.8]],
+    board:[[56.3,23.8,8.5,11],[9.6,49.5,4.3,8.2],[93.5,42.4,3.5,7.2],[58.2,71.5,6.9,7]],
+    boss:[[25.6,37.5,5.7,11],[82.4,46.7,5.5,10.5]]
+  };
+  /* Guild territory: local, selective palette remap. No gameplay or server changes. */
+  const gtPaletteCache=new Map(),gtArtCache=new Map();
+  function gtHSV(r,g,b){const v=Math.max(r,g,b),m=Math.min(r,g,b),d=v-m;let h=0;if(d){h=v===r?(g-b)/d:v===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;}return [h,v?d/v:0,v];}
+  function gtRGB(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return [(r+m)*255,(g+m)*255,(b+m)*255];}
+  const gtClamp=x=>Math.max(0,Math.min(1,x));
+  function gtPalette(img){
+    const src=img.currentSrc||img.src;if(gtPaletteCache.has(src))return gtPaletteCache.get(src);
+    const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,64,64);const pixels=ctx.getImageData(0,0,64,64).data;
+    const hist=Array(36).fill(0);let chroma=0,neutral=0,light=0;
+    for(let y=10;y<54;y++)for(let x=10;x<54;x++){const i=4*(y*64+x),a=pixels[i+3]/255;const [h,s,v]=gtHSV(pixels[i]/255,pixels[i+1]/255,pixels[i+2]/255);const d=s*v;if(a<.6||v<.16)continue;neutral+=a;light+=a*v;if(d<.09)continue;const weight=a*d*d*(1-.4*Math.hypot(x-32,y-32)/32)*(h>=30&&h<65?.65:1);hist[Math.floor(h/10)]+=weight;chroma+=weight;}
+    let palette;if(!neutral||chroma/neutral<.013){palette={h:270,s:0,b:neutral&&light/neutral>.55?1.18:.82};}else{let best=0;const score=i=>hist[i]+.5*(hist[(i+35)%36]+hist[(i+1)%36]);for(let i=1;i<36;i++)if(score(i)>score(best))best=i;palette={h:best*10+5,s:1,b:1};}gtPaletteCache.set(src,palette);return palette;
+  }
+  function gtRecolorPixels(p,w,h,ground,palette){
+    for(let i=0;i<p.length;i+=4){if(p[i+3]<3)continue;const r=p[i],g=p[i+1],b=p[i+2];const [hue,sat,v]=gtHSV(r/255,g/255,b/255);
+      // Restrict to violet/blue-violet/magenta accents. Preserve neutral stone, warm lights, gold, wood, original red and green.
+      let amount=gtClamp((hue-225)/18)*gtClamp((325-hue)/17)*gtClamp((sat-.10)/.17)*gtClamp((v-.055)/.10);
+      if(ground){const y=Math.floor(i/4/w)/h;amount*=gtClamp((y-.095)/.045);}
+      if(amount<.015)continue;
+      const target=(palette.h+Math.max(-20,Math.min(20,(hue-275)*.55))+360)%360;
+      const rgb=gtRGB(target,sat*palette.s,Math.min(1,v*palette.b));
+      p[i]=r+(rgb[0]-r)*amount;p[i+1]=g+(rgb[1]-g)*amount;p[i+2]=b+(rgb[2]-b)*amount;
+    }return p;
+  }
+  function gtArt(src,palette){
+    const key=src+'|'+palette.h+'|'+palette.s+'|'+palette.b;
+    if(gtArtCache.has(key))return gtArtCache.get(key);
+    const pending=new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);const data=ctx.getImageData(0,0,c.width,c.height);gtRecolorPixels(data.data,c.width,c.height,/guild_territory\.webp(?:$|\?)/.test(src),palette);ctx.putImageData(data,0,0);resolve(c.toDataURL('image/webp',.94));}catch(e){reject(e);}};im.onerror=reject;im.src=src;});
+    gtArtCache.set(key,pending);pending.catch(()=>{if(gtArtCache.get(key)===pending)gtArtCache.delete(key);});while(gtArtCache.size>30)gtArtCache.delete(gtArtCache.keys().next().value);return pending;
+  }
+  window.monarchGuildBannerColor=function(img){
+    const map=img.closest('.gterritory');if(!map)return;
+    const src=img.currentSrc||img.src;if(map.dataset.gtPalette===src)return;
+    let palette;try{palette=gtPalette(img);}catch(e){return;}map.dataset.gtPalette=src;
+    map.style.setProperty('--gt-banner-hue',(palette.h-280)+'deg');map.style.setProperty('--gt-banner-sat',palette.s);map.style.setProperty('--gt-banner-bright',palette.b);
+    map.style.setProperty('--gt-cloth',`hsl(${palette.h} ${palette.s*38}% ${palette.b*23}%)`);
+    map.querySelectorAll('.gt-ground,.gt-building>img').forEach(art=>{const original=art.dataset.gtOriginal||art.getAttribute('src');art.dataset.gtOriginal=original;gtArt(original,palette).then(url=>{if(map.isConnected&&map.dataset.gtPalette===src)art.src=url;}).catch(()=>{});});
+  };
+  function gtHeraldry(key,emblemKey){
+    const src=emb(emblemKey);if(!src)return '';
+    return `<span class="gt-heraldry" aria-hidden="true">${(gtHeraldrySlots[key]||[]).map(([x,y,w,h])=>`<span class="gt-crest" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><img src="${E(src)}" alt="" draggable="false" onload="monarchGuildBannerColor(this)"></span>`).join('')}</span>`;
+  }
   function hallView(d){
     const g=d.guild,me=d.me,rk=RANK[me.role]||1,B=d.bld||{},hl=(B.hall&&B.hall.lvl)||g.hall||1,st=stage(hl),bf=d.buff||{};
     const hero=`<section class="gh-hero" style="--hall:url('${HI('hall'+st)}')"><div class="gh-cap"><b>${STAGE[st]}</b><small>Зал ${hl} ур.${st<3?' · новый облик с '+(st===1?4:8)+' ур. Зала':''}</small></div></section>`;
@@ -22453,7 +22507,6 @@ button.gh-b{cursor:pointer}
       return `<button class="gh-b ${b.lvl?'':'off'}" onclick="monarchGuildBld('${k}')"><img src="${HI('b_'+k)}" alt=""><b>${BD[k][0]}</b><span class="gh-lv">${b.lvl}/${b.max}</span><small>${BD[k][2](b.lvl)}</small>${up&&rk>=3&&g.bank>=b.gold&&g.cores>=b.cores?'<i class="gh-up">▲</i>':''}</button>`;}).join('');
     const bd=d.board||{tasks:[]},bdn=bd.tasks.filter(x=>x.done).length;
     const soon=`<button class="gh-b" onclick="monarchGuildITab('board')"><img src="${HI('b_board')}" alt=""><b>Доска заданий</b><small>выполнено ${bdn} из ${bd.tasks.length} на неделе</small></button>`+
-      `<button class="gh-b" onclick="go('wboss')"><img src="${HI('b_wboss')}" alt=""><b>Мировой босс</b><small>скоро</small></button>`+
       `<button class="gh-b" onclick="window.monarchCBOpen?monarchCBOpen():go('cboss')"><img src="${HI('b_gboss')}" alt=""><b>Боссы гильдии</b><small>2 босса на неделю · бей и поднимай клан</small></button>`;
     let sheet='';
     if(G.bsheet&&B[G.bsheet]){const k=G.bsheet,b=B[k],mx=b.lvl>=b.max,has=g.bank>=b.gold&&g.cores>=b.cores;
@@ -22462,8 +22515,19 @@ button.gh-b{cursor:pointer}
         <div class="gh-eff"><span>Сейчас<b>${BD[k][2](b.lvl)}</b></span>${mx?'':`<span>Следующий уровень<b>${BD[k][2](b.lvl+1)}</b></span>`}</div>
         ${mx?'<p class="gd-empty">Максимальный уровень</p>':`<div class="gh-cost"><span class="${g.bank>=b.gold?'ok':''}">◉ ${F(b.gold)}<small>в казне ${F(g.bank)}</small></span><span class="${g.cores>=b.cores?'ok':''}">🔴 ${F(b.cores)}<small>в казне ${F(g.cores)}</small></span><span class="${b.ok?'ok':''}">${b.ok?'✓':'✗'} Нужно: ${E(b.req)}</span></div>
           ${rk>=3?`<button class="gd-go" ${b.ok&&has?'':'disabled'} onclick="monarchGuildBuild('${k}')">▲ Улучшить до ${b.lvl+1} ур.</button>`:'<p class="gd-mut">Улучшать постройки могут Глава и заместители. Помоги вкладом в казну!</p>'}`}
+        ${k==='store'?`<button onclick="monarchGuild.bsheet=null;monarchGuildITab('store')">Открыть склад</button>`:k==='shop'?`<button onclick="monarchGuild.bsheet=null;monarchGuildITab('shop')">Открыть магазин</button>`:''}
         <button class="gd-x" onclick="monarchGuildBld(null)">Закрыть</button></div>`;}
-    return hero+buffs+bank+`<section class="gd-box"><div class="gd-h">Постройки</div><div class="gh-grid">${cards}${soon}</div></section>`+sheet;
+    const plots=[
+      ['store','Склад',23,34.4,19,"monarchGuildBld('store')"],
+      ['treasury','Сокровищница',77,34.4,19,"monarchGuildBld('treasury')"],
+      ['hall','Зал гильдии',50,55.0,37,"monarchGuildBld('hall')"],
+      ['altar','Алтарь',13.5,50.7,19,"monarchGuildBld('altar')"],
+      ['boss','Боссы гильдии',86.5,50.7,19,"window.monarchCBOpen?monarchCBOpen():go('cboss')"],
+      ['board','Задания',20,68.6,22,"monarchGuildITab('board')"],
+      ['shop','Магазин',80,68.6,22,"monarchGuildBld('shop')"]
+    ];
+    const map=`<section class="gterritory" aria-label="Территория гильдии"><img class="gt-ground" src="img/guild_territory.webp" alt="Территория гильдии">${gtHeraldry('ground',g.emblem)}<div class="gt-layer">${plots.map(([k,n,x,y,w,act])=>{const b=B[k],lv=k==='hall'?hl:b?N(b.lvl):null;return `<button type="button" class="gt-building ${lv===0?'gt-unbuilt':''}" style="--gx:${x}%;--gy:${y}%;--gw:${w}%;z-index:${Math.round(y)}" onclick="${act}" aria-label="${n}${lv===null?'':' · ур. '+lv}"><img draggable="false" src="img/guild_territory_${k==='hall'?'hall'+st:k}.webp" alt="">${gtHeraldry(k==='hall'?'hall'+st:k,g.emblem)}<span class="gt-label">${n}${lv===null?'':`<small>ур. ${lv}</small>`}</span></button>`}).join('')}</div></section>`;
+    return map+buffs+bank+sheet;
   }
 
   /* ---------- доска заданий ---------- */
@@ -25764,7 +25828,7 @@ function dialogue(){if(!dialog)return '';const n=NPC[dialog.i],l=dialog.answer==
 function renderPage(){if(!unlocked())return `<section class="tv-wrap">${hdr('Таверна','Откроется на 10 уровне.')}${img('loc0','tv-banner')}</section>`;if(active()){zone='room';room=D().sleep.room;dialog=null;book=null;}const z=zone;return `<section class="tv-wrap">${z==='hall'?'':`<div class="tv-crumb">${btn('← '+(z==='reader'?'Библиотека':z==='room'?'Комнаты':'Главный зал'),`monarchTavernZone('${z==='reader'?'library':z==='room'?'rooms':'hall'}')`,active()&&z!=='room')}</div>`}${buffs()}${({hall,bar:()=>menu('drink'),restaurant:()=>menu('food'),rooms,room:roomHTML,library,reader})[z]?.()||hall()}${dialogue()}</section>`;}
 monarchV4Register('tavern',renderPage);
 // Match the existing home tile layout and use the submitted icon or corrected entrance illustration.
-monarchViewPart(root=>{if(page==='home'){const parent=root.querySelector('.v4-page');if(parent&&!parent.querySelector('.tv-entry')){const el=document.createElement('div');el.className='tv-entry';el.innerHTML=`<button class="tv-entry-btn" onclick="monarchTavernOpen()">${img('loc0')}<div><b>Таверна</b><small>${active()?'Персонаж спит · открыть комнату':unlocked()?'Отдых, бар, библиотека':'Откроется на 10 уровне'}</small></div><span>${unlocked()?'›':'🔒'}</span></button>`;parent.append(el);}}
+monarchViewPart(root=>{if(page==='home'){const parent=root.querySelector('.v4-page');if(parent&&!parent.querySelector('.tv-entry')&&!parent.querySelector('[onclick="monarchTavernOpen()"]')){const el=document.createElement('div');el.className='tv-entry';el.innerHTML=`<button class="tv-entry-btn" onclick="monarchTavernOpen()">${img('loc0')}<div><b>Таверна</b><small>${active()?'Персонаж спит · открыть комнату':unlocked()?'Отдых, бар, библиотека':'Откроется на 10 уровне'}</small></div><span>${unlocked()?'›':'🔒'}</span></button>`;parent.append(el);}}
  if(!isTavern()&&active()&&!root.querySelector('.tv-sleep-global')){const el=document.createElement('div');el.className='tv-sleep-global';el.innerHTML=`<button onclick="monarchTavernOpen()">Персонаж спит · <time data-tv-until="${D().sleep.end}">${fmtTime(D().sleep.end-now())}</time> · открыть комнату</button>`;root.prepend(el);}
  if(!isTavern()&&!root.querySelector('.tv-buffs-global')&&(monarchTavernFood()>=0||monarchTavernDrink()>=0)&&['home','battle','tower','farmbattle','hunter'].includes(page)){const el=document.createElement('div');el.className='tv-buffs-global';el.innerHTML=buffs();root.prepend(el);}
 });
@@ -26475,5 +26539,34 @@ html body #view#view#view#view#view .battle-screen .dragon-form-btn{display:flex
 html body #view#view#view#view#view .battle-screen .dragon-form-btn>b{position:relative!important;z-index:3!important;flex:0 0 auto!important;align-self:center!important;max-width:100%!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
 html body #view#view#view#view#view .battle-screen .dragon-form-btn>:is(small,.fr-tag,.fc5-tag){position:relative!important;inset:auto!important;transform:none!important;z-index:3!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;flex:0 0 auto!important;gap:3px!important;width:max-content!important;max-width:100%!important;margin:0!important;padding:2px 6px!important;box-sizing:border-box!important;border-radius:6px!important;background:rgba(9,8,18,.58)!important;font-size:10px!important;font-weight:600!important;font-style:normal!important;line-height:1.15!important;white-space:nowrap!important;color:#e5dfef!important;text-align:center!important;pointer-events:none!important}
 html body #view#view#view#view#view .battle-screen .dragon-form-btn:has(>.fr-tag)>small,html body #view#view#view#view#view .battle-screen .dragon-form-btn:has(>.fr-tag)>.fc5-tag{display:none!important}
+</style>
+<style id="monarch-guild-territory-compact">
+#view .v4-page:has(.gd-top){gap:6px!important}
+#view .gd-top{margin:2px 0!important;padding:10px!important}
+#view .gd-coins{margin:0!important;padding:2px 0!important}
+#view .gd-tabs{margin:2px 0!important;gap:5px!important}
+#view .gd-box{margin:2px 0!important;padding:9px!important}
+#view .gh-hero{margin:2px 0!important}
+#view .gterritory{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border:1px solid #6b5aa8;border-radius:12px;isolation:isolate;margin:2px 0;background:#191327;box-sizing:border-box}
+#view .gt-ground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+#view .gt-layer{position:absolute;inset:0;pointer-events:none}
+#view .gt-building{position:absolute;left:var(--gx);top:var(--gy);width:var(--gw);transform:translate(-50%,-100%);display:block;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;pointer-events:auto;touch-action:manipulation;min-height:0!important}
+#view .gt-building>img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px #0007);pointer-events:none}
+#view .gt-building.gt-unbuilt>img{opacity:.55;filter:grayscale(.45)}
+#view .gt-building:active>img{filter:brightness(1.2) drop-shadow(0 0 5px #b58aff)}
+
+/* Heraldic embroidery layer: non-interactive; replace painted crests with the chosen emblem. */
+#view .gt-heraldry{position:absolute;inset:0;display:block;pointer-events:none;overflow:hidden}
+#view .gt-crest{position:absolute;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,#352048 0%,#3e2855 56%,#38234b 78%,transparent 100%);pointer-events:none;box-sizing:border-box;padding:0!important;border:0!important;overflow:visible}
+#view .gt-crest>img{display:block;width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 0 .45px #100817);pointer-events:none;min-width:0;min-height:0;border:0!important}
+#view .gt-unbuilt .gt-heraldry{opacity:.55;filter:grayscale(.45)}
+#view .gt-label{display:block;position:absolute;left:50%;top:100%;transform:translate(-50%,-5%);padding:2px 4px;border:1px solid #9a7ac9a0;border-radius:5px;background:#140f22e6;color:#fff4db;font-size:clamp(8px,2.4vw,12px);font-weight:700;line-height:1.15;white-space:nowrap;box-shadow:0 2px 5px #0007;pointer-events:none}
+#view .gt-label small{display:block;text-align:center;color:#e8caff;font-size:.88em;font-weight:600}
+#view .v4-tiles.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#view .v4-tiles.four .v4-tile{min-width:0;height:104px}
+#view .v4-tiles.four .v4-tile b{font-size:clamp(10px,2.8vw,13px);padding:0 4px 4px;overflow-wrap:anywhere;line-height:1.15}
+
+#view .gt-crest{background:none!important;isolation:isolate}
+#view .gt-crest:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,var(--gt-cloth,#3e2855) 0%,var(--gt-cloth,#3e2855) 60%,transparent 100%);}
 </style>
 </body></html>
