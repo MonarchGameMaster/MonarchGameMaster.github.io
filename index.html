@@ -4492,7 +4492,7 @@ function battleScene(){
  const skillList=(state.skillLoadout||[]).slice(0,5);
  const skills=skillList.map((name,i)=>{const sk=classInfo(state.className).skills.find(x=>x[0]===name);const cost=sk?skillManaCost(sk[1]):0;return `<button class="battle-control skill" onclick="useSkill('${String(name).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')" ${!sk||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧','✦','◈'][i]}</span><span>${esc(name)}</span><small>${cost} MP</small></button>`}).join('');
  return `<section class="battle-screen">
- <div class="battle-topline"><span>${gateLocationName()} · ${currentGate().rank} РАНГ · ${currentGate().name} · ЭТАП ${state.stage+1}/3 · БОЙ ${state.enemy+1}/7</span><div style="display:flex;align-items:center;gap:8px"><span class="turn">ХОД ${state.enemy+1}</span><button type="button" class="battle-log-btn" onclick="window.monarchToggleBattleLog&&monarchToggleBattleLog()" title="Журнал боя">💬</button></div></div>
+ <div class="battle-topline"><span>ЭТАП ${state.stage+1}/3 · БОЙ ${state.enemy+1}/7</span><div style="display:flex;align-items:center;gap:8px"><span class="turn">ХОД ${state.enemy+1}</span><button type="button" class="battle-log-btn" onclick="window.monarchToggleBattleLog&&monarchToggleBattleLog()" title="Журнал боя">💬</button></div></div>
  <div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25)),url('${currentGate().locationImage}');background-size:cover;background-position:center">
  <div class="battle-side"><div class="battle-identity"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div></div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${hpPct}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${mpPct}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}" loading="eager"></div></div>
  <div class="battle-side enemy"><div class="battle-identity"><div class="battle-unit-name">${esc(m[0])}</div><div class="battle-unit-sub ${m[6]?'guardian-sub':''}">ур. ${Math.max(1,state.level+1)} · ${monsterClassLabel(m)}${m[6]?' · СТРАЖ ЭТАЖА':''}</div></div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(monsterMaxHp())}</b></div><div class="battle-bar hp"><i style="width:${enemyPct}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${currentGate().rank}-класс</b></div><div class="battle-weakness-row">${currentMonsterWeaknessMarkup()}</div><div class="battle-figure">${monarchMonsterArtMarkup(m[0])}</div></div>
@@ -5389,7 +5389,7 @@ function monarchSideAutoTick(){if(!monarchSideCombatActive()||!state.auto||isCha
  save();if(monarchSideCombatActive()&&state.auto){render();monarchSideAutoTimer=setTimeout(monarchSideAutoTick,monarchTurnMs());}}
 function monarchStartSideAuto(){monarchStopSideAuto();if(!monarchSideCombatActive())return;state.auto=true;monarchSideAutoTimer=setTimeout(monarchSideAutoTick,250);save();}
 function monarchToggleSideAuto(){if(!monarchSideCombatActive())return;if(state.auto){state.auto=false;state.autoRun=false;monarchStopSideAuto();log('Автобой приостановлен в текущем сражении.');}else{state.autoRun=true;monarchStartSideAuto();log('Автобой включён в этом бою.');}save();render();}
-function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattleFloor||state.towerFloor||1,e=tower?towerEnemyStats(f):monarchFarmEnemy(),enemyHp=tower?state.towerEnemyHp:state.farmEnemyHp,enemyMax=tower?state.towerEnemyMaxHp:state.farmEnemyMaxHp,enemyName=tower?e.name:e.name;const skills=(state.skillLoadout||[]).slice(0,5).map((n,i)=>{const d=classInfo(state.className).skills.find(x=>x[0]===n),cost=d?skillManaCost(d[1]):0;return `<button class="battle-control skill" onclick="${tower?'towerUseSkill':'monarchFarmSkill'}('${String(n).replace(/'/g,"\\'")}')" ${!d||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧'][i]}</span><span>${esc(n)}</span><small>${cost} MP</small></button>`}).join('');const top=tower?`РАЗРЫВ ИЗМЕРЕНИЙ · ЭТАЖ ${f}/150 · ${e.boss?'БОСС':'СТРАЖ'}`:`ФАРМ-ЗОНА · ${state.farmSeries?'БОЙ '+(state.farmSeries.done+1)+'/'+state.farmSeries.total:'ПОБЕД '+state.farmKills+'/8000'}`;return `<section class="battle-screen"><div class="battle-topline"><span>${top}</span><span class="turn">${state.auto?'АВТОБОЙ':'БОЙ'}</span></div><div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25));background-size:cover;background-position:center"><div class="battle-side"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${100*state.hp/state.maxHp}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${100*state.mp/state.maxMp}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}"></div></div><div class="battle-side enemy"><div class="battle-unit-name">${esc(enemyName)}</div><div class="battle-unit-sub">${tower?'Страж Разрыва · этаж '+f:'ур. '+e.level}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(enemyMax)}</b></div><div class="battle-bar hp"><i style="width:${100*enemyHp/Math.max(1,enemyMax)}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${tower?(e.boss?'Критическая':'Повышенная'):'Обычная'}</b></div><div class="battle-figure">${monarchMonsterArtMarkup(enemyName)}</div></div></div><div class="battle-message">✧ ${esc(enemyName)} преграждает путь<small>${state.auto?'Автобой активен · управление доступно':'Выбери действие · противник ответит после атаки'}</small></div><div class="battle-controls"><button class="battle-control attack" onclick="${tower?'towerPlayerStrike()':'monarchFarmStrike()'}"><span class="glyph">⚔</span><span>Атака</span><small>Без затрат</small></button>${skills}</div><div class="battle-bottom-row"><button class="battle-control battle-ultimate" onclick="${tower?`towerPlayerStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`:`monarchFarmStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`}" ${state.mp<ULTIMATE_MANA_COST?'disabled':''}><span class="glyph">✦</span><span>${esc(classInfo(state.className).ult)}</span><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('hp')`:`monarchFarmPotion('hp')`}" ${state.potions<=0?'disabled':''}><span class="glyph">🧪</span><span>Зелье HP</span><small>${state.potions||0} шт.</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('mp')`:`monarchFarmPotion('mp')`}" ${state.manaPotions<=0?'disabled':''}><span class="glyph">🔮</span><span>Банка MP</span><small>${state.manaPotions||0} шт.</small></button><button class="battle-control ${state.auto?'auto-on':''}" onclick="monarchToggleSideAuto()"><span class="glyph">⟳</span><span>Авто ${state.auto?'ВКЛ':'ВЫКЛ'}</span><small>×${state.battleSpeed||1}</small></button><button class="battle-control settings" onclick="go('autobattle')"><span class="glyph">⚙</span><span>Настройки</span><small>Автобой</small></button><button class="battle-control utility" onclick="${tower?'towerRetreat()':`monarchFarmExit()`}"><span class="glyph">↩</span><span>Отступить</span><small>Выйти из боя</small></button></div><div class="battle-journal"><button onclick="go('${tower?'tower':'farm'}')">Журнал боя ▾</button></div></section>`;}
+function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattleFloor||state.towerFloor||1,e=tower?towerEnemyStats(f):monarchFarmEnemy(),enemyHp=tower?state.towerEnemyHp:state.farmEnemyHp,enemyMax=tower?state.towerEnemyMaxHp:state.farmEnemyMaxHp,enemyName=tower?e.name:e.name;const skills=(state.skillLoadout||[]).slice(0,5).map((n,i)=>{const d=classInfo(state.className).skills.find(x=>x[0]===n),cost=d?skillManaCost(d[1]):0;return `<button class="battle-control skill" onclick="${tower?'towerUseSkill':'monarchFarmSkill'}('${String(n).replace(/'/g,"\\'")}')" ${!d||state.mp<cost?'disabled':''}><span class="glyph">${['✦','◈','✧'][i]}</span><span>${esc(n)}</span><small>${cost} MP</small></button>`}).join('');const top=tower?`ЭТАЖ ${f}/150 · ${e.boss?'БОСС':'СТРАЖ'}`:`${state.farmSeries?'БОЙ '+(state.farmSeries.done+1)+'/'+state.farmSeries.total:'ПОБЕД '+state.farmKills+'/8000'}`;return `<section class="battle-screen"><div class="battle-topline"><span>${top}</span><span class="turn">${state.auto?'АВТОБОЙ':'БОЙ'}</span></div><div class="battle-stage" style="background-image:linear-gradient(90deg,rgba(5,5,15,.48),rgba(5,5,15,.25));background-size:cover;background-position:center"><div class="battle-side"><div class="battle-unit-name">${esc(state.name||'Выживший')}</div><div class="battle-unit-sub">ур. ${state.level} · ${esc(monarchDisplayClass153(state.className))}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(state.hp)} / ${fmt(state.maxHp)}</b></div><div class="battle-bar hp"><i style="width:${100*state.hp/state.maxHp}%"></i></div><div class="battle-hp-label"><span>MP</span><b>${fmt(state.mp)} / ${fmt(state.maxMp)}</b></div><div class="battle-bar mp"><i style="width:${100*state.mp/state.maxMp}%"></i></div><div class="battle-figure"><span class="monarch-gear-aura ${monarchBattleAuraClass()}"></span><img src="${classBattleArt(state.className)}" class="battle-class-sprite" alt="${esc(monarchDisplayClass153(state.className))}"></div></div><div class="battle-side enemy"><div class="battle-unit-name">${esc(enemyName)}</div><div class="battle-unit-sub">${tower?'Страж Разрыва · этаж '+f:'ур. '+e.level}</div><div class="battle-hp-label"><span>HP</span><b>${fmt(enemyHp)} / ${fmt(enemyMax)}</b></div><div class="battle-bar hp"><i style="width:${100*enemyHp/Math.max(1,enemyMax)}%"></i></div><div class="battle-hp-label"><span>Угроза</span><b>${tower?(e.boss?'Критическая':'Повышенная'):'Обычная'}</b></div><div class="battle-figure">${monarchMonsterArtMarkup(enemyName)}</div></div></div><div class="battle-message">✧ ${esc(enemyName)} преграждает путь<small>${state.auto?'Автобой активен · управление доступно':'Выбери действие · противник ответит после атаки'}</small></div><div class="battle-controls"><button class="battle-control attack" onclick="${tower?'towerPlayerStrike()':'monarchFarmStrike()'}"><span class="glyph">⚔</span><span>Атака</span><small>Без затрат</small></button>${skills}</div><div class="battle-bottom-row"><button class="battle-control battle-ultimate" onclick="${tower?`towerPlayerStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`:`monarchFarmStrike(2.8,'${String(classInfo(state.className).ult).replace(/'/g,"\\'")}',ULTIMATE_MANA_COST)`}" ${state.mp<ULTIMATE_MANA_COST?'disabled':''}><span class="glyph">✦</span><span>${esc(classInfo(state.className).ult)}</span><small>Ультимейт · ${ULTIMATE_MANA_COST} MP</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('hp')`:`monarchFarmPotion('hp')`}" ${state.potions<=0?'disabled':''}><span class="glyph">🧪</span><span>Зелье HP</span><small>${state.potions||0} шт.</small></button><button class="battle-control utility" onclick="${tower?`towerUsePotion('mp')`:`monarchFarmPotion('mp')`}" ${state.manaPotions<=0?'disabled':''}><span class="glyph">🔮</span><span>Банка MP</span><small>${state.manaPotions||0} шт.</small></button><button class="battle-control ${state.auto?'auto-on':''}" onclick="monarchToggleSideAuto()"><span class="glyph">⟳</span><span>Авто ${state.auto?'ВКЛ':'ВЫКЛ'}</span><small>×${state.battleSpeed||1}</small></button><button class="battle-control settings" onclick="go('autobattle')"><span class="glyph">⚙</span><span>Настройки</span><small>Автобой</small></button><button class="battle-control utility" onclick="${tower?'towerRetreat()':`monarchFarmExit()`}"><span class="glyph">↩</span><span>Отступить</span><small>Выйти из боя</small></button></div><div class="battle-journal"><button onclick="go('${tower?'tower':'farm'}')">Журнал боя ▾</button></div></section>`;}
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
@@ -16997,7 +16997,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   /* --- экран боя: подписи Разрыва вместо врат --- */
   function towerTop(html){
     const f=floorNow(),i=fightIdx(),e=dimPlan(f).list[i];
-    const top=`РАЗРЫВ ИЗМЕРЕНИЙ · ИЗМЕРЕНИЕ ${f}${e.last?' · '+(e.trial?'ИСПЫТАНИЕ':e.boss?'БОСС':'СТРАЖ ИЗМЕРЕНИЯ'):''}`;
+    const top=`ИЗМЕРЕНИЕ ${f}${e.last?' · '+(e.trial?'ИСПЫТАНИЕ':e.boss?'БОСС':'СТРАЖ ИЗМЕРЕНИЯ'):''}`;
     return String(html)
       .replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,`$1${top}$2`)
       .replace(/<span class="turn">ХОД \d+<\/span>/,`<span class="turn">БОЙ ${i+1}/${FIGHTS}</span>`)
@@ -19369,8 +19369,8 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
     if(HF()===t&&t.ready&&!t.done){if(N(state.hp)<=0||!state.gateActive)t.defeat=1;if(!state.gateActive)lose('defeat');}return r;};});
   monarchHook('stopGate',function(prev){return function(){if(!fight())return prev.apply(this,arguments);lose('retreat');};});
   monarchHook('battleScene',function(prev){return function(){const h=prev.apply(this,arguments);if(!fight())return h;
-    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1🏹 ОХОТА · ТВАРЬ ИЗ ПРОРЫВА$2')
-      .replace(/<span class="turn">ХОД \d+<\/span>/,'<span class="turn">ОХОТА</span>')
+    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1$2')
+      .replace(/<span class="turn">ХОД \d+<\/span>/,'')
       .replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('hunt')">Журнал боя ▾`);};});
   monarchHook('render',function(prev){return function(){
     try{const t=HF();if(t&&t.ready&&!t.done&&!t.busy&&!state.gateActive)lose(t.defeat||N(state.hp)<=0?'defeat':'retreat');}catch(e){}
@@ -19548,7 +19548,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     if(fight()&&(page==='gates'))page='battle';
     const r=prev.apply(this,arguments);try{decorate();}catch(e){console.warn('poly ui',e);}return r;};});
   monarchHook('battleScene',function(prev){return function(){const h=prev.apply(this,arguments);if(!fight())return h;
-    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1🎯 ПОЛИГОН · '+E(curMon()[0]).toUpperCase()+'$2')
+    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1$2')
       .replace(/<span class="turn">ХОД \d+<\/span>/,'<span class="turn">ХОД '+M.turns+'</span>')
       .replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('poly')">Настройки полигона ▾`);};});
   /* ---------- замеры ---------- */
@@ -20627,7 +20627,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
   monarchHook('stopGate',function(prev){return function(){if(!fight())return prev.apply(this,arguments);lose('retreat');};});
   monarchHook('battleScene',function(prev){return function(){const h=prev.apply(this,arguments);if(!fight())return h;const t=DF(),c=city(t.cid);
     const tag=tagOf(t).toUpperCase();
-    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1🛡 ЗАЩИТА · '+E(c.name.toUpperCase())+' · '+E(dist(c,t.did)[1].toUpperCase())+'$2')
+    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1$2')
       .replace(/<span class="turn">ХОД \d+<\/span>/,'<span class="turn">'+tag+'</span>')
       .replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('defense')">Карта района ▾`);};});
   monarchHook('render',function(prev){return function(){
@@ -24352,7 +24352,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
       else if(fb)fb.remove();}catch(e){}
   }
   monarchHook('battleScene',function(prev){return function(){const h=prev.apply(this,arguments);if(!fight())return h;const t=R();
-    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1🐉 МИРОВОЙ БОСС · РЕЙД '+t.raid+'$2')
+    return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,'$1РЕЙД '+t.raid+'$2')
       .replace(/<span class="turn">ХОД \d+<\/span>/,'')
       .replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('wboss')">Мировой босс ▾`);};});
   monarchHook('render',function(prev){return function(){
@@ -26119,7 +26119,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  monarchHook('stopGate',p=>function(){const t=F();if(t)return close(t,t.finished?'win':'retreat');return p.apply(this,arguments);});
  // Defensive fallback: generic gate-stage completion must never award gate loot in farm.
  monarchHook('completeStage',p=>function(){if(F())return;return p.apply(this,arguments);});
- monarchHook('battleScene',p=>function(){const h=p.apply(this,arguments),t=F();if(!t)return h;return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,`$1ФАРМ-ЗОНА · ${esc(gate().location)} · ПОБЕД ${t.done}${t.total?'/'+t.total:''}$2`).replace(/<span class="turn">ХОД \d+<\/span>/,`<span class="turn">БОЙ ${t.finished?t.done:t.done+1}${t.total?'/'+t.total:''}</span>`).replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('farm')">Фарм-зона ▾`);});
+ monarchHook('battleScene',p=>function(){const h=p.apply(this,arguments),t=F();if(!t)return h;return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,`$1ПОБЕД ${t.done}${t.total?'/'+t.total:''}$2`).replace(/<span class="turn">ХОД \d+<\/span>/,`<span class="turn">БОЙ ${t.finished?t.done:t.done+1}${t.total?'/'+t.total:''}</span>`).replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('farm')">Фарм-зона ▾`);});
  monarchHook('render',p=>function(){const t=F();if(t&&state.gateActive&&(page==='farm'||page==='farmbattle'||page==='gates'))page='battle';return p.apply(this,arguments);});
  // Direct navigation cannot abandon a live session silently or start another mode.
  monarchHook('go',p=>function(to){if(active()&&['farm','farmbattle','gates','gateLaunch','tower','defense','hunt','poly','battle'].includes(to)){page='battle';render();return;}return p.apply(this,arguments);});
@@ -26381,6 +26381,70 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  // The final render hook covers late DOM changes without altering existing skill/VFX callbacks.
  monarchHook('render',p=>function(){const r=p.apply(this,arguments);try{const root=document.getElementById('view');if(root)decorate(root);}catch(err){console.error('MONARCH status UI',err);}return r;});
  document.addEventListener('click',ev=>{const b=ev.target.closest?.('.msfx-chip');if(!b)return;ev.stopPropagation();const stage=b.closest('.battle-stage,.wbr-art');if(!stage)return;stage.querySelector('.msfx-tooltip')?.remove();const tip=document.createElement('div');tip.className='msfx-tooltip';tip.textContent=b.title;stage.append(tip);setTimeout(()=>tip.remove(),2200);});
+})();
+</script>
+<style id="monarch-compact-battle-location">
+/* No redundant location or mode label in combat. Keep actual progress and log. */
+body #view .battle-screen .battle-topline > span:first-child:empty{display:none!important}
+body #view .battle-screen .battle-topline:has(> span:first-child:empty){justify-content:flex-end!important;flex-wrap:nowrap!important;padding:0!important;min-height:0!important}
+</style>
+<style id="monarch-compact-battle-final">
+html body #view .battle-screen .battle-message{display:none!important}
+</style>
+<script id="monarch-compact-battle-controls">
+(function(){
+ function compact(root){
+  for(const screen of root.querySelectorAll('.battle-screen')){
+   const top=screen.querySelector('.battle-topline');
+   if(top){
+    top.querySelectorAll('.battle-log-btn').forEach(b=>b.remove());
+    const main=top.querySelector(':scope > span:not(.turn)');
+    if(main){const t=main.textContent.trim();const i=t.search(/ЭТАП\s+\d+\s*\/|БОЙ\s+\d+\s*\/|ПОБЕД\s+\d+/i);if(i>0)main.textContent=t.slice(i);}
+    for(const t of top.querySelectorAll('.turn')){const v=t.textContent.trim();if(/^(ХОД\s+\d+|АВТОБОЙ|БОЙ)$/i.test(v)||/^ЗАЩИТА\s*·/i.test(v)||(main&&main.textContent.includes(v)))t.remove();}
+    for(const el of Array.from(top.children))if(!el.textContent.trim()&&!el.querySelector('button,img,svg,input'))el.remove();
+    if(!top.textContent.trim())top.style.setProperty('display','none','important');
+   }
+   const journal=screen.querySelector('.battle-journal');
+   if(journal){
+    let b=Array.from(journal.querySelectorAll('button')).find(b=>/^(Журнал боя|Карта района|Фарм-зона|Мировой босс|Настройки полигона)/i.test(b.textContent.trim()));
+    if(!b){b=document.createElement('button');journal.prepend(b);}
+    b.type='button';b.textContent='Журнал боя';b.setAttribute('onclick','window.monarchToggleBattleLog&&window.monarchToggleBattleLog()');
+   }
+  }
+ }
+ monarchViewPart(compact);
+ monarchHook('render',p=>function(){const r=p.apply(this,arguments);try{const root=document.getElementById('view');if(root)compact(root);}catch(e){console.error('MONARCH compact battle UI',e);}return r;});
+})();
+</script>
+
+<style id="monarch-equal-battle-grid">
+/* Same border-box dimensions for every combat action; no enlarged attack, shield or ultimate. */
+html body #view#view#view#view#view .battle-screen .battle-controls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-items:start!important;gap:6px!important;height:auto!important;overflow:visible!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control{box-sizing:border-box!important;grid-column:span 1!important;grid-row:auto!important;order:0!important;align-self:start!important;justify-self:stretch!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;width:100%!important;min-width:0!important;max-width:none!important;height:116px!important;min-height:116px!important;max-height:116px!important;aspect-ratio:auto!important;margin:0!important;padding:5px 3px!important;text-align:center!important;position:relative!important;overflow:hidden!important;transform:none!important;border-radius:12px!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control.attack{order:-2!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control.mcd-shield{order:-3!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control.battle-ultimate{order:2!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.glyph{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;margin:0 auto 1px!important;padding:0!important;position:static!important;transform:none!important;font-size:23px!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.glyph :is(img,svg,.bc-ult-art){width:34px!important;height:34px!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;margin:0!important;flex:none!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>:is(span:not(.glyph):not(.v14-lock),b:not(.cd-badge)){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;flex:0 0 auto!important;min-height:0!important;max-height:2.3em!important;width:100%!important;max-width:100%!important;font-size:10px!important;font-weight:800!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;overflow:hidden!important;text-align:center!important;margin:0!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>small{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;flex:0 1 auto!important;min-height:0!important;max-height:2.3em!important;max-width:100%!important;font-size:9px!important;line-height:1.15!important;white-space:normal!important;overflow:hidden!important;text-align:center!important;margin:0!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>:is(.atk-tag,.ult-tag,.il-tag,.sk-tag){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;flex:0 1 auto!important;min-height:0!important;max-height:2.3em!important;max-width:100%!important;font-size:9px!important;line-height:1.15!important;white-space:normal!important;overflow:hidden!important;text-align:center!important;margin:0!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.sk-role{display:none!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.v14-lock{display:block!important;flex:0 0 auto!important;font-size:9px!important;line-height:1.1!important;margin:auto 0 0!important;max-width:100%!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.cd-badge{position:absolute!important;top:3px!important;right:3px!important;z-index:3!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control[hidden],html body #view#view#view#view#view .battle-screen .battle-controls.ar-finale-ctl>.battle-control.skill{display:none!important}
+/* Preserve two independently labelled puppet rows and their pairing actions. */
+html body #view#view#view#view#view .battle-screen .battle-controls.rp-epi>.rp-row{order:0!important;grid-column:1/-1!important}
+html body #view#view#view#view#view .battle-screen .battle-controls.rp-epi>.battle-control.skill{order:0!important}
+html body #view#view#view#view#view .battle-screen .battle-controls.rp-epi>.battle-control.mcd-shield{order:1!important}
+html body #view#view#view#view#view .battle-screen .battle-controls.rp-epi>.battle-control.attack{order:2!important}
+html body #view#view#view#view#view .battle-screen .battle-controls.rp-epi>.battle-control.battle-ultimate{order:3!important}
+</style>
+<script id="monarch-equal-battle-grid-label">
+(function(){
+ function compactShield(root){for(const b of root.querySelectorAll('.battle-controls>.mcd-shield')){const t=b.querySelector(':scope>b'),sm=b.querySelector(':scope>small');if(t&&t.textContent!=='Щит'){b.setAttribute('aria-label','Прикрыться щитом');b.title='Прикрыться щитом · '+(sm?.textContent||'');t.textContent='Щит';} }}
+ monarchViewPart(compactShield);
+ monarchHook('render',p=>function(){const r=p.apply(this,arguments);try{const root=document.getElementById('view');if(root)compactShield(root);}catch(e){console.error('MONARCH shield UI',e);}return r;});
 })();
 </script>
 </body></html>
