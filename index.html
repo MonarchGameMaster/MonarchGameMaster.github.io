@@ -4191,7 +4191,7 @@ const GATE_DIFFICULTIES=[
  {id:'deadly',label:'☠',need:15,power:4,reward:2.8}
 ];
 function gateProgress(gid){return state.gateDifficultyProgress[gid]||{}}
-function gateDifficultyFor(gid){return state.gateDifficultyByGate[gid]||'normal'}
+function gateDifficultyFor(gid){return state.farmGate?'normal':state.gateDifficultyByGate[gid]||'normal'}
 function gateDifficultyUnlocked(gid,index){if(index===0)return true;const prev=GATE_DIFFICULTIES[index-1];return (gateProgress(gid)[prev.id]||0)>=GATE_DIFFICULTIES[index].need}
 monarchCore('gateDifficultyUnlocked',gateDifficultyUnlocked);window.gateDifficultyUnlocked=monarchDispatch('gateDifficultyUnlocked');
 
@@ -4759,7 +4759,7 @@ function monarchPvEHeroActive(){
   if(!state||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return false;
   if(state.farmBattleActive||state.towerBattleActive)return true;
   if(!state.gateActive)return false;
-  if(state.defFight||state.towerGate)return true;
+  if(state.defFight||state.towerGate||state.farmGate)return true;
   return typeof window.monarchFixedRegularGate==='function'&&monarchFixedRegularGate(currentGate());
 }
 function monarchPvEHeroBase(k){
@@ -4852,7 +4852,7 @@ function monarchNecroGuardianCut(){
 /* MONARCH — specialization v1: attack source and elemental type are distinct. */
 function monarchSpecEnabled(){
  if(!state||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return false;
- if(state.farmBattleActive||state.towerBattleActive||state.defFight||state.towerGate)return true;
+ if(state.farmBattleActive||state.towerBattleActive||state.defFight||state.towerGate||state.farmGate)return true;
  if(state.gateActive)return GATES.includes(currentGate())&&!state.redGate;
  return true;
 }
@@ -4951,7 +4951,7 @@ function monarchPvEMobArmor(dmg,level,guardian=false){
  const pen=Math.max(0,Number(classStat('PEN'))||0), mitigation=rating*(1-Math.min(.85,pen/(pen+25+L*2)));
  const raw=Math.max(0,Number(dmg)||0);return raw>0?Math.max(1,Math.floor(raw*(1-mitigation))):0;
 }
-function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6]);}
+function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate&&!state.farmGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6]);}
 function damageEnemy(dmg,label){
  const mark=window.__monarch154Resolved;const resolved=!!(mark&&!mark.used&&mark.label===String(label||''));if(resolved)mark.used=true;
  const precrit=resolved?mark.crit:/^(?:критический удар)$|(?: · крит(?:ический удар)?)$/i.test(String(label||''));
@@ -4966,7 +4966,7 @@ function damageEnemy(dmg,label){
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
- if(lethal){if(window.monarchNamedKill)monarchNamedKill();let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}
+ if(lethal){if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}}
  save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('enemy','shake');spawnCombatNumber('enemy',dmg,lethal?'lethal':(crit||/крит/i.test(label))?'critical':'normal',affinity.type)},40);
 
 }
@@ -5336,18 +5336,7 @@ function monarchFarmRoll(g,previous){const pool=factionsForGate(g).flatMap(f=>f.
 function monarchFarmSpawn(g){const e=monarchFarmRoll(g,state.farmOpponent?.name);state.farmOpponent=e;state.farmEnemyMaxHp=e.hp;state.farmEnemyHp=e.hp;return e;}
 function monarchFarmEnemy(){if(state.farmBattleActive){if(!state.farmOpponent){const pct=Math.max(0,Math.min(1,state.farmEnemyHp/Math.max(1,state.farmEnemyMaxHp)));const e=monarchFarmSpawn(monarchFarmLocation());state.farmEnemyHp=Math.max(1,Math.ceil(e.hp*pct));}return state.farmOpponent;}const g=monarchFarmLocation(),r=monarchFixedPvE(g.level);return {name:'Противники: '+g.location,level:g.level,gid:g.id,hp:Math.round(r.hp*.85),atk:Math.round(r.atk*.8)};}
 function monarchFarmExit(){state.farmSeries=null;state.farmOpponent=null;state.farmBattleActive=false;state.auto=false;state.autoRun=false;monarchStopSideAuto();state.hp=state.maxHp;state.mp=state.maxMp;page='farm';save();render();}
-function monarchFarmStart(){
-  if(isCharacterWorking()){showWorkCombatLock();return;}
-  if(state.farmKills>=8000){state.farmNotice='Лимит фарм-зоны 8 000 убийств исчерпан. Дождись следующего цикла.';save();render();return;}
-  if(state.farmBattleActive){page='farmbattle';render();return;}
-  /* Never fail silently when another combat mode is still active. Preserve its progress and return to it. */
-  if(state.gateActive){page='battle';log('Сначала заверши текущий бой во Вратах.');render();return;}
-  if(state.towerBattleActive){page='tower';log('Сначала заверши текущий бой в Разрыве.');render();return;}
-  if(!window.__monarchFarmBatchEntry)state.farmSeries=null;const g=monarchFarmLocation();state.farmLocationId=g.id;monarchFarmSpawn(g);state.farmBattleActive=true;
-  state.battleMode='farm';state.farmNotice='';state.autoRun=!!state.farmSeries;state.auto=!!state.farmSeries||!!state.autoEnabled;page='farmbattle';
-  log('Начат бой в бесплатной фарм-зоне.');save();render();
-  if(state.auto)monarchStartSideAuto();
-}
+function monarchFarmStart(){return monarchFarmGateStart();}
 monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarchDispatch('monarchFarmStart');
 
 function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)return;
@@ -5393,7 +5382,7 @@ monarchHook('towerStart',function(monarchOriginalTowerStart){return function(){c
 
 monarchHook('towerWinFloor',function(monarchOriginalTowerWin){return function(){monarchStopSideAuto();state.auto=false;monarchOriginalTowerWin();};});
 
-farmBatch=function(n){if(isCharacterWorking())return showWorkCombatLock();if(state.farmBattleActive||state.gateActive||state.towerBattleActive||state.wbRaid||state.cbFight)return;const total=Math.min(10,Math.max(1,Math.floor(Number(n)||10)),8000-state.farmKills);if(total<=0)return;state.farmSeries={total,done:0};window.__monarchFarmBatchEntry=true;try{monarchFarmStart();}finally{window.__monarchFarmBatchEntry=false;}if(!state.farmBattleActive){state.farmSeries=null;return;}if(!state.auto)monarchStartSideAuto();save();render();};
+farmBatch=function(n){return monarchFarmGateStart(Math.min(10,Math.max(1,Math.floor(Number(n)||10))));};
 monarchCore('farmBatch',farmBatch);window.farmBatch=monarchDispatch('farmBatch');
 
 
@@ -6019,7 +6008,7 @@ function statRoll(item,stat){
       if(state.fullAuto){
         const loadout=Array.isArray(state.skillLoadout)?state.skillLoadout.slice(0,5):[];
         const name=window.monarchAutoPick?monarchAutoPick(loadout):null;
-        if(name){ useSkill(name,true); used=true; }
+        if(name){ if(state.farmGate){const t=state.farmGate,enemy0=state.enemy,hp0=state.enemyHp,mp0=state.mp,L=window.log;let failed=false;const tap=function(m){if(/Недостаточно маны|Не хватает маны|перезарядится|будет готов|не принадлежит текущему классу/.test(String(m)))failed=true;return L.apply(this,arguments);};window.log=tap;try{useSkill(name,true);}finally{if(window.log===tap)window.log=L;}used=!(failed&&state.farmGate===t&&!t.finished&&state.gateActive&&state.enemy===enemy0&&state.enemyHp===hp0&&state.mp===mp0);}else{useSkill(name,true);used=true;} }
       }
       if(!state.fullAuto&&state.gateActive&&window.monarchAutoFormAction){
         const form=monarchAutoFormAction();if(form&&form!=='switched'){useSkill(form,true);used=true;}
@@ -6092,11 +6081,11 @@ monarchCore('gateDifficultySelect',gateDifficultySelect);window.gateDifficultySe
     if(isCharacterWorking())return showWorkCombatLock();
     const g=currentGate(), id=gateDifficultyFor(g.id);
     const idx=GATE_DIFFICULTIES.findIndex(x=>x.id===id);
-    if(state.energy<4||state.gateActive||state.level<g.level)return;
+    if((!state.farmGate&&state.energy<4)||state.gateActive||state.level<g.level)return;
     if(idx>0 && !gateDifficultyUnlocked(g.id,idx)){log('Эта сложность ещё закрыта. Требования: '+GATE_DIFFICULTIES[idx].need+' полных прохождений предыдущей сложности.');save();render();return;}
-    stopAutoTimer();if(!(Number(state.stage)>0))state.autoRun=false;state.energy-=4;state.gateActive=true;state.auto=monarchAutoOn();
+    stopAutoTimer();if(!(Number(state.stage)>0))state.autoRun=false;if(!state.farmGate)state.energy-=4;state.gateActive=true;state.auto=monarchAutoOn();
     state.enemy=0;if(window.monarchReaperBegin150)window.monarchReaperBegin150();if(window.monarchThornBegin150)window.monarchThornBegin150();state.enemyHp=monsterMaxHp();page='battle';
-    log(`${g.name} открыты. Начат этап ${state.stage+1}/3. Потрачено 4 энергии.`+(state.auto?' Автобой запущен автоматически.':''));
+    if(!state.farmGate)log(`${g.name} открыты. Начат этап ${state.stage+1}/3. Потрачено 4 энергии.`+(state.auto?' Автобой запущен автоматически.':''));
     save();render();if(state.auto)startAutoTimer();
   };
 monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate');
@@ -8747,7 +8736,7 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
         </div>
         <div class="prep-stats">HP <b>${Math.floor(state.hp)}/${state.maxHp}</b> · MP <b>${Math.floor(state.mp)}/${state.maxMp}</b> · ⚡ <b>${state.energy}</b></div>
       </div>
-      <div class="prep-sec"><h4>Боевые навыки</h4>${r&&kind!=='gate'?'<div class="prep-hint">Формы включаются в бою во вратах; здесь также настраиваются их наборы.</div>':''}${skillsBlock}</div>
+      <div class="prep-sec"><h4>Боевые навыки</h4>${r&&kind!=='gate'?'<div class="prep-hint">Формы включаются в бою; здесь настраиваются их наборы.</div>':''}${skillsBlock}</div>
       ${(window.monarchCombosHTML&&monarchCombosHTML(state.className))||''}<div class="prep-msg"></div>
       <div class="prep-actions"><button class="prep-cancel" onclick="monarchPrepClose()">Назад</button><button class="prep-go" onclick="monarchPrepGo()">⚔ В бой</button></div>
     </div>`;
@@ -9353,6 +9342,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   /* ---------- урон: никаких NaN / Infinity, убитый монстр всегда засчитывается ---------- */
   function finite(v,d){v=Number(v);return isFinite(v)?v:d;}
   function forceKill(label){
+    if(state.farmGate){monarchFarmGateVictory();return;}
     try{
       const m=currentMonster()||['Монстр'];
       log('Побеждён: '+m[0]+'.');
@@ -12267,7 +12257,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     let rolled=false;
     try{
       const fresh=!state.gateActive&&(Number(state.stage)||0)===0;
-      if(fresh&&!redActive()){
+      if(fresh&&!state.farmGate&&!redActive()){
         delete state.redGate;
         if(Math.random()<RED_CHANCE||window.__monarchForceRed){
           const g=currentGate();state.redGate={id:g.id,diff:gateDifficultyFor(g.id),rank:g.rank,size:pickSize(),seed:Math.floor(Math.random()*1000),at:Date.now()};rolled=true;
@@ -13870,7 +13860,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   monarchHook('damageEnemy',function(dEn){return function(){
     const act=state.gateActive,e0=state.enemy,s0=state.stage;
     const r=dEn.apply(this,arguments);
-    if(act&&(state.enemy!==e0||state.stage!==s0)){
+    if(act&&!state.farmGate&&(state.enemy!==e0||state.stage!==s0)){
       if(Math.random()<POT_HP){state.potions=N(state.potions)+1;if(window.__gateRun)window.__gateRun.dHp=N(window.__gateRun.dHp)+1;log('🧪 Выпало зелье HP.');}
       if(Math.random()<POT_MP){state.manaPotions=N(state.manaPotions)+1;if(window.__gateRun)window.__gateRun.dMp=N(window.__gateRun.dMp)+1;log('🔮 Выпала банка маны.');}
     }
@@ -22748,7 +22738,7 @@ body.v4.theme-dusk #view .twr-hero::before,body.v4.theme-dusk #view .twr-hero::a
           seen=null;console.warn('MONARCH stall guard: враг с 0 HP, добиваем');
           const e0=state.enemy,s0=state.stage;
           try{damageEnemy(1,'Добивание');}catch(e){console.error('stall guard',e);}
-          if(!state.towerGate&&N(state.enemy)<7&&state.gateActive&&state.enemy===e0&&state.stage===s0&&!(N(state.enemyHp)>0)){
+          if(!state.farmGate&&!state.towerGate&&N(state.enemy)<7&&state.gateActive&&state.enemy===e0&&state.stage===s0&&!(N(state.enemyHp)>0)){
             try{log('Побеждён: '+((currentMonster()||['Монстр'])[0])+'.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();}catch(e){console.error('stall guard 2',e);}
           }
           try{save();if(state.gateActive&&state.auto&&typeof monarchAutoOn==='function'&&monarchAutoOn())startAutoTimer();render();}catch(e){}
@@ -26009,4 +25999,57 @@ html body #view .ch-fixed .stk-msg{width:85.3333px!important;height:85.3333px!im
 <script id="monarch-chat-compact-layout">(function(){let was=false;function fit(){const w=document.querySelector('#view .ch-fixed');const active=!!w&&page==='chat';document.body.classList.toggle('monarch-chat-screen',active);if(!active){was=false;return;}if(!was){window.scrollTo(0,0);was=true;}const vv=window.visualViewport,h=vv?vv.height:innerHeight,offset=vv?vv.offsetTop:0,bottom=offset+h;const header=document.querySelector('header.top'),nav=document.getElementById('v4nav');let top=Math.max(offset,header?header.getBoundingClientRect().bottom:0)+4;const bar=document.querySelector('#bg-battle-bar.bgb-on');if(bar&&bar.getBoundingClientRect().height>0)top=Math.max(top,bar.getBoundingClientRect().bottom+4);let end=bottom-4;if(nav&&getComputedStyle(nav).display!=='none'&&nav.getBoundingClientRect().height>0)end=Math.min(end,nav.getBoundingClientRect().top-4);if(end-top<120)top=Math.max(offset, end-120);w.style.setProperty('--mc-top',top+'px');w.style.setProperty('--mc-bottom',Math.max(0,innerHeight-end)+'px');}
 monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();return r;});window.addEventListener('resize',fit);if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}try{window.Telegram?.WebApp?.onEvent?.('viewportChanged',fit);}catch(e){}fit();})();</script>
 
+<script id="monarch-farm-common-engine-v3">
+(function(){
+ 'use strict';
+ const N=x=>Number(x)||0, F=()=>state.farmGate||null, active=()=>!!(F()&&state.gateActive);
+ const gate=()=>GATES.find(g=>g.id===F()?.gid)||GATES[0];
+ const g0=currentGate,m0=currentMonster,k0=currentMonsterFactionKey,h0=window.monarchV13ModeHP,l0=window.gateLocationName;
+ window.currentGate=function(){if(!F())return g0.apply(this,arguments);const g=gate();return {...g,mult:1,farmGate:true};};
+ window.currentMonster=function(){if(!F()?.foe)return m0.apply(this,arguments);const e=F().foe,g=gate();return [e.name,e.icon,e.hp,e.atk/(1+Math.pow(g.level,.75)*.018),g.level,e.label,false];};
+ window.currentMonsterFactionKey=function(){return F()?.foe?.fk||k0.apply(this,arguments);};
+ window.monarchV13ModeHP=function(g){return F()?.foe?F().foe.hp:h0.apply(this,arguments);};
+ window.gateLocationName=function(){return F()?'Фарм-зона':l0.apply(this,arguments);};
+ const lv0=window.monarchMobLevel;window.monarchMobLevel=function(){return F()?gate().level:lv0.apply(this,arguments);};
+ monarchHook('gateDifficultyPower',p=>function(){return F()?1:p.apply(this,arguments);});
+ function roll(g,previous){const pool=factionsForGate(g).flatMap(f=>f.members.slice(0,Math.max(1,f.members.length-Math.max(1,N(f.generals)||1))).map(m=>({m,f})));const choices=pool.filter(x=>x.m[0]!==previous),list=choices.length?choices:pool;
+   const x=list[Math.floor(Math.random()*list.length)];if(!x)throw Error('Empty farm faction pool');const {m,f}=x,r=monarchFixedPvE(g.level),mean=k=>pool.reduce((a,b)=>a+(N(b.m[k])||1),0)/pool.length,ratio=k=>Math.max(.82,Math.min(1.18,(N(m[k])||mean(k))/Math.max(1,mean(k))));
+   return {name:m[0],icon:m[1]||'⚔',label:monarchMemberLabel(f,m),fk:(m[5]&&FACTION_AFFINITIES[m[5]])?m[5]:Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===f),hp:Math.max(1,Math.round(r.hp*.85*ratio(2))),atk:Math.max(1,Math.round(r.atk*.80*ratio(3)))};}
+ function snapshot(){return {gid:state.selectedGateId,stage:state.stage,enemy:state.enemy,enemyHp:state.enemyHp,redGate:state.redGate||null,autoRun:!!state.autoRun,battleMode:state.battleMode,gateRun:window.__gateRun||null};}
+ function restore(t){const s=t.snap;state.selectedGateId=s.gid;state.stage=s.stage;state.enemy=s.enemy;state.enemyHp=s.enemyHp;if(s.redGate)state.redGate=s.redGate;else delete state.redGate;if(s.battleMode===undefined)delete state.battleMode;else state.battleMode=s.battleMode;state.autoRun=!!s.autoRun;window.__gateRun=s.gateRun||null;}
+ function close(t,reason,heal=true){if(F()!==t)return;stopAutoTimer();monarchStopSideAuto();state.gateActive=false;state.auto=false;state.necroGuardian=false;state.shieldUp=0;window.__monarchShieldOn=false;restore(t);delete state.farmGate;state.farmSeries=null;state.farmOpponent=null;state.farmBattleActive=false;state.farmEnemyHp=0;state.farmEnemyMaxHp=0;if(heal){state.hp=state.maxHp;state.mp=state.maxMp;}
+   state.farmNotice=(reason==='win'?'Серия завершена':reason==='defeat'?'Поражение':reason==='retreat'?'Фарм остановлен':'Бой не запущен')+': '+t.done+(t.total?' / '+t.total:'')+' побед.';if(reason!=='failed')log(state.farmNotice);page='farm';save();render();}
+ window.monarchFarmGateStart=function(total){if(isCharacterWorking())return showWorkCombatLock();if(active()){page='battle';render();return;}if(state.gateActive||state.towerBattleActive||state.wbRaid||state.cbFight||state.defFight||state.huntFight||window.__poly?.on)return;
+   if(N(state.farmKills)>=8000){state.farmNotice='Лимит фарм-зоны исчерпан.';save();render();return;}
+   const g=monarchFarmLocation(),auto=!!total||!!state.autoEnabled,foe=roll(g,null),t={gid:g.id,done:0,total:total?Math.min(total,8000-N(state.farmKills)):auto?0:1,foe,snap:snapshot(),ready:false};
+   state.farmGate=t;state.farmBattleActive=false;state.farmSeries=null;state.farmOpponent=null;state.farmLocationId=g.id;state.farmNotice='';state.selectedGateId=g.id;state.stage=0;state.enemy=0;delete state.redGate;state.autoRun=false;state.battleMode='farm';
+   const oldPrep=window.__prepOk;window.__prepOk=true;try{startGate();}finally{window.__prepOk=oldPrep;}
+   if(!state.gateActive){close(t,'failed',false);return;}
+   t.ready=true;state.enemyHp=foe.hp;state.autoRun=auto;state.auto=auto;window.__gateRun=null;page='battle';log('Фарм-зона: '+g.location+' · '+foe.name+'.');save();render();if(auto)startAutoTimer();else stopAutoTimer();
+ };
+ window.monarchFarmGateVictory=function(){const t=F();if(!t||!state.gateActive||t.finished)return;
+   state.farmKills=N(state.farmKills)+1;t.done++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.10)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=N(state.skillScrolls)+1;monarchFarmLoot();if(Math.random()<1/300&&window.monarchUniqueDrop)monarchUniqueDrop('farm','фарм-зона');state.xp+=monarchTavernReward(5,'xp');checkLevel();
+   log('Победа в фарм-зоне: '+t.foe.name+' · +'+gold+' золота.');state.enemy++;
+   if(state.farmKills>=8000||(t.total?t.done>=t.total:!state.auto)){t.finished=true;state.auto=false;state.enemyHp=0;stopAutoTimer();return;}
+   t.foe=roll(gate(),t.foe.name);state.enemyHp=t.foe.hp;
+ };
+ // A final kill is settled after all shared damage hooks, not before kill/passive tracking.
+ let depth=0;
+ function finishSoon(t){if(t.finishing)return;t.finishing=true;setTimeout(()=>{if(F()===t)close(t,'win');},Math.max(600,Math.min(2200,monarchTurnMs())));}
+ for(const n of ['playerAttack','useSkill','useUltimate'])monarchHook(n,p=>function(){if(F()?.finished)return;return p.apply(this,arguments);});
+ monarchHook('damageEnemy',p=>function(){const t=F();if(!t)return p.apply(this,arguments);if(!state.gateActive||t.finished)return;depth++;try{return p.apply(this,arguments);}finally{depth--;if(!depth&&F()===t&&t.finished)finishSoon(t);}});
+ monarchHook('enemyTurn',p=>function(){const t=F();if(!t)return p.apply(this,arguments);if(!state.gateActive||t.finished)return;try{return p.apply(this,arguments);}finally{if(F()===t&&!state.gateActive&&!t.finished)close(t,'defeat');}});
+ monarchHook('stopGate',p=>function(){const t=F();if(t)return close(t,t.finished?'win':'retreat');return p.apply(this,arguments);});
+ // Defensive fallback: generic gate-stage completion must never award gate loot in farm.
+ monarchHook('completeStage',p=>function(){if(F())return;return p.apply(this,arguments);});
+ monarchHook('battleScene',p=>function(){const h=p.apply(this,arguments),t=F();if(!t)return h;return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,`$1ФАРМ-ЗОНА · ${esc(gate().location)} · ПОБЕД ${t.done}${t.total?'/'+t.total:''}$2`).replace(/<span class="turn">ХОД \d+<\/span>/,`<span class="turn">БОЙ ${t.finished?t.done:t.done+1}${t.total?'/'+t.total:''}</span>`).replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('farm')">Фарм-зона ▾`);});
+ monarchHook('render',p=>function(){const t=F();if(t&&state.gateActive&&(page==='farm'||page==='farmbattle'||page==='gates'))page='battle';return p.apply(this,arguments);});
+ // Direct navigation cannot abandon a live session silently or start another mode.
+ monarchHook('go',p=>function(to){if(active()&&['farm','farmbattle','gates','gateLaunch','tower','defense','hunt','poly','battle'].includes(to)){page='battle';render();return;}return p.apply(this,arguments);});
+ for(const n of ['selectGate','towerStart'])monarchHook(n,p=>function(){if(active()){page='battle';render();return;}return p.apply(this,arguments);});
+ // Old saved side-engine session is closed without awarding any unearned kill.
+ if(state.farmBattleActive&&!F()){state.farmBattleActive=false;state.farmSeries=null;state.farmOpponent=null;state.auto=false;state.autoRun=false;if(page==='farmbattle')page='farm';save();}
+ if(F()){if(F().finished||!state.gateActive)close(F(),F().finished?'win':'retreat');else{state.farmBattleActive=false;state.auto=false;state.autoRun=false;state.enemyHp=Math.max(1,N(state.enemyHp));page='battle';save();render();}}
+})();
+</script>
 </body></html>
