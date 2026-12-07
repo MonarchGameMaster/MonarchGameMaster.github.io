@@ -4936,14 +4936,40 @@ function monarchCritNormalizeItem(x){
 function monarchCritMigrate(){let changed=false;for(const x of [...(state.gearBag||[]),...(state.shopRefreshItems||[])])if(monarchCritNormalizeItem(x))changed=true;for(const lot of state.auctionLots||[])if(monarchStripMultiplierAffixes(lot&&lot.item))changed=true;return changed;}
 // Separate invested agility from equipment, without modifying saved stats or existing gear.
 function monarchAllocatedCritEnabled(){return !!state&&!state.wbRaid&&!state.cbFight;}
-function monarchAllocatedCritBonus(){const p=Math.max(0,Number(state.prim&&state.prim.AGI)||0);return {chance:Math.min(.25,p*.0012),damage:Math.min(.50,p*.0024)};}
-function monarchCritChance(extra=0,ratingScale=1,useAffixes=true){const rating=Math.max(0,(Number(classStat('CRIT'))||0)-5)*ratingScale,aff=useAffixes?(Number(monarchAffixTotal('critChance'))||0)/100:0;const ch=Math.max(0,Math.min(.75,monarchCritLimit(state.level,2),.05+rating*.002+aff+(window.monarchNamedPct?monarchNamedPct('critChancePP'):0)+(monarchAllocatedCritEnabled()?monarchAllocatedCritBonus().chance:0)));return Math.max(0,Math.min(1,ch+(Number(extra)||0)));}
+function monarchAllocatedCritCaps(){
+ const rate=state.className==='Наёмник'?.006:.004;
+ const baseChance=.05+Math.max(0,monarchIntrinsicCritRating('CRIT')-5)*.002;
+ const baseDamage=1.5+monarchIntrinsicCritRating('CDMG')*rate;
+ return {chance:Math.max(0,Math.min(.25,monarchCritLimit(state.level,2)-baseChance)),damage:Math.max(0,Math.min(.50,monarchCritLimit(state.level)-baseDamage))};
+}
+function monarchAllocatedCritBonus(){const p=Math.max(0,Number(state.prim&&state.prim.AGI)||0),cap=monarchAllocatedCritCaps();return {chance:Math.min(cap.chance,p*.0012),damage:Math.min(cap.damage,p*.0024)};}
+// Level progression limits only intrinsic stats and allocated attributes, not gear.
+function monarchIntrinsicCritRating(k){
+ const mult=classInfo(state.className).mult;
+ return Math.max(k==='CDMG'?0:1,Math.round(monarchPvEHeroBase(k)*(mult[k]||(k==='CDMG'?mult.CRIT:1)||1)));
+}
+function monarchCritChance(extra=0,ratingScale=1,useAffixes=true){
+ const rating=Math.max(0,(Number(classStat('CRIT'))||0)-5)*ratingScale;
+ const intrinsic=Math.min(rating,Math.max(0,monarchIntrinsicCritRating('CRIT')-5)*ratingScale);
+ const gear=rating-intrinsic;
+ const allocated=monarchAllocatedCritEnabled()?monarchAllocatedCritBonus().chance:0;
+ const base=Math.min(monarchCritLimit(state.level,2),.05+intrinsic*.002+allocated);
+ const aff=useAffixes?(Number(monarchAffixTotal('critChance'))||0)/100:0;
+ const set=window.monarchNamedPct?monarchNamedPct('critChancePP'):0;
+ const ch=Math.max(0,Math.min(.75,base+gear*.002+aff+set));
+ return Math.max(0,Math.min(.75,ch+(Number(extra)||0)));
+}
 function monarch155CritMult(){
  const rate=state.className==='Наёмник'?.006:.004;
+ const rating=Math.max(0,Number(classStat('CDMG'))||0);
+ const intrinsic=Math.min(rating,monarchIntrinsicCritRating('CDMG'));
+ const gear=rating-intrinsic;
+ const allocated=monarchAllocatedCritEnabled()?monarchAllocatedCritBonus().damage:0;
+ const base=Math.min(monarchCritLimit(state.level),1.5+intrinsic*rate+allocated);
  const aff=monarchEquippedAffixes().filter(a=>a.key==='critMultiplier').reduce((sum,a)=>sum+Math.max(0,a.unit==='x'?(Number(a.value)-1)*100:Number(a.value)||0),0)/100;
  const set=window.monarch154SetPct?Math.max(0,monarch154SetPct('pctCrit')):0;
  const form=state.className==='Наёмник'&&state.zeroForm==='blade'?.15:0;
- return Math.max(1.5,Math.min(3,monarchCritLimit(state.level),1.5+Math.max(0,Number(classStat('CDMG'))||0)*rate+aff+set+form+(monarchAllocatedCritEnabled()?monarchAllocatedCritBonus().damage:0)));
+ return Math.max(1.5,Math.min(3,base+gear*rate+aff+set+form));
 }
 function monarchDerivedBalance(fn){const prev=window.__derivedBalance;window.__derivedBalance={used:false};try{return fn();}finally{window.__derivedBalance=prev;}}
 function monarch154ResolvedHit(fn,ctx,dmg,label,crit){const prev=window.__monarch154Resolved;const mark={label:String(label||''),crit:!!crit,used:false};window.__monarch154Resolved=mark;try{return fn.call(ctx,dmg,label);}finally{window.__monarch154Resolved=prev;}}
@@ -17172,7 +17198,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return P.map(q=>{
       let mk=2;try{const ci=classInfo(state.className)||{};mk=Math.max(2,N((ci.mult||{})[ci.main])||2);}catch(e){}
       const w=W(q,a)*mk/2,lock=q==='INT'&&noMana(),cls=q===a[0]?'main':q===a[1]?'main sub':'';
-      return `<div class="v4-bstat prim ${cls}${lock?' locked':''}"><em>×${F1(w)}</em><span>${q==='END'&&window.monarchIcon?monarchIcon('vit','')+' ':''}${RU[q]}</span><b>${fmt(p[q])}</b>${pts>0&&!lock?`<button onclick="addStat('${q}')" aria-label="Вложить очко в ${FULL[q]}">+</button>`:''}<small class="prim-line">${lock?'нет маны — закрыто':`атака ×${F1(w)} · ${GEN_TXT[q]}${q==='AGI'?' · от очков: +'+(monarchAllocatedCritBonus().chance*100).toFixed(2).replace('.',',')+' / 25% шанс, +'+(monarchAllocatedCritBonus().damage*100).toFixed(2).replace('.',',')+' / 50% крит. урон'+(p.AGI>=209?' · лимит достигнут':''):''}`}</small></div>`;
+      return `<div class="v4-bstat prim ${cls}${lock?' locked':''}"><em>×${F1(w)}</em><span>${q==='END'&&window.monarchIcon?monarchIcon('vit','')+' ':''}${RU[q]}</span><b>${fmt(p[q])}</b>${pts>0&&!lock?`<button onclick="addStat('${q}')" aria-label="Вложить очко в ${FULL[q]}">+</button>`:''}<small class="prim-line">${lock?'нет маны — закрыто':`атака ×${F1(w)} · ${GEN_TXT[q]}${q==='AGI'?' · от очков: +'+(monarchAllocatedCritBonus().chance*100).toFixed(2).replace('.',',')+' / '+(monarchAllocatedCritCaps().chance*100).toFixed(2).replace('.',',')+'% шанс, +'+(monarchAllocatedCritBonus().damage*100).toFixed(2).replace('.',',')+' / '+(monarchAllocatedCritCaps().damage*100).toFixed(2).replace('.',',')+'% крит. урон'+(monarchAllocatedCritBonus().chance>=monarchAllocatedCritCaps().chance&&monarchAllocatedCritBonus().damage>=monarchAllocatedCritCaps().damage?' · лимит достигнут':''):''}`}</small></div>`;
     }).join('');
   };
   window.monarchPrimNote=function(){
