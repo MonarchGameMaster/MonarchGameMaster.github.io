@@ -4970,7 +4970,7 @@ function damageEnemy(dmg,label){
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
- if(lethal){if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}}
+ if(lethal){if(window.monarchRegularGateDeathMode?.()){monarchSettleRegularGateDeath(false);}else{if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}}}
  save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('enemy','shake');spawnCombatNumber('enemy',dmg,lethal?'lethal':(crit||/крит/i.test(label))?'critical':'normal',affinity.type)},40);
 
 }
@@ -9364,6 +9364,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   /* ---------- урон: никаких NaN / Infinity, убитый монстр всегда засчитывается ---------- */
   function finite(v,d){v=Number(v);return isFinite(v)?v:d;}
   function forceKill(label){
+    if(window.monarchRegularGateDeathMode?.())return window.monarchRecoverRegularGateDeath();
     if(state.farmGate){monarchFarmGateVictory();return;}
     try{
       const m=currentMonster()||['Монстр'];
@@ -16625,7 +16626,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   monarchHook('startGate',function(sg){return function(){gapUntil=0;return sg.apply(this,arguments);};});
   monarchHook('stopGate',function(st){return function(){gapUntil=0;return st.apply(this,arguments);};});
   monarchHook('render',function(rd){return function(){
-    if(inGap()&&document.querySelector('#view .battle-stage'))return;
+    if(inGap()&&document.querySelector('#view .battle-stage')&&!window.monarchGateTransitionWaiting?.())return;
     if(gapUntil&&!inGap())gapUntil=0;
     return rd.apply(this,arguments);};});
   /* если следующий этап так и не стартовал (нет энергии и т.п.) — показать экран как обычно */
@@ -22808,6 +22809,7 @@ body.v4.theme-dusk #view .twr-hero::before,body.v4.theme-dusk #view .twr-hero::a
         if(key!==seen){seen=key;since=Date.now();}
         else if(Date.now()-since>1500){
           seen=null;console.warn('MONARCH stall guard: враг с 0 HP, добиваем');
+          if(window.monarchRegularGateDeathMode?.()){window.monarchRecoverRegularGateDeath();return;}
           const e0=state.enemy,s0=state.stage;
           try{damageEnemy(1,'Добивание');}catch(e){console.error('stall guard',e);}
           if(!state.farmGate&&!state.towerGate&&N(state.enemy)<7&&state.gateActive&&state.enemy===e0&&state.stage===s0&&!(N(state.enemyHp)>0)){
@@ -26200,7 +26202,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  window.monarchBagClaimRes=function(k){if(!R.has(k))return;const n=Math.min(pendingRes(k),roomFor(get(k)));if(!n)return fullMessage();if(commit(()=>{const p=ensurePending();p.resources[k]-=n;put(k,get(k)+n);if(k==='keyParts'&&get(k)>=100){const v=get(k);put('keyParts',v%100);put('premiumClassTokens',get('premiumClassTokens')+Math.floor(v/100));}if(!p.resources[k])delete p.resources[k];cleanPending();return 'Получено: '+R.get(k).name+' ×'+n;}))redraw();};
  window.monarchBagClaimLegacy=function(name){const a=pendingLegacy(),i=a.findIndex(x=>x.name===name);if(i<0)return;const n=Math.min(N(a[i].qty),roomFor(legacyCounts().get(name)||0));if(!n)return fullMessage();if(commit(()=>{a[i].qty-=n;addLegacy(name,n);if(!a[i].qty)a.splice(i,1);cleanPending();return 'Получено: '+name+' ×'+n;}))redraw();};
  // The outermost save hook applies stack limits before the existing local/cloud save writes its snapshot.
- monarchHook('save',p=>function(){reconcile();return p.apply(this,arguments);});
+ monarchHook('save',p=>function(){try{reconcile();}catch(e){console.error('MONARCH inventory reconcile',e);}return p.apply(this,arguments);});
  const direct=(name,check)=>{const prev=window[name];if(typeof prev==='function')window[name]=function(){if(!check.apply(this,arguments))return;return prev.apply(this,arguments);};};
  const special=()=>!!(state.farmGate||state.towerGate||state.defFight||state.huntFight||state.wbRaid||state.cbFight||window.__poly?.on);
  monarchHook('startGate',p=>function(){if(!state.gateActive&&!special()&&N(state.stage)===0&&!allowed()){state.auto=false;state.autoRun=false;return;}return p.apply(this,arguments);});
@@ -26216,4 +26218,100 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
 })();
 
 </script>
+
+<script id="monarch-gate-death-commit-v1">
+(function(){
+ 'use strict';
+ // Only real gates: do not touch the special engines or their reward accounting.
+ function regular(){return !!(state.gateActive&&!state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!state.redGate&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId));}
+ window.monarchRegularGateDeathMode=regular;
+ const dead=()=>regular()&&Number.isFinite(Number(state.enemyHp))&&Number(state.enemyHp)<=0;
+ let depth=0,pendingSave=false,recovering=false;
+ // A log line normally triggers a local/cloud save. Never publish an intermediate
+ // snapshot of a synchronous hit before the normal death/reward chain finishes.
+ monarchHook('save',p=>function(){if(depth){pendingSave=true;return true;}return p.apply(this,arguments);});
+ function batch(fn){depth++;try{return fn();}finally{depth--;if(!depth&&pendingSave){pendingSave=false;save();}}}
+ function priorReward(name){
+   // Legacy snapshots can contain the reward log but not the enemy increment.
+   // Stop at the most recent hit/entry boundary; an earlier kill is unrelated.
+   for(const raw of Array.isArray(state.log)?state.log:[]){
+     const line=String(raw).replace(/^\d{1,2}:\d{2}:\d{2}\s*·\s*/, '');
+     if(line===`Побеждён: ${name}. Получены золото и опыт.`)return true;
+     if(/^Побеждён:|нанесено\s+\d+\s+урона|урона\)\.?$|^Врата .*открыты|^Этап завершён/.test(line))break;
+   }
+   return false;
+ }
+ function settle(legacy){
+   if(!dead())return false;
+   const idx=Number(state.enemy);if(!Number.isInteger(idx)||idx<0||idx>7)return false;
+   if(idx===7){completeStage();checkLevel();save();return true;}
+   const m=currentMonster(),g=currentGate(),next=idx+1;
+   if(!m||!g)return false;
+   const credited=legacy&&priorReward(m[0]);
+   const gold=credited?0:monarchTavernReward(Math.floor(18*(1+state.stage*.2)*g.mult*(m[6]?1.25:1)),'gold');
+   const xp=credited?0:monarchTavernReward(Math.floor(13*(1+state.stage*.2)*g.mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');
+   let nextHp=0;
+   // Calculate the next target before committing any reward. No partial index change on error.
+   if(next<7){state.enemy=next;try{nextHp=Number(monsterMaxHp());}finally{state.enemy=idx;}if(!Number.isFinite(nextHp)||nextHp<=0)throw Error('Invalid next gate monster HP');}
+   if(!credited){try{window.monarchNamedKill?.();}catch(e){console.warn('MONARCH gate kill passive',e);}}
+   state.enemy=next;state.enemyHp=nextHp;
+   if(!credited){state.gold+=gold;state.xp+=xp;log('Побеждён: '+m[0]+'. Получены золото и опыт.');}
+   else log('Переход восстановлен: '+m[0]+' уже побеждён.');
+   if(next>=7)completeStage();
+   checkLevel();save();return true;
+ }
+ window.monarchSettleRegularGateDeath=legacy=>batch(()=>settle(legacy));
+ function recover(){if(recovering||!dead())return false;recovering=true;try{
+   const ok=batch(()=>settle(true));if(ok&&(page==='battle'||page==='gates'))render();return ok;
+ }catch(e){console.error('MONARCH gate transition recovery',e);return false;}finally{recovering=false;}}
+ window.monarchRecoverRegularGateDeath=recover;
+ monarchHook('damageEnemy',p=>function(){if(!regular())return p.apply(this,arguments);if(dead()){recover();return;}return batch(()=>{try{return p.apply(this,arguments);}finally{if(dead())recover();}});});
+ // Clicking a skill or an attack while a legacy zero-HP target is on screen restores the transition
+ // first. The click itself is not charged and does not hit the next monster.
+ for(const n of ['playerAttack','useSkill','useUltimate','enemyTurn'])monarchHook(n,p=>function(){if(dead()){recover();return;}return p.apply(this,arguments);});
+ const manual=window.monarchManualAttack;
+ if(typeof manual==='function')window.monarchManualAttack=function(){if(dead()){recover();return;}return manual.apply(this,arguments);};
+ // Recovery also works in manual mode without a click and after a suspended WebView resumes.
+ const check=()=>{if(!depth&&(!window.monarchCloud?.on||window.monarchCloud.ready)&&dead())recover();};
+ setInterval(check,500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+})();
+</script>
+
+
+<script id="monarch-gate-transition-form-v1">
+(function(){
+ 'use strict';
+ const CN='Иллюзионист',SPR={base:'img/9bbce2215520.webp',trick:'img/e73040df8408.webp',mirror:'img/6f7016bb759c.webp'};
+ function regularContext(){return !state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!state.redGate&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId);}
+ function waiting(){return regularContext()&&!state.gateActive&&Number(state.enemy)>=7&&Number(state.enemyHp)<=0&&page==='battle';}
+ window.monarchGateTransitionWaiting=waiting;
+ function formGuard(){
+   if(state.className!==CN||!state.gateActive)return false;
+   const z=state.il=state.il&&typeof state.il==='object'?state.il:{};
+   const old=z.form,lv=Number(state.level)||1;
+   if(!Object.hasOwn(SPR,old)||(old==='trick'&&lv<30)||(old==='mirror'&&lv<60))z.form='base';
+   if(old===z.form)return false;
+   const defs=window.ILLUSIONIST_FORMS?.[z.form]?.skills;
+   if(defs)state.skillLoadout=monarchFormLoadout(CN,z.form,defs);
+   return true;
+ }
+ // Check before building the skill buttons or choosing the sprite; do not reset legal forms.
+ monarchHook('battleScene',p=>function(){formGuard();return p.apply(this,arguments);});
+ monarchHook('classBattleArt',p=>function(n){if(n===CN&&state.className===CN&&state.gateActive){formGuard();return SPR[state.il.form]||SPR.base;}return p.apply(this,arguments);});
+ // The old engine resets the form after its first render. Re-render if that initial sprite was stale.
+ monarchHook('startGate',p=>function(){const was=state.gateActive,r=p.apply(this,arguments);if(!was&&state.gateActive&&state.className===CN){formGuard();if(page==='battle')render();}return r;});
+ // During the stage gap the combat flag is false by design. Never display the old corpse,
+ // a pseudo eighth turn, or an out-of-combat model as if it were the active combat form.
+ window.monarchGateTransitionNext=function(){if(!waiting()||Number(state.stage)<=0||Number(state.energy)<4)return;document.getElementById('stage-done')?.remove();startGate();if(page==='battle')render();};
+ window.monarchGateTransitionExit=function(){if(!waiting())return;document.getElementById('stage-done')?.remove();state.auto=false;state.autoRun=false;state.autoRestart=false;stopAutoTimer();page='gates';save();render();};
+ monarchViewPart(root=>{
+   if(!waiting())return;
+   const scene=root.querySelector('.battle-screen');if(!scene)return;
+   const n=Math.max(0,Number(state.stage)||0),energy=Number(state.energy)||0;
+   const next=n>0&&n<3;
+   scene.innerHTML=`<div class="notice" style="padding:18px;text-align:center"><h3>${next?'Этап '+n+'/3 пройден':'Врата пройдены'}</h3><p>Бой завершён. HP и MP восстановлены.</p>${next?`<p>Следующий этап: ${n+1}/3 · 4 энергии</p><button class="primary" onclick="monarchGateTransitionNext()" ${energy<4?'disabled':''}>Следующий этап</button>${energy<4?'<p>Недостаточно энергии для продолжения.</p>':''}`:''}<button onclick="monarchGateTransitionExit()">В меню врат</button></div>`;
+ });
+})();
+</script>
+
 </body></html>
