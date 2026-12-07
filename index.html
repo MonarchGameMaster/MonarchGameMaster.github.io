@@ -18602,6 +18602,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
   function doSwitch(id,fresh){
     const m=meta();if(id===m.active&&!fresh)return;
     if(busy()){T('Сначала заверши текущий бой');return false;}
+    if(window.monarchCloud?.on&&(!monarchCloud.ready||!['ok','saving'].includes(monarchCloud.status))){T('Сначала восстанови облачную синхронизацию');return false;}
     try{save();}catch(e){}
     syncActive(m);
     const cur=localStorage.getItem(KEY)||JSON.stringify(state);
@@ -18619,7 +18620,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     }
     window.save=function(){return true;};                              /* старое состояние больше не записываем */
     const o=document.createElement('div');o.className='ch-switching';o.innerHTML='<div><b>Переключение персонажа…</b><small>'+E(target.name||'Монарх')+'</small></div>';document.body.appendChild(o);
-    if(window.monarchCloud&&monarchCloud.on){window.monarchCloudCommitSwitch().then(ok=>{if(ok)location.reload();else{o.remove();T('Переключение не подтверждено облаком. Открой игру заново.');}});}else setTimeout(()=>location.reload(),250);return true;
+    if(window.monarchCloud&&monarchCloud.on){window.monarchCloudCommitSwitch().then(ok=>{if(ok)location.reload();else{o.remove();alert('Переключение сохранено локально, но не подтверждено облаком. Игра откроет локальную копию без перезаписи прогресса.');location.reload();}});}else setTimeout(()=>location.reload(),250);return true;
   }
   window.monarchCharSwitch=function(id){ui.sheet='switch';ui.pick=id;render();};
   window.monarchCharSwitchGo=function(){const id=ui.pick;ui.sheet=null;doSwitch(id);};
@@ -18632,6 +18633,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     const inp=document.getElementById('ch-name'),name=(inp&&inp.value||'').trim();
     if(!NAME_RE.test(name)){T('Имя: 3–16 символов — буквы, цифры, пробел, _ . -');return;}
     if(busy()){T('Сначала заверши текущий бой');return;}
+    if(window.monarchCloud?.on&&(!monarchCloud.ready||!['ok','saving'].includes(monarchCloud.status))){T('Сначала восстанови облачную синхронизацию');return;}
     const p=price(m);if(N(state[p.cur])<p.n){T('Не хватает '+p.txt);return;}
     state[p.cur]=N(state[p.cur])-p.n;try{log('👥 Создан новый персонаж «'+name+'» ('+p.txt+').');}catch(e){}
     try{save();}catch(e){}
@@ -20121,8 +20123,8 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
 })();
 </script>
 <script id="cloud-v1">
-/* Cloud is authoritative. The existing browser storage is only the working cache.
-   No save before a verified load; one write at a time; no force overwrite. */
+/* Cloud v2: verified load, durable local progress, compare-and-swap revisions.
+   One write at a time; no force overwrite or automatic merge. */
 (function(){
   const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
   const META='monarch_cloud_meta', KEY='monarch_classes_build05', BOOTFLAG='mc_boot_rev', LOCAL=/^monarch_(sess|guest)$/;
@@ -20130,7 +20132,6 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   const C=window.monarchCloud={on:!!init,status:'off',last:0,ready:false};
   if(!init)return;
   const rd=()=>{try{return JSON.parse(localStorage.getItem(META)||'{}')}catch(e){return {}}};
-  const wr=m=>{try{localStorage.setItem(META,JSON.stringify(m))}catch(e){}};
   const keys=()=>{const o={};for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!==META&&!LOCAL.test(k))o[k]=localStorage.getItem(k);return o;};
   const bundle=()=>JSON.stringify({v:1,keys:keys()});
   const unpack=s=>{try{const b=JSON.parse(s);return b&&b.keys&&typeof b.keys==='object'&&!Array.isArray(b.keys)?b.keys:null}catch(e){return null}};
@@ -20142,52 +20143,100 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   const sig=k=>{const s=hero(k);let active='';try{active=JSON.parse(k.monarch_chars_v1||'{}').active||''}catch(e){}
     return JSON.stringify([active,s.className,s.treeLevel,s.dragonForm,s.mageForm,s.druidForm,s.oplotForm,s.asForm,s.mbForm,s.necroForm,s.zeroForm,s.fa?.form,s.drk?.form,s.kael?.form,s.ar?.form,s.il?.form,s.rp?.page,s.bk?.form,s.tg?.form,s.skillLoadout,s.formLoadout]);};
   const meta=k=>{const s=hero(k);return {name:String(s.heroName||s.name||'').slice(0,40),level:Number(s.level)||1,rift:Number(s.riftRecord||s.towerBest)||0};};
-  let dirty=false, busy=false, loading=false, stopped=false, priority=false, timer=0, retry=0, loadRetry=0, base=0, uid=null, lastSig='', pending=null, switching=false, switchDone=null;
+  // Persist the revision and the fingerprint of an unacknowledged write, not a second giant save in localStorage.
+  const LIMIT=800000, WIRE=1800000;
+  let dirty=false,busy=false,loading=false,stopped=false,paused='',rejectedAt=0,retryAt=0,priority=false,timer=0,retry=0,loadRetry=0,base=0,uid=null,lastSig='',pending=null,switching=false,switchDone=null,failedData=null;
+  const bytes=s=>new TextEncoder().encode(s).length;
+  const hash=async s=>{try{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return null;}};
+  const saveMeta=m=>{try{localStorage.setItem(META,JSON.stringify(m));return true;}catch(e){return false;}};
+  const stamp=patch=>saveMeta({...rd(),uid,ts:base,synced:base,...patch});
   const closingConfirm=on=>{try{if(on)tg.enableClosingConfirmation?.();else tg.disableClosingConfirmation?.();}catch(e){}};
-  const toast=t=>{try{window.monarchV4Toast&&monarchV4Toast(t)}catch(e){}};
-  function post(a,body,closing=false){const s=JSON.stringify({...body,initData:init}), ac=new AbortController(), deadline=setTimeout(()=>ac.abort(),20000);return fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s,signal:ac.signal,keepalive:closing&&new Blob([s]).size<60000}).then(async r=>{let j;try{j=await r.json()}catch(e){j={ok:false,err:'invalid_response'}}return {...j,code:r.status}}).catch(()=>({ok:false,err:'net'})).finally(()=>clearTimeout(deadline));}
+  function post(a,body,closing=false){const s=JSON.stringify({...body,initData:tg.initData||init}),ac=new AbortController(),deadline=setTimeout(()=>ac.abort(),20000);return fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:s,signal:ac.signal,keepalive:closing&&bytes(s)<60000}).then(async r=>{let j;try{j=await r.json()}catch(e){j={ok:false,err:'invalid_response'}}return {...j,code:r.status}}).catch(()=>({ok:false,err:'net'})).finally(()=>clearTimeout(deadline));}
   const veil=document.createElement('div');veil.id='monarch-cloud-guard';veil.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#10101c;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#eee;font:16px system-ui';
-  const message=document.createElement('div'), label=document.createElement('div'), btn=document.createElement('button');btn.textContent='Повторить';btn.style.cssText='margin-top:16px;padding:12px 24px';message.append(label,btn);veil.append(message);document.body.append(veil);
-  btn.onclick=()=>{if(C.status==='conflict'||C.status==='invalid'){stopped=true;try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}location.reload();return;} if(!C.ready)load();else schedule(0);};
+  const message=document.createElement('div'),label=document.createElement('div'),btn=document.createElement('button');btn.textContent='Повторить';btn.style.cssText='margin-top:16px;padding:12px 24px';message.append(label,btn);veil.append(message);document.body.append(veil);
   function guard(text,button=false){label.textContent=text;btn.hidden=!button;veil.style.display='flex';}
-  const indicator=document.createElement('div');indicator.setAttribute('role','status');indicator.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:10000;pointer-events:none;background:#191c2c;color:#eee;padding:5px 9px;border-radius:8px;font:12px system-ui;display:none';document.body.append(indicator);
+  btn.onclick=()=>{if(!C.ready&&!stopped)load();};
+  const indicator=document.createElement('button');indicator.type='button';indicator.setAttribute('role','status');indicator.style.cssText='position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:10000;background:#191c2c;color:#eee;padding:5px 9px;border-radius:8px;font:12px system-ui;display:none;max-width:85vw;text-align:left';document.body.append(indicator);
   let indicatorTimer=0;function inform(text,hide=false){clearTimeout(indicatorTimer);indicator.textContent=text;indicator.style.display='block';if(hide)indicatorTimer=setTimeout(()=>indicator.style.display='none',2300);}
-  function apply(k){for(const a of Object.keys(keys()))if(!(a in k))localStorage.removeItem(a);for(const [a,v] of Object.entries(k))if(/^monarch/.test(a)&&a!==META&&!LOCAL.test(a)&&typeof v==='string')localStorage.setItem(a,v);}
-  function reload(k,rev){stopped=true;C.ready=false;window.save=()=>true;try{apply(k);wr({uid,ts:rev,synced:rev});try{sessionStorage.setItem(BOOTFLAG,String(uid)+':'+rev)}catch(e){}location.reload();}catch(e){C.status='invalid';guard('Не удалось восстановить облачное сохранение. Данные на сервере не изменены.',true);}}
-  function schedule(ms){if(stopped)return;clearTimeout(timer);timer=setTimeout(()=>push(),ms);}
-  function mark(){if(!C.ready||stopped||switching)return;const k=keys();if(!valid(k))return;const s=sig(k);if(s!==lastSig){priority=true;lastSig=s;closingConfirm(true);inform('☁ Сохранение…');}dirty=true;if(priority)schedule(70);else if(!timer&&!busy)schedule(60000);}
-  function lockError(text){stopped=true;C.status='invalid';C.ready=false;guard(text,true);}
-  async function load(){if(loading||stopped||C.ready)return;loading=true;C.status='wait';guard('☁ Загрузка персонажа из облака…');const j=await post('load',{});loading=false;
-    if(stopped)return;
-    if(!j.ok){C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Прогресс не будет перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
-    uid=j.uid;base=Number(j.ts)||0;const m=rd(),k=unpack(j.data);C.uid=uid;
-    if(j.data!=null){if(!valid(k)){lockError('Облачное сохранение не распознано. Запись заблокирована.');return;}if(!same(boot,k)){let repeated=false;try{repeated=sessionStorage.getItem(BOOTFLAG)===String(uid)+':'+base}catch(e){}if(repeated){lockError('Не удалось восстановить версию облачного сохранения. Запись заблокирована.');return;}reload(k,base);return;}}
-    else if(m.uid&&String(m.uid)!==String(uid)){reload({},0);return;}
-    else if(m.synced&&String(m.uid)===String(uid)){lockError('Сервер не вернул существующее сохранение. Запись заблокирована.');return;}
-    else if(!m.uid&&Number(hero(boot).level)>1){lockError('Облачное сохранение не найдено, а кеш не привязан к аккаунту. Автоматическая запись заблокирована.');return;}
-    if(window.__monarchInvalidSavedClass){lockError('Не распознано имя сохранённого класса. Запись заблокирована.');return;}
-    if(typeof state==='undefined'||!ALL_CLASSES.includes(state.className)){lockError('Класс не зарегистрирован. Запись заблокирована.');return;}
-    try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}wr({uid,ts:base,synced:base});C.ready=true;C.status='ok';C.last=Date.now();veil.style.display='none';
-    // Persist the fully initialized state only AFTER the authoritative load.
-    if(!j.data){priority=true;try{save()}catch(e){}dirty=true;schedule(0);}else{lastSig=sig(keys());}
+  // Recovery store is deliberately outside the cloud bundle; one local and one cloud snapshot per account.
+  function recovery(owner,kind,data,rev){return new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;resolve(v);}};const fallback=()=>{if(done)return;try{localStorage.setItem('mc_recovery_'+String(owner||'unbound')+'_'+kind,JSON.stringify({data,rev,at:Date.now()}));finish(true);}catch(e){finish(false);}};if(!window.indexedDB){fallback();return;}setTimeout(fallback,5000);let req;try{req=indexedDB.open('monarch_cloud_recovery_v2',1);}catch(e){fallback();return;}
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('snapshots'))req.result.createObjectStore('snapshots');};req.onerror=fallback;req.onblocked=fallback;
+    req.onsuccess=()=>{const db=req.result;if(done){db.close();return;}try{const tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put({data,rev,at:Date.now()},String(owner||'unbound')+':'+kind);tx.oncomplete=()=>{db.close();finish(true);};tx.onabort=tx.onerror=()=>{db.close();if(!done)fallback();};}catch(e){db.close();fallback();}};
+  });}
+  function apply(k){for(const [a,v] of Object.entries(k))if(/^monarch/.test(a)&&a!==META&&!LOCAL.test(a)&&typeof v==='string')localStorage.setItem(a,v);for(const a of Object.keys(keys()))if(!(a in k))localStorage.removeItem(a);}
+  async function reload(k,rev,owner,original){
+    const prior=original||keys();if(valid(prior)&&!same(prior,k)&&!await recovery(owner,'local',JSON.stringify({v:1,keys:prior}),Number(rd().synced)||0)){guard('Не удалось создать резервную копию. Прогресс не перезаписан.',true);return;}
+    stopped=true;C.ready=false;window.save=()=>true;
+    try{apply(k);if(!saveMeta({uid,ts:rev,synced:rev,dirty:false}))throw Error('storage');try{sessionStorage.setItem(BOOTFLAG,String(uid)+':'+rev)}catch(e){}location.reload();}
+    catch(e){try{apply(prior);}catch(_){} C.status='invalid';guard('Не удалось восстановить облако. Резервная копия сохранена локально.',true);}
   }
-  async function push(closing=false){clearTimeout(timer);timer=0;if(!C.ready||stopped||busy||(!dirty&&!pending))return;
-    if(!pending){const k=keys();if(!valid(k)){lockError('Некорректное состояние персонажа. Запись заблокирована.');return;}pending={data:JSON.stringify({v:1,keys:k}),ts:Math.max(Date.now(),base+1),base,meta:meta(k),priority:priority||switching,strict:true};dirty=false;priority=false;}
-    const sent=pending;busy=true;C.status='saving';if(sent.priority){closingConfirm(true);inform('☁ Сохранение…');}const j=await post('save',sent,closing||sent.priority);busy=false;if(stopped)return;
-    if(j.ok&&Number(j.ts)===sent.ts){base=sent.ts;wr({uid,ts:base,synced:base});pending=null;retry=0;C.status='ok';C.last=Date.now();if(sent.priority&&!priority){closingConfirm(false);inform(dirty?'☁ Класс и форма сохранены':'☁ Сохранено в облаке',true);}
-      if(switching&&!dirty){switching=false;const f=switchDone;switchDone=null;if(f)f(true);return;}if(dirty)schedule(priority?0:1000);return;}
-    if(j.code===409){C.status='conflict';C.ready=false;stopped=true;guard('Облачное сохранение изменилось. Чтобы не потерять прогресс, загрузи актуальную версию.',true);if(switchDone){switchDone(false);switchDone=null;}return;}
-    if(j.code===401||j.code===400||j.code===413||j.ok){lockError('Сохранение не принято сервером. Прогресс в облаке не перезаписан.');if(switchDone){switchDone(false);switchDone=null;}return;}
-    // Repeat the exact request: an ACK could have been lost after the write.
-    C.status='net';inform('☁ Не сохранено — повторяем');const delay=j.code===429?Math.max(1000,Math.min(15000,(Number(j.wait)||1)*1000)):Math.min(30000,1000*2**Math.min(++retry,5));schedule(delay);
+  function schedule(ms){if(stopped||paused)return;clearTimeout(timer);timer=setTimeout(()=>push(),Math.max(ms,retryAt-Date.now(),0));}
+  function mark(){if(!C.ready||stopped||switching)return;const k=keys();if(!valid(k))return;const s=sig(k);if(s!==lastSig){priority=true;lastSig=s;closingConfirm(true);if(!paused)inform('☁ Сохранение…');}dirty=true;if(!stamp({dirty:true})){inform('☁ Ошибка локального хранилища');closingConfirm(true);return;}closingConfirm(true);
+    if(paused==='rejected'&&Date.now()-rejectedAt>=30000&&failedData!==bundle()&&bytes(bundle())<=LIMIT){paused='';pending=null;failedData=null;stamp({dirty:true,pending:null});schedule(0);return;}
+    if(paused)return;if(priority)schedule(70);else if(!timer&&!busy)schedule(60000);}
+  function lockError(text){stopped=true;C.status='invalid';C.ready=false;guard(text,true);}
+  function ready(k){if(window.__monarchInvalidSavedClass||typeof state==='undefined'||!ALL_CLASSES.includes(state.className)){lockError('Класс не распознан. Запись заблокирована.');return false;}try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}C.ready=true;C.status='ok';C.last=Date.now();lastSig=sig(keys());veil.style.display='none';return true;}
+  async function conflict(j,k){paused='conflict';C.status='conflict';dirty=true;stamp({dirty:true});closingConfirm(true);inform('☁ Конфликт сохранений · нажми');
+    // Never auto-merge inventories or overwrite a newer cloud save. Both versions survive.
+    if(k&&valid(k))await recovery(uid,'cloud',JSON.stringify({v:1,keys:k}),Number(j.ts)||0);
+    if(valid(keys()))await recovery(uid,'local',bundle(),base);
+  }
+  indicator.onclick=async()=>{
+    if(paused==='conflict'){
+      if(!confirm('Облачная версия отличается. Продолжить с облачной копии? Текущая локальная версия будет сохранена отдельно. Автоматического объединения вещей не будет.'))return;
+      const j=await post('load',{}),k=unpack(j.data);if(j.ok&&String(j.uid)===String(uid)&&valid(k))await reload(k,Number(j.ts)||0,uid);else inform('☁ Облако недоступно · нажми для повтора');return;
+    }
+    if(paused==='auth'){inform('☁ Открой игру заново через Telegram. Локальный прогресс сохранён.');return;}
+    if(paused==='rejected'){paused='';pending=null;stamp({dirty:true,pending:null});}dirty=true;schedule(0);
+  };
+  async function load(){if(loading||stopped||C.ready)return;loading=true;C.status='wait';guard('☁ Загрузка персонажа из облака…');const j=await post('load',{});loading=false;if(stopped)return;
+    if(!j.ok){C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Локальный прогресс не перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
+    uid=j.uid;base=Number(j.ts)||0;C.uid=uid;const m=rd(),k=unpack(j.data),owned=m.uid!=null&&String(m.uid)===String(uid),local=valid(boot);
+    if(j.data!=null){if(!valid(k)){lockError('Облачное сохранение не распознано. Запись заблокирована.');return;}
+      if(!same(boot,k)){
+        if(owned&&local){const ack=m.pending&&Number(m.pending.ts)===base&&m.pending.hash&&m.pending.hash===await hash(j.data);const compatible=Number(m.synced||0)===base||ack;
+          if(compatible){if(!ready(k))return;dirty=true;stamp({dirty:true,pending:null});closingConfirm(true);inform('☁ Локальный прогресс · синхронизация');schedule(0);return;}
+          // Known account, different revisions: preserve and stop cloud writes rather than rollback.
+          const oldBase=Number(m.synced)||0;base=oldBase;if(!ready(k))return;await conflict(j,k);return;
+        }
+        let repeated=false;try{repeated=sessionStorage.getItem(BOOTFLAG)===String(uid)+':'+base}catch(e){}if(repeated){lockError('Не удалось восстановить облачное сохранение.');return;}await reload(k,base,m.uid,boot);return;
+      }
+    }else if(m.uid&&!owned){await reload({},0,m.uid,boot);return;}
+    else if(owned&&Number(m.synced)>0){lockError('Сервер не вернул существующее сохранение. Локальные данные не перезаписаны.');return;}
+    else if(!m.uid&&Number(hero(boot).level)>1){lockError('Кеш не привязан к аккаунту. Автоматическая запись заблокирована.');return;}
+    if(!ready(k))return;
+    if(!stamp({dirty:false,pending:null})){inform('☁ Ошибка локального хранилища');closingConfirm(true);return;}
+    if(!j.data){priority=true;try{save()}catch(e){}dirty=true;schedule(0);}else if(!same(keys(),k)){dirty=true;stamp({dirty:true});schedule(60000);}
+  }
+  function finishSwitch(ok){if(!switching)return;switching=false;const f=switchDone;switchDone=null;if(f)f(ok);}
+  function accepted(sent,rev){base=rev;pending=null;retry=0;retryAt=Date.now()+15000;paused='';C.status='ok';C.last=Date.now();dirty=dirty||bundle()!==sent.data;if(!stamp({dirty,pending:null})){dirty=true;inform('☁ Ошибка локального хранилища');closingConfirm(true);return;}closingConfirm(dirty);inform(dirty?'☁ Сохранено · есть новые изменения':bytes(sent.data)>LIMIT*.8?'☁ Сохранено · объём '+Math.ceil(bytes(sent.data)/1024)+' КБ, близко к лимиту':'☁ Сохранено в облаке',true);if(switching&&!dirty){finishSwitch(true);return;}if(dirty)schedule(priority?0:1000);}
+  async function push(closing=false){clearTimeout(timer);timer=0;if(!C.ready||stopped||paused||busy||(!dirty&&!pending))return;if(Date.now()<retryAt){schedule(retryAt-Date.now());return;}busy=true;
+    try{
+      if(!pending){const k=keys();if(!valid(k)){paused='rejected';rejectedAt=Date.now();C.status='rejected';inform('☁ Некорректное локальное сохранение');finishSwitch(false);return;}
+        const data=JSON.stringify({v:1,keys:k});const n=bytes(data);C.saveBytes=n;C.saveLimit=LIMIT;
+        if(n>LIMIT||bytes(JSON.stringify({data,initData:tg.initData||init}))>WIRE){paused='rejected';rejectedAt=Date.now();C.status='rejected';failedData=data;inform('☁ Сохранение слишком большое: '+Math.ceil(n/1024)+' КБ');closingConfirm(true);finishSwitch(false);return;}
+        const candidate={data,ts:Math.max(Date.now(),base+1),base,meta:meta(k),priority:priority||switching,strict:true};const fingerprint=await hash(data);
+        if(!stamp({dirty:true,pending:{ts:candidate.ts,hash:fingerprint}})){inform('☁ Ошибка локального хранилища');finishSwitch(false);return;}
+        pending=candidate;dirty=bundle()!==data;priority=false;
+      }
+      const sent=pending;C.status='saving';if(sent.priority)inform('☁ Сохранение…');const j=await post('save',sent,closing||sent.priority);if(stopped)return;
+      C.lastResult={status:j.code||0,error:j.err||null,bytes:bytes(sent.data),ts:sent.ts,base:sent.base};indicator.title='HTTP '+C.lastResult.status+' · '+C.lastResult.bytes+' байт · '+(C.lastResult.error||'OK');
+      if(j.ok&&Number(j.ts)===sent.ts){accepted(sent,sent.ts);return;}
+      if(j.code===409||j.ok){const latest=await post('load',{});if(latest.ok&&String(latest.uid)===String(uid)){
+          if(latest.data===sent.data&&Number(latest.ts)>=sent.ts){accepted(sent,Number(latest.ts));return;}
+          if(Number(latest.ts)!==base){await conflict(latest,unpack(latest.data));finishSwitch(false);return;}
+        }
+        // Missing/ambiguous ACK: keep exact payload and retry; never discard progress.
+      }
+      if(j.code===401){paused='auth';C.status='auth';inform('☁ Вход истёк · открой игру заново');closingConfirm(true);finishSwitch(false);return;}
+      if(j.code===400||j.code===413){paused='rejected';rejectedAt=Date.now();C.status='rejected';failedData=sent.data;pending=null;dirty=true;stamp({dirty:true,pending:null});inform('☁ '+(j.code===413?'Слишком большое сохранение':'Запись отклонена')+' ('+j.code+': '+String(j.err||'unknown').slice(0,40)+')');closingConfirm(true);finishSwitch(false);return;}
+      C.status='net';inform('☁ Локально сохранено · повтор '+(j.code||'сеть'));closingConfirm(true);const delay=j.code===429?Math.max(1000,Math.min(15000,(Number(j.wait)||1)*1000)):Math.min(30000,1000*2**Math.min(++retry,5));retryAt=Date.now()+delay;schedule(delay);
+    }catch(e){C.status='net';dirty=true;inform('☁ Синхронизация отложена');closingConfirm(true);retryAt=Date.now()+5000;schedule(5000);}finally{busy=false;}
   }
   try{monarchHook('save',prev=>function(){if(stopped)return false;const r=prev.apply(this,arguments);if(r!==false)mark();return r;});}catch(e){lockError('Не удалось подключить облачное сохранение.');return;}
-  // Slot switching writes directly into the cache; commit the new slot before reload.
-  window.monarchCloudCommitSwitch=()=>new Promise(resolve=>{if(!C.ready||stopped){resolve(false);return;}switching=true;switchDone=resolve;dirty=true;priority=true;closingConfirm(true);schedule(0);});
-  window.monarchCloudSyncNow=()=>{if(!C.ready){if(!stopped)load();return;}dirty=true;priority=true;closingConfirm(true);inform('☁ Сохранение…');schedule(0);};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true);else if(C.ready&&(dirty||pending))schedule(0);});
-  window.addEventListener('pagehide',()=>push(true));
-  window.addEventListener('online',()=>{if(!C.ready&&!stopped)load();else if(dirty||pending)schedule(0);});
+  window.monarchCloudCommitSwitch=()=>new Promise(resolve=>{if(!C.ready||stopped||paused){resolve(false);return;}switching=true;switchDone=resolve;dirty=true;priority=true;stamp({dirty:true});closingConfirm(true);schedule(0);});
+  window.monarchCloudSyncNow=()=>{if(!C.ready){if(!stopped)load();return;}dirty=true;priority=true;stamp({dirty:true});closingConfirm(true);if(!paused){inform('☁ Сохранение…');schedule(0);}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)push(true);else if(C.ready&&(dirty||pending))schedule(0);});window.addEventListener('pagehide',()=>push(true));window.addEventListener('online',()=>{if(!C.ready&&!stopped)load();else if(dirty||pending)schedule(0);});
   load();
 })();
 </script>
