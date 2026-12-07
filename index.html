@@ -26447,4 +26447,19 @@ html body #view#view#view#view#view .battle-screen .battle-controls.rp-epi>.batt
  monarchHook('render',p=>function(){const r=p.apply(this,arguments);try{const root=document.getElementById('view');if(root)compactShield(root);}catch(e){console.error('MONARCH shield UI',e);}return r;});
 })();
 </script>
+<style id="monarch-battle-vertical-compact-v2">
+/* Keep the arena and horizontal layout unchanged; reclaim vertical space only. */
+html body #view#view#view#view#view .battle-screen{row-gap:5px!important;padding-top:5px!important;padding-bottom:5px!important}
+html body #view#view#view#view#view .battle-screen .dragon-form-in-battle{margin-top:0!important;margin-bottom:0!important}
+html body #view#view#view#view#view .battle-screen .dragon-form-panel{padding-top:4px!important;padding-bottom:4px!important;row-gap:3px!important}
+html body #view#view#view#view#view .battle-screen .dragon-form-buttons{margin-top:2px!important;row-gap:3px!important}
+html body #view#view#view#view#view .battle-screen .dragon-form-btn{min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}
+html body #view#view#view#view#view .battle-screen .dragon-form-btn:is([data-f],[data-m],[data-d],[data-as],.mb-btn,.op-art,.ffx-art){height:50px!important;min-height:50px!important;max-height:50px!important;box-sizing:border-box!important}
+html body #view#view#view#view#view .battle-screen .battle-controls{row-gap:4px!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control{height:104px!important;min-height:104px!important;max-height:104px!important;padding-top:3px!important;padding-bottom:3px!important;gap:1px!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.glyph{margin-bottom:0!important;flex-basis:32px!important;width:32px!important;height:32px!important;min-height:32px!important;max-height:32px!important}
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control>.glyph :is(img,svg,.bc-ult-art){width:32px!important;height:32px!important}
+html body #view#view#view#view#view .battle-screen .battle-bottom-row.bc-tools{margin-top:2px!important}
+html body #view#view#view#view#view .battle-screen .battle-journal{row-gap:4px!important}
+</style>
 </body></html>
