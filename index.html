@@ -24293,7 +24293,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
     return `<div class="wbr-boss"><div class="wbr-art-slot" data-o="${ord}" data-ph="${ph}"></div><div class="wbr-fl"></div>
         <div class="wbr-bn"><b>${E(NAMES[ord])}</b><small class="wbr-ph ph${ph}">Фаза ${ph}/4 · ${PH[ph]}</small>
         ${sh>0?`<div class="wbr-sh"><i style="width:${(sh/Math.max(1,shm)*100).toFixed(2)}%"></i><span>🛡 Щит ${F(sh)} / ${F(shm)}</span></div>`:''}<div class="wbr-hp"><i style="width:${pct.toFixed(2)}%"></i><span>${hp?F(left)+' / '+F(hp):'…'}</span></div>
-        <small>Урон всех рейдов за ход: <b>${F(t.lastTurnDmg||0)}</b></small><div class="wbr-fx"><em>Твои эффекты на боссе:</em>${W.fx||'<span class="wbr-none">пока нет</span>'}</div>${W.hfx?`<div class="wbr-fx"><em>На тебе:</em>${W.hfx}</div>`:''}</div></div>
+        <small>Урон всех рейдов за ход: <b>${F(t.lastTurnDmg||0)}</b></small></div></div>
       ${isAdm()&&String(t.id).startsWith('TEST-')?`<div class="wbr-adm">🧪 ${[1,2,3,4].map(f=>`<button onclick="monarchWBTestPh(${f})">Ф${f}</button>`).join('')}</div>`:''}
       <div class="wbr-st" id="wbrSt"></div>
       <div class="wbr-ps">${parties}</div>
@@ -24302,7 +24302,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
   function paint(){const v=document.getElementById('view');if(!v||!fight()||page!=='battle')return;
     let box=v.querySelector('.wbr');const st=v.querySelector('.battle-stage');
     let mv=null;
-    if(st){const cr=sel=>[...st.querySelectorAll(sel)].map(e=>e.innerHTML).join('');W.fx=cr('.battle-side.enemy .cmb-row');W.hfx=cr('.battle-side:not(.enemy) .cmb-row');
+    if(st){const fx=window.monarchCombatStatusCollect?.(v);W.fx=fx?window.monarchCombatStatusHTML(fx.e):'';W.hfx=fx?window.monarchCombatStatusHTML(fx.p):'';
       /* эффекты классов на враге (Иллюзионист, Мастер зеркал: паутина трещин, взрыв зеркала) переносим на арт босса */
       const ef=st.querySelector('.battle-side.enemy .battle-figure');
       mv={cr:ef&&ef.querySelector('.il-cracks'),fx:[...(ef?ef.querySelectorAll(':scope>.il-fx-e'):[]),...st.querySelectorAll(':scope>.il-fx-s,:scope>.il-combo,:scope>.il-fx-burst,:scope>.il-fx-spot,:scope>.il-fx-volley')],shake:st.classList.contains('il-shake')};
@@ -24313,7 +24313,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
       low.replaceChildren(...box.querySelectorAll(':scope>.wbr-st,:scope>.wbr-ps,:scope>.wbr-my'));}catch(e){}
     try{v.querySelectorAll('.battle-controls .mcd-shield>b').forEach(b=>{if(b.textContent!=='Стена щитов')b.textContent='Стена щитов';});}catch(e){}
     const slot=box.querySelector('.wbr-art-slot');if(slot){const o=+slot.dataset.o,ph=+slot.dataset.ph;
-      const el=keep&&+keep.dataset.o===o?keep:artNode(o,ph);slot.replaceWith(el);artPhase(el,ph);if(mv)moveFx(el,mv);}const ov=document.getElementById('wbrOv');if(ov)ov.dataset.k='';tick();}
+      const el=keep&&+keep.dataset.o===o?keep:artNode(o,ph);slot.replaceWith(el);artPhase(el,ph);if(mv)moveFx(el,mv);el.querySelectorAll(':scope>.msfx-row').forEach(x=>x.remove());if(W.hfx)el.insertAdjacentHTML('beforeend',`<div class="msfx-row msfx-player" aria-label="Эффекты игрока">${W.hfx}</div>`);if(W.fx)el.insertAdjacentHTML('beforeend',`<div class="msfx-row msfx-enemy" aria-label="Эффекты на боссе">${W.fx}</div>`);}const ov=document.getElementById('wbrOv');if(ov)ov.dataset.k='';tick();}
   function moveFx(el,mv){
     let cr=el.querySelector(':scope>.il-cracks');
     if(mv.cr){if(!cr){cr=mv.cr;el.appendChild(cr);}else{cr.style.setProperty('--r',mv.cr.style.getPropertyValue('--r'));cr.dataset.n=mv.cr.dataset.n||'';}}else if(cr)cr.remove();
@@ -26322,4 +26322,65 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
 })();
 </script>
 
+<style id="monarch-combat-status-css">
+/* The original Joker pill geometry, common to all combatants. Overlay does not add layout height. */
+#view .battle-screen .dragon-form-passive{display:none!important}
+#view .battle-screen .dragon-form-in-battle{margin-bottom:3px!important}
+#view .battle-stage .cmb-row,#view .battle-stage .zero-stacks,#view .battle-stage .il-stacks,#view .battle-stage .il-focusb,#view .battle-stage .hn-bbuff{display:none!important}
+#view:has(.battle-stage,.wbr-art) .tv-buffs-global{display:none!important}
+#view .msfx-row{position:absolute;bottom:3%;z-index:30;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;align-items:center;gap:3px;width:48%;pointer-events:none;max-height:44%;overflow:auto;scrollbar-width:none}
+#view .msfx-row::-webkit-scrollbar{display:none}
+#view .msfx-player{left:1%}#view .msfx-enemy{right:1%}
+#view .msfx-row .msfx-chip{pointer-events:auto;display:inline-flex!important;align-items:center;gap:3px;padding:0 5px 0 1px!important;margin:0!important;min-height:17px!important;min-width:0!important;width:auto!important;height:auto!important;border-radius:999px!important;background:rgba(10,6,20,.72)!important;border:1px solid rgba(190,150,255,.35)!important;font:700 10px/1.4 Inter,system-ui,sans-serif!important;color:#f3ecff!important;white-space:nowrap;box-shadow:none!important;text-transform:none!important;letter-spacing:normal!important;cursor:pointer;flex:0 0 auto}
+#view .msfx-row .msfx-chip img,#view .msfx-row .msfx-chip i{display:block!important;width:15px!important;height:15px!important;min-width:15px!important;max-width:15px!important;min-height:15px!important;max-height:15px!important;position:static!important;margin:0!important;border-radius:50%!important;object-fit:cover!important;transform:none!important;filter:none!important;flex:none!important;font:normal 13px/15px sans-serif;text-align:center}
+#view .msfx-row .msfx-chip em{display:inline!important;font:inherit!important;color:inherit!important;white-space:nowrap}
+#view .msfx-tooltip{position:absolute;bottom:25%;left:50%;transform:translateX(-50%);z-index:45;max-width:90%;padding:5px 8px;border:1px solid #8270ab;border-radius:8px;background:#100b20ef;color:#f3ecff;font:600 12px/1.3 Inter,system-ui,sans-serif;text-align:center;pointer-events:none}
+#view .wbr-art .msfx-row{bottom:13%;z-index:10}
+</style>
+<script id="monarch-combat-status-ui">
+(function(){
+ 'use strict';
+ // Read-only view of the existing combat counters. No combat hooks or state writes.
+ const N=x=>Number(x)||0, E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const icons={cards:'img/f3c534697913.webp',deceit:'img/ed4daf35c181.webp',hex:'img/00109dea4724.webp',copy:'img/139d731d51c3.webp',cracks:'img/57a1b5f305ba.webp',spheres:'img/1da8fbf7d9cd.webp',rage:'img/8ad1790cfbd4.webp',magma:'img/44f0b02f2fa4.webp',charge:'img/0434372d4870.webp',soul:'img/01b669c7b2d2.webp',mark:'img/c824a8b42ebf.webp',ink:'img/18a1146bca13.webp',bookmark:'img/fa6d738e81f1.webp',thread:'img/f2e4cc523649.webp',doll:'img/634e356a0901.webp'};
+ function collect(root){
+  const p=[],e=[],c=String(state.className||''),active=!!state.gateActive;
+  const push=(side,label,icon,value,art,zero=false)=>{if(!zero&&!(typeof value==='string'?value.length:N(value)>0))return;side.push({label,icon,value,art});};
+  const P=(label,icon,value,art,zero)=>push(p,label,icon,value,art,zero),D=(label,icon,value,art,zero)=>push(e,label,icon,value,art,zero);
+  const map=(add,o,items)=>{for(const [k,l,i,a] of items)add(l,i,o?.[k],a&&icons[a]);};
+  if(active){
+   const cmb=state.cmb||{};
+   if(c==='Драконий рыцарь'){map(D,cmb,[['rana','Рана','🗡️'],['crack','Трещины','🌀'],['charge','Заряд','⚡'],['taint','Порча','🖤'],['pocket','Карман пустоты','🕳️']]);map(D,state,[['dkStun','Оглушение','💫'],['dkWeak','Ослабление','🔻']]);map(P,state,[['dkMiss','Уклонение от атаки','💨']]);}
+   if(c==='Маг'){map(D,cmb,[['heat','Жар','🔥'],['miasma','Миазмы','🌫️']]);map(D,state,[['mgPlague','Чума','☠️'],['mgCurse','Безмолвие','🌑'],['mgTerror','Ужас','😱'],['mgStun','Оглушение','💫'],['mgWeaken','Ослабление','🔻'],['mgMiasma','Миазмы: ослабление','🌫']]);if(state.mageForm==='eclipse')P('Затмение','☀️',N(state.mgEclipseN)%3,null,true);}
+   if(c==='Целитель'){map(D,state,[['drBleed','Кровотечение','🩸'],['drWither','Увядание','🥀'],['drStun','Оглушение','💫']]);map(P,state,[['drBless','Благословение леса','✨'],['drRoots','Щит корней','🌿'],['drHot','Росток надежды','💚'],['drSprout','Росток жизни','🌱'],['drImmune','Неуязвимость','🛡']]);map(P,cmb,[['vigor','Сила жизни','💚']]);}
+   if(c==='Боевой танк'){map(D,cmb,[['prison','Заточение','⛓️'],['burn','Проклятый огонь','🐉'],['horizon','Горизонт','🌌']]);map(P,cmb,[['drain','Поглощение','⚫']]);map(D,state,[['oplotStun','Оглушение','💫'],['oplotWeaken','Ослабление','🔻'],['opProv','Провокация: уязвимость','😤']]);map(P,state,[['oplotWall','Несокрушимая стена','🛡'],['oplotScale','Чешуя дракона','🐉'],['oplotDome','Золотой купол','🌟'],['oplotOath','Священная клятва','✨'],['oplotTaunt','Отражение провокации','↩']]);}
+   if(c==='Ассасин'){map(D,state,[['asShade','Тень','🌑'],['asBleed','Кровотечение','🩸'],['asPoison','Яд','☠️'],['asCloud','Ядовитое облако','🌫️'],['asStun','Паралич','💫']]);map(P,state,[['asCrit','Гарантированный крит','⚔'],['asHide','Невидимость','🌑'],['asDouble','Двойник','👥'],['asOath','Кровавая клятва','🩸'],['asMissNext','Уклонение','💨']]);}
+   if(c==='Лучник'){const z=state.mb||{};map(D,z,[['mark','Метка','🎯'],['charge','Заряд','⚡'],['poison','Яд','☠️'],['rift','Разлом','🕳️'],['cloud','Облако спор','🌫️'],['weak','Ослабление','🕸️'],['stun','Оглушение','💫']]);map(P,z,[['missNext','Уклонение','💨'],['nextX2','Следующий удар ×2','🏹']]);if((state.mbForm||'base')==='base')P('Серебряный выстрел','🌙',(N(z.hits)%3)+'/3');}
+   if(c==='Владыка Некроса'){map(D,state,[['necroCurse','Проклятие','☠️'],['necroGrav','Гравитационный пресс','🌀'],['necroStun','Остановка времени','💫']]);map(P,state,[['necroBanner','Знамя мёртвых','🏴'],['necroGuard','Строй легиона','🛡'],['necroShell','Панцирь душ','🦴'],['necroSure','Восстань!','☠'],['necroGuardian','Страж','🛡']]);if((state.necroForm||'base')==='base')P('Резонанс магии','✦','+'+N(state.necroRes)*10+'%');else P('Души','👻',(Array.isArray(state.necroArmy)?state.necroArmy.length:0)+N(state.necroMarshals),null,true);}
+   if(c==='Наёмник'){const z=state.zero||{};P('Стаки','♦',N(z.st),null,true);map(P,z,[['ultT','Предел','🔥'],['tired','Истощение','⌛'],['def','Защита','🛡'],['parry','Парирование','⚔'],['refl','Ответный рефлекс','↩'],['dodgeBuf','Усиление уклонения','💨'],['iaido','Иайдо','🗡']]);map(D,z,[['weak','Ослабление','🔻'],['expose','Уязвимость','🎯']]);const dodge=root?.querySelector('.zero-stacks .zs-dodge')?.textContent?.match(/\d+%/);if(dodge)P('Уклонение','💨',dodge[0]);}
+   if(c==='Падший Архангел'){const z=state.fa||{};map(D,z,[['verdict','Приговор','✨'],['chains','Цепи осуждения','⛓️']]);map(P,z,[['fall','Падение','🖤'],['eq','Равновесие','☯']]);}
+   if(c==='Дракула — Князь Ночи'){const z=state.drk||{};map(D,z,[['mark','Метка','🦇'],['spikes','Кровавые шипы','🩸'],['hyp','Гипноз','🌀'],['baseWeak','Ослабление','🔻']]);map(P,z,[['thirst','Жажда','❤'],['hunger','Голод','🍷'],['veil','Плащ нетопыря','🦇']]);}
+   if(c==='Каэль — Принц Вечной Мерзлоты'){const z=state.kael||{};map(D,z,[['frost','Иней','❄'],['grip','Хватка стужи','⛓️'],['skip','Оглушение','💫']]);map(P,z,[['fury','Ледяная ярость','❄'],['step','Шаг сквозь метель','💨']]);P('Армия','☠',z.army?.length);}
+   if(c==='Иллюзионист'){const z=state.il||{};P('Карты','🃏',N(z.cards),icons.cards,true);P('Обман','🎭',N(z.deceit),icons.deceit,true);map(P,z,[['hex','Соты','🛡','hex'],['copyT','Копия в зеркале','🪞','copy'],['mshield','Зеркальный щит','🛡'],['swap','Подмена','🔄'],['free','Бесплатный навык','✦'],['freeBreak','Бесплатный разлом','🪞'],['hatNext','Шляпа фокусника','🎩'],['finBoost','Усиление фокуса','🎩'],['vanish','Исчезновение','💨']]);if(z.form==='trick'){P('Сферы','🔮',z.spheres?.length||0,icons.spheres,true);const f={fire:'Огненный',double:'Двойной',slip:'Ускользающий',gen:'Щедрый'}[z.focus];if(f)P('Фокус хода: '+f,'🎩',1);}map(D,z,[['cracks','Трещины','🪞','cracks'],['skip','Пропуск хода','💫']]);}
+   if(c==='Жнец-Кукловод'){const z=state.rp||{};P('Души','👻',N(z.souls),icons.soul,true);map(P,z,[['lines','Строки чернил','📖','ink'],['bookmark','Закладка','🔖','bookmark'],['cards','Карты','🃏','cards'],['spheres','Сферы','🔮','spheres'],['copyT','Копия в зеркале','🪞','copy'],['hex','Соты','🛡','hex'],['shroud','Покров','🕯'],['director','Режиссёр','🎬']]);P('Куклы','🎭',z.dolls?.length,icons.doll);map(D,z,[['marks','Метки жнеца','☠','mark'],['threads','Нити','🧵','thread'],['cracks','Трещины','🪞','cracks'],['noose','Петля','⛓'],['skip','Пропуск хода','💫']]);}
+   if(c==='Берсерк'){const z=state.bk||{};P('Ярость','🔥',N(state.bkRage),icons.rage,true);P('Броня монстра','🦾',state.bkArmor);map(P,z,[['magma','Магма','🌋','magma'],['charge','Заряд','⚡','charge'],['skin','Каменная кожа','🪨'],['wingsT','Крылья бури','🌪'],['dodge','Уклонение','💨'],['srv','Срыв','🔥']]);map(D,z,[['skip','Пропуск хода','💫']]);}
+   if(c.startsWith('Ариэтта')){const z=state.ar||{};map(D,z,[['thr','Нити','🧵'],['knot','Узел','🪢'],['loop','Петля','➰'],['mar','Нити марионетки','🎎'],['puppet','Марионетка','🎭'],['cuts','Разрезы','✂'],['seams','Швы','🪡'],['pierce','Проколы','📍'],['bleed','Кровотечение','🩸'],['weakT','Ослабление','🔻'],['skip','Пропуск хода','💫']]);map(P,z,[['laugh','Смех','🎭'],['cresc','Крещендо','🌹'],['strings','Струны','🎻'],['kulbit','Кульбит','🎪'],['padede','Па-де-де','🎶']]);P('Куклы','🎭',z.dolls?.length);if(z.form==='conf')P('Заряды кукол','⚡',(z.dolls||[]).reduce((s,d)=>s+N(d.ch),0));}
+   if(c.startsWith('Мать Терний')){const z=state.tg||{};map(D,z,[['seeds','Семена','🌱'],['thorns','Шипы','🥀'],['rot','Мор','☠'],['venom','Яд','🟣'],['fogT','Смертный туман','🌫'],['cage','Терновая клетка','⛓'],['weakT','Ослабление','🔻'],['skip','Пропуск хода','💫']]);map(P,z,[['bloom','Цветение','🌸'],['crows','Вороны','🐦'],['sap','Сок','🍃'],['refl','Отражение','↩'],['boost','Усиление пары','✦'],['rush','Буйный рост','🌿']]);}
+  }
+  P('Щит','🛡',state.shieldUp);
+  const food=state.foodBuff;if(food&&N(food.until)>Date.now())P(food.n+': '+food.d,'🍽',Math.ceil((food.until-Date.now())/60000)+'м');
+  for(const x of root?.querySelectorAll('.tv-buffs-global .tv-buff')||[]){const title=x.querySelector('b')?.textContent,desc=x.querySelector('small')?.textContent,src=x.querySelector('img')?.getAttribute('src');if(title)P(title+': '+(desc||''),'🍽',x.querySelector('time')?.textContent||'1',src);}
+  return {p,e};
+ }
+ function html(list){return list.map(x=>`<button type="button" class="il-chip msfx-chip" title="${E(x.label)}: ${E(x.value)}" aria-label="${E(x.label)}: ${E(x.value)}">${x.art?`<img src="${E(x.art)}" alt="">`:`<i aria-hidden="true">${E(x.icon)}</i>`}<em>${E(x.value===true?1:x.value)}</em></button>`).join('');}
+ function row(stage,cls,list){let el=stage.querySelector(':scope>.'+cls);const h=html(list);if(!h){el?.remove();return;}if(!el){el=document.createElement('div');el.className='msfx-row '+cls;el.setAttribute('aria-label',cls==='msfx-player'?'Эффекты игрока':'Эффекты на противнике');stage.append(el);}if(el.innerHTML!==h)el.innerHTML=h;}
+ window.monarchCombatStatusCollect=collect;
+ window.monarchCombatStatusHTML=html;
+ function decorate(root){const st=root.querySelector('.battle-stage');if(!st)return;const data=collect(root);row(st,'msfx-player',data.p);row(st,'msfx-enemy',data.e);}
+ monarchViewPart(decorate);
+ // The final render hook covers late DOM changes without altering existing skill/VFX callbacks.
+ monarchHook('render',p=>function(){const r=p.apply(this,arguments);try{const root=document.getElementById('view');if(root)decorate(root);}catch(err){console.error('MONARCH status UI',err);}return r;});
+ document.addEventListener('click',ev=>{const b=ev.target.closest?.('.msfx-chip');if(!b)return;ev.stopPropagation();const stage=b.closest('.battle-stage,.wbr-art');if(!stage)return;stage.querySelector('.msfx-tooltip')?.remove();const tip=document.createElement('div');tip.className='msfx-tooltip';tip.textContent=b.title;stage.append(tip);setTimeout(()=>tip.remove(),2200);});
+})();
+</script>
 </body></html>
