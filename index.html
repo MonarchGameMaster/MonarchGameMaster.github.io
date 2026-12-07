@@ -4107,6 +4107,10 @@ monarchCore('currentMonsterWeaknessMarkup',currentMonsterWeaknessMarkup);window.
 
 let monarchStorageWarningShown=false; function save(){try{localStorage.setItem('monarch_classes_build05',JSON.stringify(monarchPremiumSave149(state)));topbar();return true}catch(err){console.error('MONARCH save failed:',err);topbar();if(!monarchStorageWarningShown){monarchStorageWarningShown=true;alert('Не удалось сохранить прогресс в браузере: возможно, переполнено хранилище сайта. Текущие изменения пока видны, но после перезагрузки могут пропасть. Сделай резервную копию сохранения и освободи место в хранилище.');}return false}}
 monarchCore('save',save);window.save=monarchDispatch('save');
+// Physical inventory intake; the fallback is only for initial scripts before the inventory module is installed.
+function monarchReceiveInventoryGear(it,atEnd=false){if(window.monarchBagPutGear)return window.monarchBagPutGear(it,atEnd);const b=state.gearBag||(state.gearBag=[]);atEnd?b.push(it):b.unshift(it);return true;}
+function monarchReceiveLegacy(name,qty=1){if(window.monarchBagPutLegacy)return window.monarchBagPutLegacy(name,qty);(state.inventoryItems||(state.inventoryItems=[])).unshift(name+(qty>1?' ×'+qty:''));return qty;}
+
 
 function topbar(){$('lv').textContent=state.level;$('gold').textContent=fmt(state.gold);$('energy').textContent=state.energy+'/'+state.maxEnergy;$('premium').textContent=fmt(state.premiumCurrency||0);let a=$('top-avatar');if(a)a.src=classArt(state.className);let nm=$('top-name');if(nm)nm.textContent=state.name||'Монарх'}
 function log(t){state.log.unshift(new Date().toLocaleTimeString('ru-RU')+' · '+t);state.log=state.log.slice(0,45);save()}
@@ -4213,7 +4217,7 @@ function gateLaunch(){
    <div class="row"><button onclick="go('gates')">← К списку врат</button><span class="tag">${g.emoji} Ранг ${g.rank}</span></div>
    <div class="eyebrow" style="margin-top:18px">ПОДГОТОВКА К ПРОХОЖДЕНИЮ</div>
    <h1 style="margin:8px 0 4px">${g.name}</h1><h2 style="color:#c9a5ff;margin:0 0 12px">${g.location}</h2><div class="gate-prep-difficulty">${gateDifficultyMarkup(g)}</div>
-   <p class="muted">Уникальная локация этих врат. Все три этапа проходят здесь.</p>
+   <p class="muted">Уникальная локация этих врат. Все три этапа проходят здесь.</p>${monarchArmorLootHTML(g)}
    <div class="two" style="margin-top:18px">
      <div class="skill"><div class="small">Требуемый уровень</div><h2>${g.level}</h2></div>
      <div class="skill"><div class="small">Сложность · ${currentGateDifficulty().label}</div><h2>×${(g.mult*gateDifficultyPower()).toFixed(2)}</h2></div>
@@ -4406,7 +4410,7 @@ function adminGiveItem(){
    if(kind==='potion')state.potions=(Number(state.potions)||0)+qty;
    else if(kind==='mana')state.manaPotions=(Number(state.manaPotions)||0)+qty;
    else if(kind==='scroll')state.skillScrolls=(Number(state.skillScrolls)||0)+qty;
-   else {state.inventoryItems=Array.isArray(state.inventoryItems)?state.inventoryItems:[];state.inventoryItems.unshift(name+(qty>1?' ×'+qty:''));}
+   else {state.inventoryItems=Array.isArray(state.inventoryItems)?state.inventoryItems:[];monarchReceiveLegacy(name,qty);}
    state.log=Array.isArray(state.log)?state.log:[];state.log.unshift('Администратор добавил '+name+' ×'+qty+'.');
    save();render();alert('Добавлено: '+name+' ×'+qty+'.');return;
   }
@@ -4418,7 +4422,7 @@ function adminGiveItem(){
   const image='assets/'+slotDef[2][0]+'.webp';
   for(let i=0;i<qty;i++){
    const item={id:'admin_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)+'_'+i,name:d.name,slot:d.slot,slotName:d.slotName,image,rarity:d.rarity,color:d.rarityColor,rarityColor:d.rarityColor,tier:rarity[2],rank:'ADMIN',level:d.itemLevel,itemLevel:d.itemLevel,requiredLevel:d.requiredLevel,levelReq:d.requiredLevel,upgrade:0,stat:'STR',value:Number(d.stats.STR)||0,stats:{...d.stats},damageTypes:{...d.damage},description:d.description||'',adminCreated:true,adminCustom:true};
-   state.gearBag.unshift(item);state.inventoryItems.unshift(item.name+' ['+item.rarity+']');state.lootStats.items++;
+   monarchReceiveInventoryGear(item);state.inventoryItems.unshift(item.name+' ['+item.rarity+']');state.lootStats.items++;
   }
   state.log=Array.isArray(state.log)?state.log:[];state.log.unshift('Администратор добавил '+d.name+' ×'+qty+'.');state.log=state.log.slice(0,45);
   (state.gearBag||[]).forEach(monarchFixAdminItem);
@@ -4506,7 +4510,7 @@ var farmBatch;
 var catalog;
 function auction(){let lots=state.auctionLots;return `<div class="grid"><section class="panel s5"><h2>Выставить предмет</h2><div class="notice">Демонстрационный локальный аукцион. Лоты видны только в этом браузере — реальные сделки между игроками требуют сервера.</div><div class="field"><label>Предмет</label><select id="lotItem">${RELICS.map((x,i)=>`<option value="${i}">${x[0]} · ${x[1]}</option>`).join('')}</select></div><div class="field"><label>Цена</label><input id="lotPrice" type="number" min="1" value="1000"></div><div class="field"><label>Валюта</label><select id="lotCurrency"><option value="gold">Золото</option><option value="premium">Премиум-валюта (тест)</option></select></div><button class="primary" onclick="listLot()">Выставить лот</button></section><section class="panel s7"><h2>Глобальная торговая витрина</h2><div class="small">Все классы · все уровни · единая площадка</div>${lots.length?lots.map((l,i)=>`<div class="skill"><div class="row"><b>${esc(l.name)}</b><span class="tag">${esc(l.rarity)}</span></div><div class="small">Класс: ${esc(l.cls)} · Продавец: ${esc(l.seller)} · ${l.currency==='gold'?'Золото':'Премиум-валюта'}</div><div class="row"><b>${fmt(l.price)}</b><button onclick="buyLot(${i})" ${l.seller==='Вы'?'disabled':''}>Купить</button></div></div>`).join(''):'<p class="muted">Пока нет лотов. Выставь первый предмет.</p>'}</section><section class="panel s12"><h2>Правила площадки</h2><p class="small">Одна валюта на лот; комиссия в прототипе не списывается. Предметы других классов можно продавать и хранить, экипировать — только при совместимости. Настоящие блокировки предметов, атомарные платежи, комиссии и защита аккаунтов требуют серверной реализации.</p></section></div>`}
 function listLot(){let x=RELICS[clamp($('lotItem').value,0,RELICS.length-1)];let price=Math.max(1,Number($('lotPrice').value)||1);state.auctionLots.push({name:x[0],rarity:x[1],cls:x[3],price,currency:$('lotCurrency').value,seller:'Вы'});save();render()}
-function buyLot(i){let l=state.auctionLots[i];if(!l||l.seller==='Вы')return;if(l.currency==='gold'&&state.gold<l.price){alert('Недостаточно золота');return}if(l.currency==='premium'&&(state.premiumCurrency||0)<l.price){alert('Недостаточно премиум-валюты');return}if(l.currency==='gold')state.gold-=l.price;else state.premiumCurrency-=l.price;state.inventoryItems.push(l.name);state.auctionLots.splice(i,1);save();render()}
+function buyLot(i){let l=state.auctionLots[i];if(!l||l.seller==='Вы')return;if(window.monarchBagCanStart&&!monarchBagCanStart())return;if(l.currency==='gold'&&state.gold<l.price){alert('Недостаточно золота');return}if(l.currency==='premium'&&(state.premiumCurrency||0)<l.price){alert('Недостаточно премиум-валюты');return}if(l.currency==='gold')state.gold-=l.price;else state.premiumCurrency-=l.price;monarchReceiveLegacy(l.name,1);state.auctionLots.splice(i,1);save();render()}
 var chat;
 var sendChat;
 </script>
@@ -4529,9 +4533,9 @@ monarchInit();
 function monarchGold(n){return Math.floor(n*(state.profession==='banker'?1.25+professionBonus('banker'):1));}
 function monarchProfile(){return ({D:[.12,.14,.004],C:[.14,.16,.005],B:[.16,.18,.007],A:[.18,.20,.009],S:[.22,.22,.012],SS:[.26,.24,.016],SSS:[.30,.26,.022],RED:[.36,.30,.028]})[currentGate().rank]||[.12,.14,.004];}
 function monarchRarity(){const rank=currentGate().rank,w=({D:[65,25,8,2,0,0,0],C:[50,30,15,4,1,0,0],B:[35,32,22,8,3,0,0],A:[22,30,28,14,5,1,0],S:[12,22,30,22,10,3,1],SS:[5,15,27,27,17,7,2],SSS:[2,8,20,30,24,12,4],RED:[0,4,14,27,28,19,8]})[rank]||[65,25,8,2,0,0,0];let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return MONARCH_RARITIES[i]}return MONARCH_RARITIES[0];}
-function monarchGive(item,source){state.gearBag.unshift(item);state.inventoryItems=state.inventoryItems||[];state.inventoryItems.unshift(item.name+' ['+item.rarity+']');state.lootStats.items++;log('Добыча: '+item.name+' · '+item.rarity+(source?' ('+source+')':'')+'.');}
+function monarchGive(item,source){monarchReceiveInventoryGear(item);state.inventoryItems=state.inventoryItems||[];state.inventoryItems.unshift(item.name+' ['+item.rarity+']');state.lootStats.items++;log('Добыча: '+item.name+' · '+item.rarity+(source?' ('+source+')':'')+'.');}
 
-function monarchStageLoot(){const p=monarchProfile();if(Math.random()<p[0]*3.2)monarchGive(monarchNewItem(),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
+function monarchStageLoot(){const p=monarchProfile();if(Math.random()<p[0]*3.2)monarchGive(monarchNewItem(undefined,currentGate()),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
 var monarchFarmLoot;
 var monarchIcon;
 function monarchEquip(id){const x=state.gearBag.find(a=>a.id===id);if(!x)return;if(state.level<(x.levelReq||x.level||1)){alert('Требуется уровень '+(x.levelReq||x.level||1)+'.');return;}state.equippedGear[x.slot]=id;log('Экипировано: '+x.name);save();render();}
@@ -4618,7 +4622,7 @@ function towerEnsureSeason(){
  if(Number(state.towerSeasonStart)!==start){
   const first=!state.towerSeasonStart;
   state.towerSeasonStart=start;const seasonEndDate=new Date(start);seasonEndDate.setDate(seasonEndDate.getDate()+7);state.towerSeasonEnd=seasonEndDate.getTime();
-  if(!first){state.towerFloor=1;state.towerBest=0;state.towerBattleActive=false;state.towerBattleFloor=1;state.towerEnemyHp=0;state.towerEnemyMaxHp=0;state.towerWins=0;state.towerSeals=0;state.towerMilestones=[];state.towerSeasonLog=[];state.towerSeasonComplete=false;state.towerLastReset=start;}
+  if(!first){state.towerFloor=1;state.towerBest=0;state.towerBattleActive=false;state.towerBattleFloor=1;state.towerEnemyHp=0;state.towerEnemyMaxHp=0;state.towerWins=0;state.towerSeals=0;if(state.bagPending?.resources)delete state.bagPending.resources.towerSeals;state.towerMilestones=[];state.towerSeasonLog=[];state.towerSeasonComplete=false;state.towerLastReset=start;}
   save();
  }
  state.towerFloor=Math.max(1,Number(state.towerFloor)||1);
@@ -5051,11 +5055,28 @@ function monarchMagicArmorArt(x,slot){
  const family=monarchMagicFamilyName(x)||MONARCH_SET_NAMES.magic[monarchArtVariant(x)-1];return MONARCH_MAGIC_FAMILY_ART[family]?.[slot]||'';
 }
 function monarchGearAsset(item){const r=monarchRarityMeta(item.tier)[1],v=Math.max(1,Math.min(8,Number(item.visualVariant)||1));if(item.gearType){const slot=MONARCH_ARMOR_SLOTS.includes(item.slot)?item.slot:'armor';if(item.gearType==='magic')return monarchMagicArmorArt(item,slot);return `assets/gear/armor/${r}/${item.gearType}/set_${String(v).padStart(2,'0')}/${slot}.svg`;}if(item.slot==='weapon'){const wt=item.weaponType||'sword';return `assets/weapons/${wt}.webp`;}const jt=item.jewelryType||item.slot;return `assets/gear/jewelry/${r}/${jt}/v${v}.svg`;}
-function monarchNewItem(rarity){
- const item=monarchNewItemAffixBaseV3641(rarity),tier=Math.max(1,Math.min(7,item.tier||1)),rar=monarchRarityMeta(tier),v=1+Math.floor(Math.random()*8);
+/* Ranked armor drops: families follow the source rank, never the player's level. */
+const MONARCH_ARMOR_RANK_ORDER=['D','C','B','A','S','SS','SSS'];
+const MONARCH_ARMOR_TARGETS=['light','medium','heavy','magic'];
+const MONARCH_ARMOR_TYPE_RU={light:'Лёгкая',medium:'Средняя',heavy:'Тяжёлая',magic:'Магическая'};
+function monarchArmorLootPool(g){
+ const r=MONARCH_ARMOR_RANK_ORDER.indexOf(g?.rank);if(r<0)return null;
+ const n=Number(g.number)||0;
+ const types=n>=1&&n<=4?[MONARCH_ARMOR_TARGETS[n-1]]:MONARCH_ARMOR_TARGETS.slice();
+ const variants=r<6?[r+1]:n===5?[7]:n===6?[8]:[7,8];
+ return {types,variants};
+}
+function monarchArmorRiftSource(f){const r=[...GATE_RANKS].reverse().find(g=>Number(f)>=g.base)||GATE_RANKS[0];return {rank:r.rank};}
+function monarchArmorLootHTML(g){const p=monarchArmorLootPool(g);if(!p)return '';const names=p.types.map(t=>MONARCH_ARMOR_TYPE_RU[t]+': '+p.variants.map(v=>MONARCH_SET_NAMES[t][v-1]).join(' / '));
+ if(names.length===1)return `<div class="small muted" style="margin:7px 0">Броня: ${esc(names[0])}</div>`;
+ return `<details style="margin:7px 0"><summary class="small muted">Броня: все 4 типа · ${p.variants.length===2?'2 сета каждого типа':'1 сет каждого типа'}</summary>${names.map(n=>`<div class="small muted" style="padding:3px 0">${esc(n)}</div>`).join('')}</details>`;}
+function monarchNewItem(rarity,armorSource){
+ const item=monarchNewItemAffixBaseV3641(rarity),tier=Math.max(1,Math.min(7,item.tier||1)),rar=monarchRarityMeta(tier);let v=1+Math.floor(Math.random()*8);
+ const pool=MONARCH_ARMOR_SLOTS.includes(item.slot)?monarchArmorLootPool(armorSource):null;
+ if(pool)v=pool.variants[Math.floor(Math.random()*pool.variants.length)];
  item.color=rar[2];item.tier=tier;item.visualVariant=v;item.levelReq=monarchGearLevelReq(tier,v);item.level=item.levelReq;
  if(MONARCH_ARMOR_SLOTS.includes(item.slot)){
-  const typ=MONARCH_ARMOR_TYPES[Math.floor(Math.random()*MONARCH_ARMOR_TYPES.length)][0];item.gearType=typ;item.armorType=typ;item.setKey=`${rar[1]}_${typ}_${v}`;item.setName=MONARCH_SET_NAMES[typ][v-1];item.name=item.setName+' · '+({helmet:'Шлем',armor:'Нагрудник',shoulders:'Наплечники',gloves:'Перчатки',belt:'Пояс',legs:'Поножи',boots:'Сапоги'}[item.slot]||item.slotName);item.image=monarchGearAsset(item);item.uniqueVisual=true;
+  const typ=pool?pool.types[Math.floor(Math.random()*pool.types.length)]:MONARCH_ARMOR_TYPES[Math.floor(Math.random()*MONARCH_ARMOR_TYPES.length)][0];item.gearType=typ;item.armorType=typ;item.setKey=`${rar[1]}_${typ}_${v}`;item.setName=MONARCH_SET_NAMES[typ][v-1];item.name=item.setName+' · '+({helmet:'Шлем',armor:'Нагрудник',shoulders:'Наплечники',gloves:'Перчатки',belt:'Пояс',legs:'Поножи',boots:'Сапоги'}[item.slot]||item.slotName);item.image=monarchGearAsset(item);item.uniqueVisual=true;
  }else if(item.slot==='weapon'){
   const types=MONARCH_WEAPON_TYPES;item.weaponType=types[Math.floor(Math.random()*types.length)];item.name=({sword:'Клинок',axe:'Секира',spear:'Копьё',dagger:'Парные кинжалы',staff:'Посох',catalyst:'Катализатор',scythe:'Коса',bow:'Лук',knuckle:'Кастеты'}[item.weaponType])+' '+['Охотника','Рубежа','Разлома','Затмения','Монарха','Бездны','Владыки','Вечности'][v-1];item.image=monarchGearAsset(item);
  }else if(['ring','necklace','earrings','bracelet'].includes(item.slot)){
@@ -5370,7 +5391,7 @@ function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattl
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
-farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div></section></div>`;};
+farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML(monarchFarmLocation())}</section></div>`;};
 
 monarchHook('towerPlayerStrike',function(monarchOriginalTowerPlayerStrike){return function(mult=1,label='Удар выжившего',mana=0){monarchOriginalTowerPlayerStrike(mult,label,mana);if(state.towerBattleActive&&state.auto&&!monarchSideAutoTimer)monarchStartSideAuto();};});
 
@@ -6114,12 +6135,12 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
 
 /* V3.6.37 — reliable equipment drops for farm and tower; gate rates untouched. */
 (function(){
-  function awardItem(source, rarity){
+  function awardItem(source, rarity, armorSource){
     try {
       if(!state.gearBag) state.gearBag=[];
       if(!state.lootStats) state.lootStats={items:0,stones:0,dismantled:0};
       state.lootStats.items=Number(state.lootStats.items)||0;
-      var item=monarchNewItem(rarity);
+      var item=monarchNewItem(rarity,armorSource);
       if(!item || !item.id || !item.name) return false;
       monarchGive(item,source);
       return true;
@@ -6130,7 +6151,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   }
   /* Farm zone previously only granted gold/consumables/materials, never equipment. */
   monarchFarmLoot=function(){
-    if(Math.random()<0.008) awardItem('фарм-зона');
+    if(Math.random()<0.008) awardItem('фарм-зона',undefined,monarchFarmLocation());
     if(state.profession==='miner' && Math.random()<Math.min(.12,.025*(1+professionBonus('miner')*5))){
       state.varsStones++;state.lootStats.stones++;log('Рудокоп нашёл камень Варса в фарм-зоне.');
     }
@@ -6140,7 +6161,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   towerClaimFloorReward=function(f){
     originalTowerClaim(f);
     var chance=(f%10===0)?0.12:0.04;
-    if(Math.random()<chance) awardItem(f%10===0?'награда босса Разрыва':'награда глубины Разрыва');
+    if(Math.random()<chance) awardItem(f%10===0?'награда босса Разрыва':'награда глубины Разрыва',undefined,monarchArmorRiftSource(f));
   };
 })();
 /* MONARCH V3.6.44 — предметы из админ-панели сохраняют введённые характеристики */
@@ -6361,7 +6382,7 @@ window.monarchTavernEnergyStep=function(now=Date.now()){
         if(item.slot==='weapon'&&item.weaponType==='shield')item.coreStats.DEF=(Number(item.coreStats.DEF)||0)+Math.max(1,Math.round(Number(item.value||item.coreStats[item.stat]||0)*.5));
         if(window.monarchElemMigrate)monarchElemMigrate(item);
       }else monarchFixAdminItem(item);
-      state.gearBag.unshift(item);state.inventoryItems.unshift(item.name+' ['+item.rarity+']');
+      monarchReceiveInventoryGear(item);state.inventoryItems.unshift(item.name+' ['+item.rarity+']');
       state.lootStats.items=(Number(state.lootStats.items)||0)+1;
     }
     log('Администратор выдал: '+name+' ×'+L.qty+' ['+rarities()[L.rarity][0]+'].');
@@ -6820,6 +6841,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       <div class="v4-gate-top"><span class="rank-orb v4-orb rank-${g.rank.toLowerCase()}">${g.rank}</span>
       <div><b>${esc(g.location)}</b><small>${weak} · ур. ${g.level}+ · 3 этапа</small></div></div>
       ${locked?'':`<button class="v4-diff-toggle" onclick="monarchV4Diff('${g.id}')">Сложность: <b>${d.label}</b> ×${(g.mult*d.power).toFixed(2)} <i>${open?'▴':'▾'}</i></button>${open?diffRow(g):''}`}
+      ${monarchArmorLootHTML(g)}
       ${btn}
     </article>`;
   }
@@ -6869,7 +6891,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       <p class="v4-muted">${window.monarchPrimNote?monarchPrimNote():`Метки ×N — сколько даёт очко: главная и вторая характеристики класса ${esc(monarchStatLabelRU(info.main))} и ${esc(monarchStatLabelRU(info.sub))}.`}</p><button class="v4-btn-gold" style="width:100%;margin-top:10px" onclick="if(confirm('Сбросить все вложенные очки характеристик? Уровень, экипировка и навыки сохранятся. Сброс бесплатный.')){monarchRespec();save();render();}">↺ Сбросить очки характеристик</button>`);
     const inv=[['◉','Золото',state.gold,'catalog'],['◆','Кристаллы',state.premiumCurrency||0,'catalog'],['🧪','Зелья HP',state.potions,'catalog'],['🔮','Банки MP',state.manaPotions,'catalog'],['💎','Камни Варса',state.varsStones||0,'forge'],['📜','Свитки',state.skillScrolls||0,''],['🌿','Травы',state.herbs||0,'work'],['⬢','Ядра',state.monsterCores||0,'work'],['ϟ','Энергия',state.energy+'/'+maxEnergy(),'gates']];
     const invBox=box('ИНВЕНТАРЬ',`<div class="v4-inv">${inv.map(([i,n,v,p])=>`<button ${p?`onclick="go('${p}')"`:''} title="${n}"><span>${i}</span><b>${typeof v==='number'?fmt(v):v}</b><small>${n}</small></button>`).join('')}</div>`);
-    const links=[['🛡','Гардероб',"go('wardrobe')"],['🎒','Боевая экипировка '+((state.gearBag||[]).length)+'/140',"go('inventory')"],['✦','Навыки',"go('skills')"],['♟','Классы',"go('classes')"],['✧','Мастерство',"go('mastery')"],['⚒','Кузница',"go('forge')"],['📋','Задания',"go('daily')"]];
+    const links=[['🛡','Гардероб',"go('wardrobe')"],['🎒','Сумка '+(window.monarchBagCapacityText?monarchBagCapacityText():((state.gearBag||[]).length)+'/50'),"go('inventory')"],['✦','Навыки',"go('skills')"],['♟','Классы',"go('classes')"],['✧','Мастерство',"go('mastery')"],['⚒','Кузница',"go('forge')"],['📋','Задания',"go('daily')"]];
     const head=`<div class="v4-hhead" style="${BGSTYLE()}">${AVA(true,'')}<div><div class="v4-name">${esc(state.name||'Монарх')}</div>${TITLE()}<div class="v4-sub">${esc(monarchDisplayClass153(state.className))}</div><div class="v4-lvl">УР. <b>${state.level}</b> <span class="v4-rankbox">${hunterRank()}</span></div></div></div>`;
     return `<div class="v4-page">${head}${status}${invBox}<div class="v4-links">${links.map(([i,n,a])=>`<button onclick="${a}"><span>${i}</span>${n}</button>`).join('')}</div></div>`;
   };
@@ -9976,7 +9998,7 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
   if(state.level<(x.levelReq||1)){alert('Предмет требует уровень '+x.levelReq+'.');return;}
   const price=Number(x.shopPrice)||0;if(state.gold<price){alert('Недостаточно золота для покупки.');return;}
   state.gold-=price;const item={...x,id:'shop_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),shopBought:true,shopStockId:undefined};
-  state.gearBag=state.gearBag||[];state.gearBag.unshift(item);state.inventoryItems=state.inventoryItems||[];state.inventoryItems.unshift(item.name+' ['+item.rarity+']');
+  state.gearBag=state.gearBag||[];monarchReceiveInventoryGear(item);state.inventoryItems=state.inventoryItems||[];state.inventoryItems.unshift(item.name+' ['+item.rarity+']');
   state.shopRefreshItems.splice(Number(i),1);state.shopDetail=null;log('Куплен предмет из магазина: '+item.name+'.');save();render();
  };
  window.monarchShopOpen=function(i){state.shopDetail=Number(i);render();};
@@ -10734,17 +10756,17 @@ try{render();}catch(e){console.error(e);}
    const isArmor=x=>armorSlots.includes(String(x.slot||'').toLowerCase())||!!x.gearType;
    const isWeapon=x=>String(x.slot||'').toLowerCase()==='weapon';
    const isJewelry=x=>jewelrySlots.includes(String(x.slot||'').toLowerCase());
-   let visible=bag.filter(x=>main==='all'||(main==='armor'?isArmor(x):main==='weapon'?isWeapon(x):isJewelry(x)));
+   let visible=main==='resources'?[]:bag.filter(x=>main==='all'||(main==='armor'?isArmor(x):main==='weapon'?isWeapon(x):isJewelry(x)));
    if((main==='armor'||main==='jewelry')&&sub!=='all')visible=visible.filter(x=>String(x.slot||'').toLowerCase()===sub);
    visible.sort((a,b)=>Number(pinned(b.id))-Number(pinned(a.id))||(Number(b.tier)||1)-(Number(a.tier)||1)||(Number(b.upgrade)||0)-(Number(a.upgrade)||0));
-   const cards=visible.map(x=>`<button class="monarch-v26-item ${rarityFx(x)}" style="--rarity:${esc(x.color||x.rarityColor||'#53617a')};width:100%" title="${esc(x.name)}${x.upgrade?' +'+x.upgrade:''}" aria-label="${esc(x.name)}" onclick="monarchV26Open('${esc(x.id)}','${esc(x.slot)}')">${monarchItemVisual(x)}${x.upgrade?`<i class="bag-up">+${x.upgrade}</i>`:''}</button>`).join('')||'<p class="muted">В этой категории пока нет предметов.</p>';
+   const cards=visible.map(x=>`<button class="monarch-v26-item ${rarityFx(x)}${window.monarchBagCardClass?.(x)||''}" style="--rarity:${esc(x.color||x.rarityColor||'#53617a')};width:100%" title="${esc(x.name)}${x.upgrade?' +'+x.upgrade:''}" aria-label="${esc(x.name)}" data-bag-id="${esc(x.id)}" data-bag-slot="${esc(x.slot)}" onclick="if(window.monarchBagItemClick)monarchBagItemClick(this);else monarchV26Open(this.dataset.bagId,this.dataset.bagSlot)">${monarchItemVisual(x)}${x.upgrade?`<i class="bag-up">+${x.upgrade}</i>`:''}${window.monarchBagCardMark?.(x)||''}</button>`).join('')||'<p class="muted">В этой категории пока нет предметов.</p>';
    const equipped=(state.equippedGear||{}),equippedRows=Object.entries(equipped).map(([slot,id])=>{const x=getItem(id);return `<button class="monarch-v26-item" style="width:100%;text-align:left" onclick="${x?`monarchV26Open('${esc(id)}','${esc(slot)}')`:'monarchCzSlot(\''+esc(slot)+'\')'}">${x?monarchItemVisual(x):'<span class="monarch-item-icon">◇</span>'}<span class="monarch-v26-item-info"><b>${esc(x?.name||slotNames[slot]||slot)}</b><small>${x?`${esc(x.rarity||'')} · ${esc(x.slotName||slotNames[slot]||slot)} · +${Number(x.upgrade)||0}`:'Пустой слот'}</small></span></button>`}).join('');
    const jewelSub=[['ring','Кольца'],['necklace','Ожерелья'],['earrings','Серьги'],['bracelet','Браслеты']];
    const subList=main==='armor'?[['all','Вся броня'],...armorSub]:main==='jewelry'?[['all','Все украшения'],...jewelSub]:null;
    const subcats=subList?`<div class="monarch-v26-subcats">${subList.map(([id,n])=>`<button class="${sub===id?'active':''}" onclick="state.gearSubView='${id}';render()">${n}</button>`).join('')}</div>`:'';
-   const cats=[['all','Всё'],['armor','Броня'],['weapon','Оружие'],['jewelry','Бижутерия']];
+   const cats=[['all','Всё'],['armor','Броня'],['weapon','Оружие'],['jewelry','Бижутерия'],['resources','Ресурсы']];
    const catbar=`${subcats}<div class="monarch-v26-cats">${cats.map(([id,n])=>`<button class="${main===id?'active':''}" onclick="state.gearView='${id}';state.gearSubView='all';render()">${n}</button>`).join('')}</div>`;
-   return `<div class="grid"><section class="panel s12"><div class="row"><h2>Экипировка выжившего</h2><span class="tag gold">${monarchEquippedArmor().length} частей брони</span></div>${typeof window.monarchCzGearTab==='function'?window.monarchCzGearTab().replace(/<div class="cz-cos">[\s\S]*?<\/div>\s*<p class="v4-muted">[\s\S]*?<\/p>/,'<p class="v4-muted">Нажмите на слот, чтобы сменить предмет.</p>'):`<div class="monarch-v26-grid">${equippedRows}</div>`}</section><section class="panel s12"><div class="row"><h2>Боевая экипировка · ${bag.length}/140</h2><span class="tag gold">Камни Варса: ${state.varsStones||0}</span></div><p class="small">Нажми на предмет, чтобы открыть подробную карточку. Закреплённые предметы располагаются первыми в своей категории.</p>${catbar}<div class="monarch-v26-grid">${cards}</div></section><section class="panel s12"><h2>Архив визуальных комплектов</h2><p class="small">Лёгкая, средняя и тяжёлая броня — художественные прототипы. Магическая броня — 7 наборов по редкости, 49 отдельных предметов.</p><div class="gear-filter-row">${MONARCH_GEAR_RARITIES.map(r=>`<button style="border-color:${r[2]}" onclick="state.gearArchiveTier=${r[3]};render()">${r[0]}</button>`).join('')}</div><div class="gear-filter-row">${MONARCH_ARMOR_TYPES.map(t=>`<button onclick="state.gearArchiveType='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${monarchGearSetGrid(state.gearArchiveTier||1,state.gearArchiveType||'light')}</section><section class="panel s12"><h2>Расходники и материалы</h2><p>Зелья HP: ${state.potions} · Мана: ${state.manaPotions}</p><p>Травы: ${state.herbs} · Ядра: ${state.monsterCores}</p></section></div>`;
+   return `<div class="grid"><section class="panel s12"><div class="row"><h2>Экипировка выжившего</h2><span class="tag gold">${monarchEquippedArmor().length} частей брони</span></div>${typeof window.monarchCzGearTab==='function'?window.monarchCzGearTab().replace(/<div class="cz-cos">[\s\S]*?<\/div>\s*<p class="v4-muted">[\s\S]*?<\/p>/,'<p class="v4-muted">Нажмите на слот, чтобы сменить предмет.</p>'):`<div class="monarch-v26-grid">${equippedRows}</div>`}</section><section class="panel s12"><div class="row"><h2>Сумка · ${window.monarchBagCapacityText?.()||bag.length+'/50'}</h2><span class="tag gold">Камни Варса: ${state.varsStones||0}</span></div>${window.monarchBagToolbar?.()||''}${window.monarchBagPendingHTML?.()||''}${catbar}${main!=='resources'?`<div class="monarch-v26-grid">${cards}</div>`:''}${(main==='all'||main==='resources')&&!window.monarchBagMassMode?.()?window.monarchBagResourceGrid?.()||'':''}${main==='resources'&&window.monarchBagMassMode?.()?'<p class="muted">Чтобы посмотреть ресурсы, выйди из режима массового выбора экипировки.</p>':''}</section><section class="panel s12"><h2>Архив визуальных комплектов</h2><p class="small">Лёгкая, средняя и тяжёлая броня — художественные прототипы. Магическая броня — 7 наборов по редкости, 49 отдельных предметов.</p><div class="gear-filter-row">${MONARCH_GEAR_RARITIES.map(r=>`<button style="border-color:${r[2]}" onclick="state.gearArchiveTier=${r[3]};render()">${r[0]}</button>`).join('')}</div><div class="gear-filter-row">${MONARCH_ARMOR_TYPES.map(t=>`<button onclick="state.gearArchiveType='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${monarchGearSetGrid(state.gearArchiveTier||1,state.gearArchiveType||'light')}</section></div>`;
  };
 })();
 </script>
@@ -12340,23 +12362,23 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const w=HIGH_RANKS.includes(rank)?S.high:S.low;let r=Math.random()*w.reduce((a,b)=>a+b,0);
     for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return MONARCH_RARITIES[i];}return MONARCH_RARITIES[2];
   }
-  function makeItem(rar,jewelry){
+  function makeItem(rar,jewelry,armorSource){
     const gen=window.monarchNewItem||monarchNewItem;let it=null;
-    for(let t=0;t<40;t++){it=gen(rar);if(!it)break;if(jewelry?JEWELRY.includes(it.slot):!JEWELRY.includes(it.slot))break;}
+    for(let t=0;t<40;t++){it=gen(rar,armorSource);if(!it)break;if(jewelry?JEWELRY.includes(it.slot):!JEWELRY.includes(it.slot))break;}
     return it;
   }
   // целая часть + шанс на дробный остаток (например 0.4×3 = 1.2 → 1 и 20% на второй)
   const scaled=x=>Math.floor(x)+(Math.random()<x-Math.floor(x)?1:0);
   function grantClear(r){
-    const S=sizeOf(r),M=S.M,rank=r.rank,got=[];
+    const S=sizeOf(r),M=S.M,rank=r.rank,got=[],armorSource=GATES.find(g=>g.id===r.id)||{rank};
     const prem=(BASE_PREM[0]+Math.floor(Math.random()*(BASE_PREM[1]-BASE_PREM[0]+1)))*M;
     state.premiumCurrency=(Number(state.premiumCurrency)||0)+prem;got.push('◆ '+prem);
     const sc=scaled(BASE_SCROLL*M);if(sc>0){state.skillScrolls=(Number(state.skillScrolls)||0)+sc;got.push('📜 свиток заточки навыка ×'+sc);}
     const items=[];
     try{
       const ni=scaled(BASE_ITEMS*M),nj=scaled(BASE_JEWEL*M);
-      for(let k=0;k<ni;k++){const a=makeItem(rollRarity(S,rank),false);if(a){monarchGive(a,S.name);items.push(a);}}
-      for(let k=0;k<nj;k++){const b=makeItem(rollRarity(S,rank),true);if(b){monarchGive(b,S.name);items.push(b);}}
+      for(let k=0;k<ni;k++){const a=makeItem(rollRarity(S,rank),false,armorSource);if(a){monarchGive(a,S.name);items.push(a);}}
+      for(let k=0;k<nj;k++){const b=makeItem(rollRarity(S,rank),true,armorSource);if(b){monarchGive(b,S.name);items.push(b);}}
     }catch(e){console.warn('red loot',e)}
     if(items.length){
       const byR={};items.forEach(x=>byR[x.rarity]=(byR[x.rarity]||0)+1);
@@ -21068,7 +21090,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
       if(p.kind==='money'){if(p.cur==='gems')state.premiumCurrency=N(state.premiumCurrency)+N(p.amount);else state.gold=N(state.gold)+N(p.amount);msg.push(p.note+' · +'+cur(p.cur)+' '+F(p.amount));}
       else{
         if(p.cost){if(p.cost_cur==='gems')state.premiumCurrency=Math.max(0,N(state.premiumCurrency)-N(p.cost));else state.gold=Math.max(0,N(state.gold)-N(p.cost));}
-        if(p.kind==='gear'){try{const it=JSON.parse(p.data);it.id='gear_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);state.gearBag=Array.isArray(state.gearBag)?state.gearBag:[];state.gearBag.push(it);}catch(e){}}
+        if(p.kind==='gear'){try{const it=JSON.parse(p.data);it.id='gear_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);state.gearBag=Array.isArray(state.gearBag)?state.gearBag:[];monarchReceiveInventoryGear(it,true);}catch(e){}}
         else if(p.kind==='res'){const r=resOf(p.rkey);if(r)r[4](r[3]()+N(p.qty));}
         msg.push(p.note);
       }
@@ -21194,6 +21216,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   };
   window.monarchAucBuy=function(id){
     const l=(V.lots||[]).find(x=>x.id===id)||(V.detail&&V.detail.id===id?V.detail:null);if(!l||V.busy)return;
+    const key=l.kind==='gear'?'gear':window.monarchBagMarketKey?.(l.rkey);if(key&&window.monarchBagCanPurchase&&!monarchBagCanPurchase(key,l.kind==='gear'?1:l.qty))return;
     const have=l.cur==='gems'?N(state.premiumCurrency):N(state.gold);if(have<l.price){T('Не хватает '+(l.cur==='gems'?'кристаллов':'золота'));return;}
     V.busy=true;render();
     post('auc_buy',{id}).then(j=>{V.busy=false;
@@ -22554,11 +22577,11 @@ button.gh-b{cursor:pointer}
   };
   window.monarchGuildTake=function(id){
     const S=G.store;if(!S)return;const x=(S.items||[]).concat(S.res||[]).find(i=>i.id===id);if(!x)return;let qty=1;
-    if(x.kind==='gear'){if((state.gearBag||[]).length>=140){T('Сумка заполнена');return;}}
-    else{const inp=document.getElementById('gt-'+x.rkey);qty=Math.floor(N(inp&&inp.value));if(qty<1){T('Укажи количество');return;}}
+    if(x.kind==='gear'){if(window.monarchBagCanPurchase&&!monarchBagCanPurchase('gear',1))return;}
+    else{const inp=document.getElementById('gt-'+x.rkey);qty=Math.floor(N(inp&&inp.value));if(qty<1){T('Укажи количество');return;}const key=window.monarchBagMarketKey?.(x.rkey);if(key&&window.monarchBagCanPurchase&&!monarchBagCanPurchase(key,qty))return;}
     post('g_st_take',{id,qty}).then(j=>{if(!j.ok){err(j);loadStore();return;}const t=j.took;
       if(t.kind==='gear'){let it={};try{it=JSON.parse(t.data)||{};}catch(e){}it.id='gst_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-        state.gearBag=state.gearBag||[];state.gearBag.unshift(it);log('📤 Со склада гильдии: '+t.name+'.');T('Взято: '+t.name);}
+        state.gearBag=state.gearBag||[];monarchReceiveInventoryGear(it);log('📤 Со склада гильдии: '+t.name+'.');T('Взято: '+t.name);}
       else{const r=resOf(t.rkey);if(r)r[4](r[3]()+N(t.qty));log('📤 Со склада гильдии: '+t.name+' ×'+F(t.qty)+'.');T('Взято: '+t.name+' ×'+F(t.qty));}
       save();G.detail=null;loadStore();});
   };
@@ -23636,7 +23659,7 @@ body.v4.v4-lite .uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:befor
     try{const es=window.ensureItemStats||(typeof ensureItemStats==='function'?ensureItemStats:null);if(es){delete it._v627;es(it);
       const cs=it.coreStats||{};for(const k in cs)cs[k]=Math.max(1,Math.round(N(cs[k])*1.5));   /* сеты мировых боссов сильнее любой вещи той же редкости */
       const mk=Object.keys(cs)[0];if(mk){it.stat=mk;it.value=cs[mk];}}}catch(e){}
-    if(typeof monarchGive==='function')monarchGive(it,'мировой босс');else (state.gearBag=state.gearBag||[]).unshift(it);
+    if(typeof monarchGive==='function')monarchGive(it,'мировой босс');else monarchReceiveInventoryGear(it);
     return it;};
   /* обычная часть сета нужной редкости (3 эпическая … 6 божественная) */
   window.monarchWBSetPart=function(rarIdx){
@@ -25842,7 +25865,7 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
   function put(it){
     state.gearBag=Array.isArray(state.gearBag)?state.gearBag:[];state.inventoryItems=Array.isArray(state.inventoryItems)?state.inventoryItems:[];
     state.lootStats=state.lootStats||{items:0,stones:0,dismantled:0};
-    state.gearBag.unshift(it);state.inventoryItems.unshift(it.name+' ['+it.rarity+']');state.lootStats.items=N(state.lootStats.items)+1;
+    monarchReceiveInventoryGear(it);state.inventoryItems.unshift(it.name+' ['+it.rarity+']');state.lootStats.items=N(state.lootStats.items)+1;
   }
   const art=it=>{try{return window.monarchItemArt?monarchItemArt(it):it.image;}catch(e){return it.image;}};
 
@@ -25866,7 +25889,7 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
   function show(items){
     let o=document.getElementById('sg-ov');if(o)o.remove();
     o=document.createElement('div');o.id='sg-ov';
-    o.innerHTML=`<div class="sg-sheet"><h3>🎁 Сундук Монарха</h3><p>Легендарное оружие под твой класс и легендарный набор брони. Всё уже лежит в сумке.</p>
+    o.innerHTML=`<div class="sg-sheet"><h3>🎁 Сундук Монарха</h3><p>Легендарное оружие под твой класс и легендарный набор брони. Вещи в сумке; если она заполнена, их можно забрать из ожидающих наград.</p>
       <div class="sg-grid">${items.map((x,i)=>`<div class="sg-it" style="animation-delay:${i*.08}s"><img src="${E(art(x))}" alt="">${E(x.name)}</div>`).join('')}</div>
       <div class="sg-row"><button class="sg-main" onclick="monarchStarterEquip();document.getElementById('sg-ov').remove()">Надеть всё</button><button class="sg-sec" onclick="document.getElementById('sg-ov').remove()">Позже</button></div>
       ${G().spin?'':`<div class="sg-row"><button class="sg-sec" onclick="document.getElementById('sg-ov').remove();monarchStarterToSpin()">🎰 К бесплатной крутке «Монаршьей»</button></div>`}</div>`;
@@ -25911,13 +25934,14 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
   const RES=['potions','manaPotions','monsterCores','varsStones','skillScrolls','protScrolls','safeScrolls','herbs'];
   const HUNT=['fangs','hides','trophies'];
   const roll=d=>{const x=d*DROP,f=Math.floor(x);return f+(Math.random()<x-f?1:0);};
-  function snap(){const h=state.hunt||{},m=h.meat||{};const s={gold:N(state.gold)};RES.forEach(k=>s[k]=N(state[k]));HUNT.forEach(k=>s['h_'+k]=N(h[k]));for(const k in m)s['m_'+k]=N(m[k]);return s;}
+  const total=(k,fallback)=>window.monarchBagResourceTotal?monarchBagResourceTotal(k):N(fallback);
+  function snap(){const h=state.hunt||{},m=h.meat||{};const s={gold:N(state.gold)};RES.forEach(k=>s[k]=total(k,state[k]));HUNT.forEach(k=>s['h_'+k]=total('hunt.'+k,h[k]));for(const k in m)s['m_'+k]=total('hunt.meat.'+k,m[k]);return s;}
   function bonus(a){
     const dg=N(state.gold)-a.gold;if(dg>0)state.gold=N(state.gold)+Math.floor(dg*GOLD);
     const extra=[];
-    RES.forEach(k=>{const d=N(state[k])-a[k];if(d>0){const b=roll(d);if(b>0){state[k]=N(state[k])+b;extra.push(k);}}});
-    const h=state.hunt;if(h){HUNT.forEach(k=>{const d=N(h[k])-a['h_'+k];if(d>0){const b=roll(d);if(b>0)h[k]=N(h[k])+b;}});
-      const m=h.meat;if(m)for(const k in m){const d=N(m[k])-N(a['m_'+k]);if(d>0){const b=roll(d);if(b>0)m[k]=N(m[k])+b;}}}
+    RES.forEach(k=>{const d=total(k,state[k])-a[k];if(d>0){const b=roll(d);if(b>0){state[k]=N(state[k])+b;extra.push(k);}}});
+    const h=state.hunt;if(h){HUNT.forEach(k=>{const d=total('hunt.'+k,h[k])-a['h_'+k];if(d>0){const b=roll(d);if(b>0)h[k]=N(h[k])+b;}});
+      const m=h.meat;if(m)for(const k in m){const d=total('hunt.meat.'+k,m[k])-N(a['m_'+k]);if(d>0){const b=roll(d);if(b>0)m[k]=N(m[k])+b;}}}
   }
   let depth=0;
   function wrap(fn){if(typeof fn!=='function'||fn.__premV2)return fn;
@@ -26100,5 +26124,96 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  if(state.farmBattleActive&&!F()){state.farmBattleActive=false;state.farmSeries=null;state.farmOpponent=null;state.auto=false;state.autoRun=false;if(page==='farmbattle')page='farm';save();}
  if(F()){if(F().finished||!state.gateActive)close(F(),F().finished?'win':'retreat');else{state.farmBattleActive=false;state.auto=false;state.autoRun=false;state.enemyHp=Math.max(1,N(state.enemyHp));page='battle';save();render();}}
 })();
+</script>
+
+<style id="monarch-inventory-stacks-css">
+.mbag-tools{display:grid;gap:8px;margin:9px 0}.mbag-row,.mbag-bulk-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mbag-row button,.mbag-bulk-actions button{flex:1;min-width:0;white-space:normal;line-height:1.2}.mbag-row b{font-size:12px;color:#e3cf9b}.mbag-bulk-actions{position:sticky;top:8px;z-index:5;padding:6px;background:#211a31;border:1px solid #6a5386;border-radius:10px}.mbag-bulk-actions button{font-size:11px;padding:8px 4px;min-height:42px}.mbag-danger{color:#ffb5b5!important;border-color:#873d4a!important}.monarch-v26-item.mbag-selectable,.monarch-v26-item.mbag-selected,.monarch-v26-item.mbag-locked{position:relative}.monarch-v26-item.mbag-selected{outline:2px solid #6fdf9f!important;outline-offset:-2px;box-shadow:0 0 9px #35b97377!important}.mbag-locked{opacity:.55}.mbag-mark{position:absolute;z-index:12;top:4px;right:4px;display:grid;place-items:center;width:22px;height:22px;background:#171224dd;color:#fff;border:1px solid #b1a6c5;border-radius:6px;font-size:15px;pointer-events:none}.mbag-selected .mbag-mark{background:#1d754b;border-color:#88e8aa}.mbag-resource-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:14px 0 8px;flex-wrap:wrap}.mbag-resource-head h3{margin:0;font-size:14px}.mbag-resource-head small{font-size:11px;opacity:.8}.mbag-resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.mbag-stack{display:flex!important;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:4px!important;border:1px solid var(--stack-color,#746688)!important;border-radius:9px;background:#1a1529!important;color:#eee!important}.mbag-stack-art{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}.mbag-stack-art img{width:100%;height:100%;object-fit:contain;display:block}.mbag-stack-art>span{font-size:30px}.mbag-stack-art b{position:absolute;right:2px;bottom:2px;background:#100b1dea;border-radius:5px;border:1px solid #77698e;padding:2px 4px;font-size:12px;color:#fff}.mbag-stack small{font-size:10px;line-height:1.15;overflow-wrap:anywhere;white-space:normal;text-align:center;min-height:2.3em}.mbag-pending{padding:9px;border:1px solid #6b5486;border-radius:10px;background:#1b1529;margin:8px 0}.mbag-pending h3{margin:0 0 5px}.mbag-pending-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #3c314e}.mbag-pending-row img{width:39px;height:39px;object-fit:contain}.mbag-pending-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.mbag-pending-row small{display:block;color:#a89bbd}.mbag-pending-row button{flex:none;padding:6px}.mbag-pending-row>span{font-size:24px}.mbag-pending-row b{font-size:12px}#mbag-modal{position:fixed;inset:0;z-index:17000;display:grid;place-items:center;padding:12px}.mbag-backdrop{position:absolute;inset:0;background:#03020bce}.mbag-dialog{position:relative;width:min(420px,100%);box-sizing:border-box;max-height:85dvh;overflow:auto;background:#1a1428;color:#eee;border:1px solid #7d6699;border-radius:16px;padding:16px;box-shadow:0 10px 40px #000b}.mbag-dialog h3{margin:0 0 10px}.mbag-dialog p{margin:8px 0}.mbag-dialog .mbag-row{margin-top:12px}.mbag-dialog .mbag-row button{min-height:42px}.mbag-dialog .muted{font-size:12px}
+</style>
+
+<script id="monarch-inventory-stacks-v1">
+(function(){
+ 'use strict';
+ const LIMIT=50,STACK=50,N=v=>Math.max(0,Math.floor(Number(v)||0)),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const F=v=>N(v).toLocaleString('ru-RU'),slots=n=>Math.ceil(N(n)/STACK),bag=()=>state.gearBag||(state.gearBag=[]),notify=s=>{try{monarchV4Toast(s);}catch(e){console.warn(s);}};
+ const rows=adminResourceOptions().filter(([k])=>!['gold','premiumCurrency','energy','xp','points'].includes(k));
+ const R=new Map(rows.map(([k,name,emoji])=>[k,{key:k,name,emoji}]));
+ const get=k=>N(k.split('.').reduce((o,p)=>o&&o[p],state));
+ function put(k,v){const p=k.split('.');let o=state;for(const x of p.slice(0,-1)){if(!o[x]||typeof o[x]!=='object'||Array.isArray(o[x]))o[x]={};o=o[x];}o[p.at(-1)]=N(v);}
+ function pnd(){const p=state.bagPending;return p&&typeof p==='object'?p:null;}
+ function ensurePending(){const p=pnd()||(state.bagPending={});if(!Array.isArray(p.gear))p.gear=[];if(!p.resources||typeof p.resources!=='object'||Array.isArray(p.resources))p.resources={};if(!Array.isArray(p.legacy))p.legacy=[];return p;}
+ const pendingGear=()=>pnd()?.gear||[],pendingRes=k=>N(pnd()?.resources?.[k]),pendingLegacy=()=>pnd()?.legacy||[];
+ function cleanPending(){const p=pnd();if(p&&!p.gear?.length&&!Object.values(p.resources||{}).some(v=>N(v))&&!p.legacy?.length)delete state.bagPending;}
+ function queueResource(k,n){if(n>0){const p=ensurePending();p.resources[k]=N(p.resources[k])+n;}}
+ const parseLegacy=s=>{if(typeof s!=='string'||!s||/\[[^\]]+\]$/.test(s))return null;const m=s.match(/^(.*?) ×(\d+)$/);return m?{name:m[1],qty:N(m[2])||1}:{name:s,qty:1};};
+ function legacyCounts(){const m=new Map();for(const x of state.inventoryItems||[]){const l=parseLegacy(x);if(l)m.set(l.name,(m.get(l.name)||0)+l.qty);}return m;}
+ const legacySlots=()=>Array.from(legacyCounts().values()).reduce((a,v)=>a+slots(v),0);
+ const occupied=()=>bag().length+legacySlots()+Array.from(R.keys()).reduce((a,k)=>a+slots(get(k)),0);
+ const free=()=>Math.max(0,LIMIT-occupied());
+ const snapshot=()=>Object.fromEntries(Array.from(R.keys(),k=>[k,get(k)]));
+ let last=snapshot(), mass=false,marked=new Set(),pendingOpen=false,resourcePage=0;
+ const formatCap=()=>`${occupied()}/${LIMIT}`;
+ const fullMessage=()=>notify('Сумка заполнена ('+formatCap()+'). Освободи ячейки в сумке.');
+ const allowed=()=>{if(occupied()<LIMIT)return true;fullMessage();return false;};
+ function fits(k,n){if(!allowed())return false;if(!k||k==='gear')return free()>=Math.max(1,N(n));if(!R.has(k))return true;if(slots(get(k)+N(n))-slots(get(k))<=free())return true;notify('Не хватает свободных ячеек для покупки.');return false;}
+ // Preserve every pre-existing item, even if an old save is over capacity. Only new arrivals can overflow.
+ function reconcile(){if(window.__poly?.on)return 0;const now=snapshot(),base={};let remaining=LIMIT-bag().length-legacySlots();for(const k of R.keys()){base[k]=Math.min(now[k],N(last[k]));remaining-=slots(base[k]);}remaining=Math.max(0,remaining);let moved=0;for(const k of R.keys()){const b=base[k],d=now[k]-b;if(d<=0)continue;const head=slots(b)*STACK-b,keep=Math.min(d,head+remaining*STACK);remaining-=slots(b+keep)-slots(b);if(keep<d){put(k,b+keep);queueResource(k,d-keep);moved+=d-keep;}}last=snapshot();if(moved)notify('Часть ресурсов ожидает получения: сумка заполнена.');return moved;}
+ // All resource systems keep their original numerical counters, so crafting, chat and server saves remain compatible.
+ window.monarchBagResourceTotal=k=>get(k)+pendingRes(k);
+ window.monarchBagMarketKey=k=>{if(k==='gold'||k==='premiumCurrency')return null;const p={vars:'varsStones',fangs:'hunt.fangs',meat_game:'hunt.meat.game',meat_bird:'hunt.meat.bird',meat_beast:'hunt.meat.beast',meat_alpha:'hunt.meat.alpha'};const key=p[k]||(String(k).startsWith('dish_')?'hunt.dishes.'+String(k).slice(5):k);return R.has(key)?key:null;};
+ window.monarchBagOccupied=occupied;window.monarchBagCapacityText=formatCap;window.monarchBagCanStart=allowed;window.monarchBagCanPurchase=fits;
+ window.monarchBagPutGear=function(it,atEnd=false){if(!it)return false;reconcile();if(free()>0){atEnd?bag().push(it):bag().unshift(it);return true;}ensurePending().gear.push(it);notify('Добыча ожидает получения: сумка заполнена.');return false;};
+ function roomFor(n){return slots(n)*STACK-n+free()*STACK;}
+ function addLegacy(name,qty){const list=state.inventoryItems||(state.inventoryItems=[]);if(qty>0)list.unshift(name+(qty>1?' ×'+qty:''));}
+ window.monarchBagPutLegacy=function(name,qty=1){reconcile();qty=N(qty);const n=Math.min(qty,roomFor(legacyCounts().get(name)||0));if(n)addLegacy(name,n);if(qty>n){const a=ensurePending().legacy,l=a.find(x=>x.name===name);if(l)l.qty=N(l.qty)+qty-n;else a.push({name,qty:qty-n});notify('Предметы ожидают получения: сумка заполнена.');}return n;};
+ const isProtected=x=>!x||Object.values(state.equippedGear||{}).map(String).includes(String(x.id))||[...(Array.isArray(state.pinnedGearIds)?state.pinnedGearIds:[]),...(Array.isArray(state.pinnedGear)?state.pinnedGear:[])].map(String).includes(String(x.id))||x.locked===true;
+ function items(){const a=bag().filter(x=>marked.has(String(x.id))&&!isProtected(x));marked=new Set(a.map(x=>String(x.id)));return a;}
+ function redraw(){const y=window.scrollY||0;render();try{window.scrollTo(0,y);}catch(e){}}
+ function modal(title,body,button,action){document.getElementById('mbag-modal')?.remove();const el=document.createElement('div');el.id='mbag-modal';el.innerHTML=`<div class="mbag-backdrop"></div><section role="dialog" aria-modal="true" class="mbag-dialog"><h3>${E(title)}</h3>${body}<div class="mbag-row"><button data-no>Отмена</button><button class="primary" data-yes>${E(button)}</button></div></section>`;el.querySelector('[data-no]').onclick=()=>el.remove();el.querySelector('.mbag-backdrop').onclick=()=>el.remove();el.querySelector('[data-yes]').onclick=()=>{el.remove();action();};document.body.appendChild(el);}
+ // Manual transactions: a failed local write restores the pre-action state instead of claiming success.
+ function commit(fn){if(window.__poly?.on){notify('Заверши тренировку.');return false;}if(window.monarchCloud?.on&&!monarchCloud.ready){notify('Дождись загрузки сохранения.');return false;}const before=JSON.parse(JSON.stringify(state)),oldLast={...last};try{const message=fn();if(!message)return false;state.log=[new Date().toLocaleTimeString('ru-RU')+' · '+message,...(state.log||[])].slice(0,45);if(save()===false)throw Error('save failed');notify(message);return true;}catch(err){for(const k of Object.keys(state))if(!(k in before))delete state[k];Object.assign(state,before);last=oldLast;notify('Действие отменено: не удалось сохранить изменения.');console.error('inventory transaction',err);return false;}}
+ function tier(x){return Math.max(1,Math.min(7,N(x.tier)||1));}
+ function stones(x){const t=tier(x);return t<2?0:Math.max(1,Math.floor(([0,0,1,2,4,7,11,16][t]||1)*(state.profession==='miner'?1.5*(1+professionBonus('miner')):1)));}
+ function preview(a,kind){const out={gold:0,stones:0,echo:{},noEcho:0};for(const x of a){if(kind==='sell')out.gold+=monarchSellPrice(x);if(kind==='dismantle'){out.stones+=stones(x);const n=N(monarchEchoPreview(x).n),t=tier(x);if(n){const p=out.echo[t]||(out.echo[t]=[0,0]);p[0]+=n;p[1]+=n+1;}else out.noEcho++;}}return out;}
+ const echoName=t=>R.get('echo.'+t)?.name||'Эхо';
+ function summary(p,kind){if(kind==='sell')return `<p>Золото: <b>+${F(p.gold)}</b></p>`;if(kind==='destroy')return '<p>Предметы будут уничтожены без награды.</p>';return `<p>Камни Варса: <b>+${F(p.stones)}</b></p>${Object.entries(p.echo).map(([t,[a,b]])=>`<div>${E(echoName(t))}: <b>+${F(a)}–${F(b)}</b></div>`).join('')}${p.noEcho?`<p class="muted">${p.noEcho} предм. не дадут Эхо из-за действующих ограничений уровня.</p>`:''}`;}
+ function removeGear(a){const ids=new Set(a.map(x=>String(x.id)));for(let i=bag().length-1;i>=0;i--)if(ids.has(String(bag()[i].id)))bag().splice(i,1);const l=state.inventoryItems||[];for(const x of a){const i=l.indexOf(x.name+' ['+x.rarity+']');if(i>=0)l.splice(i,1);}if(ids.has(String(state.forgeItem)))state.forgeItem=null;const al=state._altar;if(al){if(ids.has(String(al.targetId)))al.targetId=null;if(Array.isArray(al.sacIds))al.sacIds=al.sacIds.filter(id=>!ids.has(String(id)));}}
+ window.monarchBagMassMode=()=>mass;
+ window.monarchBagToggleMass=function(){mass=!mass;marked.clear();redraw();};
+ window.monarchBagSelectVisible=function(){document.querySelectorAll('#view [data-bag-id]').forEach(b=>{const x=bag().find(z=>String(z.id)===b.dataset.bagId);if(!isProtected(x))marked.add(String(x.id));});redraw();};
+ window.monarchBagClear=function(){marked.clear();redraw();};
+ window.monarchBagCardClass=x=>mass?(isProtected(x)?' mbag-locked':marked.has(String(x.id))?' mbag-selected':' mbag-selectable'):'';
+ window.monarchBagCardMark=x=>mass?`<span class="mbag-mark">${isProtected(x)?'🔒':marked.has(String(x.id))?'✓':'○'}</span>`:'';
+ window.monarchBagItemClick=function(b){const id=b.dataset.bagId;if(!mass)return monarchV26Open(id,b.dataset.bagSlot);const x=bag().find(z=>String(z.id)===id);if(isProtected(x)){notify('Сними или открепи предмет перед удалением.');return;}marked.has(id)?marked.delete(id):marked.add(id);redraw();};
+ window.monarchBagBulk=function(kind){if(!['sell','destroy','dismantle'].includes(kind))return;const a=items();if(!a.length)return;const ids=a.map(x=>String(x.id)),p=preview(a,kind),verb={sell:'Продать',dismantle:'Разобрать',destroy:'Уничтожить'}[kind];modal(verb+' '+a.length+' предм.?',summary(p,kind)+'<p class="muted">Действие необратимо. Надетые и закреплённые вещи защищены.</p>',verb,()=>{const chosen=ids.map(id=>bag().find(x=>String(x.id)===id));if(chosen.some(isProtected)||JSON.stringify(preview(chosen,kind))!==JSON.stringify(p)){notify('Состав или награда изменились. Проверь выбор ещё раз.');redraw();return;}if(commit(()=>{removeGear(chosen);if(kind==='sell'){state.gold=N(state.gold)+p.gold;}if(kind==='dismantle'){state.varsStones=N(state.varsStones)+p.stones;state.lootStats=state.lootStats||{};state.lootStats.dismantled=N(state.lootStats.dismantled)+chosen.length;for(const x of chosen){const n=N(monarchEchoPreview(x).n);if(n){const k='echo.'+tier(x);put(k,get(k)+n+(Math.random()<.5?1:0));}}}return `${verb==='Продать'?'Продано':verb==='Разобрать'?'Разобрано':'Уничтожено'} ${chosen.length} предм.`+(kind==='sell'?' · +'+F(p.gold)+' золота':'');})){marked.clear();mass=false;}redraw();});};
+ window.monarchBagToolbar=function(){const n=items().length,used=occupied();return `<div class="mbag-tools">${used>=LIMIT?`<div class="notice">Сумка ${used>LIMIT?'переполнена':'заполнена'}. Освободи место перед новой боевой серией или покупкой. Существующие предметы сохранены.</div>`:''}<div class="mbag-row"><button class="${mass?'primary':''}" onclick="monarchBagToggleMass()">${mass?'Отменить выбор':'☑ Массовый выбор'}</button><button onclick="monarchBagTogglePending()">Ожидают: ${F(pendingCount())}</button></div>${mass?`<div class="mbag-row"><button onclick="monarchBagSelectVisible()">Выбрать всё в категории</button><button onclick="monarchBagClear()">Снять отметки</button><b>Выбрано: ${n}</b></div><small class="muted">Надетые и закреплённые предметы нельзя выбрать. Режим выбора — для экипировки.</small><div class="mbag-bulk-actions"><button ${n?'':'disabled'} onclick="monarchBagBulk('dismantle')">Разобрать на Эхо</button><button ${n?'':'disabled'} onclick="monarchBagBulk('sell')">Продать за золото</button><button ${n?'':'disabled'} class="mbag-danger" onclick="monarchBagBulk('destroy')">Уничтожить</button></div>`:''}</div>`;};
+ function art(r){const k=r.key;if(k.startsWith('echo.'))return window.ECHO_IMG?.['e'+k.split('.')[1]]||'';if(k.startsWith('hunt.dishes.'))return window.HUNT_IMG?.[k.split('.').at(-1)]||'';const h={'hunt.fangs':'i_fangs','hunt.hides':'i_hide','hunt.trophies':'i_trophy','hunt.bait':'i_bait','hunt.meat.game':'i_meat','hunt.meat.bird':'i_bird','hunt.meat.beast':'i_beastmeat','hunt.meat.alpha':'i_alphameat'};if(h[k])return window.HUNT_IMG?.[h[k]]||'';const m={varsStones:'vars',towerSeals:'seal',potions:'potion_hp',manaPotions:'potion_mp',skillScrolls:'scroll',protScrolls:'prot_scroll',safeScrolls:'safe_scroll',herbs:'herb',monsterCores:'core',keyParts:'key_part',premiumClassTokens:'premium_key'};return window.MONARCH_ICONS2?.[m[k]]||window.MONARCH_ICONS?.[m[k]]||'';}
+ function tile(r,n,i,legacy=false){const im=art(r),t=r.key.startsWith('echo.')?N(r.key.split('.')[1]):0,col=t?MONARCH_RARITIES[t-1]?.[1]:'#746688';return `<button class="mbag-stack" style="--stack-color:${E(col)}" data-reskey="${E(r.key)}" data-stack="${i}" data-legacy="${legacy?'1':'0'}" onclick="monarchBagResourceOpen(this)" aria-label="${E(r.name)} ×${n}"><span class="mbag-stack-art">${im?`<img src="${E(im)}" loading="lazy" alt="">`:`<span>${E(r.emoji||'▣')}</span>`}<b>×${n}</b></span><small>${E(r.name)}</small></button>`;}
+ const RESOURCE_PAGE_SIZE=60;
+ window.monarchBagResourcePage=function(i){resourcePage=Math.max(0,N(i));redraw();};
+ window.monarchBagResourceGrid=function(){const groups=[...Array.from(R.values(),r=>({r,n:get(r.key),legacy:false})),...Array.from(legacyCounts(),([name,n])=>({r:{key:name,name,emoji:'▣'},n,legacy:true}))].filter(x=>x.n>0);const total=groups.reduce((a,x)=>a+slots(x.n),0);if(!total)return '<p class="muted">Ресурсов пока нет.</p>';const pages=Math.ceil(total/RESOURCE_PAGE_SIZE);resourcePage=Math.min(resourcePage,pages-1);const start=resourcePage*RESOURCE_PAGE_SIZE,end=start+RESOURCE_PAGE_SIZE;let off=0,html='';for(const {r,n,legacy} of groups){const count=slots(n),from=Math.max(0,start-off),to=Math.min(count,end-off);for(let i=from;i<to;i++)html+=tile(r,Math.min(STACK,n-i*STACK),i,legacy);off+=count;if(off>=end)break;}return `<div class="mbag-resource-head"><h3>Ресурсы и расходники</h3><small>${F(total)} ячеек · до ${STACK} шт. в ячейке</small></div><div class="mbag-resource-grid">${html}</div>${pages>1?`<div class="mbag-row"><button ${resourcePage?'':'disabled'} onclick="monarchBagResourcePage(${resourcePage-1})">←</button><b>${resourcePage+1} / ${pages}</b><button ${resourcePage+1<pages?'':'disabled'} onclick="monarchBagResourcePage(${resourcePage+1})">→</button></div>`:''}`;};
+ function removeLegacy(name,qty){const l=state.inventoryItems||[];for(let i=l.length-1;i>=0&&qty>0;i--){const a=parseLegacy(l[i]);if(!a||a.name!==name)continue;const n=Math.min(qty,a.qty),left=a.qty-n;qty-=n;if(!left)l.splice(i,1);else l[i]=name+(left>1?' ×'+left:'');}}
+ window.monarchBagResourceOpen=function(b){const k=b.dataset.reskey,legacy=b.dataset.legacy==='1',r=legacy?{key:k,name:k,emoji:'▣'}:R.get(k);if(!r)return;const qty=()=>legacy?(legacyCounts().get(k)||0):get(k),n=Math.min(STACK,Math.max(0,qty()-N(b.dataset.stack)*STACK));if(!n)return;modal(r.name,`<p>В этом стаке: <b>${F(n)}</b> / ${STACK}</p><p>Всего в сумке: <b>${F(qty())}</b></p><p class="muted">Можно уничтожить весь выбранный стак без награды.</p>`,'Уничтожить '+n+' шт.',()=>{if(qty()<n){notify('Количество изменилось. Открой стак заново.');return;}if(commit(()=>{legacy?removeLegacy(k,n):put(k,get(k)-n);return 'Уничтожено: '+r.name+' ×'+n;}))redraw();});};
+ function pendingCount(){return pendingGear().length+Object.values(pnd()?.resources||{}).reduce((a,n)=>a+N(n),0)+pendingLegacy().reduce((a,l)=>a+N(l.qty),0);}
+ window.monarchBagTogglePending=function(){pendingOpen=!pendingOpen;redraw();};
+ window.monarchBagPendingHTML=function(){if(!pendingOpen)return '';const g=pendingGear(),rs=Object.entries(pnd()?.resources||{}).filter(([k,n])=>R.has(k)&&N(n)),l=pendingLegacy();return `<section class="mbag-pending"><h3>Ожидают получения</h3><p class="muted">Награды не теряются. Освободи место и забери их.</p>${g.map(x=>`<div class="mbag-pending-row"><img src="${E(monarchItemArt(x)||x.image||'')}" alt=""><div><b style="color:${E(x.color||'#ddd')}">${E(x.name)}</b><small>Ур. ${N(x.levelReq||x.level)||1} · ${E(x.rarity||'')}</small></div><button data-pid="${E(x.id)}" onclick="monarchBagClaimGear(this.dataset.pid)" ${free()?'':'disabled'}>Забрать</button></div>`).join('')}${rs.map(([k,n])=>`<div class="mbag-pending-row"><span>${E(R.get(k).emoji)}</span><div><b>${E(R.get(k).name)}</b><small>×${F(n)}</small></div><button data-key="${E(k)}" onclick="monarchBagClaimRes(this.dataset.key)" ${roomFor(get(k))?'':'disabled'}>Забрать</button></div>`).join('')}${l.map(x=>`<div class="mbag-pending-row"><div><b>${E(x.name)}</b><small>×${F(x.qty)}</small></div><button data-name="${E(x.name)}" onclick="monarchBagClaimLegacy(this.dataset.name)" ${roomFor(legacyCounts().get(x.name)||0)?'':'disabled'}>Забрать</button></div>`).join('')}${!pendingCount()?'<p class="muted">Ожидающих предметов нет.</p>':''}</section>`;};
+ window.monarchBagClaimGear=function(id){if(!free())return fullMessage();const a=pendingGear(),i=a.findIndex(x=>String(x.id)===String(id));if(i<0)return;if(commit(()=>{const x=a.splice(i,1)[0];bag().unshift(x);cleanPending();return 'Получено: '+x.name;}))redraw();};
+ window.monarchBagClaimRes=function(k){if(!R.has(k))return;const n=Math.min(pendingRes(k),roomFor(get(k)));if(!n)return fullMessage();if(commit(()=>{const p=ensurePending();p.resources[k]-=n;put(k,get(k)+n);if(k==='keyParts'&&get(k)>=100){const v=get(k);put('keyParts',v%100);put('premiumClassTokens',get('premiumClassTokens')+Math.floor(v/100));}if(!p.resources[k])delete p.resources[k];cleanPending();return 'Получено: '+R.get(k).name+' ×'+n;}))redraw();};
+ window.monarchBagClaimLegacy=function(name){const a=pendingLegacy(),i=a.findIndex(x=>x.name===name);if(i<0)return;const n=Math.min(N(a[i].qty),roomFor(legacyCounts().get(name)||0));if(!n)return fullMessage();if(commit(()=>{a[i].qty-=n;addLegacy(name,n);if(!a[i].qty)a.splice(i,1);cleanPending();return 'Получено: '+name+' ×'+n;}))redraw();};
+ // The outermost save hook applies stack limits before the existing local/cloud save writes its snapshot.
+ monarchHook('save',p=>function(){reconcile();return p.apply(this,arguments);});
+ const direct=(name,check)=>{const prev=window[name];if(typeof prev==='function')window[name]=function(){if(!check.apply(this,arguments))return;return prev.apply(this,arguments);};};
+ const special=()=>!!(state.farmGate||state.towerGate||state.defFight||state.huntFight||state.wbRaid||state.cbFight||window.__poly?.on);
+ monarchHook('startGate',p=>function(){if(!state.gateActive&&!special()&&N(state.stage)===0&&!allowed()){state.auto=false;state.autoRun=false;return;}return p.apply(this,arguments);});
+ monarchHook('monarchV4Enter',p=>function(){if(!state.gateActive&&!allowed())return;return p.apply(this,arguments);});
+ monarchHook('towerStart',p=>function(){if(!state.gateActive&&!state.towerBattleActive&&!allowed())return;return p.apply(this,arguments);});
+ direct('monarchFarmGateStart',()=>state.gateActive||allowed());direct('monarchDefFight',()=>state.gateActive||allowed());direct('monarchHuntStart',allowed);
+ direct('monarchShopBuy',()=>fits('gear',1));direct('monarchBuyScrolls',n=>fits('skillScrolls',n));direct('monarchBuyGuard',i=>fits(['protScrolls','safeScrolls'][i],1));direct('monarchBuyGood',i=>fits(['potions','manaPotions','varsStones'][i],10));
+ direct('monarchHuntBuy',i=>i===0||fits(['','hunt.bait','varsStones','gear','protScrolls'][i],[0,5,3,1,1][i]));
+ direct('monarchGuildBuy',k=>{const p={vars5:['varsStones',5],skill1:['skillScrolls',1],cores10:['monsterCores',10],prot1:['protScrolls',1],echo3:['echo.3',3],safe1:['safeScrolls',1],key1:['keyParts',1],echo5:['echo.5',2]}[k];return !p||fits(...p);});
+ direct('monarchSpin',allowed);direct('monarchFreeSpin',allowed);direct('monarchStarterSpin',allowed);
+ // Clear transient mass selections when leaving the bag. No UI flags enter cloud saves.
+ monarchHook('render',p=>function(){if(page!=='inventory'){mass=false;marked.clear();pendingOpen=false;resourcePage=0;}return p.apply(this,arguments);});
+})();
+
 </script>
 </body></html>
