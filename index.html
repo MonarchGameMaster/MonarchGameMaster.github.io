@@ -3823,12 +3823,27 @@ CLASS_DATA['Падший Архангел']={main:'INT',sub:'WIL',mult:{INT:2,WI
 CLASS_DATA['Дракула — Князь Ночи']={main:'INT',sub:'VAMP',mult:{INT:2,VAMP:1.5},role:'Князь ночи · маг крови и вампиризм / две формы',skills:[['Укус графа',30,1.8],['Рой нетопырей',36,1.7],['Кровавые шипы',34,1.6],['Гипноз',32,1.2],['Кровавый пир',56,2.5],['Багровое затмение',56,2.5]],passives:['Кровь древнего рода','Бессмертие графа','Повелитель нетопырей','Взгляд хищника','Жажда без конца','Кровавая луна','Две ночи — одна кровь'],ult:'Вечная ночь',tree:['Кровь графа','Тень нетопыря','Вечная ночь'],secret:true,mechanic:'Свободная смена сущности без траты хода. 🩸 Граф: удары копят Жажду на себе (до 6), каждая даёт +5% вампиризма; Кровавый пир сжигает Жажду: +30% урона за стак и лечение 4% HP за стак. 🌕 Кровавая луна: удары вешают Метку крови на врага (до 6), каждая отнимает у врага 2% HP в начале его хода (расчётное HP ограничено 500× эффективным интеллектом героя); Багровое затмение взрывает Метки: +35% за стак. Укус графа лечит на 20% урона. Смена сущности при 4+ стаках даёт Голод: следующий навык ×1,5.'};
 CLASS_DATA['Каэль — Принц Вечной Мерзлоты']={main:'INT',sub:'DEF',mult:{INT:2,DEF:1.5},role:'Падший принц · рыцарь стужи и повелитель мёртвых / две формы',skills:[['Удар в чехле',26,1.7],['Холодный взгляд',28,1.4],['Шаг сквозь метель',30,1.5],['Шёпот мёртвых',32,1.3],['Обнажённый клинок',50,2.4],['Последний принц',56,2.6]],passives:['Наследник павшего трона','Рунный клинок','Холод могилы','Верность мёртвых','Ледяное сердце','Король без королевства','Стужа и тлен'],ult:'Трон вечной зимы',tree:['Рунный клинок','Армия мерзлоты','Вечная зима'],secret:true,mechanic:'Бой начинается в обычной форме: меч в чехле, свои приёмы без стаков. ❄ Рыцарь стужи: удары вешают Иней на врага (до 6), каждый стак — враг бьёт на 5% слабее; Ледяной раскол взрывает Иней (+35% за стак). ☠ Повелитель мёртвых: навыки призывают армию нежити (лучники, рыцари, личи), она бьёт каждый ход; рыцари снимают 8% урона по Каэлю; Жатва душ жертвует армию (+35% урона и 4% HP за бойца). Смена формы при 4+ стаках Инея или бойцах даёт Ледяную ярость: следующий навык ×1,5.'};
 CLASS_DATA['Лучник']={main:'AGI',sub:'ACC',mult:{AGI:2,ACC:1.5},role:'Лучник · дальний бой и метки',skills:[['Лунная стрела',18,1.6],['Двойной выстрел',24,1.7],['Метка охотника',20,0],['Дождь стрел',34,1.9],['Пронзающий выстрел',40,2.3],['Серебряный залп',56,2.8]],passives:['Лунный взор','Твёрдая рука','Слабое место','Ветер в оперении','Терпение охотника','Серебряный наконечник','Последняя стрела'],ult:'Затмение Лунной Тетивы',tree:['Следопыт','Лунный стрелок','Лучник'],mechanic:'Каждый третий выстрел — Серебряный: урон +40%. Метка охотника усиливает урон по цели. Формы Шторма, Яда и Пустоты меняют стихию и копят свои стаки.'};
+const SEI_CN='Сэйдзиро';
+const SEI_NAMES=['Одно мгновение','Пополам','Перекрёстное рассечение','Без сопротивления','За гранью зрения','На части','Мир уже разрезан','Воплощение кровожадности'];
+const SEI_MULT=[2.8,3.2,3.8,4.2,4.6,5,6];
+const SEI_CD=[0,2,3,4,4,5,10];
+const SEI_COST=[0,8,10,12,14,16,20];
+const SEI_LEVEL=[1,1,1,8,14,26,29];
+CLASS_DATA[SEI_CN]={main:'STR',sub:'AGI',mult:{STR:2,AGI:1.5},role:'Физический урон · мгновенное рассечение',skills:SEI_NAMES.slice(1,6).map((n,i)=>[n,SEI_COST[i+1],SEI_MULT[i+1]]),passives:[SEI_NAMES[7]],ult:SEI_NAMES[6],tree:['Мастер клинка'],mechanic:'Без форм, стаков и кровотечения. +15 п.п. к шансу крита, +0,30 к крит. множителю, +15% физического урона, игнорирование 25% защиты.'};
+function seiActive(){return state.className===SEI_CN;}
+function seiIndex(n){return /^(Атака|Критический удар|Удар выжившего|Рывок скорости)$/i.test(n)?0:SEI_NAMES.indexOf(String(n).replace(/ · крит(?:ический удар)?$/i,''));}
+function seiPen(i){return [0.25,0.60,0.25,1,0.50,0.75,1][i]||.25;}
+function seiRaw(i){return Math.max(1,monarchSpecProfile().atk*SEI_MULT[i]*1.15);}
+function seiCost(i){return Math.max(0,Math.round((250+18*(Math.max(1,state.level)-1))*SEI_COST[i]/100*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));}
 const CLASS_ART={'Владыка Некроса':'shadow-monarch','Наёмник':'reborn-slime','Драконий рыцарь':'dragon-monarch','Маг':'magic-monarch','Берсерк':'kaiju-8','Ассасин':'reborn-assassin','Целитель':'primordial-mage','Боевой танк':'shield-hero','Падший Архангел':'fallen-archangel','Лучник':'moon-archer','Дракула — Князь Ночи':'dracula','Каэль — Принц Вечной Мерзлоты':'kael'};
 const ALL_CLASSES=['Владыка Некроса','Наёмник','Драконий рыцарь','Маг','Берсерк','Ассасин','Целитель','Боевой танк','Лучник','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты','Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Мать Терний — Владычица Порченого Сада'];
+ALL_CLASSES.push(SEI_CN);
+MONARCH_PASSIVES_151[SEI_CN]=[[SEI_NAMES[7],'Постоянно','+15 п.п. к шансу критического удара, +0,30 к критическому множителю, +15% физического урона; игнорирует 25% брони.']];
 // Resolve illustrations from the embedded self-contained asset package.
 // This function was missing in the previous build and caused ReferenceError
 // on both the home and character screens.
 function classArt(className){
+ if(className===SEI_CN)return "img/seijiro/class.webp";
   const slug = CLASS_ART[className] || 'shadow-monarch';
   const candidates = ['class-' + slug + '.webp', slug + '.png'];
   for (const file of candidates) {
@@ -3856,6 +3871,7 @@ const CLASS_BATTLE_MINIATURES = {
   'Каэль — Принц Вечной Мерзлоты':'kael.png'
 };
 function classBattleArt(className){
+ if(className===SEI_CN)return "img/seijiro/idle.webp";
   const file = CLASS_BATTLE_MINIATURES[className];
   const src = file ? ASSET_DATA['battle-mini-' + file] : '';
   return src || (window.ZERO_IMG&&ZERO_IMG.spr_base) || '';
@@ -4697,9 +4713,10 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  state.mp-=mana;
  const main=classInfo(state.className).main;
  const raw=monarchSpecSideRaw(main,mult,label);
- const crit=Math.random()<monarchCritChance();
+ const seiRoll=seiActive()?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;
+ const crit=seiRoll?seiRoll.crit:Math.random()<monarchCritChance();
  const critMult=monarch155CritMult();
- const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(raw*(crit?critMult:1))),label,crit,damageTypeForAction(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true));
+ const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
@@ -4880,6 +4897,7 @@ function monarchSpecProfile(){
  const c=state.className,f=monarchSpecForm(),ci=classInfo(c),v=k=>Math.max(0,Number(classStat(k))||0),base=k=>(Number(BASE.stats[k])||0)*(Number(ci.mult&&ci.mult[k])||1);
  // Baseline ordinary noncritical hits, measured before the change with empty gear and base stats.
  const rows={
+ 'Сэйдзиро':['STR','AGI',46,2,1.2,'physical'],
  'Владыка Некроса':['INT','VIT',46,2,1,'magic'],
  'Маг':['INT','AGI',46,2,1,'magic'],
  'Целитель':['SPR','INT',45,2,1,'magic'],
@@ -4908,12 +4926,14 @@ function monarchSpecSkillStat(main){
  return value+Math.max(0,(Number(classStat('DEF'))||0)-base)*.25;
 }
 function monarchSpecSideRaw(main,mult,label){
+ if(seiActive())return Math.floor(seiRaw(Math.max(0,seiIndex(label)))*monarchBalMult());
  if(!monarchSpecEnabled())return Math.floor((28+classStat(main)*4+classStat('STR')*1.6)*mult);
  if(state.className==='Наёмник')return Math.floor((28+classStat(main)*4+classStat('STR')*1.6)*mult);
  const p=monarchSpecProfile(),ci=classInfo(state.className),base=k=>(Number(BASE.stats[k])||0)*(Number(ci.mult&&ci.mult[k])||1);
  return Math.floor((28+monarchSpecSkillStat(main)*4+Math.max(0,classStat(p.sub)-base(p.sub)+base('STR'))*1.6)*mult);
 }
 function attackDamage(){
+ if(seiActive()){const crit=Math.random()<monarchCritChance();return {d:Math.floor(seiRaw(0)*(crit?monarch155CritMult():1)),crit};}
  const critChance=monarchCritChance();
  const crit=Math.random()<critChance;
  const critMult=monarch155CritMult();
@@ -4970,7 +4990,7 @@ function monarchCritChance(extra=0,ratingScale=1,useAffixes=true){
  const aff=useAffixes?(Number(monarchAffixTotal('critChance'))||0)/100:0;
  const set=window.monarchNamedPct?monarchNamedPct('critChancePP'):0;
  const ch=Math.max(0,Math.min(.75,base+gear*.002+aff+set));
- return Math.max(0,Math.min(.75,ch+(Number(extra)||0)));
+ return Math.max(0,Math.min(.75,ch+(Number(extra)||0)+(seiActive()?.15:0)));
 }
 function monarch155CritMult(){
  const rate=state.className==='Наёмник'?.006:.004;
@@ -4982,7 +5002,7 @@ function monarch155CritMult(){
  const aff=monarchEquippedAffixes().filter(a=>a.key==='critMultiplier').reduce((sum,a)=>sum+Math.max(0,a.unit==='x'?(Number(a.value)-1)*100:Number(a.value)||0),0)/100;
  const set=window.monarch154SetPct?Math.max(0,monarch154SetPct('pctCrit')):0;
  const form=state.className==='Наёмник'&&state.zeroForm==='blade'?.15:0;
- return Math.max(1.5,Math.min(3,base+gear*rate+aff+set+form));
+ return Math.max(1.5,Math.min(3,base+gear*rate+aff+set+form+(seiActive()?.30:0)));
 }
 function monarchDerivedBalance(fn){const prev=window.__derivedBalance;window.__derivedBalance={used:false};try{return fn();}finally{window.__derivedBalance=prev;}}
 function monarch154ResolvedHit(fn,ctx,dmg,label,crit){const prev=window.__monarch154Resolved;const mark={label:String(label||''),crit:!!crit,used:false};window.__monarch154Resolved=mark;try{return fn.call(ctx,dmg,label);}finally{window.__monarch154Resolved=prev;}}
@@ -4990,11 +5010,11 @@ function monarch154Armor(raw,def,level){const a=monarchArch(),group=a[0]==='END'
 function monarch154DamageCategory(type){return ['physical','pierce','bleed'].includes(String(type).toLowerCase())?'physical':'magic';}
 function monarch154Basic(label){return /^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim())||/^(?:✂ Штопка · удар|🪡 Пуговка · укол|🎎 Кукла Ариэтты · удар|🃏 Кукла Иллюзиониста · удар|🟣 Орхидея · удар|☠ Доктор · удар)(?: · крит(?:ический удар)?)?$/i.test(String(label||''));}
 function monarch154DamageBonus(dmg,label,crit,type){const p=window.monarch154SetPct||(()=>0);/* Critical set bonus is included once in monarch155CritMult. */if(!monarch154Basic(label)&&label!=='Удар выжившего')dmg=Math.floor(dmg*(1+p(monarch154DamageCategory(type)==='physical'?'pctPhysical':'pctMagic')));return window.monarchNamedOutgoing?monarchNamedOutgoing(dmg,label,type):dmg;}
-function monarchPvEMobArmor(dmg,level,guardian=false){
+function monarchPvEMobArmor(dmg,level,guardian=false,seiLabel=null){
  const L=Math.max(1,Number(level)||1), rating=Math.min(.32,.08+L*.0016+(guardian?.04:0));
  // Penetration can remove at most the armor, never amplify damage beyond its raw value.
  const pen=Math.max(0,Number(classStat('PEN'))||0), mitigation=rating*(1-Math.min(.85,pen/(pen+25+L*2)));
- const raw=Math.max(0,Number(dmg)||0);return raw>0?Math.max(1,Math.floor(raw*(1-mitigation))):0;
+ const raw=Math.max(0,Number(dmg)||0),mit=seiActive()?mitigation*(1-seiPen(seiIndex(seiLabel||window.__seiAction||"Атака"))):mitigation;return raw>0?Math.max(1,Math.floor(raw*(1-mit))):0;
 }
 function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate&&!state.farmGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6]);}
 function damageEnemy(dmg,label){
@@ -5411,7 +5431,7 @@ function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)ret
 
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?hit.d:monarchSpecSideRaw(classInfo(state.className).main,mult,label);const crit=basic?hit.crit:Math.random()<monarchCritChance();const amount=basic?raw:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){const ser=state.farmSeries;if(ser)state.farmNotice='Серия прервана: '+ser.done+'/'+ser.total+' побед.';log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');monarchFarmExit();}save();}
@@ -5423,8 +5443,8 @@ monarchCore('monarchFarmSkill',monarchFarmSkill);window.monarchFarmSkill=monarch
 function monarchFarmPotion(type){if(!state.farmBattleActive)return;if(type==='hp'&&state.potions>0){state.potions--;state.hp=Math.min(state.maxHp,state.hp+Math.floor(state.maxHp*.3*(1+(window.monarchNamedPct?monarchNamedPct('potionHeal')+monarchNamedPct('healPct'):0))));}else if(type==='mp'&&state.manaPotions>0){state.manaPotions--;state.mp=Math.min(state.maxMp,state.mp+Math.floor(state.maxMp*.45));}else return;save();render();}
 monarchCore('monarchFarmPotion',monarchFarmPotion);window.monarchFarmPotion=monarchDispatch('monarchFarmPotion');
 
-function monarchSideAutoTick(){if(!monarchSideCombatActive()||!state.auto||isCharacterWorking()){monarchStopSideAuto();return;}autoPotions();if(state.towerBattleActive){if(state.fullAuto){const list=(state.skillLoadout||[]).slice(0,5);const name=window.monarchAutoPick?monarchAutoPick(list):null;if(name==='__shield')monarchShield(true);else if(name) towerUseSkill(name);else towerPlayerStrike();}else towerPlayerStrike();}
- else if(state.farmBattleActive){if(state.fullAuto){const list=(state.skillLoadout||[]).slice(0,5);const name=window.monarchAutoPick?monarchAutoPick(list):null;if(name==='__shield')monarchShield(true);else if(name)monarchFarmSkill(name);else monarchFarmStrike();}else monarchFarmStrike();}
+function monarchSideAutoTick(){if(!monarchSideCombatActive()||!state.auto||isCharacterWorking()){monarchStopSideAuto();return;}autoPotions();if(state.towerBattleActive){if(state.fullAuto){const list=(state.skillLoadout||[]).slice(0,5);const name=window.monarchAutoPick?monarchAutoPick(list):null;if(name==='__shield')monarchShield(true);else if(name==='__ult'&&seiActive())towerPlayerStrike(6,SEI_NAMES[6],seiCost(6));else if(name) towerUseSkill(name);else towerPlayerStrike();}else towerPlayerStrike();}
+ else if(state.farmBattleActive){if(state.fullAuto){const list=(state.skillLoadout||[]).slice(0,5);const name=window.monarchAutoPick?monarchAutoPick(list):null;if(name==='__shield')monarchShield(true);else if(name==='__ult'&&seiActive())monarchFarmStrike(6,SEI_NAMES[6],seiCost(6));else if(name)monarchFarmSkill(name);else monarchFarmStrike();}else monarchFarmStrike();}
  save();if(monarchSideCombatActive()&&state.auto){render();monarchSideAutoTimer=setTimeout(monarchSideAutoTick,monarchTurnMs());}}
 function monarchStartSideAuto(){monarchStopSideAuto();if(!monarchSideCombatActive())return;state.auto=true;monarchSideAutoTimer=setTimeout(monarchSideAutoTick,250);save();}
 function monarchToggleSideAuto(){if(!monarchSideCombatActive())return;if(state.auto){state.auto=false;state.autoRun=false;monarchStopSideAuto();log('Автобой приостановлен в текущем сражении.');}else{state.autoRun=true;monarchStartSideAuto();log('Автобой включён в этом бою.');}save();render();}
@@ -5803,6 +5823,7 @@ monarchCore('goBack',goBack);window.goBack=monarchDispatch('goBack');
     return null; // Неизвестные/старые эффекты идут прежним путём.
   }
   function damageTypeForAction(label){
+ if(seiActive())return "physical";
     const raw=String(label||'').trim().replace(/\s+·\s+(?:критический удар|крит)$/i,'');
     if(monarchSpecEnabled()&&/^(?:Атака|Критический удар|Рывок скорости|Удар выжившего)$/i.test(raw)){
       const c=state.className,f=monarchSpecForm();
@@ -6111,8 +6132,8 @@ function statRoll(item,stat){
     const cost=skillManaCost(def[1]);
     if(state.mp<cost){log('Недостаточно маны.');return;}
     state.mp-=cost;
-    const dmg=def[2]>0?Math.floor(30+monarchSpecSkillStat(classInfo(state.className).main)*4*def[2]):0;
-    if(dmg>0)damageEnemy(dmg,name);
+    const dmg=seiActive()?Math.floor(seiRaw(seiIndex(name))):def[2]>0?Math.floor(30+monarchSpecSkillStat(classInfo(state.className).main)*4*def[2]):0;
+    if(dmg>0){if(seiActive())seiHit(dmg,name);else damageEnemy(dmg,name);}
     else {const heal=Math.floor(state.maxHp*.1);state.hp=Math.min(state.maxHp,state.hp+(window.monarchNamedHealAmount?monarchNamedHealAmount(heal):(heal)));log(name+': защитный эффект активирован.');}
     if(!fromAuto && state.gateActive) enemyTurn();
     save(); if(page==='battle'||page==='gates')render();
@@ -6122,8 +6143,8 @@ monarchCore('useSkill',useSkill);window.useSkill=monarchDispatch('useSkill');
   window.useUltimate=function(fromAuto){
     if(!state.gateActive||state.mp<ULTIMATE_MANA_COST)return;
     state.mp-=ULTIMATE_MANA_COST;
-    const d=classInfo(state.className),dmg=Math.floor(120+monarchSpecSkillStat(d.main)*12);
-    damageEnemy(dmg,d.ult);log('Ультимейт активирован!');
+    const d=classInfo(state.className),dmg=seiActive()?Math.floor(seiRaw(6)):Math.floor(120+monarchSpecSkillStat(d.main)*12);
+    if(seiActive())seiHit(dmg,d.ult);else damageEnemy(dmg,d.ult);log('Ультимейт активирован!');
     if(!fromAuto && state.gateActive) enemyTurn();
     save();if(page==='battle'||page==='gates')render();
   };
@@ -7327,6 +7348,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   /* ---------- аватар, титул, фон ---------- */
   function avatarSrc(a0,cls0){
     const c=C(),a=a0!=null?String(a0):(c.avatar||'');
+    const cn=cls0||state.className;
+    if((!a&&cn==='Сэйдзиро')||a==='class:Сэйдзиро')return {src:'img/seijiro/avatar_4.webp',mon:false,look:true};
     if(a==='unk'&&window.OPLOT_BTN_IMG&&OPLOT_BTN_IMG.void)return {src:OPLOT_BTN_IMG.void,mon:false};
     if(a.startsWith('mon:')){const n=a.slice(4);if(MONARCH_MONSTER_ART[n])return {src:MONARCH_MONSTER_ART[n],mon:true};}
     if(a.startsWith('class:')){const n=a.slice(6);if(ALL_CLASSES.includes(n))return {src:classArt(n),mon:false};}
@@ -7436,9 +7459,9 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     return `<button class="cz-card ${o.st}" style="--rc:${r[1]}" onclick="monarchCzPick('${o.kind}','${String(o.id).replace(/'/g,"\\'")}')"><span class="cz-rar">${r[0]}</span><div class="cz-prev">${o.preview}</div><b>${esc(o.name)}</b><small>${o.note}</small></button>`;
   }
   function avatarTab(){
-    const c=C(),cur=c.avatar||'class:'+state.className;
+    const c=C(),cur=(state.className==='Сэйдзиро'&&(!c.avatar||c.avatar==='class:Сэйдзиро'))?'look:Сэйдзиро:3':(c.avatar||'class:'+state.className);
     const looks=(window.monarchClassAvatars?monarchClassAvatars(state.className):[]).map((src,i)=>{const id='look:'+state.className+':'+i;return card({id,kind:'avatar',name:'Облик '+(i+1),rar:'rare',preview:avaHTML('md','',{src,frame:'classic',effect:'none'}),st:cur===id?'on':'own',note:cur===id?'Надето':'Надеть'});}).join('');
-    const classes=ALL_CLASSES.map(n=>{const id='class:'+n,own=(state.unlockedClasses||[]).includes(n)||n===state.className;return card({id,kind:'avatar',name:n,rar:'epic',preview:avaHTML('md','',{src:classArt(n),frame:'classic',effect:'none'}),st:cur===id?'on':own?'own':'lock',note:cur===id?'Надето':own?'Надеть':'Откройте класс'});}).join('');
+    const classes=ALL_CLASSES.filter(n=>n!=='Сэйдзиро'||state.className!=='Сэйдзиро').map(n=>{const id='class:'+n,own=(state.unlockedClasses||[]).includes(n)||n===state.className;return card({id,kind:'avatar',name:n,rar:'epic',preview:avaHTML('md','',{src:n==='Сэйдзиро'?'img/seijiro/avatar_4.webp':classArt(n),frame:'classic',effect:'none'}),st:cur===id?'on':own?'own':'lock',note:cur===id?'Надето':own?'Надеть':'Откройте класс'});}).join('');
     const mons=monsterList().map(n=>{const id='mon:'+n,own=!!state.adminUnlockAll||(state.kills[n]||0)>0;return card({id,kind:'avatar',name:n,rar:BOSS_RE.test(n)?'legendary':'rare',preview:avaHTML('md','',{src:MONARCH_MONSTER_ART[n],mon:true,frame:'classic',effect:'none'}),st:cur===id?'on':own?'own':'lock',note:cur===id?'Надето':own?`Побед: ${state.kills[n]||0}`:'Победите в бою'});}).join('');
     const unkOwn=!!state.adminUnlockAll||state.level>=100||state.className==='Боевой танк';
     const unkCard=window.OPLOT_BTN_IMG&&OPLOT_BTN_IMG.void?card({id:'unk',kind:'avatar',name:'НЕИЗВЕСТНО',rar:'unknown',preview:avaHTML('md','',{src:OPLOT_BTN_IMG.void,frame:'unknown',effect:'void',unk:true}),st:cur==='unk'?'on':unkOwn?'own':'lock',note:cur==='unk'?'Надето':unkOwn?'Надеть':'[ДАННЫЕ УДАЛЕНЫ]'}):'';
@@ -7516,7 +7539,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   window.monarchCzPick=function(kind,id){
     const c=C();
     if(kind==='avatar'){
-      const cur=c.avatar||'class:'+state.className;
+      const cur=(state.className==='Сэйдзиро'&&(!c.avatar||c.avatar==='class:Сэйдзиро'))?'look:Сэйдзиро:3':(c.avatar||'class:'+state.className);
       if(cur===id){c.avatar='';save();render();return;}
       if(id.startsWith('mon:')&&!!!state.adminUnlockAll&&!(state.kills[id.slice(4)]>0)){toast('Сначала победите этого монстра во вратах');return;}
       if(id==='unk'){if(!(!!state.adminUnlockAll||state.level>=100||state.className==='Боевой танк')){toast('▓▒░ ДОСТУП ЗАПРЕЩЁН ░▒▓');return;}c.avatar='unk';save();render();return;}
@@ -7752,6 +7775,8 @@ window.MONARCH_CLASS_AVATARS={"Боевой танк":["img/a810a52543a9.webp", 
   const O=window.MONARCH_CLASS_OVERRIDE||{},A=window.MONARCH_CLASS_AVATARS||{};
   monarchHook('classArt',function(ca){return function(n){return (O[n]&&O[n].art)||ca.apply(this,arguments);};});
   monarchHook('classBattleArt',function(cb){return function(n){if(O[n]&&O[n].sprite&&!(n==='Драконий рыцарь'))return O[n].sprite;return cb.apply(this,arguments);};});
+  A['Сэйдзиро']=[1,2,3,4].map(i=>'img/seijiro/avatar_'+i+'.webp');
+  window.MONARCH_CLASS_OVERRIDE[SEI_CN]={art:'img/seijiro/class.webp',sprite:'img/seijiro/idle.webp'};
   window.monarchClassAvatars=n=>A[n]||[];
 })();
 
@@ -13326,7 +13351,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
 (function(){
   const N=v=>Number(v)||0;
   const SHIELD_CD=2;
-  const ultCd=()=>{try{const c=classInfo(state.className);return (state.className==='Боевой танк'&&state.oplotForm==='void'||state.className==='Иллюзионист'||c.premium||c.secret)?5:4;}catch(e){return 4;}};
+  const ultCd=()=>{try{if(seiActive())return 10;const c=classInfo(state.className);return (state.className==='Боевой танк'&&state.oplotForm==='void'||state.className==='Иллюзионист'||c.premium||c.secret)?5:4;}catch(e){return 4;}};
   window.monarchUltCd=ultCd;
   const tick=()=>N(state.cdTick);
   const inSide=()=>!!(state&&(state.towerBattleActive||state.farmBattleActive));
@@ -13346,6 +13371,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
      навыки без урона (защита, лечение, усиление) и контроль — 3 хода. Ультимейт — 4 хода, у премиум-классов и Пересмешника — 5 */
   function baseCd(c,f,def){
     if(!def)return 0;
+    if(c===SEI_CN)return SEI_CD[seiIndex(def[0])]||0;
     if(c==='Боевой танк'&&f==='void'){const cd={'Сингулярность':2,'Касание пустоты':1,'Горизонт событий':2,'Поглощение света':2,'Стазис':3,'Абсолютное ничто':2};if(Object.hasOwn(cd,def[0]))return cd[def[0]];}
     const mult=N(def[2]);let sp=null;try{sp=window.monarchSkillSpec&&monarchSkillSpec(c,f,def[0]);}catch(e){}
     const r=sp&&sp.r,cc=r==='cc'||!!(sp&&(sp.x||[]).includes('cc'));
@@ -13549,7 +13575,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
     return B.costLow;
   }
   /* точная цена конкретного навыка (для описаний навыков любых форм) */
-  window.monarchSkillCostFor=function(d,f){if(!d||!(N(d[1])>0))return 0;return Math.max(1,Math.round(tierFor(d,f||'base')*expMp()*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));};
+  window.monarchSkillCostFor=function(d,f){if(seiActive()&&d&&seiIndex(d[0])>0)return seiCost(seiIndex(d[0]));if(!d||!(N(d[1])>0))return 0;return Math.max(1,Math.round(tierFor(d,f||'base')*expMp()*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));};
   function tierOf(base){
     let hit=null;const L=allSkills(),want=window.__costSkill;
     if(state.className==='Боевой танк'&&state.oplotForm==='void'){const d=OPLOT_FORMS.void.skills.find(d=>N(d[1])===base);if(d)return tierFor(d,'void');}
@@ -13565,9 +13591,9 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
     if(mult>=1.5||cc)return B.costMid;
     return B.costLow;
   }
-  skillManaCost=function(base){base=N(base);if(!(base>0))return 0;return Math.max(1,Math.round(tierOf(base)*expMp()*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));};
+  skillManaCost=function(base){base=N(base);if(seiActive()&&SEI_COST.includes(base))return seiCost(SEI_COST.indexOf(base));if(!(base>0))return 0;return Math.max(1,Math.round(tierOf(base)*expMp()*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));};
   window.skillManaCost=skillManaCost;
-  function syncUlt(){try{ULTIMATE_MANA_COST=Math.max(1,Math.round(B.ultCostPct*expMp()*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));}catch(e){}}
+  function syncUlt(){try{if(seiActive()){ULTIMATE_MANA_COST=seiCost(6);return;}ULTIMATE_MANA_COST=Math.max(1,Math.round(B.ultCostPct*expMp()*(monarchTavernFood()===3?.98:1)*(1-(window.monarchNamedPct?monarchNamedPct('manaCut'):0))));}catch(e){}}
   syncUlt();window.monarchSyncUltCost=syncUlt;
 
   /* 15.0: нет общей регенерации маны за ход. */
@@ -13732,7 +13758,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   const VINE=new Set(['Мать Терний — Владычица Порченого Сада','Ассасин','Маг']);
   const view=window.__clsView=window.__clsView||{};
   const locBg=()=>{try{const M=window.MONARCH_LOC_IMG||{};return M['assets/location_01.webp']||Object.values(M)[0]||'';}catch(e){return '';}};
-  function avaSrc(cn){try{const A=window.MONARCH_CLASS_AVATARS||{};return (A[cn]&&A[cn][0])||classArt(cn);}catch(e){return '';}}
+  function avaSrc(cn){if(cn===SEI_CN)return 'img/seijiro/avatar_4.webp';try{const A=window.MONARCH_CLASS_AVATARS||{};return (A[cn]&&A[cn][0])||classArt(cn);}catch(e){return '';}}
   function viewHTML(cn,v){
     if(v==='battle'){const bg=locBg();return `<span class="cv-stage" style="${bg?`background-image:linear-gradient(180deg,#0000 40%,#05030dcc),url('${bg}')`:''}"><img class="cv-fig" src="${classBattleArt(cn)}" alt=""></span>`;}
     if(v==='bag')return `<span class="cv-doll"><span class="cv-ring" style="background-image:url('${avaSrc(cn)}')"></span><img class="cv-fig" src="${classBattleArt(cn)}" alt=""><span class="cv-slots">${'<i></i>'.repeat(6)}</span><span class="cv-slots r">${'<i></i>'.repeat(6)}</span></span>`;
@@ -15521,21 +15547,28 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const DEFAULT={'Ариэтта — Маэстро Багровых Нитей':'conf','Иллюзионист':'mirror','Жнец-Кукловод':'base','Берсерк':'base'};
   const BASE_IN_GATE=new Set(['Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Берсерк','Мать Терний — Владычица Порченого Сада']);
   const cache={};
+  const SEI='Сэйдзиро';
+  const SEI_SKINS=['base','showcase2','showcase3'];
+  const SEI_SKIN_NAMES=['Боевая стойка','Безмолвие','Спокойствие'];
+  function seiSprite(k){const i=SEI_SKINS.indexOf(k);return 'img/seijiro/showcase_'+(i<0?1:i+1)+'.webp';}
 
   function reg(cls){try{return (window.monarchFormRegistry&&monarchFormRegistry()[cls])||null;}catch(e){return null;}}
   function reqLv(cls,k){try{return typeof monarchFormReqLv==='function'?monarchFormReqLv(cls,k):1;}catch(e){return 1;}}
   /* открытые формы класса по уровню героя */
   function forms(cls){
+    if(cls===SEI)return SEI_SKINS.slice();
     const r=reg(cls);if(!r)return [];
     const lv=Number(state.level)||1,ex=EXCLUDE[cls]||[];
     return r.order.filter(k=>!ex.includes(k)&&lv>=reqLv(cls,k));
   }
   function formName(cls,k){
+    if(cls===SEI)return SEI_SKIN_NAMES[Math.max(0,SEI_SKINS.indexOf(k))];
     if(k==='base'&&!BASE_IN_GATE.has(cls))return 'Обычный';
     try{return String(reg(cls).name(k)).replace(/^[^\wА-Яа-яЁё]+\s*/,'');}catch(e){return k;}
   }
   /* моделька формы: на миг включаем форму «во вратах», спрашиваем у игры спрайт и всё возвращаем как было */
   function sprite(cls,k){
+    if(cls===SEI)return seiSprite(k);
     const key=cls+'|'+k;if(cache[key])return cache[key];
     const r=reg(cls);if(!r)return null;
     const was={gate:state.gateActive,cls:state.className};
@@ -15556,6 +15589,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return list.includes(sk)?sk:(list.includes(DEFAULT[cls])?DEFAULT[cls]:'base');
   }
   window.monarchPublicDoll=function(cls,k,level){
+    if(cls===SEI)return seiSprite(k);
     const r=reg(cls);if(!r)return '';const list=r.order.filter(v=>!(EXCLUDE[cls]||[]).includes(v)&&Number(level)>=reqLv(cls,v));
     const pick=r.order.includes(k)&&!(EXCLUDE[cls]||[]).includes(k)?k:(list.includes(DEFAULT[cls])?DEFAULT[cls]:'base');
     return pick?sprite(cls,pick):'';
@@ -19956,6 +19990,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
    'Иллюзионист':['Второй в иерархии труппы «Фасад»','Карты, фокусы и зеркальный двойник, который бьёт вместе с ним.','Иллюзионист',3],
    'Жнец-Кукловод':['Глава труппы «Фасад»','Вместо форм — гримуар: каждая страница меняет все навыки.','Маг-кукловод',3],
    'Мать Терний — Владычица Порченого Сада':['Глава клана «Ядовитая лоза»','Семена, шипы и чума. В финале — древо, на котором бьются Орхидея и Чумной доктор.','Маг природы',3]};
+  M[SEI_CN]=['Сэйдзиро','Никто не знает его прошлого. Состоит в скрытой гильдии. Одни считают его воплощением кровожадности всех убийц мира.','Мастер мгновенного рассечения',1];
   const STAT={STR:'Сила',AGI:'Ловкость',END:'Выносливость',INT:'Интеллект',VIT:'Выносливость',DEF:'Выносливость'};
   const PREM=new Set(['Ариэтта — Маэстро Багровых Нитей','Жнец-Кукловод','Мать Терний — Владычица Порченого Сада','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты']);
   window.MONARCH_PREMIUM=PREM;
@@ -24720,8 +24755,8 @@ html body #view .battle-figure.oplot-dome:before{border:0!important;box-shadow:n
   const DEF={"Ассасин": {"base": 0.51, "shadow": 0.686, "moon": 0.36, "venom": 0.465}, "Падший Архангел": {"base": 0.751, "holy": 0.642, "fallen": 0.534}, "Лучник": {"base": 0.685, "storm": 0.825, "venom": 0.699, "void": 0.582}, "Жнец-Кукловод": {"base": 0.745, "threads": 0.607, "mirrors": 0.599, "epilogue": 0.663}, "Иллюзионист": {"base": 0.626, "trick": 0.596, "mirror": 0.702}};
   function form(c){try{const R=monarchFormRegistry()[c];if(!R)return 'base';return (R.key?state[R.key]:R.get())||'base';}catch(e){return 'base';}}
   function pick(T){const t=T[state.className];if(!t)return 1;const v=t[form(state.className)];return typeof v==='number'?v:1;}
-  window.MONARCH_CLASSBAL={dmg:M,def:DEF};
-  const OLD={"Владыка Некроса": {"base": 4.39, "legion": 5.647, "shroud": 5.911, "avatar": 1.55}, "Наёмник": {"base": 0.604, "blade": 0.869, "instinct": 1.155}, "Драконий рыцарь": {"base": 1.512, "fire": 2.575, "lightning": 2.713, "evil": 2.163}, "Маг": {"base": 2.728, "warlock": 4.775, "eclipse": 5.08, "plague": 2.74}, "Ассасин": {"base": 1.984, "shadow": 2.168, "moon": 5.275, "venom": 2.361}, "Целитель": {"base": 2.542, "heal": 4.451, "rose": 2.329}, "Боевой танк": {"base": 4.754, "curse": 4.8, "paradise": 4.17, "void": 2.141}, "Берсерк": {"base": 0.5, "volcano": 1.3, "storm": 1.787}, "Падший Архангел": {"base": 1.343, "holy": 1.244, "fallen": 1.293}, "Дракула — Князь Ночи": {"base": 1.436, "count": 2.388, "moon": 1.632}, "Каэль — Принц Вечной Мерзлоты": {"base": 1.486, "frost": 2.029, "lord": 2.951}, "Лучник": {"base": 1.285, "storm": 0.86, "venom": 2.024, "void": 1.302}, "Жнец-Кукловод": {"base": 1.219, "threads": 1.535, "mirrors": 1.246, "epilogue": 1.723}, "Иллюзионист": {"mirror": 1.546}, "Мать Терний — Владычица Порченого Сада": {"plague": 1.593}, "Ариэтта — Маэстро Багровых Нитей": {"finale": 1.23}}; window.monarchBalMult=function(){return pick(M);};
+  M[SEI_CN]={base:.18};window.MONARCH_CLASSBAL={dmg:M,def:DEF};
+  const OLD={"Владыка Некроса": {"base": 4.39, "legion": 5.647, "shroud": 5.911, "avatar": 1.55}, "Наёмник": {"base": 0.604, "blade": 0.869, "instinct": 1.155}, "Драконий рыцарь": {"base": 1.512, "fire": 2.575, "lightning": 2.713, "evil": 2.163}, "Маг": {"base": 2.728, "warlock": 4.775, "eclipse": 5.08, "plague": 2.74}, "Ассасин": {"base": 1.984, "shadow": 2.168, "moon": 5.275, "venom": 2.361}, "Целитель": {"base": 2.542, "heal": 4.451, "rose": 2.329}, "Боевой танк": {"base": 4.754, "curse": 4.8, "paradise": 4.17, "void": 2.141}, "Берсерк": {"base": 0.5, "volcano": 1.3, "storm": 1.787}, "Падший Архангел": {"base": 1.343, "holy": 1.244, "fallen": 1.293}, "Дракула — Князь Ночи": {"base": 1.436, "count": 2.388, "moon": 1.632}, "Каэль — Принц Вечной Мерзлоты": {"base": 1.486, "frost": 2.029, "lord": 2.951}, "Лучник": {"base": 1.285, "storm": 0.86, "venom": 2.024, "void": 1.302}, "Жнец-Кукловод": {"base": 1.219, "threads": 1.535, "mirrors": 1.246, "epilogue": 1.723}, "Иллюзионист": {"mirror": 1.546}, "Мать Терний — Владычица Порченого Сада": {"plague": 1.593}, "Ариэтта — Маэстро Багровых Нитей": {"finale": 1.23}}; window.monarchBalMult=function(){if(seiActive()){const lv=Math.max(1,Number(state.level)||1),t=[[1,.135],[20,.18],[60,.18],[100,.15],[150,.145]];for(let i=1;i<t.length;i++){if(lv<=t[i][0])return t[i-1][1]+(t[i][1]-t[i-1][1])*(lv-t[i-1][0])/(t[i][0]-t[i-1][0]);}return .145;}return pick(M);};
   window.monarchBalDef=function(){return 1;};
   if(typeof monarchHook!=='function')return;
   monarchHook('damageEnemy',prev=>function(d){
@@ -25062,7 +25097,8 @@ window.MONARCH_STICKERS={"merc": ["img/c34862626cee.webp", "img/71c30d78a82a.web
     ['Ассасин','assassin','Ассасин'],['Целитель','druid','Целитель'],['Боевой танк','oplot','Оплот'],['Берсерк','berserk','Берсерк'],
     ['Падший Архангел','angel','Падший Архангел'],['Дракула — Князь Ночи','dracula','Дракула'],['Каэль — Принц Вечной Мерзлоты','kael','Каэль'],['Лучник','archer','Лучник'],
     ['Ариэтта — Маэстро Багровых Нитей','ariette','Ариэтта'],['Жнец-Кукловод','reaper','Жнец-Кукловод'],['Иллюзионист','illus','Пересмешник'],
-    ['Мать Терний — Владычица Порченого Сада','thorn','Мать Терний']];
+    ['Мать Терний — Владычица Порченого Сада','thorn','Мать Терний'],[SEI_CN,'seijiro',SEI_CN]];
+  window.MONARCH_STICKERS.seijiro=Array.from({length:8},(_,i)=>'img/seijiro/sticker_'+(i+1)+'.webp');
   const IMG=()=>window.MONARCH_STICKERS||{};
   const ready=k=>Array.isArray(IMG()[k])&&IMG()[k].length===8;
   const byKey=k=>SETS.find(s=>s[1]===k);
@@ -26659,4 +26695,61 @@ html body #view#view#view#view#view .battle-screen .dragon-form-buttons > .drago
 #view#view#view#view#view :is(.dragon-form-in-battle,.battle-screen) .dragon-form-buttons>.dragon-form-btn{height:50px!important;min-height:50px!important;max-height:50px!important;block-size:50px!important;min-block-size:50px!important;max-block-size:50px!important;box-sizing:border-box!important;flex-shrink:0!important;overflow:hidden!important}
 </style>
 <script>document.documentElement.dataset.monarchFormLayout='v6-50px';</script>
+<style id="sei-style">
+#view .sei-stage .battle-side:not(.enemy) .battle-figure img.battle-class-sprite{transform:none!important;object-fit:contain;transform-origin:50% 100%!important}
+.sei-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:15;isolation:isolate}
+.sei-piece{position:absolute;pointer-events:none;will-change:transform,opacity;transform-origin:center;}
+.sei-cut-art{position:absolute;object-fit:fill;pointer-events:none;mix-blend-mode:screen;z-index:5;animation:seiFlash .38s ease-out both}
+@keyframes seiFlash{0%{opacity:0}12%{opacity:1}55%{opacity:.9}100%{opacity:0}}
+.sei-bg-piece{position:absolute;inset:0;pointer-events:none;will-change:transform;}
+.sei-bg-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+</style>
+<script id="seijiro-combat">
+(function(){'use strict';
+const P='img/seijiro/', CN=SEI_CN, N=SEI_NAMES;const paths=N.map((_,i)=>P+'skill_'+(i+1)+'.webp');
+window.SKILL_IMG_FORM[CN]={key:()=> 'base',base:Object.fromEntries(N.map((n,i)=>[n,paths[i]]))};
+window.MONARCH_SKILL_TAG=window.MONARCH_SKILL_TAG||{};for(let i=1;i<=6;i++)MONARCH_SKILL_TAG[N[i]]=`${Math.round(SEI_MULT[i]*100)}% · броня −${Math.round(seiPen(i)*100)}%${i>=5?' · крит':''}`;
+const images={};for(const n of ['idle','draw','fx_single','fx_cross','fx_triple','fx_multi','fx_ult']){const im=new Image();im.src=P+n+'.webp';images[n]=im;}
+// All direct damage is resolved in one action. Multiple critical rolls aggregate before death settlement.
+window.seiRollDamage=function(raw,i){const hits=i===2?2:i===4?3:1;let dmg=0,any=false;for(let h=0;h<hits;h++){const crit=i>=5||Math.random()<monarchCritChance();any||=crit;dmg+=raw/hits*(crit?monarch155CritMult():1);}return {d:Math.floor(dmg),crit:any};};window.seiHit=function(raw,label){const r=seiRollDamage(raw,seiIndex(label));return monarch154ResolvedHit(damageEnemy,this,r.d,label,r.crit);};
+const originalSync=window.monarchSyncUltCost;window.monarchSyncUltCost=function(){if(seiActive())ULTIMATE_MANA_COST=seiCost(6);else return originalSync.apply(this,arguments);};
+const active=()=>state.gateActive||state.towerBattleActive||state.farmBattleActive;
+const ready=i=>state.level>=SEI_LEVEL[i]&&state.mp>=seiCost(i)&&monarchCdLeft(i===6?'__ult':N[i])===0;
+const oldUnlocked=window.monarchSkillUnlockedNow,oldUlt=window.monarchUltUnlocked,oldReq=window.monarchSkillUnlockLevel;
+window.monarchSkillUnlockedNow=n=>seiActive()?seiIndex(n)>=0&&state.level>=SEI_LEVEL[seiIndex(n)]:oldUnlocked(n);
+window.monarchUltUnlocked=()=>seiActive()?state.level>=SEI_LEVEL[6]:oldUlt();
+window.monarchSkillUnlockLevel=(c,f,n)=>c===CN?(SEI_LEVEL[seiIndex(n)]||1):oldReq(c,f,n);
+const oldAuto=window.monarchAutoPick;window.monarchAutoPick=function(loadout){if(!seiActive()||!active())return oldAuto.apply(this,arguments);if(state.hp/state.maxHp<.25&&monarchCdLeft('__shield')===0&&!state.shieldUp)return '__shield';if(state.autoUlt!==false&&ready(6))return '__ult';const i=[5,4,3,2,1].find(ready);return i?N[i]:null;};
+// One fixed class, no combat form registry. Keep all five active skills visible, with level locks.
+function prep(){if(!seiActive())return;state.skillLoadout=N.slice(1,6);ULTIMATE_MANA_COST=seiCost(6);}
+let lastSei=false;monarchHook('render',p=>function(){if(seiActive())prep();else if(lastSei)originalSync();lastSei=seiActive();return p.apply(this,arguments);});
+function decorate(root){if(!seiActive())return;const st=root.querySelector('.battle-stage');if(st){st.classList.add('sei-stage');const h=st.querySelector('.battle-side:not(.enemy) img.battle-class-sprite');if(h)h.style.setProperty('transform','none','important');}if(page==='skills'){const note=root.querySelector('.v4-box .v4-muted');if(note)note.textContent='Сэйдзиро · пять активных навыков, обычная атака и ультимейт. Без форм и стаков.';for(const b of root.querySelectorAll('.v4-row[onclick*="monarchV4Skill"]')){const i=seiIndex(b.querySelector('b')?.textContent);if(i<1||i>5)continue;b.removeAttribute('onclick');b.disabled=state.level<SEI_LEVEL[i];const t=b.querySelector('small');if(t)t.textContent=`${seiCost(i)} MP · ${Math.round(SEI_MULT[i]*100)}% · откат ${SEI_CD[i]} х.${state.level<SEI_LEVEL[i]?' · 🔒 '+SEI_LEVEL[i]+' ур.':''}`;b.querySelector('.v4-sw')?.remove();}}root.querySelectorAll('.battle-screen .dragon-form-in-battle,.battle-screen .dragon-form-panel').forEach(e=>e.remove());for(const b of root.querySelectorAll('.battle-controls .battle-control,.battle-bottom-row .battle-ultimate')){let i=-1;if(b.classList.contains('attack'))i=0;else if(b.classList.contains('battle-ultimate'))i=6;else if(b.classList.contains('skill')){const m=(b.getAttribute('onclick')||'').match(/(?:useSkill|towerUseSkill|monarchFarmSkill)\('([^']+)'/);if(m)i=seiIndex(m[1]);}if(i<0)continue;const g=b.querySelector('.glyph');if(g)g.innerHTML=`<img class="sk-ico sk-img" src="${paths[i]}" alt="">`;const name=b.querySelector(':scope>b,:scope>span:not(.glyph)');if(name)name.textContent=N[i];const sm=b.querySelector('small');if(sm)sm.textContent=i?`${seiCost(i)} MP · ${Math.round(SEI_MULT[i]*100)}%`:'+2% MP · 280%';b.title=`${N[i]} · ${Math.round(SEI_MULT[i]*100)}% физ. атаки · игнор защиты ${Math.round(seiPen(i)*100)}%${i>=5?' · гарант. крит':''}`;if(i&&state.level<SEI_LEVEL[i]){b.disabled=true;let e=b.querySelector('.v14-lock');if(!e){e=document.createElement('span');e.className='v14-lock';b.append(e);}e.textContent='🔒 '+SEI_LEVEL[i]+' ур.';}else if(i&&!ready(i))b.disabled=true;}}
+monarchViewPart(decorate);monarchHook('render',p=>function(){const r=p.apply(this,arguments);const v=document.getElementById('view');if(v&&seiActive())decorate(v);return r;});
+// Dynamic polygon splitting: the visible pixel bounds are measured, and the same lines drive the masks and cut glow.
+const alphaCache=new Map();function alpha(im){if(alphaCache.has(im.currentSrc))return alphaCache.get(im.currentSrc);let b=[0,0,1,1];try{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,128,128);const a=ctx.getImageData(0,0,128,128).data;let x0=128,y0=128,x1=-1,y1=-1;for(let y=0;y<128;y++)for(let x=0;x<128;x++)if(a[(y*128+x)*4+3]>35){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}if(x1>=0)b=[x0/128,y0/128,(x1+1)/128,(y1+1)/128];}catch(e){}alphaCache.set(im.currentSrc,b);return b;}
+const patterns=[[[0,.5,1,.5]],[[0,.58,1,.40]],[[0,.15,1,.86],[0,.85,1,.15]],[[.52,0,.47,1]],[[0,.25,1,.16],[0,.52,1,.43],[0,.82,1,.70]],[[0,.18,1,.86],[0,.78,1,.22],[0,.48,1,.43],[.38,0,.66,1]],[[0,.12,1,.32],[0,.55,1,.43],[0,.89,1,.72],[.15,0,.83,1],[.85,0,.23,1]]];
+function split(poly,l,sign){const f=p=>sign*((l[2]-l[0])*(p[1]-l[1])-(l[3]-l[1])*(p[0]-l[0]));const out=[];for(let j=0;j<poly.length;j++){const a=poly[j],b=poly[(j+1)%poly.length],u=f(a),v=f(b);if(u>=-1e-8)out.push(a);if((u>0&&v<0)||(u<0&&v>0)){const t=u/(u-v);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}return out;}
+function polys(lines){let ps=[[[0,0],[1,0],[1,1],[0,1]]];for(const l of lines)ps=ps.flatMap(p=>[split(p,l,1),split(p,l,-1)].filter(q=>q.length>=3));return ps;}
+const clip=p=>'polygon('+p.map(q=>q.map(v=>(v*100).toFixed(3)+'%').join(' ')).join(',')+')';
+function capture(){const st=document.querySelector('#view .battle-stage'),e=st?.querySelector('.battle-side.enemy .battle-figure img'),h=st?.querySelector('.battle-side:not(.enemy) img.battle-class-sprite');if(!st||!e||!e.complete||!e.naturalWidth)return null;const r=st.getBoundingClientRect(),q=e.getBoundingClientRect(),cs=getComputedStyle(e),flip=cs.transform!=='none'&&new DOMMatrix(cs.transform).a<0;let b=alpha(e);if(flip)b=[1-b[2],b[1],1-b[0],b[3]];return {src:e.currentSrc||e.src,flip,b,x:q.left-r.left,y:q.top-r.top,w:q.width,h:q.height,sw:r.width,sh:r.height,bg:getComputedStyle(st).backgroundImage,bgSize:getComputedStyle(st).backgroundSize,bgPos:getComputedStyle(st).backgroundPosition};}
+let running=null,live=null;
+function play(i,snap,dead){if(!snap||!seiActive())return;const st=document.querySelector('#view .battle-stage');if(!st||!active())return;if(running)running();const hero=st.querySelector('.battle-side:not(.enemy) img.battle-class-sprite'),target=st.querySelector('.battle-side.enemy .battle-figure img');const layer=document.createElement('div');layer.className='sei-fx-layer';st.append(layer);const bgLayer=document.createElement('div');bgLayer.className='sei-bg-layer';if(i===6)st.prepend(bgLayer);const speed=Math.max(1,Math.min(3,Number(state.battleSpeed)||1)),dur=500/speed;let ended=false;const oldVis=target?.style.visibility,oldHero=hero?.src;const cleanup=()=>{if(ended)return;ended=true;layer.remove();bgLayer.remove();for(const t of live?.targets||[])if(t?.isConnected)t.style.visibility='';for(const h of live?.heroes||[])if(h?.isConnected)h.src=P+'idle.webp';if(running===cleanup){running=null;live=null;}};running=cleanup;live={layer,bgLayer,ult:i===6,started:performance.now(),drawUntil:performance.now()+110/speed,targets:new Set(target?[target]:[]),heroes:new Set(hero?[hero]:[]),dur,cleanup};
+if(hero){hero.src=P+'draw.webp';setTimeout(()=>{if(!ended)for(const h of live?.heroes||[])if(h.isConnected)h.src=P+'idle.webp';},110/speed);}
+if(target)target.style.visibility='hidden';const scaleX=st.clientWidth/snap.sw,scaleY=st.clientHeight/snap.sh;const x=snap.x*scaleX,y=snap.y*scaleY,w=snap.w*scaleX,h=snap.h*scaleY;const [bx,by,ex,ey]=snap.b;const lines=patterns[i].map(l=>[bx+l[0]*(ex-bx),by+l[1]*(ey-by),bx+l[2]*(ex-bx),by+l[3]*(ey-by)]);
+if(i===6){for(const p of polys(patterns[6])){const el=document.createElement('div');el.className='sei-bg-piece';el.style.cssText=`background-image:${snap.bg};background-size:${snap.bgSize};background-position:${snap.bgPos};clip-path:${clip(p)}`;bgLayer.append(el);const dx=(p.reduce((s,q)=>s+q[0],0)/p.length-.5)*16,dy=(p.reduce((s,q)=>s+q[1],0)/p.length-.5)*10;el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px)`,offset:.4},{transform:'none'}],{duration:dur,fill:'both'});}}
+for(const p of polys(lines)){const el=document.createElement('div');el.className='sei-piece';el.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;clip-path:${clip(p)}`;const im=document.createElement('img');im.src=snap.src;im.style.cssText=`width:100%;height:100%;object-fit:fill;transform:${snap.flip?'scaleX(-1)':'none'}`;el.append(im);layer.append(el);const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cy=p.reduce((s,q)=>s+q[1],0)/p.length,dx=(cx-.5)*Math.max(12,w*.15),dy=(cy-.5)*Math.max(12,h*.15);el.animate([{transform:'none',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.46},{transform:dead?`translate(${dx*2.7}px,${dy*2.7+12}px)`:'none',opacity:dead?0:1}],{duration:dur,fill:'both'});}
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${st.clientWidth} ${st.clientHeight}`);svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none';for(const l of lines){for(const [width,col,op] of [[6,'#ff9b27',.35],[2.5,'#ffb346',1],[.85,'#fff6dc',1]]){const e=document.createElementNS(svg.namespaceURI,'line');const a=[x+l[0]*w,y+l[1]*h,x+l[2]*w,y+l[3]*h];['x1','y1','x2','y2'].forEach((k,j)=>e.setAttribute(k,a[j]));e.setAttribute('stroke',col);e.setAttribute('stroke-width',width);e.setAttribute('opacity',op);svg.append(e);}}layer.append(svg);svg.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{duration:dur,fill:'both'});
+const fx=document.createElement('img');fx.className='sei-cut-art';fx.src=P+(['fx_single','fx_single','fx_cross','fx_single','fx_triple','fx_multi','fx_ult'][i])+'.webp';fx.style.animationDuration=dur+'ms';if(i===6)fx.style.cssText+=';inset:0;width:100%;height:100%';else{fx.style.cssText+=`;left:${x+w*bx-w*.08}px;top:${y+h*by-h*.08}px;width:${w*(ex-bx+.16)}px;height:${h*(ey-by+.16)}px;${i===3?'transform:rotate(90deg)':''}`;}layer.append(fx);setTimeout(cleanup,dur+20);}
+// Capture the old enemy before the game replaces the DOM; play after the engine has settled the action.
+let depth=0;function wrapAction(p,i,call){if(!seiActive()||!active()||depth||i<0)return call();const s=capture(),hp=state.gateActive?state.enemyHp:state.towerBattleActive?state.towerEnemyHp:state.farmEnemyHp,enemy=state.enemy,stage=state.stage,mp=state.mp;let r;depth++;const old=window.__seiAction;window.__seiAction=N[i];try{r=call();}finally{depth--;window.__seiAction=old;}const hp2=state.gateActive?state.enemyHp:state.towerBattleActive?state.towerEnemyHp:state.farmEnemyHp;const dead=!active()||enemy!==state.enemy||stage!==state.stage||hp2<=0;if(dead||hp2<hp)requestAnimationFrame(()=>play(i,s,dead));return r;}
+for(const [key,ix] of [['playerAttack',()=>0],['useSkill',a=>seiIndex(a[0])],['useUltimate',()=>6],['towerPlayerStrike',a=>Math.max(0,seiIndex(a[1]))],['monarchFarmStrike',a=>Math.max(0,seiIndex(a[1]))]]){monarchHook(key,p=>function(...a){return wrapAction(p,ix(a),()=>p.apply(this,a));});}
+// Guard level/mana/CD at entry, even for direct calls outside the button interface.
+for(const key of ['useSkill','towerUseSkill','monarchFarmSkill']){const p=window[key];window[key]=function(n,...a){const i=seiIndex(n);if(seiActive()&&n!=='__ult'&&i>0&&!ready(i))return;return p.call(this,n,...a);};}
+const u=window.useUltimate;window.useUltimate=function(...a){if(seiActive()){prep();if(!ready(6))return;}return u.apply(this,a);};
+for(const key of ['towerPlayerStrike','monarchFarmStrike']){const p=window[key];window[key]=function(...a){if(seiActive()&&a[1]===N[6]){if(!ready(6))return;a[0]=6;a[2]=seiCost(6);}return p.apply(this,a);};}
+monarchHook('render',p=>function(){const r=p.apply(this,arguments);if(live){const st=document.querySelector('#view .sei-stage');if(!seiActive()||!st){live.cleanup();return r;}if(live.layer.parentElement!==st){st.append(live.layer);if(live.ult)st.prepend(live.bgLayer);const t=st.querySelector('.battle-side.enemy .battle-figure img'),h=st.querySelector('.battle-side:not(.enemy) img.battle-class-sprite');if(t){t.style.visibility='hidden';live.targets.add(t);}if(h){h.src=P+(performance.now()<live.drawUntil?'draw':'idle')+'.webp';live.heroes.add(h);}}}return r;});
+window.SEI_TEST={patterns,polys,seiRaw,seiCost};if(seiActive())prep();
+})();
+</script>
+
 </body></html>
