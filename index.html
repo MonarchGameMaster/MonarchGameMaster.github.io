@@ -3766,6 +3766,19 @@ function monarchViewPart(fn){(window.__monarchViewParts||(window.__monarchViewPa
 function monarchViewPut(markup){
   const root=document.createElement('div');root.innerHTML=markup;
   for(const f of (window.__monarchViewParts||[])){try{f(root);}catch(e){console.error('MONARCH view part',e);}}
+  // MONARCH form layout v6: apply dimensions to every fresh combat DOM,
+  // after class-specific renderers have inserted cooldown and lock badges.
+  for(const row of root.querySelectorAll('.dragon-form-in-battle .dragon-form-buttons, .battle-screen .dragon-form-buttons')){
+    row.style.setProperty('grid-auto-rows','50px','important');
+    row.style.setProperty('align-items','stretch','important');
+    for(const card of row.querySelectorAll(':scope > .dragon-form-btn')){
+      for(const prop of ['height','min-height','max-height','block-size','min-block-size','max-block-size'])card.style.setProperty(prop,'50px','important');
+      card.style.setProperty('box-sizing','border-box','important');
+      card.style.setProperty('flex-shrink','0','important');
+      card.style.setProperty('overflow','hidden','important');
+      card.dataset.formLayout='v6-50px';
+    }
+  }
   const current=document.getElementById('view');
   if(typeof page!=='undefined'&&page==='tower'&&current.querySelector('.twr.rift')&&root.querySelector('.twr.rift')){
     const oldClock=current.querySelector('.twr-time'),newClock=root.querySelector('.twr-time');
@@ -13313,7 +13326,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
 (function(){
   const N=v=>Number(v)||0;
   const SHIELD_CD=2;
-  const ultCd=()=>{try{const c=classInfo(state.className);return (state.className==='Боевой танк'&&state.oplotForm==='void'||c.premium||c.secret)?5:4;}catch(e){return 4;}};
+  const ultCd=()=>{try{const c=classInfo(state.className);return (state.className==='Боевой танк'&&state.oplotForm==='void'||state.className==='Иллюзионист'||c.premium||c.secret)?5:4;}catch(e){return 4;}};
   window.monarchUltCd=ultCd;
   const tick=()=>N(state.cdTick);
   const inSide=()=>!!(state&&(state.towerBattleActive||state.farmBattleActive));
@@ -13330,7 +13343,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
 
   function skillDef(name){try{return classInfo(state.className).skills.find(x=>x[0]===name)||null;}catch(e){return null;}}
   /* откат по силе навыка: множитель до ×1,6 — 2 хода, сильнее — 3 хода;
-     навыки без урона (защита, лечение, усиление) и контроль — 3 хода. Ультимейт — 4 хода, у премиум-классов — 5 */
+     навыки без урона (защита, лечение, усиление) и контроль — 3 хода. Ультимейт — 4 хода, у премиум-классов и Пересмешника — 5 */
   function baseCd(c,f,def){
     if(!def)return 0;
     if(c==='Боевой танк'&&f==='void'){const cd={'Сингулярность':2,'Касание пустоты':1,'Горизонт событий':2,'Поглощение света':2,'Стазис':3,'Абсолютное ничто':2};if(Object.hasOwn(cd,def[0]))return cd[def[0]];}
@@ -14114,7 +14127,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
       rules:['Премиум-класс: весь урон Ариэтты ×1,15.','Смена акта не тратит ход и не имеет отката.','Па-де-де: три разные пары подряд — следующий ход ×1,3. Та же пара два хода подряд — связка не срабатывает.'],
       formNames:{base:'🎭 Фасад',conf:'🎩 Конферансье',prima:'🌹 Прима',finale:'🩸 Алый Финал'}},
 
-    'Иллюзионист':{intro:'Пересмешник, премиум-класс, второй в иерархии клоунской труппы «Фасад» после Режиссёра: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
+    'Иллюзионист':{intro:'Пересмешник, второй в иерархии клоунской труппы «Фасад» после Режиссёра: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
       forms:{
         base:{lvl:0,passive:['🃏 Карты (до 7): атака картой +1 (каждая 3-я +2 — Шулерская рука), Двойная ставка +1, Ловкость рук +2.','Веер сжигает все карты залпом, Удар скипетром сильнее на 12% за каждую карту и при 5+ оглушает (раз за бой).'],stacks:[],
           skills:{'Веер':'💥 Урон ×1 за каждую карту, тратит все; при 7 картах ещё ×1,3 (Полная колода).','Двойная ставка':'Урон, +1 карта, следующий навык ×1,6.','Соты':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага.','Ловкость рук':'Урон, +2 карты, +1 обман, возвращает часть маны.','Удар скипетром':'Урон +12% за карту; 5+ карт — оглушение. После отражения Сот +40% (Ответный звон).','Джокер в рукаве':'Ульта: случайная масть — ♥ лечение 20%, ♦ урон ×1,5, ♣ враг пропускает ход и +3 карты, ♠ Соты и обман на максимум.'}},
@@ -14123,7 +14136,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
         mirror:{lvl:60,passive:['🪞 Копия, запертая в зеркале: пока пробуждена, бьёт из зеркала каждый ход (60% силы) и возвращает врагу 15% полученного урона.','💠 Трещины на враге (до 10): +4% урона за каждую. Зеркальная карта: +1 карта (до 7) и +1 трещина (с копией +2 трещины).'],stacks:[],
           skills:{'Отражение':'Урон, копия на 3 хода (или +3 хода), +1 трещина.','Зеркальный удар':'Урон; копия бьёт вместе с героем на 100%, +2 трещины. Без копии ×1,25. Расходует все карты: отдельный залп ×0,55 за карту.','Зеркальный щит':'Следующий удар врага возвращается к нему ×1,5, +3 трещины.','Подмена':'Копия принимает следующий удар врага, +2 обмана.','Разбить зеркало':'💥 Тратит копию и трещины: +30% за трещину; 10 трещин — враг пропускает ход.','Зал зеркал':'Ульта: 5 ударов из разных отражений, трещины 10/10, затем Разбить зеркало бесплатно.'}}
       },
-      rules:['Премиум-класс: весь урон Пересмешника ×1,15.','🌫 Обман (до 5): каждый стак — 8% шанс, что враг ударит по иллюзии; после промаха +1 карта.','Карты, обман и сферы переходят на следующего врага; копия, трещины и щиты — нет.','Связки: Ставка на всё, Полная колода, Ответный звон, Шулер · Радуга, Остановленное время, Из шляпы, Под занавес · Два отражения, Ловушка, Подлог, Треск.','🎭 Маска не падает (с 60 ур.): раз за заход смертельный удар оставляет 1 HP и даёт 3 обмана.'],
+      rules:['Пассивный бонус класса: весь урон Пересмешника ×1,05.','🌫 Обман (до 5): каждый стак — 8% шанс, что враг ударит по иллюзии; после промаха +1 карта.','Карты, обман и сферы переходят на следующего врага; копия, трещины и щиты — нет.','Связки: Ставка на всё, Полная колода, Ответный звон, Шулер · Радуга, Остановленное время, Из шляпы, Под занавес · Два отражения, Ловушка, Подлог, Треск.','🎭 Маска не падает (с 60 ур.): раз за заход смертельный удар оставляет 1 HP и даёт 3 обмана.'],
       formNames:{base:'🃏 Джокер',trick:'🎩 Большой трюк',mirror:'🪞 Мастер зеркал'}},
 
     'Жнец-Кукловод':{intro:'Премиум-класс, глава труппы «Фасад»: +5% ко всему урону. Вместо форм — гримуар: кнопка «Листать» меняет страницу и все навыки, ход не тратит. Жатва — с начала, Багровые нити — 20 ур., Колода зеркал — 30 ур., Эпилог — 45 ур. Стаки каждой страницы остаются в книге.',
@@ -15613,7 +15626,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 })();
 </script>
 <script>
-/* Иллюзионист — второй в иерархии клоунской труппы «Фасад» (после Жнеца-Кукловода). Премиум-класс (+15% урона). Вне врат — Мастер зеркал (костюм).
+/* Иллюзионист — второй в иерархии клоунской труппы «Фасад» (после Жнеца-Кукловода). Обычный класс (+5% урона). Вне врат — Мастер зеркал (костюм).
    Во вратах три формы: Джокер (1 ур.) — карты 🃏, Большой трюк (30 ур.) — сферы 🔮 и фокус хода, Мастер зеркал (60 ур.) — копия в зеркале и трещины.
    Общие стаки: карты, обман (шанс промаха врага), соты (щит с отражением). В каждой форме 5 навыков сразу + базовая атака картой + ульта. */
 (function(){
@@ -15639,8 +15652,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   window.ILLUSIONIST_CN=CN;
   CLASS_DATA[CN]={main:'INT',sub:'AGI',mult:{INT:2,AGI:1.5},role:'Труппа «Фасад», 2-й · премиум · три формы',skills:SK.base,
     passives:['Премьера','Игра в тени','Ничего в руках','Шулерская рука','Аплодисменты','Отражённая боль','Маска не падает'],ult:'Джокер в рукаве',
-    tree:['Шут из колоды','Хозяин зеркал','Иллюзионист'],secret:true,premium:true,
-    mechanic:'Премиум-класс: +5% ко всему урону. Джокер копит карты 🃏 и сжигает их Веером. Большой трюк — фокус каждого хода и сферы 🔮 для Фейерверка. Мастер зеркал — копия, запертая в зеркале, бьёт вместе с ним; трещины 💠 обрушиваются Разбитым зеркалом. Обман 🌫 — шанс, что враг промахнётся.'};
+    tree:['Шут из колоды','Хозяин зеркал','Иллюзионист'],secret:false,premium:false,
+    mechanic:'Пассивный бонус класса: +5% ко всему урону. Джокер копит карты 🃏 и сжигает их Веером. Большой трюк — фокус каждого хода и сферы 🔮 для Фейерверка. Мастер зеркал — копия, запертая в зеркале, бьёт вместе с ним; трещины 💠 обрушиваются Разбитым зеркалом. Обман 🌫 — шанс, что враг промахнётся.'};
   if(typeof ALL_CLASSES!=='undefined'&&!ALL_CLASSES.includes(CN))ALL_CLASSES.push(CN);
   const O=window.MONARCH_CLASS_OVERRIDE=window.MONARCH_CLASS_OVERRIDE||{};O[CN]={art:IMG.class_art,sprite:IMG.spr_mirror};
   const AV=window.MONARCH_CLASS_AVATARS=window.MONARCH_CLASS_AVATARS||{};AV[CN]=[IMG.portrait,IMG.class_art];
@@ -18335,7 +18348,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
    f:[['h','Твой ход'],
     ['ul',['Атака — бесплатно, без отката.','Навык — тратит ману. Цена зависит от силы навыка: 36%, 45% или 56% запаса маны твоего уровня. Ульта — 50%.','Щит («Прикрыться щитом») — следующий удар врага блокируется полностью. Откат 2 хода.','Зелье HP (+30% HP) — раз в 3 хода. Банка MP (+45% MP) — раз в 2 хода.']],
     ['h','Откаты'],
-    ['t',[['Навык до ×1,6 урона','2 хода'],['сильнее','3 хода'],['без урона (лечение, защита, усиление)','3 хода'],['оглушение и контроль','3 хода'],['ульта','4 хода, у премиум-классов 5'],['смена формы','5 ходов']]],
+    ['t',[['Навык до ×1,6 урона','2 хода'],['сильнее','3 хода'],['без урона (лечение, защита, усиление)','3 хода'],['оглушение и контроль','3 хода'],['ульта','4 хода, у премиум-классов и Пересмешника 5'],['смена формы','5 ходов']]],
     ['p','Мана — запас на весь этап: за ход и между врагами автоматически не восстанавливается; полностью — после этапа или выхода из боя. Береги её для сильных навыков и пей банки MP.'],
     ['p','Откаты продолжают идти между боями, поэтому ульта не «обнуляется» при переходе к следующему монстру.'],
     ['h','Криты и промахи'],
@@ -19944,7 +19957,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
    'Жнец-Кукловод':['Глава труппы «Фасад»','Вместо форм — гримуар: каждая страница меняет все навыки.','Маг-кукловод',3],
    'Мать Терний — Владычица Порченого Сада':['Глава клана «Ядовитая лоза»','Семена, шипы и чума. В финале — древо, на котором бьются Орхидея и Чумной доктор.','Маг природы',3]};
   const STAT={STR:'Сила',AGI:'Ловкость',END:'Выносливость',INT:'Интеллект',VIT:'Выносливость',DEF:'Выносливость'};
-  const PREM=new Set(['Владыка Некроса','Ариэтта — Маэстро Багровых Нитей','Иллюзионист','Жнец-Кукловод','Мать Терний — Владычица Порченого Сада','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты']);
+  const PREM=new Set(['Ариэтта — Маэстро Багровых Нитей','Жнец-Кукловод','Мать Терний — Владычица Порченого Сада','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты']);
   window.MONARCH_PREMIUM=PREM;
   window.monarchClassMeta=function(n){const m=M[n]||[n,'','Класс',2];let main='';try{main=(classInfo(n)||{}).main||'';}catch(e){}
     const p=n.split(' — ');return {n,name:monarchDisplayClass153(p[0]),sub:p[1]||'',tl:m[0],txt:m[1],role:monarchDisplayClass153(m[2]),diff:m[3],stat:STAT[main]||main,prem:PREM.has(n)};};
@@ -19973,7 +19986,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
         ${adm?`<button onclick="monarchPremGrant('${E(n)}')">♛ Выдать себе (админ)</button>`:''}
       </div><p class="pm-hint">Ключ собирается из 100 частей: они падают в рулетке и в Защите населения. В «Монаршьей» рулетке класс может выпасть сразу.</p></div>`;
     document.body.appendChild(ov);};
-  window.monarchPremKey=function(n){const k=Number(state.premiumClassTokens)||0;if(k<1)return;state.premiumClassTokens=k-1;own().push(n);save();
+  window.monarchPremKey=function(n){if(!PREM.has(n)||own().includes(n))return;const k=Number(state.premiumClassTokens)||0;if(k<1)return;state.premiumClassTokens=k-1;own().push(n);save();
     const o=document.getElementById('pm-ov');if(o)o.remove();try{monarchV4Toast&&monarchV4Toast('♛ Класс открыт навсегда!');}catch(e){}window.__clsFree=1;try{selectClass(n);}finally{window.__clsFree=0;}};
   window.monarchPremGrant=function(n){if(!(window.monarchIsAdmin&&monarchIsAdmin()))return;if(!own().includes(n))own().push(n);save();const o=document.getElementById('pm-ov');if(o)o.remove();window.__clsFree=1;try{selectClass(n);}finally{window.__clsFree=0;}};
   window.monarchTryClass=function(n){const o=document.getElementById('pm-ov');if(o)o.remove();
@@ -19982,7 +19995,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   /* замок на выбор */
   const sel=window.selectClass;
   if(typeof sel==='function')window.selectClass=function(n){if(!monarchOwnsClass(n)){monarchPremOpen(n);return;}return sel.apply(this,arguments);};
-  /* +5% урона для премиум-классов без собственной премиум-надбавки */
+  /* Сохранённый классовый бонус +5% урона, независимо от способа получения класса */
   const P3=new Set(['Владыка Некроса','Падший Архангел','Дракула — Князь Ночи','Каэль — Принц Вечной Мерзлоты']);
   try{monarchHook('damageEnemy',de=>function(d,l){if(state&&P3.has(state.className)&&Number(d)>0)arguments[0]=Math.max(1,Math.round(Number(d)*1.05));return de.apply(this,arguments);});}catch(e){}
 })();
@@ -20091,8 +20104,8 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
       <div class="ob-info">${P?'<span class="ob-chip prem">♛ Премиум-класс</span>':`<span class="ob-chip">✦ ${E(m.tl)}</span>`}<h2>${E(m.name)}</h2>${m.sub?`<div class="ob-sub">${E(m.sub)}</div>`:''}<p>${E(m.txt)}</p>
         <div class="ob-row"><span class="ob-chip">⚔ ${E(m.role)}</span><span class="ob-chip">◆ ${E(m.stat)}</span><span class="ob-chip">Сложность ${monarchStars(m.diff)}</span></div></div>
       <div class="ob-bottom"><div class="ob-pdots">${L.map((x,j)=>`<i class="${j===ci?'on':''} ${isP(x)?'p':''}"></i>`).join('')}</div>
-        ${P?'<button class="ob-go off" disabled>🔒 Недоступен на старте</button><small class="ob-more">Откроется позже: ключом из частей, за Telegram Stars. Попробовать можно на Полигоне.</small>'
-          :'<button class="ob-go" onclick="monarchObPick()">Выбрать путь</button><small class="ob-more">Листай дальше — там 8 премиум-классов</small>'}</div></div>`;
+        ${P?'<button class="ob-go off" disabled>🔒 Недоступен на старте</button><small class="ob-more">Откроется позже: ключом из частей или через рулетку. Попробовать можно на Полигоне.</small>'
+          :'<button class="ob-go" onclick="monarchObPick()">Выбрать путь</button><small class="ob-more">Листай, чтобы посмотреть другие доступные классы</small>'}</div></div>`;
     const c=ov.querySelector('.ob-cls');let x0=null;
     c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
     c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45)monarchObCls(dx<0?1:-1);});
@@ -21463,14 +21476,14 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
 
   {g:'Герой',id:'classes',ic:'♟',t:'Классы, формы и смена класса',line:'16 классов, премиум-классы, цена смены',
    s:'У каждого класса своя механика и до четырёх боевых форм. Подробный гайд на каждый класс — в разделе «Гайды по классам» ниже. Первая смена класса бесплатная, дальше — за ◆.',
-   c:['16 классов','8 обычных · 8 премиум','1-я смена бесплатно'],
+   c:['16 классов','10 обычных · 6 премиум','1-я смена бесплатно'],
    f:[['h','Где выбрать'],
-    ['ul',['«Ещё» → «Классы»: карусель с обложкой, видом в бою и в сумке, историей (кнопка «📖 История») и навыками.','При первом входе в игру класс выбирается бесплатно. Премиум-классы на этом экране затемнены и закрыты.']],
+    ['ul',['«Ещё» → «Классы»: карусель с обложкой, видом в бою и в сумке, историей (кнопка «📖 История») и навыками.','При первом входе в игру класс выбирается бесплатно. На этом экране доступны все 10 обычных классов, включая Пересмешника и Владыку Некроса.']],
     ['h','Сколько стоит сменить класс'],
     ['t',[['1-я смена','бесплатно'],['2-я смена','◆ 500'],['3-я и каждая следующая','◆ 800'],['Открыл премиум-класс ключом','смена на него бесплатная']]],
     ['p','Счётчик смен общий на всю жизнь персонажа и не сбрасывается. Смена не трогает уровень, характеристики, ресурсы и вещи.'],
     ['h','Премиум-классы'],
-    ['ul',['Владыка Некроса, Падший Архангел, Дракула, Каэль, Ариэтта, Пересмешник, Жнец-Кукловод, Мать Терний.','Их нельзя купить напрямую. Два пути: 🗝 ключ (собери 100 частей ключа) или выигрыш в рулетке «Монаршья».','Шанс премиум-класса в «Монаршьей» — 1% и растёт на 0,15% за каждую крутку за ◆ (до 6%). После выигрыша снова 1%.']],
+    ['ul',['Падший Архангел, Дракула, Каэль, Ариэтта, Жнец-Кукловод, Мать Терний.','Их нельзя купить напрямую. Два пути: 🗝 ключ (собери 100 частей ключа) или выигрыш в рулетке «Монаршья».','Шанс премиум-класса в «Монаршьей» — 1% и растёт на 0,15% за каждую крутку за ◆ (до 6%). После выигрыша снова 1%.']],
     ['h','Формы'],
     ['ul',['Уровень открытия формы написан на её кнопке: обычно 20 / 40 / 60 или 30 / 60.','Новый заход во врата всегда начинается с первой формы.','У одних классов смена формы тратит ход и уходит на откат, у других (Архангел, Дракула, Каэль, Зверь, труппа «Фасад», Мать Терний) — бесплатная.','В окне подготовки к бою есть кнопка «Механика класса» — там те же правила с живыми цифрами твоего героя.']],
     ['go',['Открыть «Классы»',"go('classes')"]]]},
@@ -26634,4 +26647,16 @@ html body #view#view#view#view#view .battle-screen .dragon-form-btn:has(>.fr-tag
 #mbag-modal .mbag-item-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}#mbag-modal .mbag-item-head h3{margin:0 0 4px;overflow-wrap:anywhere}#mbag-modal .mbag-item-head small{color:#c6b8dc}#mbag-modal .mbag-item-icon{width:66px;height:66px;flex:none;display:grid;place-items:center;background:#100b1b;border:1px solid #79629e;border-radius:10px;font-size:32px}#mbag-modal .mbag-item-icon img{width:100%;height:100%;object-fit:contain}#mbag-modal .mbag-item-count{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}#mbag-modal .mbag-item-count span{padding:8px;background:#100b1b;border:1px solid #433352;border-radius:8px;font-size:12px;color:#b9aecb}#mbag-modal .mbag-item-count b{display:block;color:#fff;font-size:15px;margin-top:3px}#mbag-modal .mbag-item-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}#mbag-modal .mbag-item-actions button{min-height:42px;font-size:13px;white-space:normal}#mbag-modal .mbag-item-actions [data-use],#mbag-modal .mbag-item-actions [data-close]{grid-column:1/-1}#mbag-modal .mbag-qty{display:flex;gap:6px;align-items:center}#mbag-modal .mbag-qty input{width:100%;min-width:0}#mbag-modal .mbag-qty button{white-space:nowrap}#mbag-modal .mbag-danger{background:#341823!important;border-color:#873d4a!important}
 </style><script id="monarch-item-card-gear-market">
 (function(){const prev=window.monarchV26Open;if(typeof prev!=='function')return;window.monarchV26Open=function(id){const out=prev.apply(this,arguments),root=document.getElementById('monarch-v26-preview'),a=root?.querySelector('.v26-actions');if(!a)return out;for(const b of a.querySelectorAll('button.auction'))b.remove();if(window.monarchAucGearEligible?.(id)){const b=document.createElement('button');b.className='auction';b.textContent='На аукцион';b.onclick=()=>{if(window.monarchAucFromBag('gear',id))root.remove();};a.appendChild(b);}return out;};})();
-</script></body></html>
+</script><style id="monarch-form-fixed-height-v5">
+/* Fixed combat form card geometry, independent of cooldown or lock labels. */
+html body #view#view#view#view#view .battle-screen .dragon-form-buttons > .dragon-form-btn {
+ height:50px!important; min-height:50px!important; max-height:50px!important;
+ box-sizing:border-box!important; overflow:hidden!important;
+}
+</style>
+<style id="monarch-form-fixed-height-v6">
+#view#view#view#view#view :is(.dragon-form-in-battle,.battle-screen) .dragon-form-buttons{grid-auto-rows:50px!important;align-items:stretch!important}
+#view#view#view#view#view :is(.dragon-form-in-battle,.battle-screen) .dragon-form-buttons>.dragon-form-btn{height:50px!important;min-height:50px!important;max-height:50px!important;block-size:50px!important;min-block-size:50px!important;max-block-size:50px!important;box-sizing:border-box!important;flex-shrink:0!important;overflow:hidden!important}
+</style>
+<script>document.documentElement.dataset.monarchFormLayout='v6-50px';</script>
+</body></html>
