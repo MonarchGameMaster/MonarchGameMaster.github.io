@@ -5091,7 +5091,7 @@ function damageEnemy(dmg,label){
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
- if(lethal){if(window.monarchRegularGateDeathMode?.()){monarchSettleRegularGateDeath(false);}else{if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}}}
+ if(lethal){if(window.monarchRegularGateDeathMode?.()){monarchSettleRegularGateDeath(false);}else{if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;window.monarchGrantGateKillPotions?.(Number(state.stage),Number(state.enemy)-1);if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}}}
  save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('enemy','shake');spawnCombatNumber('enemy',dmg,lethal?'lethal':(crit||/крит/i.test(label))?'critical':'normal',affinity.type)},40);
 
 }
@@ -9491,6 +9491,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
       const m=currentMonster()||['Монстр'];
       log('Побеждён: '+m[0]+'.');
       state.enemy++;
+      window.monarchGrantGateKillPotions?.(Number(state.stage),Number(state.enemy)-1);
       state.hp=Math.min(state.maxHp,state.hp+Math.floor(state.maxHp*.18));
       state.mp=Math.min(state.maxMp,state.mp+Math.floor(state.maxMp*.15));
       if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();
@@ -13999,20 +14000,43 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   const E=s=>{try{return esc(s);}catch(e){return String(s);}};
   const snap=()=>({t:Date.now(),gate:state.selectedGateId,gold:N(state.gold),lv:N(state.level),xp:N(state.xp),pot:N(state.potions),mp:N(state.manaPotions),vars:N(state.varsStones),scr:N(state.skillScrolls),cry:N(state.premiumCurrency),bag:(state.gearBag||[]).map(x=>x&&x.id)});
   function xpGained(a){let g=0;try{for(let l=a.lv;l<N(state.level);l++)g+=xpRequirement(l);}catch(e){}return Math.max(0,g-a.xp+N(state.xp));}
-  /* Банки за победу: HP 2.8%, MP 2%, не более одной банки каждого типа. */
-  const POT_HP=0.028,POT_MP=0.020;
-  
+  /* Gate potion rewards: one roll per committed victory, before stage completion. */
+  const POT_HP=0.028,POT_MP=0.020; // unchanged legacy odds outside actual gates
+  function gatePotionMode(){
+    return !!(state.gateActive&&!state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId));
+  }
+  window.monarchGatePotionMode=gatePotionMode;
+  function gatePotionRoll(stage,enemy,misses,rng=Math.random){
+    const guardian=enemy===6,final=guardian&&stage>=2;
+    const hpChance=final?.60:guardian?.35:.12,mpChance=final?.40:guardian?.25:.08;
+    const n=Math.max(0,Math.min(9,Math.floor(N(misses))));
+    const hp=rng()<hpChance||n>=9,mp=rng()<mpChance;
+    return {hp,mp,misses:hp?0:n+1};
+  }
+  window.monarchGrantGateKillPotions=function(stage,enemy){
+    if(!gatePotionMode()||!Number.isInteger(enemy)||enemy<0||enemy>6)return;
+    const r=gatePotionRoll(stage,enemy,state.gatePotionHpMisses);
+    state.gatePotionHpMisses=r.misses;
+    const a=window.__gateRun;
+    if(r.hp){state.potions=N(state.potions)+1;if(a&&a.gate===state.selectedGateId)a.dHp=N(a.dHp)+1;}
+    if(r.mp){state.manaPotions=N(state.manaPotions)+1;if(a&&a.gate===state.selectedGateId)a.dMp=N(a.dMp)+1;}
+    // Both resource counters and pity are committed before log/save and the summary.
+    if(r.hp)log('🧪 Выпало зелье HP.');
+    if(r.mp)log('🔮 Выпала банка маны.');
+  };
   monarchHook('damageEnemy',function(dEn){return function(){
-    const act=state.gateActive,e0=state.enemy,s0=state.stage;
+    const act=state.gateActive,e0=state.enemy,s0=state.stage,gate=gatePotionMode();
+    if(gate&&(!window.__gateRun||window.__gateRun.gate!==state.selectedGateId))window.__gateRun=snap();
     const r=dEn.apply(this,arguments);
-    if(act&&!state.farmGate&&(state.enemy!==e0||state.stage!==s0)){
+    // Preserve the previous behavior for other modes; actual gates grant at kill commit.
+    if(!gate&&act&&!state.farmGate&&(state.enemy!==e0||state.stage!==s0)){
       if(Math.random()<POT_HP){state.potions=N(state.potions)+1;if(window.__gateRun)window.__gateRun.dHp=N(window.__gateRun.dHp)+1;log('🧪 Выпало зелье HP.');}
       if(Math.random()<POT_MP){state.manaPotions=N(state.manaPotions)+1;if(window.__gateRun)window.__gateRun.dMp=N(window.__gateRun.dMp)+1;log('🔮 Выпала банка маны.');}
     }
     return r;
   };});
   
-  monarchHook('startGate',function(sg){return function(){const was=state.gateActive,st=N(state.stage);const r=sg.apply(this,arguments);if(!was&&state.gateActive&&st===0)window.__gateRun=snap();return r;};});
+  monarchHook('startGate',function(sg){return function(){const was=state.gateActive,st=N(state.stage);const r=sg.apply(this,arguments);if(!was&&state.gateActive&&(st===0||(gatePotionMode()&&(!window.__gateRun||window.__gateRun.gate!==state.selectedGateId))))window.__gateRun=snap();return r;};});
   
   monarchHook('completeStage',function(cs){return function(){
     const last=N(state.stage)+1>=3,a=window.__gateRun,gid=state.selectedGateId;
@@ -14031,7 +14055,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
     o=document.createElement('div');o.id='gate-summary';
     const row=(i,n,v)=>v>0?`<div class="gs-r"><span>${i} ${n}</span><b>+${F(v)}</b></div>`:'';
     const dur=r.sec>=60?Math.floor(r.sec/60)+' мин '+(r.sec%60)+' с':r.sec+' с';
-    o.innerHTML=`<div class="gs-card"><small>${E(g.rank||'')} · ${E(g.location||g.name||gid)}</small><h3>Врата пройдены!</h3><p class="gs-sub">Все 3 этапа · ${dur}</p>
+    o.innerHTML=`<div class="gs-card"><small>${E(g.rank||'')} · ${E(g.location||g.name||gid)}</small><h3>Врата пройдены!</h3><p class="gs-sub">Все 3 этапа · награды за текущую сессию · ${dur}</p>
       <div class="gs-list">${row('◉','Золото',r.gold)}${row('✦','Опыт',r.xp)}${r.lv>0?`<div class="gs-r up"><span>⬆ Новый уровень</span><b>+${r.lv}</b></div>`:''}${row('💎','Кристаллы',r.cry)}${row('💠','Камни Варса',r.vars)}${row('📜','Свитки',r.scr)}${row('🧪','Зелья HP',r.pot)}${row('🔮','Банки MP',r.mp)}</div>
       <h4>Добыча · ${r.items.length}</h4>
       <div class="gs-items">${r.items.length?r.items.map(x=>`<div class="gs-it" style="--rc:${E(x.color||'#888')}"><img src="${E(monarchItemArt(x)||'')}" alt=""><b>${E(x.name)}</b><small>${E(x.rarity||'')}</small></div>`).join(''):'<p class="gs-none">В этот раз предметы не выпали.</p>'}</div>
@@ -23012,7 +23036,7 @@ body.v4.theme-dusk #view .twr-hero::before,body.v4.theme-dusk #view .twr-hero::a
           const e0=state.enemy,s0=state.stage;
           try{damageEnemy(1,'Добивание');}catch(e){console.error('stall guard',e);}
           if(!state.farmGate&&!state.towerGate&&N(state.enemy)<7&&state.gateActive&&state.enemy===e0&&state.stage===s0&&!(N(state.enemyHp)>0)){
-            try{log('Побеждён: '+((currentMonster()||['Монстр'])[0])+'.');state.enemy++;if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();}catch(e){console.error('stall guard 2',e);}
+            try{log('Побеждён: '+((currentMonster()||['Монстр'])[0])+'.');state.enemy++;window.monarchGrantGateKillPotions?.(Number(state.stage),Number(state.enemy)-1);if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();}catch(e){console.error('stall guard 2',e);}
           }
           try{save();if(state.gateActive&&state.auto&&typeof monarchAutoOn==='function'&&monarchAutoOn())startAutoTimer();render();}catch(e){}
         }
@@ -26492,7 +26516,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
    if(next<7){state.enemy=next;try{nextHp=Number(monsterMaxHp());}finally{state.enemy=idx;}if(!Number.isFinite(nextHp)||nextHp<=0)throw Error('Invalid next gate monster HP');}
    if(!credited){try{window.monarchNamedKill?.();}catch(e){console.warn('MONARCH gate kill passive',e);}}
    state.enemy=next;state.enemyHp=nextHp;
-   if(!credited){state.gold+=gold;state.xp+=xp;log('Побеждён: '+m[0]+'. Получены золото и опыт.');}
+   if(!credited){state.gold+=gold;state.xp+=xp;window.monarchGrantGateKillPotions?.(Number(state.stage),idx);log('Побеждён: '+m[0]+'. Получены золото и опыт.');}
    else log('Переход восстановлен: '+m[0]+' уже побеждён.');
    if(next>=7)completeStage();
    checkLevel();save();return true;
