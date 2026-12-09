@@ -3955,7 +3955,7 @@ if(state.className==='Падший Архангел'){const faSkills=CLASS_DATA[
 // Все классы из ALL_CLASSES доступны в локальном прототипе. Сохраняем и объединяем старые данные, чтобы миграция не закрывала классы.
 state.unlockedClasses=[...new Set([...(state.unlockedClasses||[]).filter(n=>ALL_CLASSES.includes(n)),...ALL_CLASSES])];
 state.autoEnabled=!!state.autoEnabled;if(typeof state.fullAuto!=='boolean')state.fullAuto=true;
-state.xpNeed=state.xpNeed||xpRequirement(state.level);state.inventoryItems=state.inventoryItems||[];state.auctionLots=state.auctionLots||[];state.chatMessages=state.chatMessages||[];state.farmKills=state.farmKills||0;state.farmLimit=8000;state.battleSpeed=state.battleSpeed||1;state.battleSeconds=state.battleSeconds||0;state.selectedGateId=state.selectedGateId||'D-1';state.gateRank=state.gateRank||'D';state.gateDifficultyByGate=state.gateDifficultyByGate||{};state.gateDifficultyProgress=state.gateDifficultyProgress||{};
+state.xpNeed=state.xpNeed||xpRequirement(state.level);state.inventoryItems=state.inventoryItems||[];state.auctionLots=state.auctionLots||[];state.chatMessages=state.chatMessages||[];state.farmKills=state.farmKills||0;state.farmLimit=8000;state.battleSpeed=state.battleSpeed||1;state.battleSeconds=state.battleSeconds||0;state.selectedGateId=state.selectedGateId||'D-1';state.gateRank=state.gateRank||'D';state.gateDifficultyByGate={};state.gateDifficulty='normal';state.gateDifficultyProgress=state.gateDifficultyProgress||{};
 let page=state.gateActive?'battle':'home',tickTimer=null,lastTick=0,settingsOpen=false,sidebarOpen=false;
 const $=id=>document.getElementById(id),fmt=n=>Math.floor(Number(n)||0).toLocaleString('ru-RU'),fmtXp=n=>Math.floor(Math.max(0,Number(n)||0)).toLocaleString('ru-RU'),fmtDuration=ms=>{const m=Math.max(0,Math.ceil((Number(ms)||0)/60000)),h=Math.floor(m/60),r=m%60;return h?`${h} ч ${r} мин.`:`${r} мин.`;},clamp=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||a));
 const names={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Шанс крита (рейтинг)',CDMG:'Критический урон',HST:'Скорость навыков',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
@@ -4240,17 +4240,10 @@ function selectGate(id){if(state.gateActive)return;const g=GATES.find(x=>x.id===
 monarchCore('selectGate',selectGate);window.selectGate=monarchDispatch('selectGate');
 
 
-const GATE_DIFFICULTIES=[
- {id:'normal',label:'Обычн.',need:0,power:1,reward:1},
- {id:'I',label:'I',need:3,power:1.35,reward:1.2},
- {id:'II',label:'II',need:5,power:1.75,reward:1.45},
- {id:'III',label:'III',need:7,power:2.3,reward:1.8},
- {id:'IV',label:'IV',need:10,power:3,reward:2.25},
- {id:'deadly',label:'☠',need:15,power:4,reward:2.8}
-];
+const GATE_DIFFICULTIES=[{id:'normal',label:'Обычн.',need:0,power:1,reward:1}];
 function gateProgress(gid){return state.gateDifficultyProgress[gid]||{}}
-function gateDifficultyFor(gid){return state.farmGate?'normal':state.gateDifficultyByGate[gid]||'normal'}
-function gateDifficultyUnlocked(gid,index){if(index===0)return true;const prev=GATE_DIFFICULTIES[index-1];return (gateProgress(gid)[prev.id]||0)>=GATE_DIFFICULTIES[index].need}
+function gateDifficultyFor(gid){return 'normal'}
+function gateDifficultyUnlocked(gid,index){return index===0}
 monarchCore('gateDifficultyUnlocked',gateDifficultyUnlocked);window.gateDifficultyUnlocked=monarchDispatch('gateDifficultyUnlocked');
 
 var gateDifficultySelect;
@@ -4274,7 +4267,7 @@ function gateLaunch(){
    <p class="muted">Уникальная локация этих врат. Все три этапа проходят здесь.</p>${monarchArmorLootHTML(g)}
    <div class="two" style="margin-top:18px">
      <div class="skill"><div class="small">Требуемый уровень</div><h2>${g.level}</h2></div>
-     <div class="skill"><div class="small">Сложность · ${currentGateDifficulty().label}</div><h2>×${(g.mult*gateDifficultyPower()).toFixed(2)}</h2></div>
+     <div class="skill"><div class="small">Ранг врат</div><h2>${g.rank}-${g.number}</h2></div>
      <div class="skill"><div class="small">Структура</div><h2>3 этапа · 21 монстр</h2></div>
      <div class="skill"><div class="small">Стоимость этапа</div><h2>4 энергии</h2></div>
    </div>
@@ -4655,7 +4648,7 @@ var monarchMisc;
 <script>'use strict';
 
 var damageEnemy;
-function completeStage(){state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=monarchGold(Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward()));state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены на сложности '+currentGateDifficulty().label+'. Прогресс сложности сохранён.');
+function completeStage(){state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=monarchGold(Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward()));state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены. Прогресс сохранён.');
 {const _rk=currentGate().rank,_pc={S:.03,SS:.04,SSS:.05}[_rk],_sc={S:.01,SS:.015,SSS:.02}[_rk];
  if(_pc){if(Math.random()<_pc){state.protScrolls=(Number(state.protScrolls)||0)+1;log('🛡 Редкая добыча: свиток защиты заточки!');}
   if(Math.random()<_sc){state.safeScrolls=(Number(state.safeScrolls)||0)+1;log('🔰 Очень редкая добыча: свиток от уничтожения!');}}}save();if(state.premium&&state.autoRestart&&state.energy>=4){setTimeout(()=>{if(state.autoRestart&&state.premium){startGate();save();render();}},700);}return;}save();if(state.autoEnabled&&state.energy>=4){setTimeout(()=>{if(!state.gateActive&&state.autoEnabled&&state.stage>0&&state.energy>=4)startGate();else if(state.energy<4){log('Автопереход остановлен: недостаточно энергии.');render();}},650);}else render();}
@@ -4714,8 +4707,8 @@ function towerClaimFloorReward(f){
  log(`Разрыв · измерение ${f} пройдено. Награда: ${fmt(r.gold)} золота, ${fmt(r.xp)} опыта, печати Разрыва ×${r.seals}.`);
  if(f%25===0&&!state.towerMilestones.includes(f)){
   state.towerMilestones.push(f);const bonus= Math.floor(1200+f*45);state.gold+=bonus;state.towerSeals+=5;
-  state.potions=(state.potions||0)+3;state.manaPotions=(state.manaPotions||0)+3;
-  log(`Особая награда измерения ${f}: ${fmt(bonus)} золота, 5 печатей Разрыва и 3 комплекта зелий.`);
+  state.potions=(state.potions||0)+1;state.manaPotions=(state.manaPotions||0)+1;
+  log(`Особая награда измерения ${f}: ${fmt(bonus)} золота, 5 печатей Разрыва и по одному зелью HP и MP.`);
  }
  checkLevel();
 }
@@ -5035,7 +5028,7 @@ function monarch154DamageCategory(type){return ['physical','pierce','bleed'].inc
 function monarch154Basic(label){return /^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim())||/^(?:✂ Штопка · удар|🪡 Пуговка · укол|🎎 Кукла Ариэтты · удар|🃏 Кукла Иллюзиониста · удар|🟣 Орхидея · удар|☠ Доктор · удар)(?: · крит(?:ический удар)?)?$/i.test(String(label||''));}
 function monarch154DamageBonus(dmg,label,crit,type){const p=window.monarch154SetPct||(()=>0);/* Critical set bonus is included once in monarch155CritMult. */if(!monarch154Basic(label)&&label!=='Удар выжившего')dmg=Math.floor(dmg*(1+p(monarch154DamageCategory(type)==='physical'?'pctPhysical':'pctMagic')));return window.monarchNamedOutgoing?monarchNamedOutgoing(dmg,label,type):dmg;}
 function monarchPvEMobArmor(dmg,level,guardian=false,seiLabel=null){
- const L=Math.max(1,Number(level)||1), rating=Math.min(.32,.08+L*.0016+(guardian?.04:0));
+ const L=Math.max(1,Number(level)||1), rating=Math.min(.40,.10+L*.0024+(guardian?.05:0));
  // Penetration can remove at most the armor, never amplify damage beyond its raw value.
  const pen=Math.max(0,Number(classStat('PEN'))||0), mitigation=rating*(1-Math.min(.85,pen/(pen+25+L*2)));
  const raw=Math.max(0,Number(dmg)||0),mit=seiActive()?mitigation*(1-seiPen(seiIndex(seiLabel||window.__seiAction||"Атака"))):mitigation;return raw>0?Math.max(1,Math.floor(raw*(1-mit))):0;
@@ -5447,7 +5440,7 @@ monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarch
 
 function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)return;
  const series=state.farmSeries,continuous=!series&&state.auto&&state.autoEnabled;
- state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.1)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();state.xp+=monarchTavernReward(5,'xp');checkLevel();
+ state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();state.xp+=monarchTavernReward(5,'xp');checkLevel();
  state.cdTick=(Number(state.cdTick)||0)+1;if(series)series.done++;log('Победа в фарм-зоне: +'+gold+' золота.');
  if(state.farmKills<8000&&(series?series.done<series.total:continuous)){monarchFarmSpawn(monarchFarmLocation());page='farmbattle';save();render();return;}
  if(series)state.farmNotice='Серия завершена: '+series.done+'/'+series.total+' побед.';
@@ -6199,13 +6192,7 @@ monarchCore('gateDifficultySelect',gateDifficultySelect);window.gateDifficultySe
 monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate');
 
   // Difficulty tiles remain selectable for preview; locked ones cannot be entered.
-  window.gateDifficultyMarkup=function(g){
-    const chosen=gateDifficultyFor(g.id),progress=gateProgress(g.id);
-    return `<div class="gate-choice-row">${gateWeaknessMarkup(g)}<div class="gate-difficulty-row">${GATE_DIFFICULTIES.map((x,i)=>{
-      const unlocked=gateDifficultyUnlocked(g.id,i),active=chosen===x.id,prev=GATE_DIFFICULTIES[i-1],clears=prev?(progress[prev.id]||0):0;
-      return `<button class="gate-diff ${active?'active':''} ${unlocked?'':'locked'}" onclick="gateDifficultySelect('${g.id}','${x.id}')" title="${unlocked?'Открыта':`Нужно ${x.need} прохождений сложности ${prev.label}`}">${x.label}${unlocked?'':`<small>🔒 ${clears}/${x.need}</small>`}</button>`;
-    }).join('')}</div></div>`;
-  };
+  window.gateDifficultyMarkup=function(g){return gateWeaknessMarkup(g);};
   // Combat automation pauses when the browser tab is hidden; it never runs in the background.
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden' && state && state.auto){
@@ -6927,7 +6914,6 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     return `<article class="v4-gate ${locked?'locked':''}" style="--img:url('${g.locationImage}')">
       <div class="v4-gate-top"><span class="rank-orb v4-orb rank-${g.rank.toLowerCase()}">${g.rank}</span>
       <div><b>${esc(g.location)}</b><small>${weak} · ур. ${g.level}+ · 3 этапа</small></div></div>
-      ${locked?'':`<button class="v4-diff-toggle" onclick="monarchV4Diff('${g.id}')">Сложность: <b>${d.label}</b> ×${(g.mult*d.power).toFixed(2)} <i>${open?'▴':'▾'}</i></button>${open?diffRow(g):''}`}
       ${monarchArmorLootHTML(g)}
       ${btn}
     </article>`;
@@ -7220,14 +7206,14 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['g_moonbow','Лунный след','epic',()=>state.className==='Лучник'&&state.level>=40,'Лучник 40 ур.','ice'],
     ['g_dragon','Страх драконов','legendary',()=>(state.bossKills||0)>=150,'Победить 150 стражей этажа','fire'],
     ['g_eclipse','Чёрное солнце','legendary',()=>state.level>=80,'Достичь 80 уровня','eclipse'],
-    ['g_deadly','Ошибка системы','mythic',()=>Object.values(state.gateDifficultyProgress||{}).some(p=>(p&&p.deadly)>0),'Пройти любые врата на сложности ☠','err'],
+    ['g_deadly','Ошибка системы','mythic',()=>Object.values(state.gateDifficultyProgress||{}).some(p=>(p&&p.deadly)>0),'Архивный титул: Пройти любые врата на сложности ☠ (прежняя система)','err'],
     ['g_tower','Сердце Разрыва','mythic',()=>(Number(state.towerBest)||0)>=150,'Достичь глубины 150 в Разрыве','gold'],
     ['g_shadow','Наследник тени','mythic',()=>Object.values((state.gateDifficultyProgress||{})['SSS-7']||{}).some(v=>v>0),'Пройти врата SSS-7','shadow'],
     ['g_unknown','НЕИЗВЕСТНО','divine',()=>state.level>=100,'[ДАННЫЕ УДАЛЕНЫ]','void'],
     ['x_srank','Палач ранга S','legendary',()=>monarchAchGates('S')>=100,'Пройти S-врата 100 раз','x_srank'],
     ['x_ssrank','Бич ранга SS','mythic',()=>monarchAchGates('SS')>=50,'Пройти SS-врата 50 раз','x_ssrank'],
     ['x_sssrank','Абсолют SSS','divine',()=>monarchAchGates('SSS')>=30,'Пройти SSS-врата 30 раз','x_sssrank'],
-    ['x_deadly','Танцующий со смертью','divine',()=>monarchAchDeadly()>=50,'Пройти врата на сложности ☠ 50 раз','x_deadly'],
+    ['x_deadly','Танцующий со смертью','divine',()=>monarchAchDeadly()>=50,'Архивный титул: Пройти врата на сложности ☠ 50 раз (прежняя система)','x_deadly'],
     ['x_marathon','Бесконечный рейд','mythic',()=>(state.completedRuns||0)>=1000,'Пройти врата 1 000 раз','x_marathon'],
     ['x_legion','Пожиратель легионов','mythic',()=>(state.killTotal||0)>=50000,'Победить 50 000 монстров во вратах','x_legion'],
     ['x_titan','Сокрушитель титанов','mythic',()=>(state.bossKills||0)>=1000,'Победить 1 000 стражей этажа','x_titan'],
@@ -7280,7 +7266,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['u_24','Утилизатор','uncommon',()=>((state.lootStats||{}).dismantled||0)>=10,'Разобрать 10 предметов'],
     ['u_25','Натуралист','uncommon',()=>Object.keys(state.kills||{}).length>=15,'Победить 15 разных видов монстров'],
     ['u_26','Знаток тварей','uncommon',()=>Object.keys(state.kills||{}).length>=30,'Победить 30 разных видов монстров'],
-    ['u_27','Ломатель печатей','uncommon',()=>monarchAchDiff('I')>=1,'Пройти любые врата на сложности I'],
+    ['u_27','Ломатель печатей','uncommon',()=>monarchAchDiff('I')>=1,'Архивный титул: Пройти любые врата на сложности I (прежняя система)'],
     ['u_28','Сборщик камней','uncommon',()=>((state.lootStats||{}).stones||0)>=10,'Найти 10 камней Варса в бою'],
     ['u_29','Добытчик','uncommon',()=>((state.lootStats||{}).items||0)>=25,'Получить 25 предметов с монстров'],
     ['r_0','Восходящий','rare',()=>state.level>=20,'Достичь 20 уровня'],
@@ -7313,8 +7299,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['r_27','Три недели долга','rare',()=>(state.dailyAllDays||0)>=21,'Выполнить все ежедневные задания 21 день'],
     ['r_28','Исследователь бестиария','rare',()=>Object.keys(state.kills||{}).length>=45,'Победить 45 разных видов монстров'],
     ['r_29','Хранитель бестиария','rare',()=>Object.keys(state.kills||{}).length>=60,'Победить 60 разных видов монстров'],
-    ['r_30','Испытание II','rare',()=>monarchAchDiff('II')>=1,'Пройти любые врата на сложности II'],
-    ['r_31','Испытание III','rare',()=>monarchAchDiff('III')>=1,'Пройти любые врата на сложности III'],
+    ['r_30','Испытание II','rare',()=>monarchAchDiff('II')>=1,'Архивный титул: Пройти любые врата на сложности II (прежняя система)'],
+    ['r_31','Испытание III','rare',()=>monarchAchDiff('III')>=1,'Архивный титул: Пройти любые врата на сложности III (прежняя система)'],
     ['r_32','Серия побед','rare',()=>(state.killTotal||0)>=700,'Победить 700 монстров во вратах'],
     ['r_33','Ветеран полей','rare',()=>(state.farmKills||0)>=1000,'1 000 побед в фарм-зоне'],
     ['r_34','Хозяин полей','rare',()=>(state.farmKills||0)>=1500,'1 500 побед в фарм-зоне'],
@@ -7326,7 +7312,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['y_0','Гроза A-ранга','legendary',()=>monarchAchGates('A')>=75,'Пройти A-врата 75 раз','y_0'],
     ['y_1','Предвестник S','legendary',()=>monarchAchAllRank('S'),'Пройти каждые S-врата хотя бы раз','y_1'],
     ['y_2','Покоритель SS','legendary',()=>monarchAchGates('SS')>=20,'Пройти SS-врата 20 раз','y_2'],
-    ['y_3','Укротитель смерти','legendary',()=>monarchAchDeadly()>=10,'Пройти врата на сложности ☠ 10 раз','y_3'],
+    ['y_3','Укротитель смерти','legendary',()=>monarchAchDeadly()>=10,'Архивный титул: Пройти врата на сложности ☠ 10 раз (прежняя система)','y_3'],
     ['y_4','Десять тысяч клинков','legendary',()=>(state.killTotal||0)>=10000,'Победить 10 000 монстров во вратах','y_4'],
     ['y_5','Гроза стражей','legendary',()=>(state.bossKills||0)>=300,'Победить 300 стражей этажа','y_5'],
     ['y_6','Дитя бездны','legendary',()=>(Number(state.towerBest)||0)>=100,'Достичь глубины 100 в Разрыве','y_6'],
@@ -7336,15 +7322,15 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['y_10','Пять мечей','legendary',()=>monarchAchUpg(12)>=5,'Заточить 5 предметов до +12','y_10'],
     ['y_11','Сокровищница','legendary',()=>(state.gold||0)>=10000000,'Накопить 10 000 000 золота','y_11'],
     ['y_12','Знаток всех тварей','legendary',()=>Object.keys(state.kills||{}).length>=97,'Победить все 97 видов монстров','y_12'],
-    ['y_13','Сила четвёртой печати','legendary',()=>monarchAchRankDiffAny('S','IV'),'Пройти любые S-врата на сложности IV','y_13'],
+    ['y_13','Сила четвёртой печати','legendary',()=>monarchAchRankDiffAny('S','IV'),'Архивный титул: Пройти любые S-врата на сложности IV (прежняя система)','y_13'],
     ['y_14','Связь всех путей','legendary',()=>Object.keys(state.combosFound||{}).length>=40,'Открыть 40 боевых связок','y_14'],
-    ['z_0','Сверхновая','mythic',()=>monarchAchDeadlyRank('SS')>=25,'Пройти SS-врата на сложности ☠ 25 раз','z_0'],
+    ['z_0','Сверхновая','mythic',()=>monarchAchDeadlyRank('SS')>=25,'Архивный титул: Пройти SS-врата на сложности ☠ 25 раз (прежняя система)','z_0'],
     ['z_1','Сто тысяч душ','mythic',()=>(state.killTotal||0)>=100000,'Победить 100 000 монстров во вратах','z_1'],
-    ['z_2','Абсолютная воля','mythic',()=>monarchAchAllRank('S','IV'),'Пройти каждые S-врата на сложности IV','z_2'],
-    ['xm_end','Конец Системы','divine',()=>monarchAchAllRank('SSS','deadly'),'Пройти каждые SSS-врата на ☠','xm_end'],
+    ['z_2','Абсолютная воля','mythic',()=>monarchAchAllRank('S','IV'),'Архивный титул: Пройти каждые S-врата на сложности IV (прежняя система)','z_2'],
+    ['xm_end','Конец Системы','divine',()=>monarchAchAllRank('SSS','deadly'),'Архивный титул: Пройти каждые SSS-врата на ☠ (прежняя система)','xm_end'],
     ['xm_last','Последний Монарх','divine',()=>monarchAchGates('SSS')>=500&&state.level>=150,'150 уровень и 500 прохождений SSS-врат','xm_last'],
-    ['xm_root','[ДОСТУП: ROOT]','divine',()=>TITLES.every(t=>t[0]==='xm_root'||(()=>{try{return t[3]()}catch(e){return false}})()),'Получить все остальные титулы','xm_root'],
-    ['g_outsystem','Внесистемная сущность','divine',()=>monarchAchDeadlyRank('SSS')>=5,'Пройти SSS-врата на ☠ 5 раз','anomaly'],
+    ['xm_root','[ДОСТУП: ROOT]','divine',()=>TITLES.every(t=>t[0]==='xm_root'||String(t[4]).startsWith('Архивный титул:')||(()=>{try{return t[3]()}catch(e){return false}})()),'Получить все остальные титулы','xm_root'],
+    ['g_outsystem','Внесистемная сущность','divine',()=>monarchAchDeadlyRank('SSS')>=5,'Архивный титул: Пройти SSS-врата на ☠ 5 раз (прежняя система)','anomaly'],
     ['g_godmessenger','Посланник бога','divine',()=>monarchAchAllRank('SSS'),'Пройти каждые SSS-врата хотя бы раз','messenger'],
     ['g_star_eater','Поглощает звёзды','divine',()=>(state.killTotal||0)>=250000,'Победить 250 000 монстров во вратах','star_eater'],
     ['g_life_judge','Судья над жизнью','divine',()=>(state.bossKills||0)>=5000,'Победить 5 000 стражей этажа','life_judge'],
@@ -7519,7 +7505,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function tlRankProg(pref,diff){const G=(typeof GATES!=='undefined'?GATES:[]).filter(g=>String(g.id).split('-')[0]===pref);const done=G.filter(g=>{const p=(state.gateDifficultyProgress||{})[g.id]||{};return diff?(Number(p[diff])||0)>0:Object.values(p).some(v=>v>0);}).length;return [done,G.length];}
   function tlProg(t){
     const [id,,,cond,how]=t;const own=tlOk(t);
-    if(id==='xm_root'){const L=TITLES.filter(x=>x[0]!=='xm_root');return [{l:'Получено титулов',c:L.filter(tlOk).length,g:L.length}];}
+    if(id==='xm_root'){const L=TITLES.filter(x=>x[0]!=='xm_root'&&!String(x[4]).startsWith('Архивный титул:'));return [{l:'Получено титулов',c:L.filter(tlOk).length,g:L.length}];}
     const src=String(cond).replace(/^\(\)\s*=>\s*/,'').trim();
     if(src==='true')return [{l:'Выполнено',c:1,g:1,b:true}];
     if(src.startsWith('{'))return [{l:own?'Выполнено':'Не выполнено',c:own?1:0,g:1,b:true}];
@@ -11558,8 +11544,8 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 <script id="monarch-fixed-pve-balance">
 /* Fixed PvE targets. Only gates, farm, population defense and dimensional rifts. */
 (function(){
-  const HP=[[1,85],[5,240],[15,1200],[20,1910],[30,3600],[45,8200],[60,16000],[75,27000],[90,42000],[102,62000],[150,100000]];
-  const ATK=[[1,6],[5,17],[15,55],[20,70],[30,145],[45,260],[60,450],[75,720],[90,1150],[102,1450],[150,2600]];
+  const HP=[[1,340],[3,510],[5,760],[7,1120],[9,1650],[11,2150],[13,2700],[15,3300],[20,4900],[30,9500],[45,22500],[60,46000],[75,82000],[90,138000],[102,205000],[150,350000]];
+  const ATK=[[1,18],[3,28],[5,42],[7,60],[9,85],[11,112],[13,140],[15,170],[20,230],[30,430],[45,820],[60,1350],[75,2100],[90,3300],[102,4400],[150,8000]];
   function curve(table,L){L=Math.max(1,Number(L)||1);for(let i=1;i<table.length;i++){const [a,x]=table[i-1],[b,y]=table[i];if(L<=b)return x*Math.pow(y/x,(L-a)/(b-a));}return table[table.length-1][1];}
   window.monarchFixedPvE=function(level){return {hp:curve(HP,level),atk:curve(ATK,level)};};
   window.monarchFixedRegularGate=function(g){return !!(g&&GATES.includes(g)&&!state.wbRaid&&!state.cbFight&&!state.defFight&&!state.huntFight&&!state.towerGate&&!window.__riftPeek&&!window.__poly);};
@@ -12646,12 +12632,12 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
           <br><br>Это и есть Красные врата. Внутри нет слабых тварей: Падшие отправляют туда только свою элиту, чтобы раздавить выжившего, пока Божества не видят, что происходит. Чем сильнее выживший, тем охотнее Падшие тянут его в крупные разломы. Поэтому опытным выжившим чаще попадаются Большие и Огромные Красные врата.
           <br><br><b>Большие Красные врата</b> возникают, когда Падшие стягивают в один разлом армии из врат ранга A и выше. <b>Огромные</b> — это прорыв самого Багрового Пульса: туда идут элита и стражи сильнейших фракций из врат ранга SS и выше, а выход запечатан до тех пор, пока ядро разлома не уничтожено. Тот, кто закрывает Красные врата, возвращает свету Божеств целый кусок нашего мира. Божества щедро награждают таких выживших.<br><br><b>Наблюдатель</b> — голос Системы, который Божества оставили следить за войной на Земле. Он не вмешивается в бой, но каждые закрытые Красные врата записывает в летопись и лично передаёт выжившему дары Божеств.</div>
         <div class="rge-box"><h4>⚙ Как появляются</h4><ul>
-          <li>При входе в любые врата любой сложности есть шанс <b>${pct(CFG.chance||.02)}</b>, что вместо них откроются Красные врата того же ранга.</li>
+          <li>При входе в любые врата есть шанс <b>${pct(CFG.chance||.02)}</b>, что вместо них откроются Красные врата того же ранга.</li>
           <li>Размер выбирается сразу при появлении. Чем выше ваш уровень, тем чаще выпадают Большие и Огромные.</li>
           <li>Красные врата остаются открытыми между этапами, после поражения и после отступления. Пропадают они, только если выбрать другие врата или сложность. Из Огромных выйти нельзя.</li>
           <li>Как и в обычных вратах: 3 этапа, 4 энергии за этап.</li></ul></div>
         <div class="rge-box"><h4>⚔ Монстры и сила</h4><ul>
-          <li>Монстры сильнее выбранной сложности в <b>×${CFG.power||1.6}</b> раза (HP и урон).</li>
+          <li>Монстры сильнее обычных врат того же уровня в <b>×${CFG.power||1.6}</b> раза (HP и урон).</li>
           <li>Обычные: элитные монстры и лидер фракций этих врат.</li>
           <li>Большие: элита и стражи врат фракций из врат ранга A и выше.</li>
           <li>Огромные: элита и стражи врат фракций из врат ранга SS и выше.</li></ul></div>
@@ -13969,8 +13955,8 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   const E=s=>{try{return esc(s);}catch(e){return String(s);}};
   const snap=()=>({t:Date.now(),gate:state.selectedGateId,gold:N(state.gold),lv:N(state.level),xp:N(state.xp),pot:N(state.potions),mp:N(state.manaPotions),vars:N(state.varsStones),scr:N(state.skillScrolls),cry:N(state.premiumCurrency),bag:(state.gearBag||[]).map(x=>x&&x.id)});
   function xpGained(a){let g=0;try{for(let l=a.lv;l<N(state.level);l++)g+=xpRequirement(l);}catch(e){}return Math.max(0,g-a.xp+N(state.xp));}
-  /* банки с мобов во вратах: HP ≈3 за прохождение (21 бой), маны ≈2 — за 5 прохождений в среднем +15 HP-банок */
-  const POT_HP=0.187,POT_MP=0.133;
+  /* Банки за победу: HP 2.8%, MP 2%, не более одной банки каждого типа. */
+  const POT_HP=0.028,POT_MP=0.020;
   
   monarchHook('damageEnemy',function(dEn){return function(){
     const act=state.gateActive,e0=state.enemy,s0=state.stage;
@@ -18352,7 +18338,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     ['ol',['Выбери класс: «Ещё» → «Классы». Смена класса потом не сбрасывает уровень, характеристики, ресурсы и инвентарь — можно спокойно попробовать разные.',
       'Раздай очки: «Выживший» → характеристики. Главное — основная характеристика класса, от неё зависит урон навыков (подробнее в главе «Характеристики»).',
       'На главной нажми «Войти во врата». Откроется подготовка к бою: зелья, банки и набор навыков. Проверь и нажми «В бой».',
-      'Проходи этапы. Не получается — снижай сложность или иди во врата пониже, прокачайся и возвращайся.',
+      'Проходи этапы. Не получается — иди во врата пониже, улучши экипировку и возвращайся.',
       'Загляни в «Ежедневку»: 4 задания и тренировка дают золото, камни Варса и кристаллы ◆.',
       'Надень выпавшие вещи в «Боевой экипировке». Лишнее — продай или разбери на камни Варса для кузницы.',
       'Закончилась энергия? Иди в Фарм-зону, Разрыв измерений или отправь героя на работу — им энергия не нужна.']],
@@ -18386,16 +18372,15 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 
   /* ================= ВРАТА И БОЙ ================= */
   {g:'Врата и бой',id:'gates',ic:'⛩',t:'Врата, ранги и сложность',line:'Главный источник опыта и добычи',
-   s:'7 рангов врат, в каждом по 7 врат. Во вратах 3 этапа по 7 боёв, последний бой этапа — страж. Пройдённые врата открывают сложности посильнее с наградой выше.',
+   s:'7 рангов врат, в каждом по 7 врат. Во вратах 3 этапа по 7 боёв, последний бой этапа — страж. Каждые следующие врата сильнее предыдущих; отдельного выбора сложности нет.',
    c:['D · C · B · A · S · SS · SSS','3 этапа × 7 боёв','4 ϟ за этап'],
    f:[['h','Ранги'],
     ['t',[['D','с 1 ур.'],['C','с 15 ур.'],['B','с 30 ур.'],['A','с 45 ур.'],['S','с 60 ур.'],['SS','с 75 ур.'],['SSS','с 90 ур.']]],
     ['p','Внутри ранга каждые следующие врата требуют на 2 уровня больше и заметно сильнее. Значки на карточке врат — слабости монстров: бей этой стихией, урон будет выше.'],
     ['h','Как устроены'],
     ['ul',['3 этапа, в каждом 7 боёв. Последний бой этапа — страж: крепче и бьёт больнее.','Между этапами HP и MP восстанавливаются.','После всех трёх этапов — окно с суммой наград.']],
-    ['h','Сложность'],
-    ['p','Нажми «Сложность» на карточке врат. Следующая ступень открывается, когда врата пройдены нужное число раз на предыдущей.'],
-    ['t',[['Обычная','сила ×1 · награда ×1'],['I — 3 прохождения','сила ×1,35 · награда ×1,2'],['II — ещё 5','сила ×1,75 · награда ×1,45'],['III — ещё 7','сила ×2,3 · награда ×1,8'],['IV — ещё 10','сила ×3 · награда ×2,25'],['☠ — ещё 15','сила ×4 · награда ×2,8']]],
+    ['h','Рост сложности'],
+    ['p','Здоровье, атака и защита врагов растут с уровнем врат. Повторные прохождения не меняют сложность.'],
     ['h','Если проиграл'],
     ['p','Незавершённый этап теряется, но награды прошлых этапов остаются. HP и MP полностью восстанавливаются, герой возвращается в город.'],
     ['tip','При входе в любые врата есть шанс 2%, что они станут Красными — см. отдельную главу.'],
@@ -18493,7 +18478,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
    s:'Тренировочный зал: бой на настоящем движке врат против манекена, монстра из бестиария или своей тени. Считает урон по навыкам и умеет замерять раскладку за 10 или 20 ходов. На выходе всё возвращается как было.',
    c:['ничего не тратит','замер 10/20 ходов','3 замера для сравнения'],
    f:[['h','Цели'],
-    ['t',[['Манекен','любой уровень, броня (−30% урона), фракция — видно слабости и сопротивления'],['Монстр','любой, кого ты уже побеждал, с его настоящими характеристиками и выбранной сложностью врат'],['Тень выжившего','твоя копия: здоровье ×4 от твоего и твоя же атака']]],
+    ['t',[['Манекен','любой уровень, броня (−30% урона), фракция — видно слабости и сопротивления'],['Монстр','любой, кого ты уже побеждал, с его характеристиками на уровне соответствующих врат'],['Тень выжившего','твоя копия: здоровье ×4 от твоего и твоя же атака']]],
     ['h','Поведение и режимы'],
     ['ul',['Цель может стоять, бить в ответ или бить как страж.','Бессмертная цель: урон считается, HP не убывает. Выключи — и проверишь добивания на низком HP.','Режим бога: полные HP и мана, откаты сбрасываются, банки бесконечные.']],
     ['h','Измеритель'],
@@ -19711,7 +19696,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
       ${tog('armor','Манекен в броне: −30% входящего урона','🛡')}
       <div class="pl-row col"><span>Фракция — проверить слабости и сопротивления</span><select onchange="monarchPolySet('faction',this.value)"><option value="">Без фракции</option>${facs.map(k=>`<option value="${k}" ${p.faction===k?'selected':''}>${E(MONSTER_FACTIONS[k].name)}</option>`).join('')}</select>${p.faction&&FACTION_AFFINITIES[p.faction]?`<small class="pl-aff">слаб к: ${E(FACTION_AFFINITIES[p.faction].weakLabel||'—')} · стоек к: ${E(FACTION_AFFINITIES[p.faction].resistLabel||'—')}</small>`:''}</div>`;
     if(p.target==='beast')tgt+=kl.length?`<div class="pl-row col"><span>Монстр из бестиария (кого ты уже побеждал)</span><select onchange="monarchPolySet('mon',this.value)"><option value="">— выбери —</option>${kl.map(n=>`<option ${p.mon===n?'selected':''}>${E(n)}</option>`).join('')}</select></div>
-      <div class="pl-row col"><span>Сложность врат</span>${seg('diff',(typeof GATE_DIFFICULTIES!=='undefined'?GATE_DIFFICULTIES:[]).map(d=>[d.id,d.label]))}</div>`:'<p class="pl-note">Сначала победи кого-нибудь во вратах — здесь появятся монстры из бестиария.</p>';
+      `:'<p class="pl-note">Сначала победи кого-нибудь во вратах — здесь появятся монстры из бестиария.</p>';
     if(p.target==='shadow')tgt+='<p class="pl-note">Твоя копия: запас здоровья ×4 от твоего и твоя же атака. Проверь, переживёшь ли сам себя.</p>';
     const runs=p.runs,b0=runs[runs.length-1];
     return `<div class="v4-page pl">
@@ -26276,7 +26261,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
    t.ready=true;state.enemyHp=foe.hp;state.autoRun=auto;state.auto=auto;window.__gateRun=null;page='battle';log('Фарм-зона: '+g.location+' · '+foe.name+'.');save();render();if(auto)startAutoTimer();else stopAutoTimer();
  };
  window.monarchFarmGateVictory=function(){const t=F();if(!t||!state.gateActive||t.finished)return;
-   state.farmKills=N(state.farmKills)+1;t.done++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.12)state.potions++;if(Math.random()<.10)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=N(state.skillScrolls)+1;monarchFarmLoot();if(Math.random()<1/300&&window.monarchUniqueDrop)monarchUniqueDrop('farm','фарм-зона');state.xp+=monarchTavernReward(5,'xp');checkLevel();
+   state.farmKills=N(state.farmKills)+1;t.done++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=N(state.skillScrolls)+1;monarchFarmLoot();if(Math.random()<1/300&&window.monarchUniqueDrop)monarchUniqueDrop('farm','фарм-зона');state.xp+=monarchTavernReward(5,'xp');checkLevel();
    log('Победа в фарм-зоне: '+t.foe.name+' · +'+gold+' золота.');state.enemy++;
    if(state.farmKills>=8000||(t.total?t.done>=t.total:!state.auto)){t.finished=true;state.auto=false;state.enemyHp=0;stopAutoTimer();return;}
    t.foe=roll(gate(),t.foe.name);state.enemyHp=t.foe.hp;
