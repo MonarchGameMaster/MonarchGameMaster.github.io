@@ -5513,7 +5513,7 @@ function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattl
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
-farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML({...monarchFarmLocation(),armorLootSource:'farm'})}</section></div>`;};
+farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. Нажмите «Бесконечная вылазка» — автобой начнётся сразу. Бои идут один за другим до нажатия «Завершить вылазку», поражения или достижения лимита. HP и MP сохраняются между врагами; восстанавливаются при выходе. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch()" ${state.farmKills>=8000?'disabled':''}>Бесконечная вылазка</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML({...monarchFarmLocation(),armorLootSource:'farm'})}</section></div>`;};
 
 monarchHook('towerPlayerStrike',function(monarchOriginalTowerPlayerStrike){return function(mult=1,label='Удар выжившего',mana=0){monarchOriginalTowerPlayerStrike(mult,label,mana);if(state.towerBattleActive&&state.auto&&!monarchSideAutoTimer)monarchStartSideAuto();};});
 
@@ -5525,7 +5525,8 @@ monarchHook('towerStart',function(monarchOriginalTowerStart){return function(){c
 
 monarchHook('towerWinFloor',function(monarchOriginalTowerWin){return function(){monarchStopSideAuto();state.auto=false;monarchOriginalTowerWin();};});
 
-farmBatch=function(n){return monarchFarmGateStart(Math.min(10,Math.max(1,Math.floor(Number(n)||10))));};
+// The old entry point is retained for existing hooks, but always starts an endless sortie.
+farmBatch=function(){return monarchFarmGateStart('endless');};
 monarchCore('farmBatch',farmBatch);window.farmBatch=monarchDispatch('farmBatch');
 
 
@@ -18575,9 +18576,9 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 
   /* ================= ДОБЫЧА И РЕМЕСЛО ================= */
   {g:'Добыча и ремесло',id:'farm',ic:'🌲',t:'Фарм-зона',line:'Бесплатные бои без энергии',
-   s:'Бои один за другим без энергии. После каждой победы HP и MP восстанавливаются. Лимит — 8 000 побед за цикл.',
-   c:['без энергии','лимит 8 000','автофарм ×10'],
-   f:[['ul',['Награда: золото за каждую победу, иногда зелья HP (12%) и банки MP (10%), очень редко — свиток заточки навыка.','Можно запустить автофарм ×10.','Рудокоп дополнительно находит здесь камни Варса.','Пока герой на работе, фарм закрыт.']],
+   s:'Бои один за другим без энергии. В вылазке HP и MP сохраняются между врагами и восстанавливаются при выходе. Лимит — 8 000 побед за цикл.',
+   c:['без энергии','лимит 8 000','бесконечная вылазка'],
+   f:[['ul',['Награда: золото за каждую победу, иногда зелья HP (12%) и банки MP (10%), очень редко — свиток заточки навыка.','Бесконечная вылазка запускает автобой без ограничения числа боёв в серии. Кнопка «Завершить вылазку» останавливает бой, все уже полученные награды сохраняются.','Рудокоп дополнительно находит здесь камни Варса.','Пока герой на работе, фарм закрыт.']],
     ['go',['Открыть фарм-зону',"go('farm')"]]]},
 
   {g:'Добыча и ремесло',id:'hunt',ic:'🏹',t:'Охота',line:'Угодья, мини-игра, журнал зверей',
@@ -26320,10 +26321,10 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  function snapshot(){return {gid:state.selectedGateId,stage:state.stage,enemy:state.enemy,enemyHp:state.enemyHp,redGate:state.redGate||null,autoRun:!!state.autoRun,battleMode:state.battleMode,gateRun:window.__gateRun||null};}
  function restore(t){const s=t.snap;state.selectedGateId=s.gid;state.stage=s.stage;state.enemy=s.enemy;state.enemyHp=s.enemyHp;if(s.redGate)state.redGate=s.redGate;else delete state.redGate;if(s.battleMode===undefined)delete state.battleMode;else state.battleMode=s.battleMode;state.autoRun=!!s.autoRun;window.__gateRun=s.gateRun||null;}
  function close(t,reason,heal=true){if(F()!==t)return;stopAutoTimer();monarchStopSideAuto();state.gateActive=false;state.auto=false;state.necroGuardian=false;state.shieldUp=0;window.__monarchShieldOn=false;restore(t);delete state.farmGate;state.farmSeries=null;state.farmOpponent=null;state.farmBattleActive=false;state.farmEnemyHp=0;state.farmEnemyMaxHp=0;if(heal){state.hp=state.maxHp;state.mp=state.maxMp;}
-   state.farmNotice=(reason==='win'?'Серия завершена':reason==='defeat'?'Поражение':reason==='retreat'?'Фарм остановлен':'Бой не запущен')+': '+t.done+(t.total?' / '+t.total:'')+' побед.';if(reason!=='failed')log(state.farmNotice);page='farm';save();render();}
+   state.farmNotice=(reason==='win'?(N(state.farmKills)>=8000?'Лимит фарм-зоны исчерпан':t.endless?'Вылазка завершена':'Серия завершена'):reason==='defeat'?'Поражение':reason==='retreat'?(t.endless?'Вылазка завершена':'Фарм остановлен'):'Бой не запущен')+': '+t.done+(t.total?' / '+t.total:'')+' побед.';if(reason!=='failed')log(state.farmNotice);page='farm';save();render();}
  window.monarchFarmGateStart=function(total){if(isCharacterWorking())return showWorkCombatLock();if(active()){page='battle';render();return;}if(state.gateActive||state.towerBattleActive||state.wbRaid||state.cbFight||state.defFight||state.huntFight||window.__poly?.on)return;
    if(N(state.farmKills)>=8000){state.farmNotice='Лимит фарм-зоны исчерпан.';save();render();return;}
-   const g=monarchFarmLocation(),auto=!!total||!!state.autoEnabled,foe=roll(g,null),t={gid:g.id,done:0,total:total?Math.min(total,8000-N(state.farmKills)):auto?0:1,foe,snap:snapshot(),ready:false};
+   const endless=total==='endless',g=monarchFarmLocation(),auto=endless||!!total||!!state.autoEnabled,foe=roll(g,null),t={gid:g.id,done:0,total:endless?0:total?Math.min(total,8000-N(state.farmKills)):auto?0:1,endless,foe,snap:snapshot(),ready:false};
    state.farmGate=t;state.farmBattleActive=false;state.farmSeries=null;state.farmOpponent=null;state.farmLocationId=g.id;state.farmNotice='';state.selectedGateId=g.id;state.stage=0;state.enemy=0;delete state.redGate;state.autoRun=false;state.battleMode='farm';
    const oldPrep=window.__prepOk;window.__prepOk=true;try{startGate();}finally{window.__prepOk=oldPrep;}
    if(!state.gateActive){close(t,'failed',false);return;}
@@ -26332,7 +26333,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  window.monarchFarmGateVictory=function(){const t=F();if(!t||!state.gateActive||t.finished)return;
    state.farmKills=N(state.farmKills)+1;t.done++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=N(state.skillScrolls)+1;monarchFarmLoot();if(Math.random()<1/300&&window.monarchUniqueDrop)monarchUniqueDrop('farm','фарм-зона');state.xp+=monarchTavernReward(5,'xp');checkLevel();
    log('Победа в фарм-зоне: '+t.foe.name+' · +'+gold+' золота.');state.enemy++;
-   if(state.farmKills>=8000||(t.total?t.done>=t.total:!state.auto)){t.finished=true;state.auto=false;state.enemyHp=0;stopAutoTimer();return;}
+   if(state.farmKills>=8000||(!t.endless&&(t.total?t.done>=t.total:!state.auto))){t.finished=true;state.auto=false;state.enemyHp=0;stopAutoTimer();return;}
    t.foe=roll(gate(),t.foe.name);state.enemyHp=t.foe.hp;
  };
  // A final kill is settled after all shared damage hooks, not before kill/passive tracking.
@@ -26344,7 +26345,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  monarchHook('stopGate',p=>function(){const t=F();if(t)return close(t,t.finished?'win':'retreat');return p.apply(this,arguments);});
  // Defensive fallback: generic gate-stage completion must never award gate loot in farm.
  monarchHook('completeStage',p=>function(){if(F())return;return p.apply(this,arguments);});
- monarchHook('battleScene',p=>function(){const h=p.apply(this,arguments),t=F();if(!t)return h;return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,`$1ПОБЕД ${t.done}${t.total?'/'+t.total:''}$2`).replace(/<span class="turn">ХОД \d+<\/span>/,`<span class="turn">БОЙ ${t.finished?t.done:t.done+1}${t.total?'/'+t.total:''}</span>`).replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('farm')">Фарм-зона ▾`);});
+ monarchHook('battleScene',p=>function(){const h=p.apply(this,arguments),t=F();if(!t)return h;return String(h).replace(/(<div class="battle-topline">\s*<span>)[\s\S]*?(<\/span>)/,`$1ПОБЕД ${t.done}${t.total?'/'+t.total:''}$2`).replace(/<span class="turn">ХОД \d+<\/span>/,`<span class="turn">БОЙ ${t.finished?t.done:t.done+1}${t.total?'/'+t.total:''}</span>`).replace(/onclick="go\('gates'\)">Журнал боя и врата ▾/g,`onclick="go('farm')">Фарм-зона ▾`).replace(/(<button\b[^>]*onclick="stopGate\(\)"[^>]*>)Отступить(<\/button>)/g,(_,a,b)=>a+(t.endless?'Завершить вылазку':'Отступить')+b);});
  monarchHook('render',p=>function(){const t=F();if(t&&state.gateActive&&(page==='farm'||page==='farmbattle'||page==='gates'))page='battle';return p.apply(this,arguments);});
  // Direct navigation cannot abandon a live session silently or start another mode.
  monarchHook('go',p=>function(to){if(active()&&['farm','farmbattle','gates','gateLaunch','tower','defense','hunt','poly','battle'].includes(to)){page='battle';render();return;}return p.apply(this,arguments);});
