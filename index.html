@@ -4279,7 +4279,15 @@ function gateLaunch(){
 }
 // Прогрессивный PvE-баланс: HP растёт быстрее атаки; ранг, этап и сложность применяются дополнительно.
 var monsterLevelScale;
-function monsterMaxHp(){let m=currentMonster(),g=currentGate();const target=window.monarchV13ModeHP?monarchV13ModeHP(g):null;if(target!==null)return target;const levelScale=monsterLevelScale();const bossScale=m[6]?1.10:1;return Math.max(1,Math.floor(m[2]*levelScale*bossScale*(1+state.stage*.28)*g.mult*gateDifficultyPower()))}
+// Gate-only stage tuning. Other modes keep their original stage coefficients.
+function monarchGateStageTuning(g=currentGate()){
+  return !!(typeof window.monarchFixedRegularGate==='function'&&monarchFixedRegularGate(g)&&!state.farmGate&&!state.farmBattleActive&&!state.towerBattleActive&&!state.wbFight);
+}
+function monarchGateStageFactor(stage,kind,g=currentGate()){
+  const gate=monarchGateStageTuning(g), rate=kind==='hp'?(gate?.15:.28):(gate?.08:.24);
+  return 1+stage*rate;
+}
+function monsterMaxHp(){let m=currentMonster(),g=currentGate();const target=window.monarchV13ModeHP?monarchV13ModeHP(g):null;if(target!==null)return target;const levelScale=monsterLevelScale();const bossScale=m[6]?1.10:1;return Math.max(1,Math.floor(m[2]*levelScale*bossScale*monarchGateStageFactor(state.stage,'hp',g)*g.mult*gateDifficultyPower()))}
 var startGate;
 function stopGate(){if(state.gateActive){state.hp=state.maxHp;state.mp=state.maxMp;}state.gateActive=false;state.necroGuardian=false;state.auto=false;stopAutoTimer();page='gates';log('Выживший отступил. Завершённые этапы сохранены. Настройка автозапуска сохранена.');save();render()}
 monarchCore('stopGate',stopGate);window.stopGate=monarchDispatch('stopGate');
@@ -4333,7 +4341,7 @@ var damageEnemy;
 
 function monarchLevelUp(){state.xp-=state.xpNeed;state.level++;state.points+=5;state.xpNeed=xpRequirement(state.level);state.maxHp+=35;state.hp=Math.min(state.maxHp,state.hp+35);state.maxMp+=18;state.mp=Math.min(state.maxMp,state.mp+18);log('Уровень повышен до '+state.level+'. Получено +5 очков характеристик.')}
 function checkLevel(){while(state.xp>=state.xpNeed&&state.level<150)monarchLevelUp();if(state.level>=150){state.xp=Math.min(state.xp,state.xpNeed-1);state.xpNeed=xpRequirement(150)}} 
-function enemyTurn(){if(!state.gateActive)return;if(state.enemyHp>0){const _e0=state.enemy,_s0=state.stage;monarchNecroGuardianTick('gate');if(!state.gateActive||state.enemy!==_e0||state.stage!==_s0||state.enemyHp<=0)return;}let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),0.75)*0.018;const bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}const _gCut=monarchNecroGuardianCut();if(_gCut>0)dmg=Math.max(1,Math.floor(dmg*(1-_gCut)));if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(window.__monarchShieldOn?'🛡 '+m[0]+' бьёт в щит — урон полностью заблокирован.':m[0]+' наносит '+dmg+' урона.');autoPotions();if(state.hp<=0){state.necroGuardian=false;state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40)}
+function enemyTurn(){if(!state.gateActive)return;if(state.enemyHp>0){const _e0=state.enemy,_s0=state.stage;monarchNecroGuardianTick('gate');if(!state.gateActive||state.enemy!==_e0||state.stage!==_s0||state.enemyHp<=0)return;}let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),0.75)*0.018;const bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}const _gCut=monarchNecroGuardianCut();if(_gCut>0)dmg=Math.max(1,Math.floor(dmg*(1-_gCut)));if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(window.__monarchShieldOn?'🛡 '+m[0]+' бьёт в щит — урон полностью заблокирован.':m[0]+' наносит '+dmg+' урона.');autoPotions();if(state.hp<=0){state.necroGuardian=false;state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40)}
 monarchCore('enemyTurn',enemyTurn);window.enemyTurn=monarchDispatch('enemyTurn');
 
 function autoPotions(){if(state.hp/state.maxHp*100<=state.hpThreshold&&state.potions>0){state.potions--;let h=Math.floor(state.maxHp*.3*(1+(window.monarchNamedPct?monarchNamedPct('potionHeal')+monarchNamedPct('healPct'):0)));state.hp=Math.min(state.maxHp,state.hp+h);log('Автозелье HP: +'+h);setTimeout(()=>battleFeedback('player','hp'),0)}if(state.mp/state.maxMp*100<=state.mpThreshold&&state.manaPotions>0){state.manaPotions--;let v=Math.floor(state.maxMp*.45);state.mp=Math.min(state.maxMp,state.mp+v);log('Автобанка MP: +'+v);setTimeout(()=>battleFeedback('player','mp'),0)}}
@@ -4582,7 +4590,42 @@ function monarchProfile(){return ({D:[.12,.14,.004],C:[.14,.16,.005],B:[.16,.18,
 function monarchRarity(){const rank=currentGate().rank,w=({D:[65,25,8,2,0,0,0],C:[50,30,15,4,1,0,0],B:[35,32,22,8,3,0,0],A:[22,30,28,14,5,1,0],S:[12,22,30,22,10,3,1],SS:[5,15,27,27,17,7,2],SSS:[2,8,20,30,24,12,4],RED:[0,4,14,27,28,19,8]})[rank]||[65,25,8,2,0,0,0];let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return MONARCH_RARITIES[i]}return MONARCH_RARITIES[0];}
 function monarchGive(item,source){monarchReceiveInventoryGear(item);state.inventoryItems=state.inventoryItems||[];state.inventoryItems.unshift(item.name+' ['+item.rarity+']');state.lootStats.items++;log('Добыча: '+item.name+' · '+item.rarity+(source?' ('+source+')':'')+'.');}
 
-function monarchStageLoot(){const p=monarchProfile();if(Math.random()<p[0]*3.2)monarchGive(monarchNewItem(undefined,currentGate()),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
+/* Gate-only rarity progression: each of the 49 locations has its own distribution. */
+const MONARCH_GATE_RARITY_RANKS=['D','C','B','A','S','SS','SSS'];
+const MONARCH_GATE_RARITY_ANCHORS=[
+ [50,28,14,6,1.6,.35,.05],
+ [43,29,18,7,2.4,.52,.08],
+ [35,28,22,10,4,.85,.15],
+ [25,27,26,15,5.5,1.2,.3],
+ [12,22,30,22,10,3,1],
+ [5,15,27,27,17,7,2],
+ [2,8,20,30,24,12,4],
+ [1,5,15,31,27,15,6]
+];
+function monarchGateRarityProgress(g){
+ const ri=Math.max(0,MONARCH_GATE_RARITY_RANKS.indexOf(g?.rank));
+ const n=Math.max(1,Math.min(7,Math.floor(Number(g?.number)||1)));
+ return ri*7+n-1;
+}
+function monarchGateRarityWeights(g){
+ const i=monarchGateRarityProgress(g),ri=Math.floor(i/7),t=(i%7)/(ri===6?6:7);
+ return MONARCH_GATE_RARITY_ANCHORS[ri].map((v,j)=>v+(MONARCH_GATE_RARITY_ANCHORS[ri+1][j]-v)*t);
+}
+function monarchGateRollRarity(w){
+ let r=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let i=0;i<w.length;i++){if(r<w[i])return MONARCH_RARITIES[i];r-=w[i];}
+ return MONARCH_RARITIES[w.length-1];
+}
+function monarchRedGateRarityWeights(S,g){
+ const i=monarchGateRarityProgress(g),t=Math.min(1,i/28);
+ const w=S.low.map((v,j)=>v+(S.high[j]-v)*t);
+ // Beyond S-1, shift up to two points from the lowest available tier to mythic/divine.
+ const extra=Math.max(0,(i-28)/20)*2;
+ const k=w.findIndex((v,j)=>v>0&&j<5);
+ if(k>=0){w[k]-=extra;w[5]+=extra*.4;w[6]+=extra*.6;}
+ return w;
+}
+function monarchStageLoot(){const p=monarchProfile(),g=currentGate();if(Math.random()<p[0]*3.2)monarchGive(monarchNewItem(monarchGateRollRarity(monarchGateRarityWeights(g)),g),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
 var monarchFarmLoot;
 var monarchIcon;
 function monarchEquip(id){const x=state.gearBag.find(a=>a.id===id);if(!x)return;if(state.level<(x.levelReq||x.level||1)){alert('Требуется уровень '+(x.levelReq||x.level||1)+'.');return;}state.equippedGear[x.slot]=id;log('Экипировано: '+x.name);save();render();}
@@ -5140,7 +5183,8 @@ const MONARCH_ARMOR_TYPE_RU={light:'Лёгкая',medium:'Средняя',heavy:
 function monarchArmorLootPool(g){
  const r=MONARCH_ARMOR_RANK_ORDER.indexOf(g?.rank);if(r<0)return null;
  const n=Number(g.number)||0;
- const types=n>=1&&n<=4?[MONARCH_ARMOR_TARGETS[n-1]]:MONARCH_ARMOR_TARGETS.slice();
+ // D-rank gates: all four starter armor families, independent of gate number and rarity.
+ const types=(r===0&&g.armorLootSource!=='farm')?MONARCH_ARMOR_TARGETS.slice():n>=1&&n<=4?[MONARCH_ARMOR_TARGETS[n-1]]:MONARCH_ARMOR_TARGETS.slice();
  const variants=r<6?[r+1]:n===5?[7]:n===6?[8]:[7,8];
  return {types,variants};
 }
@@ -5469,7 +5513,7 @@ function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattl
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
-farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML(monarchFarmLocation())}</section></div>`;};
+farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. В непрерывном автобое HP и MP сохраняются между врагами; восстанавливаются при выходе из боя. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch(10)" ${state.farmKills>=8000?'disabled':''}>Автофарм ×10</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML({...monarchFarmLocation(),armorLootSource:'farm'})}</section></div>`;};
 
 monarchHook('towerPlayerStrike',function(monarchOriginalTowerPlayerStrike){return function(mult=1,label='Удар выжившего',mana=0){monarchOriginalTowerPlayerStrike(mult,label,mana);if(state.towerBattleActive&&state.auto&&!monarchSideAutoTimer)monarchStartSideAuto();};});
 
@@ -5969,7 +6013,7 @@ monarchCore('factionDamageResult',factionDamageResult);window.factionDamageResul
  monarchHook('factionDamageResult',function(oldFactionResult){return function(dmg,label){return oldFactionResult(dmg,label);};});
  
  function enemyType(){const n=String(currentMonster()[0]||'').toLowerCase();if(/дракон|драконорожден|пламен|огнен|лав|магм/.test(n))return 'fire';if(/гром|молни|шторм|гроз/.test(n))return 'lightning';if(/демон|тень|проклят|нежить|скелет|лич|вампир/.test(n))return 'shadow';if(/ангел|свят|жрец|паладин/.test(n))return 'holy';if(/лед|снеж|мороз|великан/.test(n))return 'ice';if(/яд|паук|болот|зме/.test(n))return 'poison';return 'physical';}
- monarchHook('enemyTurn',function(oldEnemyTurn){return function(){if(!isDragon())return oldEnemyTurn();if(!state.gateActive)return;let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018,bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const f=FORM_DATA[state.dragonForm||'base'];if(enemyType()===f.resist)dmg=Math.max(1,Math.floor(dmg*(state.dragonForm==='base'?.94:.90)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(m[0]+' наносит '+dmg+' урона.'+(enemyType()===f.resist?' Пассивка «'+f.passive+'» снижает урон соответствующей стихии.':''));autoPotions();if(state.hp<=0){state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40);};});
+ monarchHook('enemyTurn',function(oldEnemyTurn){return function(){if(!isDragon())return oldEnemyTurn();if(!state.gateActive)return;let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018,bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const f=FORM_DATA[state.dragonForm||'base'];if(enemyType()===f.resist)dmg=Math.max(1,Math.floor(dmg*(state.dragonForm==='base'?.94:.90)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(m[0]+' наносит '+dmg+' урона.'+(enemyType()===f.resist?' Пассивка «'+f.passive+'» снижает урон соответствующей стихии.':''));autoPotions();if(state.hp<=0){state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40);};});
  // Ensure the class portrait and combat sprite use the accepted base-form reference.
  
  monarchHook('classBattleArt',function(oldClassBattleArt){return function(n){if(n===DRAGON_CLASS)return FORM_PORTRAITS[state.dragonForm||'base'];return oldClassBattleArt(n);};});
@@ -6225,7 +6269,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   }
   /* Farm zone previously only granted gold/consumables/materials, never equipment. */
   monarchFarmLoot=function(){
-    if(Math.random()<0.008) awardItem('фарм-зона',undefined,monarchFarmLocation());
+    if(Math.random()<0.008) awardItem('фарм-зона',undefined,{...monarchFarmLocation(),armorLootSource:'farm'});
     if(state.profession==='miner' && Math.random()<Math.min(.12,.025*(1+professionBonus('miner')*5))){
       state.varsStones++;state.lootStats.stones++;log('Рудокоп нашёл камень Варса в фарм-зоне.');
     }
@@ -7929,7 +7973,7 @@ window.OPLOT_STUN={
     const cm=window.currentMonster;let realRaw=0,hp0=state.hp;
     window.currentMonster=currentMonster=function(){
       const m=cm.apply(this,arguments).slice();
-      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();
+      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();
         const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);realRaw=raw;
         if(raw>0)m[3]*=mult;}catch(e){}
       return m;
@@ -8175,7 +8219,7 @@ window.MAGE_BTN_IMG={"warlock": "img/daa43e55c154.webp", "eclipse": "img/bdb2bc9
     const cm=window.currentMonster;
     if(mult!==1)window.currentMonster=currentMonster=function(){
       const m=cm.apply(this,arguments).slice();
-      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();
+      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();
         const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}
       return m;
     };
@@ -8463,7 +8507,7 @@ window.NECRO_PORTRAIT="img/51e7a46e5a9c.webp";
     const cm=window.currentMonster;
     window.currentMonster=currentMonster=function(){
       const m=cm.apply(this,arguments).slice();
-      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();
+      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();
         const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}
       return m;
     };
@@ -8627,7 +8671,7 @@ window.DRUID_SPRITES={"base": "img/00bfff5af9c1.webp", "heal": "img/5ad50b4e64e6
     const cm=window.currentMonster;
     if(mult!==1)window.currentMonster=currentMonster=function(){
       const m=cm.apply(this,arguments).slice();
-      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();
+      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();
         const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}
       return m;
     };
@@ -8716,7 +8760,7 @@ window.DRUID_SPRITES={"base": "img/00bfff5af9c1.webp", "heal": "img/5ad50b4e64e6
     if(state.dkWeak>0){
       state.dkWeak--;const cm=window.currentMonster;
       window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();
-        try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();
+        try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();
           const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=.75;}catch(e){}return m;};
       try{return et.apply(this,arguments);}finally{window.currentMonster=currentMonster=cm;}
     }
@@ -9105,7 +9149,7 @@ window.ASSASSIN_SPRITES={"base": "img/9df95f9463e3.webp", "shadow": "img/8695214
     else{
       let mult=1;if(f==='venom'&&(state.asPoison||0)>0)mult*=.9;if(state.asCloud>0){mult*=.7;state.asCloud--;}
       const cm=window.currentMonster;
-      if(mult!==1)window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}return m;};
+      if(mult!==1)window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}return m;};
       try{et.apply(this,arguments);}finally{window.currentMonster=currentMonster=cm;}
       if(!state.gateActive)return;
     }
@@ -11097,7 +11141,7 @@ window.ZERO_IMG={"avatar": "img/daa8428e3201.webp", "btn_base": "img/5470bd95205
     if(!miss){if(f==='base')mult*=.9;if(z.weak>0)mult*=z.weakMult||1;}
     const cm=window.currentMonster;const hp0=state.hp;const name=(cm()||[])[0]||'Враг';
     window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();
-      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();
+      try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();
         const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;else if(miss)m[3]=0;}catch(e){}return m;};
     if(miss&&state.hp<=2)state.hp=3;
     const cap=[];const lg=log;window.log=log=function(t){cap.push(t);return lg.apply(this,arguments);};
@@ -11338,7 +11382,7 @@ window.MOONBOW_BH_SVG='<svg viewBox="-150 -150 300 300" xmlns="http://www.w3.org
     else{
       let mult=1;if(f==='venom'&&(z.poison||0)>0)mult*=.9;if(z.cloud>0){mult*=.7;z.cloud--;}if(z.weak>0){mult*=.7;z.weak--;}
       const cm=window.currentMonster;
-      if(mult!==1)window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}return m;};
+      if(mult!==1)window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}return m;};
       try{et.apply(this,arguments);}finally{window.currentMonster=currentMonster=cm;}
       if(!state.gateActive)return;
     }
@@ -11560,7 +11604,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const red=state.redGate;
     const isRed=!!(red&&!red.towerBlock&&red.id===g.id&&red.diff===gateDifficultyFor(g.id));
     // MONARCH: only gate attack, once per fresh monster calculation.
-    x[3]=r.atk*a*(x[6]?1.15:1)/(g.mult*(1+Math.pow(g.level,.75)*.018))*(isRed?.95:.93);
+    x[3]=r.atk*a*(x[6]?1.15:1)/(g.mult*(1+Math.pow(g.level,.75)*.018))*(isRed?.95:.93)*(monarchGateStageTuning(g)?(x[6]?.80:.85):1);
     return x;
   };
 })();
@@ -11664,7 +11708,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     if(!inG())return et.apply(this,arguments);
     const z=Z();let mult=1;if(z.chains>0){mult*=.7;z.chains--;}if(z.form==='fallen')mult*=1+.04*z.fall;
     const cm=window.currentMonster;
-    if(mult!==1)window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}return m;};
+    if(mult!==1)window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=mult;}catch(e){}return m;};
     try{return et.apply(this,arguments);}finally{window.currentMonster=currentMonster=cm;}};});
   window.archangelSetForm=function(k){
     if(!inG()||!['base','holy','fallen'].includes(k)||(k==='holy'&&Number(state.level||1)<30)||(k==='fallen'&&Number(state.level||1)<60))return;const z=Z();if(z.form===k)return;
@@ -11746,7 +11790,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const pct=.02*z.mark+(z.spikes>0?.03:0);
     if(pct>0){if(z.spikes>0)z.spikes--;let mx=0;try{mx=monsterMaxHp();}catch(e){}const e0=state.enemy,s0=state.stage;
       if(mx>0){const refHp=Math.min(mx,Math.max(1,N(classStat('INT')))*500);damageEnemy(Math.max(1,Math.floor(refHp*pct)),'Метка крови');if(state.enemy!==e0||state.stage!==s0||!state.gateActive)return;}}
-    const hp0=state.hp,cm=window.currentMonster; if(z.form==='base'&&z.baseWeak>0){window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=.7;}catch(e){}return m;};z.baseWeak=0;}
+    const hp0=state.hp,cm=window.currentMonster; if(z.form==='base'&&z.baseWeak>0){window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=.7;}catch(e){}return m;};z.baseWeak=0;}
     let r;try{r=et.apply(this,arguments);}finally{window.currentMonster=currentMonster=cm;}
     if(z.hyp>0){z.hyp--;const lost=hp0-state.hp;if(lost>0)state.hp=Math.min(state.maxHp,state.hp+Math.floor(lost*.35));}
     return r;};});
@@ -12309,11 +12353,11 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   // Состав этапа: индексы членов фракции (2–4 элита, 5 — лидер/страж). Шансы редкости: [обычн, необычн, редк, эпич, легенд, мифич, божеств]
   const SIZES={
     normal:{title:'КРАСНЫЕ ВРАТА',name:'Красные врата',M:1,lineup:[2,3,3,4,4,5],from:null,
-      low:[0,22,32,26,14,6,0],high:[0,0,14,30,30,18,8],noExit:false,desc:'Элитные монстры фракций этих врат'},
+      low:[0,22,32,26,14,5.8,.2],high:[0,0,14,30,30,18,8],noExit:false,desc:'Элитные монстры фракций этих врат'},
     big:{title:'БОЛЬШИЕ КРАСНЫЕ ВРАТА',name:'Большие Красные врата',M:3,lineup:[3,4,5,3,4,5],from:'A',
-      low:[0,8,24,30,24,14,0],high:[0,0,8,24,32,26,10],noExit:false,desc:'Элитные монстры и стражи врат фракций из врат ранга A и выше'},
+      low:[0,8,24,30,24,13.5,.5],high:[0,0,8,24,32,26,10],noExit:false,desc:'Элитные монстры и стражи врат фракций из врат ранга A и выше'},
     huge:{title:'ОГРОМНЫЕ КРАСНЫЕ ВРАТА',name:'Огромные Красные врата',M:10,lineup:[4,5,4,5,5,5],from:'SS',
-      low:[0,0,8,20,32,40,0],high:[0,0,0,12,30,42,16],noExit:true,desc:'Элитные монстры и стражи врат фракций из врат ранга SS и выше · выйти нельзя'}
+      low:[0,0,8,20,32,39,1],high:[0,0,0,12,30,42,16],noExit:true,desc:'Элитные монстры и стражи врат фракций из врат ранга SS и выше · выйти нельзя'}
   };
   // Шанс размера растёт с уровнем выжившего: ур. 1 ≈ 94/5/0.6 %, ур. 100 ≈ 66/25/8.5 %, ур. 150 ≈ 50/35/13 %
   function sizeWeights(){
@@ -12439,10 +12483,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   monarchHook('damageEnemy',function(__prev){return withBonus(__prev);});
 
   /* ---- финальная добыча за полное прохождение ---- */
-  function rollRarity(S,rank){
-    const w=HIGH_RANKS.includes(rank)?S.high:S.low;let r=Math.random()*w.reduce((a,b)=>a+b,0);
-    for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return MONARCH_RARITIES[i];}return MONARCH_RARITIES[2];
-  }
+  function rollRarity(S,g){return monarchGateRollRarity(monarchRedGateRarityWeights(S,g));}
   function makeItem(rar,jewelry,armorSource){
     const gen=window.monarchNewItem||monarchNewItem;let it=null;
     for(let t=0;t<40;t++){it=gen(rar,armorSource);if(!it)break;if(jewelry?JEWELRY.includes(it.slot):!JEWELRY.includes(it.slot))break;}
@@ -12458,8 +12499,8 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const items=[];
     try{
       const ni=scaled(BASE_ITEMS*M),nj=scaled(BASE_JEWEL*M);
-      for(let k=0;k<ni;k++){const a=makeItem(rollRarity(S,rank),false,armorSource);if(a){monarchGive(a,S.name);items.push(a);}}
-      for(let k=0;k<nj;k++){const b=makeItem(rollRarity(S,rank),true,armorSource);if(b){monarchGive(b,S.name);items.push(b);}}
+      for(let k=0;k<ni;k++){const a=makeItem(rollRarity(S,armorSource),false,armorSource);if(a){monarchGive(a,S.name);items.push(a);}}
+      for(let k=0;k<nj;k++){const b=makeItem(rollRarity(S,armorSource),true,armorSource);if(b){monarchGive(b,S.name);items.push(b);}}
     }catch(e){console.warn('red loot',e)}
     if(items.length){
       const byR={};items.forEach(x=>byR[x.rarity]=(byR[x.rarity]||0)+1);
@@ -12505,7 +12546,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
       if(v&&page==='gateLaunch'&&!v.querySelector('.mr-red-hint')){
         const p=v.querySelector('.panel');
         if(p){const h=document.createElement('div');h.className='mr-red-hint';
-          h.innerHTML=R?`🔴 Вы внутри: <b>${sizeOf(R).name}</b>. Продолжите, чтобы закрыть их и забрать награду.`:`🔴 С шансом ${Math.round(RED_CHANCE*100)}% вместо обычных врат могут открыться <b>Красные врата</b> (обычные, большие или огромные — чем выше уровень, тем чаще большие): элитные монстры и стражи, награды от ×${RED_REWARD} до ×${RED_REWARD*10}, ◆, свитки заточки и предметы до ${HIGH_RANKS.includes(currentGate().rank)?'божественной':'мифической'} редкости.`;
+          h.innerHTML=R?`🔴 Вы внутри: <b>${sizeOf(R).name}</b>. Продолжите, чтобы закрыть их и забрать награду.`:`🔴 С шансом ${Math.round(RED_CHANCE*100)}% вместо обычных врат могут открыться <b>Красные врата</b> (обычные, большие или огромные — чем выше уровень, тем чаще большие): элитные монстры и стражи, награды от ×${RED_REWARD} до ×${RED_REWARD*10}, ◆, свитки заточки и предметы до божественной редкости на любом ранге.`;
           p.appendChild(h);}
       }
     }catch(e){}});
@@ -12650,7 +12691,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
           <ul><li><b>Обычные:</b> золото и опыт ×3, ◆ ${(CFG.basePrem||[8,12]).join('–')}, свиток заточки навыка с шансом ${pct(CFG.baseScroll||.4)}, 1 предмет и бижутерия с шансом 50%.</li>
           <li><b>Большие:</b> всё ×3 от Обычных Красных врат.</li>
           <li><b>Огромные:</b> всё ×10 от Обычных Красных врат и высокий шанс мифической экипировки.</li>
-          <li>Редкость: в Красных вратах рангов D–A — до мифической, в S, SS и SSS — до божественной.</li></ul></div>
+          <li>Редкость: вплоть до божественной на любом ранге. Чем выше ранг, номер и размер врат, тем выше шанс ценной добычи.</li></ul></div>
       </div>
       <h3>🏆 Достижения Красных врат</h3><div class="rga-grid">${cards}</div>
       <h3>👑 Титулы Красных врат</h3><div class="rge-titles">${titles}</div>
@@ -12792,7 +12833,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
     let r;
     if(armor){
       const cm=window.currentMonster;
-      window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*(1+state.stage*.24)*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=.6;}catch(e){}return m;};
+      window.currentMonster=currentMonster=function(){const m=cm.apply(this,arguments).slice();try{const K=(1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018)*(m[6]?1.12:1)*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower();const raw=monarch154Armor(m[3]*K,classStat('DEF'),currentGate().level);if(raw>0)m[3]*=.6;}catch(e){}return m;};
       try{r=et.apply(this,arguments);}finally{window.currentMonster=currentMonster=cm;}
       state.bkArmor=Math.max(0,N(state.bkArmor)-1);
     }else r=et.apply(this,arguments);
@@ -15886,7 +15927,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       else if(freeNow)state.mp=Math.max(0,state.mp-cost);}catch(e){}
     return r;};});
   function expectedHit(){try{const m=currentMonster(),levelScale=1+Math.pow(Math.max(0,N(currentGate().level)),0.75)*0.018,bossScale=m[6]?1.12:1;
-    return Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*(1+N(state.stage)*.24)*currentGate().mult*gateDifficultyPower(),classStat('DEF'),currentGate().level)));}catch(e){return Math.floor(state.maxHp*.08);}}
+    return Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(N(state.stage),'atk')*currentGate().mult*gateDifficultyPower(),classStat('DEF'),currentGate().level)));}catch(e){return Math.floor(state.maxHp*.08);}}
   /* ---------- ход врага: копия, щиты, обман, промахи, маска ---------- */
   monarchHook('enemyTurn',function(et){return function(){
     if(!inG())return et.apply(this,arguments);syncEnemy();const z=Z(),f=z.form,e0=state.enemy,s0=state.stage;
@@ -16287,7 +16328,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return us.apply(this,arguments);};});
   /* ---------- ход врага ---------- */
   function expectedHit(){try{const m=currentMonster(),ls=1+Math.pow(Math.max(0,N(currentGate().level)),0.75)*0.018,bs=m[6]?1.12:1;
-    return Math.max(1,Math.floor(monarch154Armor(m[3]*ls*bs*(1+N(state.stage)*.24)*currentGate().mult*gateDifficultyPower(),classStat('DEF'),currentGate().level)));}catch(e){return Math.floor(state.maxHp*.08);}}
+    return Math.max(1,Math.floor(monarch154Armor(m[3]*ls*bs*monarchGateStageFactor(N(state.stage),'atk')*currentGate().mult*gateDifficultyPower(),classStat('DEF'),currentGate().level)));}catch(e){return Math.floor(state.maxHp*.08);}}
   monarchHook('enemyTurn',function(et){return function(){
     if(!inG())return et.apply(this,arguments);syncEnemy();const z=Z(),p=z.page,alive=alive0();
     const upkeep=()=>{z.turn++;if(z.hexT>0){z.hexT--;if(!z.hexT){z.hex=0;z.hexRefl=0;}}if(z.shroudT>0){z.shroudT--;if(!z.shroudT)z.shroud=0;}};
@@ -16600,7 +16641,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     return us.apply(this,arguments);};});
   /* ---------- ход врага ---------- */
   function expectedHit(){try{const m=currentMonster(),ls=1+Math.pow(Math.max(0,N(currentGate().level)),0.75)*0.018,bs=m[6]?1.12:1;
-    return Math.max(1,Math.floor(monarch154Armor(m[3]*ls*bs*(1+N(state.stage)*.24)*currentGate().mult*gateDifficultyPower(),classStat('DEF'),currentGate().level)));}catch(e){return Math.floor(state.maxHp*.08);}}
+    return Math.max(1,Math.floor(monarch154Armor(m[3]*ls*bs*monarchGateStageFactor(N(state.stage),'atk')*currentGate().mult*gateDifficultyPower(),classStat('DEF'),currentGate().level)));}catch(e){return Math.floor(state.maxHp*.08);}}
   monarchHook('enemyTurn',function(et){return function(){
     if(!inG())return et.apply(this,arguments);syncEnemy();const z=Z(),f=z.form;
     const upkeep=()=>{if(z.skinT>0){z.skinT--;if(!z.skinT)z.skin=0;}if(z.wingsT>0)z.wingsT--;};
@@ -16724,6 +16765,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   /* ---------- 2. уровень врага ---------- */
   window.monarchMobLevel=function(){
     try{const g=currentGate(),m=currentMonster();
+      if(monarchGateStageTuning(g))return Math.max(1,Math.round(N(g.level)+(m&&m[6]?1:0)));
       const di=Math.max(0,GATE_DIFFICULTIES.findIndex(x=>x.id===currentGateDifficulty().id));
       return Math.max(1,Math.round(N(g.level)+N(state.stage)*2+Math.floor(N(state.enemy)/3)+(m&&m[6]?3:0)+di*5));
     }catch(e){return Math.max(1,N(state.level));}
