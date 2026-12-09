@@ -14008,9 +14008,9 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   window.monarchGatePotionMode=gatePotionMode;
   function gatePotionRoll(stage,enemy,misses,rng=Math.random){
     const guardian=enemy===6,final=guardian&&stage>=2;
-    const hpChance=final?.60:guardian?.35:.12,mpChance=final?.40:guardian?.25:.08;
-    const n=Math.max(0,Math.min(9,Math.floor(N(misses))));
-    const hp=rng()<hpChance||n>=9,mp=rng()<mpChance;
+    const hpChance=final?.35:guardian?.20:.06,mpChance=final?.40:guardian?.25:.08;
+    const n=Math.max(0,Math.min(24,Math.floor(N(misses))));
+    const hp=rng()<hpChance||n>=24,mp=rng()<mpChance;
     return {hp,mp,misses:hp?0:n+1};
   }
   window.monarchGrantGateKillPotions=function(stage,enemy){
