@@ -7641,7 +7641,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   }
   function gearTab(){
     const si=setInfo(),total=equippedItems().length;
-    const bonus=si.count?`<div class="cz-set"><h4>БОНУСЫ КОМПЛЕКТОВ</h4>${groupsHTML(si)}<small>Общий бонус: только высшая ступень. Именные бонусы суммируются за 2, 4 и 7 частей. Редкость частей не влияет на именные эффекты.</small></div>`:`<div class="cz-set"><h4>БОНУСЫ КОМПЛЕКТОВ</h4><small>Наденьте 2, 4 и 7 частей брони одного типа или именного комплекта.</small></div>`;
+    const bonusBody=si.count?`${groupsHTML(si)}<small>Общий бонус: только высшая ступень. Именные бонусы суммируются за 2, 4 и 7 частей. Редкость частей не влияет на именные эффекты.</small>`:`<small>Наденьте 2, 4 и 7 частей брони одного типа или именного комплекта.</small>`;
+    const bonus=`<details class="cz-set cz-set-collapse"${window.monarchSetBonusesOpen?' open':''} ontoggle="if(this.isConnected)window.monarchSetBonusesOpen=this.open"><summary><span>БОНУСЫ КОМПЛЕКТОВ</span><span class="cz-set-arrow" aria-hidden="true"></span></summary><div class="cz-set-content">${bonusBody}</div></details>`;
     const c=C(),g=c.bg&&GATES.find(x=>x.id===c.bg),fr=FRAMES.find(x=>x[0]===c.frame)||FRAMES[0],fx=EFFECTS.find(x=>x[0]===c.effect)||EFFECTS[0],ti=TITLES.find(x=>x[0]===c.title)||TITLES[0];
     const cos=[['avatar','Аватар',avaHTML('xs','',{frame:'classic',effect:'none'})],['frame','Рамка',avaHTML('xs','',{effect:'none'})],['bg','Фон',g?`<i class="cz-mini-bg" style="background-image:url('${g.locationImage}')"></i>`:'<i class="cz-mini-bg none">—</i>'],['title','Титул',`<i class="cz-mini-t t-${ti[2]}">${esc(ti[1])}</i>`],['fx','Эффект',avaHTML('xs','',{frame:'classic'})]];
     return `<div class="cz-head"><b>${esc(state.name||'Монарх')}</b>${titleHTML()}</div>
@@ -27077,5 +27078,15 @@ body #view .mbag-resource-grid .mbag-stack-art img{width:42px!important;height:4
 body #view .mbag-resource-grid .mbag-stack-art>span{font-size:23px;}
 body #view .mbag-resource-grid .mbag-stack-art b{font-size:10px;line-height:1.1;right:0;bottom:0;padding:2px 3px;}
 body #view .mbag-resource-grid .mbag-stack small{font-size:10px;line-height:1.15;min-height:2.3em;}
+</style>
+<style id="monarch-set-collapse-css">
+.cz-set-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;min-height:32px;text-align:left;font-weight:800;font-size:13px;letter-spacing:.08em;color:var(--v-txt);padding:0 6px;}
+.cz-set-collapse>summary::-webkit-details-marker{display:none;}
+.cz-set-collapse>summary::marker{content:"";}
+.cz-set-collapse>summary:focus-visible{outline:2px solid var(--v-gold);outline-offset:3px;border-radius:6px;}
+.cz-set-arrow{width:9px;height:9px;flex-shrink:0;border-right:2px solid var(--v-gold);border-bottom:2px solid var(--v-gold);transform:rotate(45deg);margin-right:4px;}
+.cz-set-collapse[open]>summary .cz-set-arrow{transform:rotate(225deg);}
+.cz-set-collapse[open]>.cz-set-content{margin-top:10px;}
+.cz-set-collapse:not([open])>.cz-set-content{display:none;}
 </style>
 </body></html>
