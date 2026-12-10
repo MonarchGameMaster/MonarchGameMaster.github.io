@@ -11733,8 +11733,8 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 <script id="monarch-fixed-pve-balance">
 /* Fixed PvE targets. Only gates, farm, population defense and dimensional rifts. */
 (function(){
-  const HP=[[1,340],[3,510],[5,760],[7,1120],[9,1650],[11,2150],[13,2700],[15,3300],[20,4900],[30,9500],[45,22500],[60,46000],[75,82000],[90,138000],[102,205000],[150,350000]];
-  const ATK=[[1,18],[3,28],[5,42],[7,60],[9,85],[11,112],[13,140],[15,170],[20,230],[30,430],[45,820],[60,1350],[75,2100],[90,3300],[102,4400],[150,8000]];
+  const HP=[[1,340],[3,530],[5,800],[7,1200],[9,1600],[11,1950],[13,2400],[15,3000],[20,4300],[30,6800],[45,10800],[60,16000],[75,22000],[90,28500],[102,37000],[150,64000]];
+  const ATK=[[1,18],[3,26],[5,38],[7,52],[9,60],[11,69],[13,79],[15,95],[20,135],[30,200],[45,285],[60,375],[75,480],[90,570],[102,720],[150,1200]];
   function curve(table,L){L=Math.max(1,Number(L)||1);for(let i=1;i<table.length;i++){const [a,x]=table[i-1],[b,y]=table[i];if(L<=b)return x*Math.pow(y/x,(L-a)/(b-a));}return table[table.length-1][1];}
   window.monarchFixedPvE=function(level){return {hp:curve(HP,level),atk:curve(ATK,level)};};
   window.monarchFixedRegularGate=function(g){return !!(g&&GATES.includes(g)&&!state.wbRaid&&!state.cbFight&&!state.defFight&&!state.huntFight&&!state.towerGate&&!window.__riftPeek&&!window.__poly);};
@@ -11743,13 +11743,13 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const r=monarchFixedPvE(g.level),x=m.slice(),fs=factionsForGate(g),base=[];
     for(const f of fs){const a=f.members||[],n=Math.max(1,a.length-Math.max(1,Number(f.generals)||1));base.push(...a.slice(0,n));}
     const mean=k=>base.length?base.reduce((a,b)=>a+(Number(b[k])||1),0)/base.length:1;
-    const h=clamp(Number(x[2])/mean(2),.75,1.35),a=clamp(Number(x[3])/mean(3),.75,1.35);
+    const h=clamp(Number(x[2])/mean(2),.75,x[6]?1.20:1.35),a=clamp(Number(x[3])/mean(3),.75,x[6]?1.18:1.35);
     // Existing engine applies stage, selected difficulty, red-gate multiplier and guardian bonuses once.
-    x[2]=r.hp*h*(x[6]?1.30:1)/g.mult;
+    x[2]=r.hp*h*(x[6]?1.12:1)/g.mult;
     const red=state.redGate;
     const isRed=!!(red&&!red.towerBlock&&red.id===g.id&&red.diff===gateDifficultyFor(g.id));
     // MONARCH: only gate attack, once per fresh monster calculation.
-    x[3]=r.atk*a*(x[6]?1.15:1)/(g.mult*(1+Math.pow(g.level,.75)*.018))*(isRed?.95:.93)*(monarchGateStageTuning(g)?(x[6]?.80:.85):1);
+    x[3]=r.atk*a*(x[6]?1.07:1)/(g.mult*(1+Math.pow(g.level,.75)*.018))*(isRed?.95:.93)*(monarchGateStageTuning(g)?(x[6]?.80:.85):1);
     return x;
   };
 })();
