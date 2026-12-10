@@ -1,0 +1,93 @@
+name: MONARCH Update
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/workflows/update.yml'
+  workflow_dispatch:
+    inputs:
+      test_only:
+        description: 'Test without publishing'
+        type: boolean
+        default: true
+
+concurrency:
+  group: monarch-update
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Extract update
+        env:
+          TEST_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.test_only }}
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          import os
+          import tempfile
+          from pathlib import Path, PurePosixPath
+
+          def extract(archive, target):
+              with zipfile.ZipFile(archive) as z:
+                  for item in z.infolist():
+                      p = PurePosixPath(item.filename)
+                      if p.is_absolute() or '..' in p.parts:
+                          raise ValueError(item.filename)
+                      if not p.parts:
+                          raise ValueError(item.filename)
+                      if str(p) != 'index.html' and p.parts[0] not in ('img', 'assets', 'audio'):
+                          raise ValueError(item.filename)
+                  z.extractall(target)
+
+          if os.environ['TEST_ONLY'] == 'true':
+              with tempfile.TemporaryDirectory() as tmp:
+                  root = Path(tmp)
+                  archive = root / 'test.zip'
+                  with zipfile.ZipFile(archive, 'w') as z:
+                      z.writestr('index.html', 'TEST')
+                      z.writestr('img/test.txt', 'OK')
+                  extract(archive, root / 'output')
+                  assert (root / 'output/img/test.txt').read_text() == 'OK'
+                  print('TEST PASSED')
+          elif Path('update.zip').exists():
+              extract('update.zip', '.')
+              Path('update.zip').unlink()
+              print('UPDATE EXTRACTED')
+          PY
+
+      - name: Save updated files
+        if: github.event_name != 'workflow_dispatch' || inputs.test_only == false
+        run: |
+          git config user.name "MONARCH Updater"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Automatic MONARCH update"
+            git push origin HEAD:main
+          fi
+
+      - name: Prepare website
+        if: github.event_name != 'workflow_dispatch' || inputs.test_only == false
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+  deploy:
+    needs: prepare
+    if: github.event_name != 'workflow_dispatch' || inputs.test_only == false
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
