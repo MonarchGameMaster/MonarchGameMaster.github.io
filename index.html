@@ -20598,21 +20598,21 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
 .df-pin .ic span{rotate:45deg;font-size:17px}
 .df-pin .nm{display:block;margin-top:6px;background:#120c22e6;border:1px solid var(--c);border-radius:8px;padding:3px 7px;font-size:10.5px;font-weight:700;white-space:nowrap;line-height:1.2}
 .df-pin .nm small{display:block;font-weight:600;font-size:9.5px;color:var(--c)}
-.df-pin.t1{--c:#4fb3ff;--bgc:#1b4f86}.df-pin.t2{--c:#c07bff;--bgc:#5a2a96}.df-pin.t3{--c:#ff9b3d;--bgc:#8a3d10}.df-pin.cap{--c:#ff4d5e;--bgc:#6a1020}
+.df-pin.t1{--c:#61d88b;--bgc:#1d633d}.df-pin.t2{--c:#e7c057;--bgc:#72551c}.df-pin.t3{--c:#ff5965;--bgc:#84252f}.df-pin.cap{--c:#ff4d5e;--bgc:#6a1020}
 .df-pin.t1 .ic,.df-pin.t2 .ic,.df-pin.t3 .ic,.df-pin.cap .ic{animation:dfb 1.8s ease-in-out infinite}@keyframes dfb{50%{translate:0 -3px}}
-.df-pin.ok .ic{box-shadow:none;opacity:.85}.df-pin.ok .nm{opacity:.85}
+.df-pin.ok{--c:#829c8c;--bgc:#273a31}.df-pin.ok .ic{box-shadow:none;opacity:.85}.df-pin.ok .nm{opacity:.85}
 .df-legend{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .df-legend span{font-size:10.5px;background:#120c22;border:1px solid #3b2f63;border-radius:8px;padding:3px 8px}
 .df-legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
-.df-legend .t1{--c:#4fb3ff}.df-legend .t2{--c:#c07bff}.df-legend .t3{--c:#ff9b3d}.df-legend .cap{--c:#ff4d5e}
+.df-legend .t1{--c:#61d88b}.df-legend .t2{--c:#e7c057}.df-legend .t3{--c:#ff5965}.df-legend .cap{--c:#ff4d5e}
 .df-ov{position:fixed;inset:0;z-index:100000;background:#0009}
 .df-sheet{position:fixed;z-index:100001;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:linear-gradient(#1a1233,#0e0a1d);border-top:1px solid #5a3fa0;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + var(--tg-safe-area-inset-bottom,0px));max-height:calc(100% - 60px - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;animation:dfup .25s ease-out}
 @keyframes dfup{from{translate:0 40px;opacity:0}}
 .df-grab{width:40px;height:4px;border-radius:2px;background:#5a4f80;margin:0 auto 10px}
 .df-sh{display:flex;gap:12px;align-items:center}.df-sh b{font-size:17px}.df-sh small{display:block;font-size:11.5px;font-weight:700}
-.df-sh small.t1{color:#4fb3ff}.df-sh small.t2{color:#c07bff}.df-sh small.t3{color:#ff9b3d}.df-sh small.cap{color:#ff6b7a}
+.df-sh small.t1{color:#61d88b}.df-sh small.t2{color:#e7c057}.df-sh small.t3{color:#ff5965}.df-sh small.cap{color:#ff6b7a}
 .df-ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none}
-.df-ico.t1{background:#1b4f86;box-shadow:0 0 18px #4fb3ff88}.df-ico.t2{background:#5a2a96;box-shadow:0 0 18px #c07bff88}.df-ico.t3{background:#8a3d10;box-shadow:0 0 18px #ff9b3d88}.df-ico.cap{background:#6a1020;box-shadow:0 0 18px #ff4d5e88}
+.df-ico.t1{background:#1d633d;box-shadow:0 0 18px #61d88b88}.df-ico.t2{background:#72551c;box-shadow:0 0 18px #e7c05788}.df-ico.t3{background:#84252f;box-shadow:0 0 18px #ff596588}.df-ico.cap{background:#6a1020;box-shadow:0 0 18px #ff4d5e88}
 .df-desc{font-size:12.5px;color:#c4b9e4;margin:10px 0;line-height:1.45}
 .df-stats{display:flex;gap:6px}.df-stats div{flex:1;background:#140f26;border:1px solid #3b2f63;border-radius:10px;padding:6px;font-size:10px;color:#a99bd0;text-align:center}.df-stats b{display:block;color:#fff;font-size:13px}
 .df-lbl{font-size:11px;letter-spacing:1px;color:#a99bd0;font-weight:700;margin:12px 0 7px}
@@ -20827,7 +20827,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
   const waveEnd=t=>{const ty=TYPES[t.kind];return N(ty.waves)>1&&(t.i%ty.per===0);};
   const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
   function vgate(){const t=DF(),g=GATES.find(x=>x.id===t.foe.gid)||GATES[0],c=city(t.cid);
-    return Object.assign({},g,{name:'Защита населения',location:'Защита · '+c.name+' · '+dist(c,t.did)[1],locationImage:IMG('loc_'+t.cid)||IMG(t.cid)||g.locationImage,defFight:1});}
+    return Object.assign({},g,{level:monarchDefenseReferenceGate(c.lvl,t.kind).level,name:'Защита населения',location:'Защита · '+c.name+' · '+dist(c,t.did)[1],locationImage:IMG('loc_'+t.cid)||IMG(t.cid)||g.locationImage,defFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
   let baseMonster=null;
   wrap('currentMonster',prev=>{baseMonster=prev;return function(){if(!fight())return prev.apply(this,arguments);const t=DF(),g=vgate(),m=t.foe.m.slice(),L=city(t.cid).lvl,r=monarchV13DefenseTarget(L,t);m[2]=r.hp;m[3]=r.atk/((1+Math.pow(g.level,.75)*.018)*(m[6]?1.12:1)*g.mult);return m;};});
@@ -20953,12 +20953,12 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
       <div class="df-legend"><span class="t1">Прорыв</span><span class="t2">Разрыв</span><span class="t3">Осада</span><span class="cap">Захвачен</span></div>
       <p class="df-note">Спасено в городе: <b>${F(D().savedBy[c.id])}</b> · защит: <b>${N(D().wins[c.id])}</b>/50 до фона «Небо над городом»</p>`;}
   function sheet(){const s=view.sheet;if(!s)return '';const c=city(s.cid),th=threatOf(c,s.did);if(!th||th.done)return '';
-    const ty=TYPES[th.t],d=D(),n=dist(c,s.did)[1],L=Math.max(1,N(state.level));
+    const ty=TYPES[th.t],d=D(),n=dist(c,s.did)[1],L=monarchDefenseReferenceGate(c.lvl,th.t).level;
     if(d.pick==='keys'&&d.keyDay===dayKey())d.pick='gold';
     if(!s.txt)s.txt=ty.txt[Math.floor(Math.random()*ty.txt.length)];
     const ppl=Math.round(ty.saved*c.mult);
     return `<div class="df-ov" onclick="monarchDefClose()"></div><div class="df-sheet"><div class="df-grab"></div>
-      <div class="df-sh"><div class="df-ico ${ty.col}">${ty.ico}</div><div><b>${E(n)} · ${th.t==='cap'?'Захвачен':ty.name}</b><small class="${ty.col}">${th.t==='breach'?'6 врагов подряд':th.t==='rift'?'3 волны по 5 врагов':th.t==='siege'?'3 волны по 6 врагов и страж Разрыва':'3 волны по 6 · враги сильнее на 35%'} · враги ~${L} ур.</small></div></div>
+      <div class="df-sh"><div class="df-ico ${ty.col}">${ty.ico}</div><div><b>${E(n)} · ${th.t==='cap'?'Захвачен':ty.name}</b><small class="${ty.col}">${th.t==='breach'?'6 врагов подряд':th.t==='rift'?'3 волны по 5 врагов':th.t==='siege'?'3 волны по 6 врагов и страж Разрыва':'3 волны по 6 · усиленные враги'} · враги ${L}${th.t==='siege'?'–'+(L+3):''} ур.</small></div></div>
       <p class="df-desc">${E(s.txt)}</p>
       <div class="df-stats"><div>Врагов<b>${ty.fights}</b></div><div>Жителей<b>~${F(ppl)}</b></div><div>Цена<b>1 ⚠</b></div></div>
       <div class="df-lbl">ЗА ЧТО БЬЁШЬСЯ</div>
@@ -25855,8 +25855,11 @@ html body .dv-g::after{display:none!important}
     const r=monarchFixedPvE(GATES[i].level);h[i]=Math.max(r.hp,i?h[i-1]*1.015:0);a[i]=Math.max(r.atk,i?a[i-1]*1.015:0);
   }const n=Math.max(0,f-top),ramp=Math.min(n,Math.max(0,150-top)),tail=Math.pow(1.03,n-ramp);return {h:h[top-1]*Math.pow(1.023,ramp)*tail,a:a[top-1]*Math.pow(1.015,ramp)*tail};}
   window.monarchV13RiftTarget=(f,i)=>{const d=depth(f),p=monarchRiftPlan(f),e=p.list[i]||p.list[0],r=1+.025*i,k=e.trial?1.8:e.boss?1.6:e.last?1.4:1;return {hp:Math.max(1,Math.round(d.h*1.50*r*k*.90)),atk:Math.max(1,Math.round(d.a*1.35*r*(e.trial?1.35:e.boss?1.25:e.last?1.12:1)*.90))};};
-  window.monarchV13DefenseTarget=(L,t)=>{const i=Math.max(0,Number(t.i)||0),progress=i/Math.max(1,(Number(t.n)||1)-1),boss=t.kind==='siege'&&i===t.n-1,hard=t.kind==='cap'||t.kind==='siege'||t.kind==='rift',r=monarchFixedPvE(L),k=hard?1.10:1;
-    return {hp:Math.max(1,Math.round(r.hp*1.25*k*(1+progress*.18)*(boss?1.4:1))),atk:Math.max(1,Math.round(r.atk*1.20*k*(1+progress*.12)*(boss?1.15:1)))};};
+  // Fixed city/rank progression. District threat selects a gate tier, never the player's level or equipment.
+  const defenseTier={breach:[1,1.10,1.00],rift:[3,1.18,1.08],siege:[5,1.35,1.20],cap:[6,1.40,1.25]};
+  window.monarchDefenseReferenceGate=(L,kind)=>{const base=GATES.filter(g=>g.level<=Math.max(1,Number(L)||1)).at(-1)||GATES[0],tier=defenseTier[kind]||defenseTier.breach;return GATES.find(g=>g.rank===base.rank&&g.number===tier[0])||base;};
+  window.monarchV13DefenseTarget=(L,t)=>{const i=Math.max(0,Number(t.i)||0),n=Math.max(1,Number(t.n)||1),progress=Math.min(1,i/Math.max(1,n-1)),boss=t.kind==='siege'&&i===n-1,tier=defenseTier[t.kind]||defenseTier.breach,g=monarchDefenseReferenceGate(L,t.kind),r=monarchFixedPvE(g.level);
+    return {hp:Math.max(1,Math.round(r.hp*tier[1]*(1+progress*.18)*(boss?1.25:1))),atk:Math.max(1,Math.round(r.atk*tier[2]*(1+progress*.12)*(boss?1.12:1)))};};
   window.monarchV13ModeHP=(g)=>{
     if(g&&g.id==='tower'&&g.towerFloor){const p=window.__riftPeek,i=Math.max(0,Math.min(8,Number(p?p.idx:state.enemy)||0));return monarchV13RiftTarget(g.towerFloor,i).hp;}
     if(g&&g.defFight&&state.defFight&&state.defFight.foe)return monarchV13DefenseTarget(({seoul:1,tokyo:15,ny:30,moscow:45,london:60})[state.defFight.cid]||g.level,state.defFight).hp;
@@ -27056,4 +27059,23 @@ window.SEI_TEST={patterns,polys,seiRaw,seiCost,seiThirst,seiThirstFactor};if(sei
  for(const lot of state.auctionLots||[])monarchSpeedItem(lot?.item);
 })();
 </script>
+
+<style id="monarch-inventory-compact-v1">
+/* A bag cell is the sole rarity frame; its artwork is unframed. */
+body #view .monarch-v26-item[data-bag-id]{padding:2px!important;min-width:0!important;min-height:0!important;}
+body #view .monarch-v26-item[data-bag-id] .monarch-item-icon,
+body #view .monarch-v26-item[data-bag-id] .monarch-safe-item-image{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;box-sizing:border-box!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important;}
+body #view .monarch-v26-item[data-bag-id] .uq-frame{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;}
+body #view .monarch-v26-item[data-bag-id] .uq-frame::before,
+body #view .monarch-v26-item[data-bag-id] .uq-frame::after{content:none!important;}
+body #view .monarch-v26-item[data-bag-id] .uq-spark{display:none!important;}
+body #view .monarch-v26-item[data-bag-id]:has(.uq-frame){border-color:var(--rarity,#53617a)!important;}
+body #view .mbag-resource-grid{gap:6px;}
+body #view .mbag-resource-grid .mbag-stack{padding:4px 3px!important;gap:3px!important;min-height:0!important;}
+body #view .mbag-resource-grid .mbag-stack-art{height:44px!important;width:100%!important;aspect-ratio:auto!important;}
+body #view .mbag-resource-grid .mbag-stack-art img{width:42px!important;height:42px!important;max-width:100%!important;object-fit:contain!important;}
+body #view .mbag-resource-grid .mbag-stack-art>span{font-size:23px;}
+body #view .mbag-resource-grid .mbag-stack-art b{font-size:10px;line-height:1.1;right:0;bottom:0;padding:2px 3px;}
+body #view .mbag-resource-grid .mbag-stack small{font-size:10px;line-height:1.15;min-height:2.3em;}
+</style>
 </body></html>
