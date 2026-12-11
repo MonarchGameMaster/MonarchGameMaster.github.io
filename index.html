@@ -27403,4 +27403,108 @@ html body.v4.v4-lite #view .v4-more-glass>.v4-box,html body.v4.v4-lite:has(#view
  html body.v4 #view .v4-more-glass>.v4-box{background:#21172f!important;backdrop-filter:none!important}
 }
 </style>
+<style id="monarch-theme-glass-v2">
+/* The actual composited theme backdrop shines through. No additional artwork or opaque card gradient. */
+html body.v4{
+ --glass-accent:var(--v-acc2,#ddd);
+ --glass-light:color-mix(in srgb,var(--glass-accent) 32%,white);
+ --glass-dark:color-mix(in srgb,var(--v-bg,#111) 93%,black);
+ --glass-ink:var(--v-txt,#fff);
+ --glass-muted:color-mix(in srgb,var(--v-muted,#ccc) 66%,var(--glass-ink));
+ --glass-edge:color-mix(in srgb,var(--glass-light) 27%,transparent);
+ --glass-sheen:color-mix(in srgb,var(--glass-light) 9%,transparent);
+ --glass-tint:color-mix(in srgb,var(--glass-accent) 10%,var(--glass-dark));
+ --glass-thin:radial-gradient(ellipse at 32% -42%,var(--glass-sheen),transparent 72%),color-mix(in srgb,var(--glass-tint) 27%,transparent);
+ --glass-own:radial-gradient(ellipse at 72% -42%,var(--glass-sheen),transparent 72%),color-mix(in srgb,var(--glass-accent) 12%,color-mix(in srgb,var(--glass-dark) 36%,transparent));
+ --glass-popup:radial-gradient(ellipse at 39% -35%,var(--glass-sheen),transparent 74%),color-mix(in srgb,var(--glass-tint) 62%,transparent);
+ --glass-edge-shadow:inset 0 1px 0 color-mix(in srgb,var(--glass-light) 13%,transparent),0 2px 6px #00000029;
+}
+/* Do not create a nested backdrop root at the screen boundary. The original theme background stays behind it. */
+html body.v4 #view .v4-more-glass>.v4-box,
+html body.v4 #view .ch-wrap.ch-fixed.ch-glass{
+ background:color-mix(in srgb,var(--glass-dark) 10%,transparent)!important;
+ border-color:color-mix(in srgb,var(--glass-accent) 15%,transparent)!important;
+ box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile),
+html body.v4 #view .ch-glass :is(.ch-glass-trigger,.ch-bub,.ch-sep span,.ch-input input,.ch-input button){
+ border-color:var(--glass-edge)!important;background:var(--glass-thin)!important;box-shadow:var(--glass-edge-shadow)!important;
+ color:var(--glass-ink)!important;
+ -webkit-backdrop-filter:blur(7px) saturate(115%) brightness(.78);
+ backdrop-filter:blur(7px) saturate(115%) brightness(.78);
+}
+html body.v4 #view .v4-more-glass .v4-plate{
+ color:var(--v-gold2,var(--glass-ink))!important;
+ background:var(--glass-thin)!important;border-color:color-mix(in srgb,var(--v-gold) 52%,transparent)!important;
+ box-shadow:var(--glass-edge-shadow)!important;
+ -webkit-backdrop-filter:blur(7px) brightness(.78);backdrop-filter:blur(7px) brightness(.78);
+}
+html body.v4 #view .v4-more-glass .v4-plate-i{border-color:var(--v-gold)}
+html body.v4 #view .v4-more-glass .v4-group{color:var(--glass-accent)!important}
+html body.v4 #view .v4-more-glass .v4-row-t small,
+html body.v4 #view .ch-glass :is(.ch-glass-label,.ch-time),
+html body.v4 #view .ch-glass .ch-input input::placeholder{color:var(--glass-muted)!important}
+html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile):active{border-color:var(--glass-accent)!important}
+html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile):focus-visible,
+html body.v4 #view .ch-glass :focus-visible,
+html body.v4 .ch-glass-sheet :focus-visible{outline-color:var(--glass-accent)!important}
+html body.v4 #view .ch-glass :is(.ch-glass-hash,.ch-glass-symbol,.ch-glass-check){color:var(--glass-accent)}
+html body.v4 #view .ch-glass .ch-glass-chevron{border-color:var(--glass-ink)}
+html body.v4 #view .ch-glass .ch-text{color:var(--glass-ink)!important;text-shadow:0 1px 2px #0008}
+html body.v4 #view .ch-glass .own .ch-bub{background:var(--glass-own)!important}
+html body.v4 #view .ch-glass .ch-input .ch-send-btn:not(:disabled){
+ background:color-mix(in srgb,var(--v-acc) 52%,transparent)!important;
+}
+html body.v4 #view .ch-glass-menu,html body.v4 .ch-glass-sheet .ch-share-in{
+ background:var(--glass-popup)!important;border-color:var(--glass-edge)!important;
+ box-shadow:var(--glass-edge-shadow),0 10px 24px #0007!important;
+ -webkit-backdrop-filter:blur(15px) saturate(119%) brightness(.76);
+ backdrop-filter:blur(15px) saturate(119%) brightness(.76);
+}
+html body.v4 #view .ch-glass-menu button{
+ color:var(--glass-ink)!important;border-bottom-color:color-mix(in srgb,var(--glass-light) 10%,transparent)!important;
+}
+html body.v4 #view .ch-glass-menu button.on,
+html body.v4 .ch-glass-sheet .ch-attach-cats .on{
+ background:color-mix(in srgb,var(--v-acc) 28%,transparent)!important;border-color:var(--glass-edge)!important;
+}
+html body.v4 .ch-glass-sheet .ch-glass-handle{background:var(--glass-muted)}
+html body.v4 .ch-glass-sheet :is(.ch-glass-sheet-head,.ch-glass-sheet-x,.ch-attach-search,.ch-attach-row,.ch-attach-cats button,.ch-glass-plus){color:var(--glass-ink)!important}
+html body.v4 .ch-glass-sheet :is(.ch-attach-search,.ch-attach-row,.ch-attach-cats button,.ch-glass-plus){
+ border-color:var(--glass-edge)!important;background:var(--glass-thin)!important;box-shadow:var(--glass-edge-shadow)!important;
+}
+html body.v4 .ch-glass-sheet .ch-attach-search::placeholder{color:var(--glass-muted)!important}
+html body.v4 #view .ch-glass-badge,
+html body.v4 #v4nav button[data-chat-unread] .ch-unread-dot{
+ background:var(--glass-accent)!important;border-color:var(--glass-light)!important;
+ box-shadow:0 0 5px color-mix(in srgb,var(--glass-accent) 38%,transparent)!important;
+}
+html body.v4 #view .ch-glass-badge.count{color:var(--glass-dark)}
+html body.v4:has(#view :is(.v4-more-glass,.ch-glass)) #v4nav{
+ border-top-color:var(--glass-edge);background:var(--glass-popup)!important;
+ box-shadow:var(--glass-edge-shadow);-webkit-backdrop-filter:blur(13px) brightness(.8);backdrop-filter:blur(13px) brightness(.8);
+}
+html body.v4:has(#view .v4-more-glass) #v4nav button.on{
+ background:color-mix(in srgb,var(--v-acc) 21%,transparent)!important;border-radius:14px!important;
+}
+/* Avoid extra composited blur layers in the existing low-effects mode. */
+html body.v4.v4-lite #view :is(.v4-more-glass .v4-row,.v4-more-glass .v4-itile,.v4-more-glass .v4-plate,.ch-glass .ch-glass-trigger,.ch-glass .ch-bub,.ch-glass .ch-sep span,.ch-glass .ch-input input,.ch-glass .ch-input button,.ch-glass-menu),
+html body.v4.v4-lite .ch-glass-sheet .ch-share-in,
+html body.v4.v4-lite:has(#view :is(.v4-more-glass,.ch-glass)) #v4nav{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4.v4-lite #view :is(.v4-more-glass .v4-row,.v4-more-glass .v4-itile,.v4-more-glass .v4-plate,.ch-glass .ch-glass-trigger,.ch-glass .ch-bub,.ch-glass .ch-sep span),
+html body.v4.v4-lite #view .ch-glass-menu,
+html body.v4.v4-lite .ch-glass-sheet .ch-share-in{
+ background:color-mix(in srgb,var(--glass-tint) 76%,transparent)!important;
+}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile,.v4-plate),
+ html body.v4 #view .ch-glass :is(.ch-glass-trigger,.ch-bub,.ch-input input,.ch-input button,.ch-glass-menu),
+ html body.v4 .ch-glass-sheet .ch-share-in,
+ html body.v4:has(#view :is(.v4-more-glass,.ch-glass)) #v4nav{
+  background:var(--glass-tint)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+}
+</style>
 </body></html>
