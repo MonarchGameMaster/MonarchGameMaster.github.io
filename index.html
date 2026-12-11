@@ -23657,12 +23657,64 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
     el.style.setProperty('--cg-sheet-bottom',Math.max(0,innerHeight-Math.min(end,navTop))+'px');
     el.style.setProperty('--cg-sheet-room',Math.max(120,Math.min(end,navTop)-(vv?.offsetTop||0))+'px');
   }
+  function installGlassSheetHandle(el){
+    const grip=el.querySelector('button.ch-glass-handle'),pane=el.querySelector('.ch-share-in');
+    if(!grip||!pane)return;
+    let expanded=false,drag=null,ignorePointerClick=false,collapsedHeight=0;
+    function setExpanded(value){
+      expanded=value;
+      el.classList.toggle('ch-glass-sheet-expanded',value);
+      grip.setAttribute('aria-expanded',String(value));
+      const label=value?'Свернуть сумку':'Развернуть сумку';
+      grip.setAttribute('aria-label',label);
+      grip.title=label;
+    }
+    const maxHeight=()=>Math.max(1,(parseFloat(el.style.getPropertyValue('--cg-sheet-room'))||innerHeight)-14);
+    grip.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||drag)return;
+      ignorePointerClick=false;
+      const start=pane.getBoundingClientRect().height,limit=maxHeight();
+      if(!expanded)collapsedHeight=start;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,start,min:Math.min(collapsedHeight||start,limit),moved:false,delta:0};
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener('pointermove',e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const delta=drag.y-e.clientY;
+      if(!drag.moved&&(Math.abs(delta)<7||Math.abs(delta)<Math.abs(drag.x-e.clientX)))return;
+      drag.moved=true;drag.delta=delta;
+      el.classList.add('ch-glass-sheet-dragging');
+      el.style.setProperty('--cg-sheet-drag-height',Math.min(maxHeight(),Math.max(drag.min,drag.start+delta))+'px');
+    });
+    function settle(e,commit){
+      if(!drag||drag.id!==e.pointerId)return;
+      const last=drag;drag=null;
+      el.classList.remove('ch-glass-sheet-dragging');
+      el.style.removeProperty('--cg-sheet-drag-height');
+      if(!commit)return;
+      ignorePointerClick=true;
+      if(!last.moved){
+        if(Math.hypot(e.clientX-last.x,e.clientY-last.y)<12)setExpanded(!expanded);
+      }else if(Math.abs(last.delta)>=28)setExpanded(last.delta>0);
+    }
+    grip.addEventListener('pointerup',e=>settle(e,true));
+    grip.addEventListener('pointercancel',e=>settle(e,false));
+    grip.addEventListener('lostpointercapture',e=>settle(e,false));
+    grip.addEventListener('click',e=>{
+      if(e.detail&&ignorePointerClick){ignorePointerClick=false;return;}
+      setExpanded(!expanded);
+    });
+    grip.addEventListener('keydown',e=>{
+      if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+      e.preventDefault();setExpanded(e.key==='ArrowUp'||e.key==='End');
+    });
+  }
   function refitSheet(){const el=document.querySelector('.ch-glass-sheet.ch-share');if(el)fitGlassSheet(el);}
   window.addEventListener('resize',refitSheet);window.visualViewport?.addEventListener('resize',refitSheet);window.visualViewport?.addEventListener('scroll',refitSheet);
   function makeDialog(html){document.querySelectorAll('.ch-share').forEach(e=>e.remove());const el=document.createElement('div');el.className='ch-share';el.innerHTML='<div class="ch-share-in">'+html+'</div>';el.addEventListener('click',e=>{if(e.target===el&&!attachBusy){el.remove();dmShare=null;}});document.body.appendChild(el);return el;}
   function visual(x){if(x.kind==='gear'){try{return monarchItemVisual(x.x);}catch(e){}}return x.image?`<img src="${E(x.image)}" alt="">`:`<span class="ch-attach-emoji">${E(x.emoji||'▣')}</span>`;}
   function paintPicker(){const el=dialog();if(!el)return;const q=(el.querySelector('.ch-attach-search')?.value||'').trim().toLowerCase();el.querySelector('.ch-attach-cats').innerHTML=cats.map(([k,n])=>`<button class="${k===attachCat?'on':''}" data-attach-cat="${k}">${n}</button>`).join('');el.querySelector('.ch-attach-list').innerHTML=attachRows.map((x,i)=>({x,i})).filter(({x})=>(attachCat==='all'||x.category===attachCat)&&(!q||x.name.toLowerCase().includes(q))).map(({x,i})=>`<button class="ch-attach-row" data-attach-i="${i}">${visual(x)}<span><b style="color:${E(/^#[a-f0-9]{3,8}$/i.test(x.color||'')?x.color:'#eee')}">${E(x.name)}</b><small>${x.kind==='resource'?'В сумке: '+F(x.qty):x.kind==='gear'?[x.x.rarity,'ур. '+(x.x.levelReq||x.x.level||1),x.x.upgrade?'+'+x.x.upgrade:''].filter(Boolean).join(' · '):'Предмет сумки'}</small></span><i class="ch-glass-plus" aria-hidden="true">+</i></button>`).join('')||'<p class="ch-empty">Нет предметов в этой категории.</p>';}
-  window.monarchChatAttach=function(){if(cur()==='news'||cur()==='dm')return;attachRows=entries();attachCat='all';attachBusy=false;dmShare=null;const el=makeDialog('<div class="ch-glass-handle" aria-hidden="true"></div><header class="ch-glass-sheet-head"><b id="chAttachTitle">Прикрепить из сумки</b><button type="button" class="ch-glass-sheet-x" aria-label="Закрыть">×</button></header><input class="ch-attach-search" placeholder="Поиск предмета…" aria-label="Поиск предмета"><div class="ch-attach-cats"></div><div class="ch-attach-list"></div>');el.classList.add('ch-glass-sheet');el.querySelector('.ch-share-in').setAttribute('role','dialog');el.querySelector('.ch-share-in').setAttribute('aria-labelledby','chAttachTitle');fitGlassSheet(el);el.querySelector('.ch-glass-sheet-x').addEventListener('click',closeGlassSheet);el.querySelector('input').addEventListener('input',paintPicker);el.addEventListener('click',e=>{const cat=e.target.closest('[data-attach-cat]'),row=e.target.closest('[data-attach-i]');if(cat){const rail=el.querySelector('.ch-attach-cats'), left=rail.scrollLeft;attachCat=cat.dataset.attachCat;paintPicker();rail.scrollLeft=left;}if(row){const x=attachRows[Number(row.dataset.attachI)];if(x)shareDialog(x,cur(),document.getElementById('chatText')?.value||'');}});paintPicker();};
+  window.monarchChatAttach=function(){if(cur()==='news'||cur()==='dm')return;attachRows=entries();attachCat='all';attachBusy=false;dmShare=null;const el=makeDialog('<button type="button" class="ch-glass-handle" aria-label="Развернуть сумку" title="Развернуть сумку" aria-expanded="false" aria-controls="chAttachList"><span aria-hidden="true"></span></button><header class="ch-glass-sheet-head"><b id="chAttachTitle">Прикрепить из сумки</b><button type="button" class="ch-glass-sheet-x" aria-label="Закрыть">×</button></header><input class="ch-attach-search" placeholder="Поиск предмета…" aria-label="Поиск предмета"><div class="ch-attach-cats"></div><div class="ch-attach-list" id="chAttachList"></div>');el.classList.add('ch-glass-sheet');el.querySelector('.ch-share-in').setAttribute('role','dialog');el.querySelector('.ch-share-in').setAttribute('aria-labelledby','chAttachTitle');fitGlassSheet(el);installGlassSheetHandle(el);el.querySelector('.ch-glass-sheet-x').addEventListener('click',closeGlassSheet);el.querySelector('input').addEventListener('input',paintPicker);el.addEventListener('click',e=>{const cat=e.target.closest('[data-attach-cat]'),row=e.target.closest('[data-attach-i]');if(cat){const rail=el.querySelector('.ch-attach-cats'), left=rail.scrollLeft;attachCat=cat.dataset.attachCat;paintPicker();rail.scrollLeft=left;}if(row){const x=attachRows[Number(row.dataset.attachI)];if(x)shareDialog(x,cur(),document.getElementById('chatText')?.value||'');}});paintPicker();};
   function shareDialog(x,k='',text=''){attachment=x;attachBusy=false;dmShare=null;const dest=privateKey(k)?dmName||'Личные':(labels.find(a=>a[0]===k)?.[2]||'');const el=makeDialog(`<b>Отправить в чат</b><div class="ch-share-it">${visual(x)}<span>${E(x.name)}${x.kind==='resource'?' ×'+F(x.qty):''}</span></div><input id="chShareText" maxlength="200" placeholder="Комментарий к предмету…" value="${E(text)}">${k?`<button class="ch-attach-send" onclick="monarchChatShareTo('${E(k)}')">Отправить · ${E(dest)}</button>`:''}<div class="ch-share-b">${CH.filter(a=>a[0]!=='news').map(([key,old,n])=>`<button onclick="monarchChatShareTo('${key}')">${n}</button>`).join('')}<button onclick="monarchChatShareTo('dm')">Личные</button></div><div class="ch-attach-error" role="alert"></div><button class="ch-share-x" onclick="if(!this.disabled)this.closest('.ch-share').remove()">Отмена</button>`);return el;}
   window.monarchChatShare=function(id){const x=entries().find(x=>x.kind==='gear'&&x.id===String(id));if(x)shareDialog(x);};
   function resourceShareEntry(k,legacy=false){return entries().find(x=>legacy?x.kind==='legacy'&&(x.name===k||x.name.replace(/ ×\d+$/,'')===k):x.kind==='resource'&&x.key===k);}
@@ -27754,5 +27806,31 @@ html body.v4.v4-lite #admin-catalog .adc-panel{-webkit-backdrop-filter:none!impo
   background:var(--glass-tint)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  }
 }
+</style>
+<style id="monarch-chat-attach-drag">
+html body.v4 .ch-glass-sheet button.ch-glass-handle{
+ display:grid;place-items:center;position:relative;
+ flex:0 0 25px;width:104px;height:25px;min-height:25px;
+ margin:-3px auto -4px;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;
+}
+html body.v4 .ch-glass-sheet button.ch-glass-handle>span{
+ display:block;width:36px;height:4px;
+ background:var(--glass-muted,#ddd);border-radius:8px;
+ opacity:.84;pointer-events:none;
+}
+html body.v4 .ch-glass-sheet button.ch-glass-handle:is(:hover,:active)>span{opacity:1;}
+html body.v4 .ch-glass-sheet.ch-glass-sheet-expanded .ch-share-in,
+html body.v4 .ch-glass-sheet.ch-glass-sheet-dragging .ch-share-in{
+ max-height:max(1px,calc(var(--cg-sheet-room,85dvh) - 14px));
+}
+html body.v4 .ch-glass-sheet.ch-glass-sheet-expanded .ch-share-in{
+ height:max(1px,calc(var(--cg-sheet-room,85dvh) - 14px));
+}
+html body.v4 .ch-glass-sheet.ch-glass-sheet-dragging .ch-share-in{
+ height:var(--cg-sheet-drag-height);
+}
+html body.v4 .ch-glass-sheet:is(.ch-glass-sheet-expanded,.ch-glass-sheet-dragging) .ch-attach-list{max-height:none;}
 </style>
 </body></html>
