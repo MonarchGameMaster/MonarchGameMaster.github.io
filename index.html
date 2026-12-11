@@ -27833,4 +27833,64 @@ html body.v4 .ch-glass-sheet.ch-glass-sheet-dragging .ch-share-in{
 }
 html body.v4 .ch-glass-sheet:is(.ch-glass-sheet-expanded,.ch-glass-sheet-dragging) .ch-attach-list{max-height:none;}
 </style>
+<style id="monarch-stat-details-glass">
+/* Only the detailed character stats dialog. Backdrop and glass are separate. */
+html body.v4 #monarch-stat-details{
+ background:color-mix(in srgb,var(--glass-tint) 35%,transparent)!important;
+ color:var(--glass-ink);
+ border-color:var(--glass-edge)!important;
+ box-shadow:var(--glass-edge-shadow),0 12px 30px #0006!important;
+ -webkit-backdrop-filter:blur(8px) brightness(.77);
+ backdrop-filter:blur(8px) brightness(.77);
+}
+html body.v4 #monarch-stat-details::backdrop{background:rgba(0,0,0,.39);}
+html body.v4 #monarch-stat-details .monarch-detail-head,
+html body.v4 #monarch-stat-details .monarch-detail-body h3{
+ color:var(--glass-ink);
+}
+html body.v4 #monarch-stat-details :is(.monarch-detail-head,.monarch-stat-row){
+ border-color:color-mix(in srgb,var(--glass-light) 15%,transparent);
+}
+html body.v4 #monarch-stat-details .monarch-detail-body .v4-muted{color:var(--glass-muted);}
+html body.v4 #monarch-stat-details .monarch-detail-head button{
+ display:grid;place-items:center;min-width:42px;width:42px;min-height:42px;height:42px;flex:0 0 42px;
+ padding:0!important;line-height:1;font-size:19px;
+ color:var(--glass-ink)!important;
+ background:var(--glass-thin)!important;border:1px solid var(--glass-edge)!important;
+ border-radius:12px!important;box-shadow:var(--glass-edge-shadow)!important;
+}
+html body.v4 #monarch-stat-details .monarch-detail-head button:active{
+ background:var(--glass-main)!important;border-color:var(--glass-state-edge)!important;
+}
+html body.v4 #monarch-stat-details .monarch-detail-head button:focus-visible{
+ outline:2px solid var(--glass-accent);outline-offset:-3px;
+}
+html body.v4.v4-lite #monarch-stat-details{
+ background:color-mix(in srgb,var(--glass-tint) 62%,transparent)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4 #monarch-stat-details{
+  background:var(--glass-tint)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+}
+</style>
+<style id="monarch-settings-title-glass">
+/* Only the title on Settings, not the badges on other pages. */
+html body.v4[data-page="settings"] #view>.v4-page>.v4-box{
+ padding-top:9px!important;
+}
+html body.v4[data-page="settings"] #view>.v4-page>.v4-box>.v4-plate{
+ position:relative;inset:auto;transform:none;
+ width:max-content;max-width:100%;
+ box-sizing:border-box;margin:0 auto 10px;
+ background:radial-gradient(ellipse at 32% -42%,var(--glass-sheen),transparent 72%),color-mix(in srgb,var(--glass-tint) 63%,transparent)!important;
+}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4[data-page="settings"] #view>.v4-page>.v4-box>.v4-plate{
+  background:var(--glass-tint)!important;
+ }
+}
+</style>
 </body></html>
