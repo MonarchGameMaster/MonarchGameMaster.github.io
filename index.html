@@ -27507,4 +27507,149 @@ html body.v4.v4-lite .ch-glass-sheet .ch-share-in{
  }
 }
 </style>
+<style id="monarch-world-glass">
+/* Reuse the same composited glass and active-theme tokens as Chat and More.
+   Art, icons, rarity borders, HP/MP, progress fills and alert states keep their own styles. */
+html body.v4{
+ --glass-wrap:color-mix(in srgb,var(--glass-dark) 15%,transparent);
+ --glass-field:color-mix(in srgb,var(--glass-dark) 39%,transparent);
+ --glass-main:color-mix(in srgb,var(--v-acc) 31%,color-mix(in srgb,var(--glass-dark) 28%,transparent));
+ --glass-state-edge:color-mix(in srgb,var(--glass-accent) 51%,transparent);
+ --glass-stat-contrast:color-mix(in srgb,var(--glass-dark) 47%,transparent);
+}
+html body.v4 #view :is(
+ .v4-box,.panel,.gd-box,.gd-top,.gd-hero,.twr-next,.twr-spire,.twr-more,
+ .dy-card,.s2-box,.s2-head,.s2-lavka,.au-head,.bx-head,.bx-fac,.rge-box,
+ .ef-box,.ec-core,.en-cur,.df-card,.df-box,.tr-box,.class-info-block,
+ .wb-box,.fg-w-box,.hm-dq,.hm-path,.cz-doll,.cz-head,.cz-set,
+ .skills-forms,.skills-combos,.tv-reader,.tv-roomcard,.tv-menu,.tv-live-panel
+):where(:not(.v4-headbox,.hm-head,.gd-chat,.gh-buff,.battle-screen,.battle-stage,.battle-side,.danger,.ok,.done,[style*="--img"],[style*="background"])){
+ --glass-role:pane;
+ background:var(--glass-wrap)!important;border-color:var(--glass-edge)!important;
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glass-light) 7%,transparent)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #view :is(
+ .v4-rank,.v4-rank-head,.v4-cell,.v4-bstat,.v4-cards2>div,
+ .v4-row,.v4-itile,.v4-links button,.v4-inv button,.v4-res button,
+ .hm-quick button,.hm-dq-t,.hm-dq-o,.hm-all,.hm-chip,
+ .twr-goal,.twr-chip:not(.gold),.twr-roster>span:not(.last),.twr-lvl:not(.done,.cur,.k-trial,.k-boss,.k-mile),
+ .gd-tabs button,.gd-seg button,.gd-sm,.gd-soon>span,.gd-don input,.gd-don .gd-q button,.gd-don>.gd-q button,
+ .gh-b,.gh-ic,.gs-tabs button,.gd-chat .gc-m,.gd-chat .gc-in input,
+ .s2-tabs button,.s2-pack,.s2-item,.s2-wallet span,.s2-cap,.au-tabs button,.au-filters button,.au-lot,.au-q,
+ .fg-tab,.fg-item,.fg-cost,.tr-tier,.tr-perk,.tr-link,.pfa,.prep-skill,.sc-top,
+ .dy-q,.dy-streak,.dy-train,.bx-stat,.bx-tab,.en-row,.en-wallet span,.enm-row,
+ .df-pill,.df-tabs button,.mbag-tools button,.mbag-pending,.mbag-capacity,.gh-eff span:first-child,
+ .panel>.skill,.pl-seg button,.pl-step button,.pl-row select,.pl-two button,.pl-run,.tv-live-title,.tv-live-action,.tv-bubble,.tv-book,.tv-crumb,
+ .v4-tabs button,.v4-plate,.screen-back-btn
+):where(:not(.active,.on,.checked,.done,.ok,.got,.cur,.danger,.rare,.epic,.legend,.legendary,.gold,[aria-pressed=true],[aria-selected=true],[disabled],[style*="--img"],[style*="background"])){
+ --glass-role:tile;
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
+ box-shadow:var(--glass-edge-shadow)!important;
+ /* Contrast within plain chrome follows the theme without replacing semantic text colors. */
+}
+html body.v4 #view :is(.v4-rank,.v4-rank-head,.v4-row,.v4-cell,.v4-bstat,.v4-cards2>div,.hm-quick button,
+ .hm-dq-t,.v4-links button,.v4-inv button,.twr-next,.twr-goal,.twr-spire,.twr-more,.gd-top,.gd-hero,.gd-box,
+ .gd-tabs button,.dy-card,.s2-box,.s2-head,.au-head,.gh-b,.bx-head,.sc-top,.tv-live-title,.screen-back-btn
+):where(:not(.v4-more-glass *,.gd-chat,.gh-buff, .done,.ok,.danger,[style*="background"])){
+ -webkit-backdrop-filter:blur(7px) saturate(115%) brightness(.78)!important;
+ backdrop-filter:blur(7px) saturate(115%) brightness(.78)!important;
+}
+html body.v4 #view :is(.twr-next,.twr-spire,.twr-more,.gd-box,.gd-top,.gd-hero,.s2-box,.s2-head,.au-head,.bx-head,.dy-card):where(:not(.gd-chat,.gh-buff,.done,.ok)){
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
+ box-shadow:var(--glass-edge-shadow)!important;
+}
+/* Layer tint below text but never replace an illustrated background. */
+html body.v4 #view :is(.hm-gate,.v4-banner,.v4-tile,.v4-gate,.twr-hero,.twr-portrait,
+ .v4-hhead,.v4-headbox,.hm-head,.cls-card,.cls-art,.bx-ftile,.hn-stage,.tv-live-scene,
+ .tv-hall-art,.gh-hall,.sc-stage,.df-map,.cz-slot,.mbag-stack,.cz-irow,.cz-card,.wb-hero){
+ --glass-role:media;
+}
+html body.v4 #view :is(.hm-gate,.v4-banner,.v4-tile,.v4-gate,.twr-hero,.v4-hhead,.cls-card,.bx-ftile,.hn-stage){
+ border-color:var(--glass-edge)!important;
+}
+html body.v4 #view :is(.hm-gate .hm-all,.hm-gate .hm-chip,.twr-hero .twr-chip,.v4-tile small,.v4-banner .v4-chip-gold){
+ background:var(--glass-field)!important;border-color:var(--glass-edge)!important;
+ -webkit-backdrop-filter:blur(6px) brightness(.77);backdrop-filter:blur(6px) brightness(.77);
+}
+html body.v4 #view :is(.gd-tabs button.on,.gd-seg button.on,.twr-lvl.cur,.au-tabs button.on,
+ .s2-tabs button.on,.fg-tab.on,.bx-tab.on,.v4-tabs button.on,.df-tabs button.on){
+ background:var(--glass-main)!important;border-color:var(--glass-state-edge)!important;
+ color:var(--glass-ink)!important;
+}
+html body.v4 #view :is(.hm-go,.twr-go,.v4-gate .v4-btn,.monarch-detail-btn,.gd-go:not(.alt,.warn),.gd-don>button,.s2-buy,.au-go,.fg-go,.hn-go,.wb-go,.df-go,.pl-go .go):where(:not([disabled],.disabled,.danger,.done,.ok)){
+ background:var(--glass-main)!important;border-color:var(--glass-state-edge)!important;color:var(--glass-ink)!important;
+ box-shadow:var(--glass-edge-shadow)!important;
+}
+html body.v4 #view :is(.twr-kick,.gd-h,.gd-mut,.gd-tabs button:not(.on),.gd-go.alt,.twr-name,.twr-info>p,.twr-sh small,.twr-lvl:not(.done,.cur,.k-boss,.k-trial,.k-mile) .twr-ln,.twr-roster>span:not(.last),.twr-goal em){
+ color:var(--glass-muted)!important;
+}
+html body.v4 #view :is(.gd-tabs,.fg-tabs,.bx-tabs) button:focus-visible,
+html body.v4 #view :is(.hm-go,.twr-go,.v4-gate .v4-btn,.monarch-detail-btn):focus-visible{outline:2px solid var(--glass-accent);outline-offset:-3px}
+html body.v4 #v4nav{
+ border-top-color:var(--glass-edge)!important;background:var(--glass-popup)!important;
+ box-shadow:var(--glass-edge-shadow)!important;
+ -webkit-backdrop-filter:blur(13px) brightness(.8)!important;backdrop-filter:blur(13px) brightness(.8)!important;
+}
+html body.v4 #v4nav button.on:not([data-chat-unread]){
+ background:color-mix(in srgb,var(--v-acc) 17%,transparent)!important;border-radius:12px!important;
+}
+/* Dialog content stays legible; keep native focus/stacking and overlay behavior. */
+html body.v4 :is(.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,#monarch-stat-details){
+ --glass-role:pane;
+ background:var(--glass-popup)!important;
+ box-shadow:var(--glass-edge-shadow),0 12px 28px #0007!important;
+ -webkit-backdrop-filter:blur(15px) saturate(115%) brightness(.72);backdrop-filter:blur(15px) saturate(115%) brightness(.72);
+}
+html body.v4 :is(.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.tv-dialog,#monarch-stat-details){
+ border-color:var(--glass-edge)!important;
+}
+html body.v4 :is(.prep-sheet,.v4-sheet) :is(.prep-item,.prep-thr button,.prep-tog,.v4-opt,.v4-sheet-head button):where(:not(.on,.active,.ok,.danger,[disabled])){
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
+}
+html body.v4 :is(.v4-sheet-bg,.au-ov,.df-ov,.gd-ov,.mbag-backdrop,.tv-dialog-bg,.ch-ipv):has(:is(.v4-sheet,.au-sheet,.df-sheet,.gd-sheet,.mbag-dialog,.tv-dialog,.ch-ipv-in)){
+ background:#0005!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Dense combat HUD: lightweight tint only. Arena illustration, combat state and gauges remain untouched. */
+html body.v4 #view :is(.battle-message,.battle-journal,.battle-log-btn,.battle-control):where(:not(.attack,.ultimate,.auto-on,.on,.active,.danger,[disabled],[style*="background"])){
+ background:var(--glass-stat-contrast)!important;border-color:var(--glass-edge)!important;
+}
+html body.v4 #view .v4-cell{border-bottom-style:solid!important;}
+html body.v4 #view .v4-cell>small{min-width:0;}
+html body.v4 #view .v4-cell>span{display:inline-grid;place-items:center;flex:none;}
+html body.v4 #view .v4-cell>span>img{max-width:100%;object-fit:contain;}
+/* Compact counters retain all digits without colliding with the cap on narrow screens. */
+html body.v4 #view .hm-head .v4-res button:first-child{column-gap:3px!important;}
+html body.v4 #view .hm-head .v4-res button:first-child :is(b,small){
+ white-space:nowrap!important;overflow-wrap:normal!important;letter-spacing:-.025em;
+}
+html body.v4 #view .hm-head .v4-res button:first-child b{font-size:clamp(10px,3.35vw,15px)!important;}
+html body.v4 #view .hm-head .v4-res button:first-child small{font-size:clamp(8px,2.38vw,11px)!important;color:var(--glass-muted)!important;}
+html body.v4 #view .hm-head .v4-res button:first-child>span img{width:clamp(13px,4.4vw,20px)!important;height:auto!important;}
+html body.v4 #view :is(.v4-plate,.twr-lvl.cur,.twr-go,.gd-tabs button.on){box-shadow:var(--glass-edge-shadow)!important;}
+html body.v4 #view .v4-plate{border-color:var(--glass-state-edge)!important;color:var(--glass-ink)!important;}
+html body.v4 #view :is(.v4-group,.v4-divider){color:var(--glass-accent)!important;}
+html body.v4 #view .pl,
+html body.v4 #view .pl .pl-card{min-width:0;grid-template-columns:minmax(0,1fr);}
+html body.v4 #view .pl .pl-row select{min-width:0;max-width:100%;}
+@media(max-width:365px){
+ html body.v4 #view .pl .pl-row{flex-wrap:wrap;}
+ html body.v4 #view .pl .pl-step button{width:32px;}
+}
+ /* No blur on slow devices or when transparency is disabled. Layout and palette remain identical. */
+html body.v4.v4-lite{--glass-wrap:color-mix(in srgb,var(--glass-dark) 61%,transparent);
+ --glass-thin:radial-gradient(ellipse at 32% -42%,var(--glass-sheen),transparent 72%),color-mix(in srgb,var(--glass-tint) 75%,transparent);
+ --glass-popup:radial-gradient(ellipse at 39% -35%,var(--glass-sheen),transparent 74%),color-mix(in srgb,var(--glass-tint) 87%,transparent);}
+html body.v4.v4-lite #view :is(.v4-rank,.v4-rank-head,.v4-row,.v4-cell,.v4-bstat,.v4-cards2>div,.hm-quick button,.hm-dq-t,.v4-links button,.v4-inv button,.twr-next,.twr-goal,.twr-spire,.twr-more,.gd-top,.gd-hero,.gd-box,.gd-tabs button,.dy-card,.s2-box,.s2-head,.au-head,.gh-b,.bx-head,.sc-top,.tv-live-title,.screen-back-btn,.hm-all,.hm-chip,.twr-chip,.v4-tile small,.v4-chip-gold),
+html body.v4.v4-lite :is(#v4nav,.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,#monarch-stat-details){
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4{
+  --glass-wrap:var(--glass-dark);--glass-thin:var(--glass-tint);--glass-popup:var(--glass-tint);
+  --glass-field:var(--glass-dark);--glass-main:color-mix(in srgb,var(--v-acc) 24%,var(--glass-dark));
+ }
+}
+</style>
 </body></html>
