@@ -4342,7 +4342,14 @@ var damageEnemy;
 
 function monarchLevelUp(){state.xp-=state.xpNeed;state.level++;state.points+=5;state.xpNeed=xpRequirement(state.level);state.maxHp+=35;state.hp=Math.min(state.maxHp,state.hp+35);state.maxMp+=18;state.mp=Math.min(state.maxMp,state.mp+18);log('Уровень повышен до '+state.level+'. Получено +5 очков характеристик.')}
 function checkLevel(){while(state.xp>=state.xpNeed&&state.level<150)monarchLevelUp();if(state.level>=150){state.xp=Math.min(state.xp,state.xpNeed-1);state.xpNeed=xpRequirement(150)}} 
-function enemyTurn(){if(!state.gateActive)return;if(state.enemyHp>0){const _e0=state.enemy,_s0=state.stage;monarchNecroGuardianTick('gate');if(!state.gateActive||state.enemy!==_e0||state.stage!==_s0||state.enemyHp<=0)return;}let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),0.75)*0.018;const bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}const _gCut=monarchNecroGuardianCut();if(_gCut>0)dmg=Math.max(1,Math.floor(dmg*(1-_gCut)));if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(window.__monarchShieldOn?'🛡 '+m[0]+' бьёт в щит — урон полностью заблокирован.':m[0]+' наносит '+dmg+' урона.');autoPotions();if(state.hp<=0){state.necroGuardian=false;state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40)}
+function monarchPolyHandleLethal(){
+  if(!window.__poly?.on)return false;
+  const p=state.poly||{};
+  state.hp=Math.max(1,p.god?state.maxHp:Math.floor(state.maxHp*.5));
+  if(!p.god&&p.beh!=='idle')log('🎯 Тренировочное поражение. HP восстановлено наполовину; Полигон продолжается.');
+  return true;
+}
+function enemyTurn(){if(!state.gateActive)return;if(state.enemyHp>0){const _e0=state.enemy,_s0=state.stage;monarchNecroGuardianTick('gate');if(!state.gateActive||state.enemy!==_e0||state.stage!==_s0||state.enemyHp<=0)return;}let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),0.75)*0.018;const bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}const _gCut=monarchNecroGuardianCut();if(_gCut>0)dmg=Math.max(1,Math.floor(dmg*(1-_gCut)));if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(window.__monarchShieldOn?'🛡 '+m[0]+' бьёт в щит — урон полностью заблокирован.':m[0]+' наносит '+dmg+' урона.');autoPotions();if(state.hp<=0&&!monarchPolyHandleLethal()){state.necroGuardian=false;state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();const polyFx=window.__poly;setTimeout(()=>{if(polyFx?.on&&window.__poly!==polyFx)return;battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40)}
 monarchCore('enemyTurn',enemyTurn);window.enemyTurn=monarchDispatch('enemyTurn');
 
 function autoPotions(){if(state.hp/state.maxHp*100<=state.hpThreshold&&state.potions>0){state.potions--;let h=Math.floor(state.maxHp*.3*(1+(window.monarchNamedPct?monarchNamedPct('potionHeal')+monarchNamedPct('healPct'):0)));state.hp=Math.min(state.maxHp,state.hp+h);log('Автозелье HP: +'+h);setTimeout(()=>battleFeedback('player','hp'),0)}if(state.mp/state.maxMp*100<=state.mpThreshold&&state.manaPotions>0){state.manaPotions--;let v=Math.floor(state.maxMp*.45);state.mp=Math.min(state.maxMp,state.mp+v);log('Автобанка MP: +'+v);setTimeout(()=>battleFeedback('player','mp'),0)}}
@@ -4357,7 +4364,7 @@ function monarch159LongIllusionFight(){
   let mx=0;try{mx=Number(monsterMaxHp())||0;}catch(e){}
   return Math.max(mx,Number(state.enemyHp)||0)>35*(30+4*Math.max(0,Number(classStat('INT'))||0));
 }
-function monarchAutoOn(){return !!(state&&(state.autoEnabled||state.autoRun));}
+function monarchAutoOn(){return !!(state&&(window.__poly?.on?state.autoRun:(state.autoEnabled||state.autoRun)));}
 function toggleCurrentAuto(){if(!state.gateActive)return;if(state.auto){state.auto=false;state.autoRun=false;stopAutoTimer();log('Автобой остановлен в текущем бою.')}else{state.autoRun=true;startAutoTimer();log('Автобой включён в этом бою.')}save();render()}
 function pauseCurrentAuto(){if(!state.gateActive)return;state.auto=false;stopAutoTimer();log('Автобой приостановлен только в текущем бою. Автозапуск для следующих боёв не изменён.');save();render()}
 monarchCore('pauseCurrentAuto',pauseCurrentAuto);window.pauseCurrentAuto=monarchDispatch('pauseCurrentAuto');
@@ -4692,10 +4699,10 @@ var monarchMisc;
 <script>'use strict';
 
 var damageEnemy;
-function completeStage(){state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=monarchGold(Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward()));state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены. Прогресс сохранён.');
+function completeStage(){if(window.__poly?.on)return;const polyEpoch=window.__monarchPolyEpoch;state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=monarchGold(Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward()));state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены. Прогресс сохранён.');
 {const _rk=currentGate().rank,_pc={S:.03,SS:.04,SSS:.05}[_rk],_sc={S:.01,SS:.015,SSS:.02}[_rk];
  if(_pc){if(Math.random()<_pc){state.protScrolls=(Number(state.protScrolls)||0)+1;log('🛡 Редкая добыча: свиток защиты заточки!');}
-  if(Math.random()<_sc){state.safeScrolls=(Number(state.safeScrolls)||0)+1;log('🔰 Очень редкая добыча: свиток от уничтожения!');}}}save();if(state.premium&&state.autoRestart&&state.energy>=4){setTimeout(()=>{if(state.autoRestart&&state.premium){startGate();save();render();}},700);}return;}save();if(state.autoEnabled&&state.energy>=4){setTimeout(()=>{if(!state.gateActive&&state.autoEnabled&&state.stage>0&&state.energy>=4)startGate();else if(state.energy<4){log('Автопереход остановлен: недостаточно энергии.');render();}},650);}else render();}
+  if(Math.random()<_sc){state.safeScrolls=(Number(state.safeScrolls)||0)+1;log('🔰 Очень редкая добыча: свиток от уничтожения!');}}}save();if(state.premium&&state.autoRestart&&state.energy>=4){setTimeout(()=>{if(window.__monarchPolyEpoch===polyEpoch&&!window.__poly?.on&&state.autoRestart&&state.premium){startGate();save();render();}},700);}return;}save();if(state.autoEnabled&&state.energy>=4){setTimeout(()=>{if(window.__monarchPolyEpoch!==polyEpoch||window.__poly?.on)return;if(!state.gateActive&&state.autoEnabled&&state.stage>0&&state.energy>=4)startGate();else if(state.energy<4){log('Автопереход остановлен: недостаточно энергии.');render();}},650);}else render();}
 var startGate;
 
 var hunter;
@@ -6129,7 +6136,7 @@ monarchCore('factionDamageResult',factionDamageResult);window.factionDamageResul
  monarchHook('factionDamageResult',function(oldFactionResult){return function(dmg,label){return oldFactionResult(dmg,label);};});
  
  function enemyType(){const n=String(currentMonster()[0]||'').toLowerCase();if(/дракон|драконорожден|пламен|огнен|лав|магм/.test(n))return 'fire';if(/гром|молни|шторм|гроз/.test(n))return 'lightning';if(/демон|тень|проклят|нежить|скелет|лич|вампир/.test(n))return 'shadow';if(/ангел|свят|жрец|паладин/.test(n))return 'holy';if(/лед|снеж|мороз|великан/.test(n))return 'ice';if(/яд|паук|болот|зме/.test(n))return 'poison';return 'physical';}
- monarchHook('enemyTurn',function(oldEnemyTurn){return function(){if(!isDragon())return oldEnemyTurn();if(!state.gateActive)return;let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018,bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const f=FORM_DATA[state.dragonForm||'base'];if(enemyType()===f.resist)dmg=Math.max(1,Math.floor(dmg*(state.dragonForm==='base'?.94:.90)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(m[0]+' наносит '+dmg+' урона.'+(enemyType()===f.resist?' Пассивка «'+f.passive+'» снижает урон соответствующей стихии.':''));autoPotions();if(state.hp<=0){state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();setTimeout(()=>{battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40);};});
+ monarchHook('enemyTurn',function(oldEnemyTurn){return function(){if(!isDragon())return oldEnemyTurn();if(!state.gateActive)return;let m=currentMonster(),def=classStat('DEF');const levelScale=1+Math.pow(Math.max(0,Number(currentGate().level||1)),.75)*.018,bossScale=m[6]?1.12:1;let dmg=Math.max(1,Math.floor(monarch154Armor(m[3]*levelScale*bossScale*monarchGateStageFactor(state.stage,'atk')*currentGate().mult*gateDifficultyPower(),def,currentGate().level)));const f=FORM_DATA[state.dragonForm||'base'];if(enemyType()===f.resist)dmg=Math.max(1,Math.floor(dmg*(state.dragonForm==='base'?.94:.90)));const __ecrit=!window.__monarchShieldOn&&Math.random()<(window.monarchEnemyCritChance?monarchEnemyCritChance(m):0);window.__lastEnemyDmg=0;if(__ecrit){dmg=Math.floor(dmg*(window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5)));log('💥 '+m[0]+': критический удар! Урон ×'+((window.monarchEnemyCritMultiplier?monarchEnemyCritMultiplier():((window.MONARCH_BAL&&MONARCH_BAL.enemyCritMult)||1.5))+'').replace('.',',')+'.');window.__monarchEnemyCrit=Date.now();}if(window.monarchBalDef){const _bd=monarchBalDef();if(_bd!==1&&dmg>0)dmg=Math.max(1,Math.floor(dmg*_bd));}if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,m[0]);window.__lastEnemyDmg=dmg;state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(m[0]+' наносит '+dmg+' урона.'+(enemyType()===f.resist?' Пассивка «'+f.passive+'» снижает урон соответствующей стихии.':''));autoPotions();if(state.hp<=0&&!monarchPolyHandleLethal()){state.gateActive=false;state.auto=false;stopAutoTimer();state.hp=state.maxHp;state.mp=state.maxMp;state.enemy=0;state.enemyHp=0;page='gates';log('Поражение. Незавершённый этап потерян; награды прошлых этапов сохранены. HP и MP полностью восстановлены, персонаж возвращён в город.');}save();if(page==='gates'||page==='battle')render();const polyFx=window.__poly;setTimeout(()=>{if(polyFx?.on&&window.__poly!==polyFx)return;battleFeedback('player','shake');spawnCombatNumber('player',dmg,'normal')},40);};});
  // Ensure the class portrait and combat sprite use the accepted base-form reference.
  
  monarchHook('classBattleArt',function(oldClassBattleArt){return function(n){if(n===DRAGON_CLASS)return FORM_PORTRAITS[state.dragonForm||'base'];return oldClassBattleArt(n);};});
@@ -6653,9 +6660,10 @@ window.monarchTavernEnergyStep=function(now=Date.now()){
   // Старая премиум-галочка «Перезапускать подземелье» заменена авто-циклом.
   if(state.autoRestart){if(state.premium)state.bgAuto.autoCycle=true;state.autoRestart=false;}
   state.bgCycleCount=Math.max(0,Number(state.bgCycleCount)||0);
-  let notice='',noticeUntil=0,stopArmedUntil=0,pendingStart=false;
+  let notice='',noticeUntil=0,stopArmedUntil=0,pendingStart=false,bgEpoch=0;
+  const training=()=>!!window.__poly?.on;
 
-  function live(){return !!(state&&state.gateActive&&cfg().minimize);}
+  function live(){return !!(!training()&&state&&state.gateActive&&cfg().minimize);}
   window.monarchBgGateLive=live;
   function setNotice(t,ms){notice=t;noticeUntil=Date.now()+(ms||6000);try{log(t)}catch(e){}bgBarUpdate();}
   function refusal(){setNotice('Идут фоновые врата. Остановите их на плашке (✕), чтобы начать другой бой.',4500);}
@@ -6673,8 +6681,12 @@ window.monarchTavernEnergyStep=function(now=Date.now()){
   }
   function pct(a,b){return Math.max(0,Math.min(100,b>0?100*a/b:0));}
   let bgHoldUntil=0; /* пауза между этапами/кругами автобоя: полоска остаётся, чтобы страница не прыгала */
+  window.monarchBgSuspendForPoly=function(){
+    bgEpoch++;pendingStart=false;bgHoldUntil=0;stopArmedUntil=0;notice='';noticeUntil=0;bgBarUpdate();
+  };
   function bgBarUpdate(){
     const bar=ensureBar();if(!bar)return;
+    if(training()){if(bar.innerHTML)bar.innerHTML='';bar.className='';return;}
     const showBattle=(live()||(Date.now()<bgHoldUntil&&cfg().minimize))&&page!=='battle';
     const showNotice=!showBattle&&notice&&Date.now()<noticeUntil&&page!=='battle';
     if(!showBattle&&!showNotice){if(bar.innerHTML){bar.innerHTML='';bar.className='';}return;}
@@ -6701,15 +6713,16 @@ window.monarchTavernEnergyStep=function(now=Date.now()){
   }
   window.monarchBgBarUpdate=bgBarUpdate;
   window.monarchBgDismiss=function(){notice='';bgBarUpdate();};
-  window.monarchBgExpand=function(){if(state.gateActive)go('battle');};
+  window.monarchBgExpand=function(){if(!training()&&state.gateActive)go('battle');};
 monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDispatch('monarchBgExpand');
 
   window.monarchBgToggle=function(){
-    if(!state.gateActive)return;
+    if(training()||!state.gateActive)return;
     if(state.auto){state.auto=false;stopAutoTimer();log('Фоновый автобой на паузе.');}     else{state.autoRun=true;startAutoTimer();log('Фоновый автобой продолжен.');}
     save();bgBarUpdate();
   };
   window.monarchBgStop=function(){
+    if(training())return;
     if(Date.now()>stopArmedUntil){stopArmedUntil=Date.now()+3000;bgBarUpdate();setTimeout(bgBarUpdate,3100);return;}
     stopArmedUntil=0;pendingStart=false;
     const keep=page;stopGate();
@@ -6717,7 +6730,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     setNotice('Врата остановлены. Завершённые этапы сохранены.',3500);
   };
   window.monarchBgMinimize=function(){
-    if(!state.gateActive)return;
+    if(training()||!state.gateActive)return;
     let prev=null;
     while(pageHistory.length&&!prev){const p=pageHistory.pop();if(p&&p!=='battle'&&p!=='gateLaunch')prev=p;}
     page=prev||'gates';settingsOpen=false;sidebarOpen=false;render();bgBarUpdate();
@@ -6725,6 +6738,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
 
   /* ---------- запуск следующего этапа / цикла ---------- */
   function startNext(){
+    if(training())return;
     if(state.gateActive||!monarchAutoOn()){bgHoldUntil=0;return;}
     if(document.hidden){pendingStart=true;return;}
     pendingStart=false;bgHoldUntil=0;
@@ -6740,6 +6754,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
 
   const completeStageBeforeBg=completeStage;
   window.completeStage=function(){
+    if(training())return;
     const c=cfg(),prevPage=page,wasLast=(Number(state.stage)||0)+1>=3;
     const autoOn=monarchAutoOn(),legacyRestart=!!state.autoRestart,runOn=!!state.autoRun;
     if(autoOn&&c.minimize&&prevPage!=='battle')bgHoldUntil=Date.now()+3000; /* полоска не пропадает в момент завершения этапа */
@@ -6768,12 +6783,12 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     if(page==='battle'&&!state.gateActive&&!cont)page='gates';
     if(cont)bgHoldUntil=Date.now()+3000;else bgHoldUntil=0;
     save();render();bgBarUpdate();
-    if(cont)setTimeout(startNext,650);
+    if(cont){const epoch=bgEpoch;setTimeout(()=>{if(epoch===bgEpoch&&!training())startNext();},650);}
   };
 
   
   monarchHook('enemyTurn',function(enemyTurnBeforeBg){return function(){
-    const prevPage=page,was=!!state.gateActive;
+    const prevPage=page,was=!training()&&!!state.gateActive;
     const r=enemyTurnBeforeBg.apply(this,arguments);
     if(was&&!state.gateActive){ // поражение
       pendingStart=false;state.bgCycleCount=0;
@@ -6802,7 +6817,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   
   monarchHook('battleScene',function(battleSceneBeforeBg){return function(){
     const html=battleSceneBeforeBg();
-    if(!cfg().minimize)return html;
+    if(training()||!cfg().minimize)return html;
     return html.replace('<button onclick="stopGate()">Отступить</button>','<button onclick="monarchBgMinimize()">Свернуть ▾</button>　<button onclick="stopGate()">Отступить</button>');
   };});
 
@@ -6840,8 +6855,10 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   /* ---------- сворачивание браузера ---------- */
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState!=='visible')return;
-    if(!cfg().resumeOnReturn)return;
+    if(training()||!cfg().resumeOnReturn)return;
+    const epoch=bgEpoch;
     setTimeout(()=>{
+      if(epoch!==bgEpoch||training())return;
       if(state.gateActive&&monarchAutoOn()&&!state.auto){startAutoTimer();log('Фоновый автобой продолжен после возврата в игру.');}
       else if(pendingStart&&!state.gateActive)startNext();
       bgBarUpdate();
@@ -9712,7 +9729,8 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   const cs=window.completeStage;
   window.completeStage=completeStage=function(){
     const wasLast=(Number(state.stage)||0)+1>=3;
-    const fromPage=page, gateId=state.selectedGateId;
+    if(window.__poly?.on)return;
+    const fromPage=page,gateId=state.selectedGateId,polyEpoch=window.__monarchPolyEpoch;
     const auto=monarchAutoOn()&&!!((state.bgAuto||{}).autoStages);
     const r=cs.apply(this,arguments);
     if(!wasLast&&!auto&&!state.gateActive&&state.stage>0){
@@ -9722,7 +9740,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
         // completeStage temporarily sets page='gates'; that is not a request to minimise.
         if(fromPage==='battle')page='battle';
         setTimeout(()=>{
-          if(state.gateActive||state.towerBattleActive||state.farmBattleActive||state.selectedGateId!==gateId||state.stage!==nextStage)return;
+          if(window.__monarchPolyEpoch!==polyEpoch||window.__poly?.on||state.gateActive||state.towerBattleActive||state.farmBattleActive||state.selectedGateId!==gateId||state.stage!==nextStage)return;
           // Respect an actual navigation during the transition, but not the internal page reset.
           if(fromPage==='battle'&&page!=='battle')return;
           const keep=page,mini=fromPage!=='battle'&&keep!=='battle'&&!!((state.bgAuto||{}).minimize);
@@ -9734,7 +9752,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
       }else stageOverlay();
     }
     // автопереход не сработал (нет энергии, помеха и т.п.) — не бросаем игрока в списке врат
-    if(!wasLast&&auto)setTimeout(()=>{if(!state.gateActive&&state.stage>0&&!document.getElementById('stage-done')){stageOverlay();}},1400);
+    if(!wasLast&&auto)setTimeout(()=>{if(window.__monarchPolyEpoch===polyEpoch&&!window.__poly?.on&&!state.gateActive&&state.stage>0&&!document.getElementById('stage-done')){stageOverlay();}},1400);
     if(wasLast&&!monarchAutoOn()){try{toastDone();}catch(e){}}
     return r;
   };
@@ -19768,9 +19786,15 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   window.monarchPolyEnter=function(){
     if(state.gateActive||state.towerBattleActive||state.farmBattleActive){T('Сначала заверши текущий бой');return;}
     try{if(isCharacterWorking()){T('Герой на работе');return;}}catch(e){}
-    const p=P();const keepLog=state.log;
+    P();
     const snap=JSON.parse(JSON.stringify(Object.assign({},state,{log:[]})));
     window.__poly={on:true,snap,plan:plan(),gateRun:window.__gateRun||null,page:monarchCurPage()};
+    window.__monarchPolyEpoch=(window.__monarchPolyEpoch||0)+1;
+    document.getElementById('stage-done')?.remove();
+    document.getElementById('stage-banner')?.remove();
+    window.monarchBgSuspendForPoly?.();
+    trial=null;
+    state.auto=false;state.autoRun=false;state.autoEnabled=false;state.autoRestart=false;state.fullAuto=false;
     applySandbox();
     state.stage=0;state.selectedGateId=window.__poly.plan.g.id;
     state.redGate={id:state.selectedGateId,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
@@ -19788,7 +19812,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     Object.assign(state,JSON.parse(JSON.stringify(s)));state.log=keepLog;state.poly=poly;
     try{window.__gateRun=w.gateRun;}catch(e){}
     window.__poly=null;try{monarchStatsSync&&monarchStatsSync();}catch(e){}}
-  window.monarchPolyExit=function(go_){if(!window.__poly)return;try{stopAutoTimer();}catch(e){}state.auto=false;state.gateActive=false;
+  window.monarchPolyExit=function(go_){if(!window.__poly)return;trial=null;try{stopAutoTimer();}catch(e){}state.auto=false;state.gateActive=false;
     restoreAll();log('🎯 Полигон закрыт — герой вернулся в прежнее состояние.');save();page=go_||'poly';render();};
   /* пока идёт полигон, в сохранение пишется состояние «до входа» — перезагрузка не испортит прогресс */
   monarchHook('save',function(prev){return function(){if(!ON())return prev.apply(this,arguments);
@@ -19799,13 +19823,14 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   let inDmg=0;
   monarchHook('damageEnemy',function(prev){return function(dmg,label){
     if(!fight())return prev.apply(this,arguments);
-    const q=window.__poly.plan,p=P();
+    const session=window.__poly,q=session.plan,p=P();
     if(q.kind==='dummy'&&p.armor)dmg=Math.max(1,Math.floor(N(dmg)*.7));
     const max=Math.max(1,N(monsterMaxHp())),h0=N(state.enemyHp),CUSH=h0<=Math.max(1,N(dmg))*12+1?1e12:0;
     state.enemyHp=h0+CUSH;inDmg++;let r;
     try{r=prev.call(this,dmg,label);}finally{inDmg--;}
+    if(window.__poly!==session||!state.gateActive)return r;
     const after=N(state.enemyHp),dealt=Math.max(0,h0+CUSH-after);
-    if(!state.gateActive||N(state.enemy)!==0){state.gateActive=true;state.enemy=0;}
+    if(N(state.enemy)!==0)state.enemy=0;
     let h=p.immortal?h0:h0-dealt;if(h<=0){M.kills++;h=max;log('🎯 '+curMon()[0]+' разбит — ставим новый.');}
     state.enemyHp=Math.min(max,h);
     if(dealt>0){const L=String(label||'Атака'),crit=/критический удар/i.test(L),base=L.replace(/\s*·\s*критический удар/i,'').replace(/\s*·\s*\d+$/,'').replace(/\s*\(\d+\)$/,'').trim()||'Атака';
@@ -19814,20 +19839,21 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     return r;};});
   monarchHook('enemyTurn',function(prev){return function(){
     if(!fight())return prev.apply(this,arguments);
-    const p=P(),hp0=N(state.hp),mp0=N(state.mp),max=Math.max(1,N(monsterMaxHp())),h0=N(state.enemyHp),CU=h0<max*.5?1e12:0;
+    const session=window.__poly,p=P(),hp0=N(state.hp),max=Math.max(1,N(monsterMaxHp())),h0=N(state.enemyHp),CU=h0<max*.5?1e12:0;
     state.enemyHp=h0+CU;let r;
     const L=window.log,Fl=function(m){if(p.beh==='idle'&&/наносит \d+ урона/.test(String(m)))return;if(/^Поражение/.test(String(m)))return;return L.apply(this,arguments);};window.log=Fl;
     try{r=prev.apply(this,arguments);}finally{if(window.log===Fl)window.log=L;}
+    if(window.__poly!==session||!state.gateActive)return r;
     const dot=Math.max(0,h0+CU-N(state.enemyHp));
     if(dot>0){M.dmg+=dot;M.per[M.per.length-1]+=dot;const b=M.by['Периодический урон']||(M.by['Периодический урон']={n:0,d:0});b.n++;b.d+=dot;}
     let h=p.immortal?h0:h0-dot;if(h<=0){M.kills++;h=max;}state.enemyHp=Math.min(max,h);
-    if(!state.gateActive||N(state.enemy)!==0){state.gateActive=true;state.enemy=0;}
+    if(N(state.enemy)!==0)state.enemy=0;
     if(p.beh==='idle'){state.hp=hp0;}
-    if(N(state.hp)<=0){state.hp=Math.max(1,Math.floor(N(state.maxHp)*.5));log('🎯 Тренер останавливает бой: ты бы пал. HP восстановлено наполовину.');}
+    if(N(state.hp)<=0)monarchPolyHandleLethal();
     if(p.god){state.hp=N(state.maxHp);state.mp=N(state.maxMp);state.cdReady={};state.potions=Math.max(N(state.potions),99);state.manaPotions=Math.max(N(state.manaPotions),99);}
     M.turns++;M.per.push(0);if(M.per.length>60)M.per.shift();
     trialTick();return r;};});
-  monarchHook('stopGate',function(prev){return function(){if(!fight())return prev.apply(this,arguments);monarchPolyExit('poly');};});
+  monarchHook('stopGate',function(prev){return function(){if(!ON())return prev.apply(this,arguments);monarchPolyExit('poly');};});
   monarchHook('render',function(prev){return function(){
     try{if(ON()&&!state.gateActive&&!inDmg){monarchPolyExit('poly');return;}}catch(e){}
     if(fight()&&(page==='gates'))page='battle';
@@ -19844,7 +19870,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   function trialTick(){if(!trial)return;if(M.turns>=trial.n){const t=trial;trial=null;state.auto=false;state.autoRun=false;try{stopAutoTimer();}catch(e){}
     const run={label:runLabel(),n:t.n,dmg:Math.round(M.dmg),avg:Math.round(M.dmg/Math.max(1,M.turns)),max:Math.round(M.max),maxL:M.maxL,crit:M.hits?Math.round(M.crits/M.hits*100):0,
       top:Object.entries(M.by).sort((a,b)=>b[1].d-a[1].d).slice(0,4).map(([k,v])=>[k,Math.round(v.d)]),at:Date.now(),target:curMon()[0]};
-    const p=P();p.runs.unshift(run);p.runs=p.runs.slice(0,3);window.__polyLast=run;setTimeout(()=>{try{render();}catch(e){}},50);}}
+    const p=P();p.runs.unshift(run);p.runs=p.runs.slice(0,3);window.__polyLast=run;const session=window.__poly;setTimeout(()=>{if(window.__poly===session)render();},50);}}
   window.monarchPolyReset=function(){resetMeter();trial=null;render();};
   window.monarchPolyRunDel=function(i){const p=P();p.runs.splice(i,1);save();render();};
   /* ---------- оформление боя ---------- */
@@ -27315,7 +27341,8 @@ window.SEI_TEST={patterns,polys,seiRaw,seiCost,seiThirst,seiThirstFactor};if(sei
  let ctx=null,extra=false;
  function advance(a){if(a.done)return;a.done=true;const u=a.units,carry=Math.max(0,Math.min(999,Math.floor(N(state.attackSpeedCarry))));const total=carry+u;state.attackSpeedCarry=total%1000;if(total>=1000&&active()&&key()===a.key){extra=true;const previousExtra=window.__monarchSpeedExtra;window.__monarchSpeedExtra=true;try{log('⚡ Дополнительная атака');oldAttack.call(a.self);}finally{extra=false;window.__monarchSpeedExtra=previousExtra;}}}
  function accepted(a){return a.hits>0||a.enemyCalled||state.mp<a.mp||state.hp>a.selfHp||state.enemyHp<a.hp||JSON.stringify(state.cdReady||{})!==a.cd||key()!==a.key||(!state.gateActive&&a.started);}
- function action(fn,self,args){if(extra||ctx||!active())return fn.apply(self,args);const a={key:key(),mp:N(state.mp),hp:N(state.enemyHp),selfHp:N(state.hp),cd:JSON.stringify(state.cdReady||{}),units:Math.max(0,Math.min(1000,Math.round(monarchAttackSpeed()*1000)-1000)),hits:0,enemyCalled:false,started:true,done:false,self,pending:null};ctx=a;let r;try{r=fn.apply(self,args);}finally{ctx=null;}
+ function action(fn,self,args){if(extra||ctx||!active())return fn.apply(self,args);const a={session:window.__poly,key:key(),mp:N(state.mp),hp:N(state.enemyHp),selfHp:N(state.hp),cd:JSON.stringify(state.cdReady||{}),units:Math.max(0,Math.min(1000,Math.round(monarchAttackSpeed()*1000)-1000)),hits:0,enemyCalled:false,started:true,done:false,self,pending:null};ctx=a;let r;try{r=fn.apply(self,args);}finally{ctx=null;}
+   if(window.__poly!==a.session)return r;
    if(accepted(a))advance(a);if(a.pending&&active()&&key()===a.key)oldEnemy.apply(a.pending.self,a.pending.args);if(a.done){save();if(page==='battle'||page==='gates')render();}return r;
  }
  // Count actual attempts (including a miss), not clicks or rejected skills.
@@ -27329,7 +27356,7 @@ window.SEI_TEST={patterns,polys,seiRaw,seiCost,seiThirst,seiThirstFactor};if(sei
  window.enemyTurn=function(...args){if(ctx&&!extra){ctx.enemyCalled=true;const a=ctx,total=Math.max(0,Math.min(999,Math.floor(N(state.attackSpeedCarry))))+a.units;if(total>=1000){a.pending={self:this,args};return;}advance(a);}return oldEnemy.apply(this,args);};
  monarchHook('classStat',p=>function(k){return k==='HST'?monarchAttackSpeed():p.apply(this,arguments);});
  monarchHook('startGate',p=>function(){const was=state.gateActive;if(!was)state.attackSpeedCarry=0;return p.apply(this,arguments);});
- monarchHook('stopGate',p=>function(){const r=p.apply(this,arguments);if(!state.gateActive)state.attackSpeedCarry=0;return r;});
+ monarchHook('stopGate',p=>function(){const poly=window.__poly?.on;const r=p.apply(this,arguments);if(!poly&&!state.gateActive)state.attackSpeedCarry=0;return r;});
  for(const x of [...(state.gearBag||[]),...(state.shopRefreshItems||[])])monarchSpeedItem(x);
  for(const lot of state.auctionLots||[])monarchSpeedItem(lot?.item);
 })();
