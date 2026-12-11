@@ -22558,7 +22558,7 @@ button.gh-b{cursor:pointer}
   const EG=[['b','Звери'],['d','Тьма'],['m','Мифические'],['n','Магия и природа'],['s','Стихии и небо'],['w','Оружие и знаки']];
   const emb=k=>(window.EMBLEM_IMG&&EMBLEM_IMG[k])||'';
   window.monarchGuildEmblem=emb;
-  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'overview',list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
+  const G=window.monarchGuild={data:null,at:0,loading:false,tab:'find',itab:'overview',overviewLogOpen:false,list:null,q:'',form:{name:'',tag:'',descr:'',open:true,minlvl:1,emblem:'b1'},
     egOpen:{b:true},chat:[],chatAt:0,draft:'',sheet:null,edit:null};
   const onPage=()=>{try{return monarchCurPage()==='guild';}catch(e){return false;}};
   const rr=()=>{if(onPage())render();};
@@ -22571,6 +22571,7 @@ button.gh-b{cursor:pointer}
   }
   function loadList(){post('g_list',{q:G.q}).then(j=>{G.list=j.ok?j.guilds:[];rr();});}
   window.monarchGuildReload=()=>load(true);
+  window.monarchGuildOverviewLog=function(el){if(el.isConnected)G.overviewLogOpen=el.open;};
 
   /* ---------- действия ---------- */
   window.monarchGuildTab=t=>{G.tab=t;if(t==='find'&&!G.list)loadList();render();};
@@ -22713,7 +22714,7 @@ button.gh-b{cursor:pointer}
           <div class="gd-don"><span>🔴 Ядра <small>есть ${F(state.monsterCores)}</small></span><input id="gd-cores" type="number" min="1" placeholder="от 1"><button onclick="monarchGuildDonate('cores')">Внести</button></div>
           <p class="gd-mut">◉ 1 000 = 20 опыта гильдии и 1 🪙 · 1 ядро = 10 опыта, 2 ядра = 1 🪙. Монеты гильдии тратятся в 🛒 Магазине гильдии. Сокровищница увеличивает доход монет.</p></section>
         <section class="gd-box"><div class="gd-h">Скоро в гильдии</div><div class="gd-soon">${[['📋','Доска заданий','общие цели гильдии на неделю'],['👹','Боссы гильдии','2 босса на неделю']].map(([i,n,s])=>`<span><i>${i}</i><b>${n}</b><small>${s}</small></span>`).join('')}</div></section>
-        <section class="gd-box"><div class="gd-h">Журнал</div>${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</section>`;
+        <details class="gd-box gd-overview-log" ${G.overviewLogOpen?'open':''} ontoggle="monarchGuildOverviewLog(this)"><summary><span class="gd-h">Журнал</span><i class="gd-log-chevron" aria-hidden="true"></i></summary><div class="gd-overview-log-body">${(d.log||[]).map(x=>`<div class="gd-log"><i>${new Date(x.ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</i>${E(x.text)}</div>`).join('')||'<p class="gd-empty">Пока пусто</p>'}</div></details>`;
     }
     return top+tabs+body;
   }
@@ -25457,10 +25458,10 @@ window.MONARCH_STICKERS={"merc": ["img/c34862626cee.webp", "img/71c30d78a82a.web
   function panel(){
     const mine=SETS.filter(s=>owned(s[1])&&ready(s[1]));if(!mine.length)return '';
     if(!owned(cur)||!ready(cur))cur=mine[0][1];
-    const tabs=mine.map(s=>`<button class="${s[1]===cur?'on':''}" onclick="monarchStkSet('${s[1]}')"><img src="${src(s[1],0)}" alt=""></button>`).join('')+
-      `<button class="stk-more" onclick="monarchStkShop()" title="Все наборы">＋</button>`;
-    const grid=IMG()[cur].map((u,i)=>`<button onclick="monarchStkSend('${cur}',${i})"><img src="${u}" alt=""></button>`).join('');
-    return `<div class="stk-panel"><div class="stk-tabs">${tabs}</div><div class="stk-pick">${grid}</div></div>`;
+    const tabs=mine.map(s=>`<button type="button" class="${s[1]===cur?'on':''}" aria-label="${esc(s[2])}" aria-pressed="${s[1]===cur}" onclick="monarchStkSet('${s[1]}')"><img src="${src(s[1],0)}" alt=""></button>`).join('')+
+      `<button type="button" class="stk-more" onclick="monarchStkShop()" title="Все наборы" aria-label="Все наборы">＋</button>`;
+    const grid=IMG()[cur].map((u,i)=>`<button type="button" aria-label="Стикер ${i+1}" onclick="monarchStkSend('${cur}',${i})"><img src="${u}" alt=""></button>`).join('');
+    return `<div class="stk-panel" id="chStickerPanel"><div class="stk-tabs" aria-label="Наборы стикеров">${tabs}</div><div class="stk-pick">${grid}</div></div>`;
   }
 
   if(typeof monarchViewPart==='function')monarchViewPart(root=>{
@@ -25478,7 +25479,7 @@ window.MONARCH_STICKERS={"merc": ["img/c34862626cee.webp", "img/71c30d78a82a.web
       const inp=root.querySelector('#chatText');
       if(inp&&!inp.disabled&&!root.querySelector('.stk-btn')){
         const box=inp.parentElement,b=document.createElement('button');b.type='button';b.className='stk-btn'+(open?' on':'');
-        b.setAttribute('onclick','monarchStkToggle()');const ic=src(myKey(),6)||src(myKey(),0);b.innerHTML=ic?`<img src="${ic}" alt="">`:'☺';
+        b.setAttribute('onclick','monarchStkToggle()');b.setAttribute('aria-label','Стикеры');b.setAttribute('aria-expanded',String(open&&SETS.some(s=>owned(s[1])&&ready(s[1]))));b.setAttribute('aria-controls','chStickerPanel');const ic=src(myKey(),6)||src(myKey(),0);b.innerHTML=ic?`<img src="${ic}" alt="">`:'☺';
         box.insertBefore(b,inp);
         if(open){const p=document.createElement('div');p.innerHTML=panel();if(p.firstChild)box.parentElement.insertBefore(p.firstChild,box);}
       }
@@ -27649,6 +27650,108 @@ html body.v4.v4-lite :is(#v4nav,.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sh
  html body.v4{
   --glass-wrap:var(--glass-dark);--glass-thin:var(--glass-tint);--glass-popup:var(--glass-tint);
   --glass-field:var(--glass-dark);--glass-main:color-mix(in srgb,var(--v-acc) 24%,var(--glass-dark));
+ }
+}
+</style>
+<style id="monarch-guild-log-sticker-glass">
+html body.v4 #view .gd-overview-log{padding-top:0!important;padding-bottom:0!important;}
+html body.v4 #view .gd-overview-log>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:46px;list-style:none;cursor:pointer;color:var(--glass-ink);
+}
+.gd-overview-log>summary::-webkit-details-marker{display:none;}
+.gd-overview-log>summary .gd-h{margin:0;color:var(--glass-ink);}
+.gd-log-chevron{flex:none;display:block;width:8px;height:8px;box-sizing:border-box;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 6px 4px 0;}
+.gd-overview-log[open] .gd-log-chevron{transform:rotate(225deg);margin-bottom:0;}
+.gd-overview-log-body{padding-bottom:10px;}
+.gd-overview-log>summary:focus-visible{outline:2px solid var(--glass-accent);outline-offset:-2px;border-radius:8px;}
+html body.v4 #view .gd-box .gd-q button{
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
+ color:var(--glass-ink)!important;box-shadow:var(--glass-edge-shadow)!important;
+}
+html body.v4 #view .gd-box .gd-q button:active{
+ border-color:var(--glass-state-edge)!important;background:var(--glass-main)!important;
+}
+html body.v4 #view .ch-fixed .stk-panel{
+ flex:0 1 auto;min-height:0;max-height:47%;display:flex;flex-direction:column;overflow:hidden;
+ background:var(--glass-popup)!important;border-color:var(--glass-edge)!important;
+ box-shadow:var(--glass-edge-shadow)!important;padding:6px!important;
+ backdrop-filter:blur(13px) saturate(115%) brightness(.83);
+ -webkit-backdrop-filter:blur(13px) saturate(115%) brightness(.83);
+}
+html body.v4 #view .ch-fixed .stk-tabs{
+ flex:none;align-items:center;gap:5px;padding:2px 2px 6px!important;margin-bottom:4px!important;
+ border-bottom-color:var(--glass-edge)!important;
+}
+html body.v4 #view .ch-fixed .stk-tabs button{
+ display:grid;place-items:center;box-sizing:border-box;width:43px!important;height:43px!important;flex:0 0 43px;
+ padding:2px!important;color:var(--glass-ink)!important;background:var(--glass-thin)!important;
+ border:1px solid var(--glass-edge)!important;outline:none;
+}
+html body.v4 #view .ch-fixed .stk-tabs button.on,
+html body.v4 #view .ch-fixed .ch-input button.stk-btn.on{
+ background:var(--glass-main)!important;border-color:var(--glass-state-edge)!important;
+}
+html body.v4 #view .ch-fixed .stk-pick{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px;flex:1 1 auto;min-height:0;
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+html body.v4 #view .ch-fixed .stk-pick button{
+ display:grid;place-items:center;min-width:0;box-sizing:border-box;
+ aspect-ratio:auto;min-height:0!important;height:clamp(57px,18vw,82px);padding:2px!important;
+ background:var(--glass-thin)!important;border:1px solid var(--glass-edge)!important;
+}
+html body.v4 #view .ch-fixed .stk-tabs button>img,
+html body.v4 #view .ch-fixed .ch-input button.stk-btn>img{
+ width:35px!important;height:35px!important;max-width:100%!important;max-height:100%!important;object-fit:contain;display:block;
+}
+html body.v4 #view .ch-fixed .stk-pick button>img{
+ width:100%!important;height:calc(clamp(57px,18vw,82px) - 6px)!important;
+ max-width:76px!important;max-height:none!important;
+ object-fit:contain;display:block;
+}
+html body.v4 #view .ch-fixed .stk-pick button:active{background:var(--glass-main)!important;}
+html body.v4 #view .ch-fixed :is(.stk-pick,.stk-tabs) button:focus-visible{outline:2px solid var(--glass-accent)!important;outline-offset:-3px;}
+html body.v4 #view .ch-glass .ch-bub:has(>.ch-text.stk-only){
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body.v4.v4-lite #view .ch-fixed .stk-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+@media (max-height:470px){
+ html body.v4 #view .ch-fixed .stk-panel{max-height:56%;}
+ html body.v4 #view .ch-fixed .stk-tabs button{height:36px!important;}
+ html body.v4 #view .ch-fixed .stk-pick button{height:55px;}
+ html body.v4 #view .ch-fixed .stk-pick button>img{height:49px!important;}
+}
+/* The item catalogue is a body-level window, not the player shop under #view. */
+html body.v4 #admin-catalog{
+ background:#0003!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #admin-catalog .adc-panel{
+ background:var(--glass-popup)!important;border-color:var(--glass-edge)!important;
+ color:var(--glass-ink);
+ -webkit-backdrop-filter:blur(15px) saturate(115%) brightness(.8);
+ backdrop-filter:blur(15px) saturate(115%) brightness(.8);
+}
+html body.v4 #admin-catalog .adc-top{
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
+ color:var(--v-gold2,var(--glass-ink))!important;
+}
+html body.v4 #admin-catalog :is(.adc-x,.adc-chip:not(.rar),.adc-card,.adc-back,.adc-res-ico,.adc-fill button,.adc-field input,.adc-field textarea,.adc-fill input,.adc-name){
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
+ color:var(--glass-ink)!important;box-shadow:var(--glass-edge-shadow)!important;
+}
+html body.v4 #admin-catalog :is(.adc-chip.on:not(.rar),.adc-give){
+ background:var(--glass-main)!important;border-color:var(--glass-state-edge)!important;color:var(--glass-ink)!important;
+}
+html body.v4 #admin-catalog :is(.adc-count,.adc-card small,.adc-edit-head small,.adc-field){color:var(--glass-muted)!important;}
+html body.v4 #admin-catalog :is(.adc-set,.adc-edit h4){color:var(--v-gold2,var(--glass-ink))!important;}
+html body.v4 #admin-catalog :is(button,input,textarea):focus-visible{outline:2px solid var(--glass-accent);outline-offset:-3px;}
+html body.v4.v4-lite #admin-catalog .adc-panel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4 :is(#admin-catalog .adc-panel,#view .ch-fixed .stk-panel){
+  background:var(--glass-tint)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  }
 }
 </style>
