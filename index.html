@@ -18909,7 +18909,19 @@ html body.v4 .ca-arr::before{content:"\25B8"}
    Кристаллы ◆ и премиум общие на аккаунт. Второй персонаж — 5 000 золота, следующие — ◆ 700. */
 (function(){
   const KEY='monarch_classes_build05',META='monarch_chars_v1',SLOT=id=>'monarch_char_'+id;
-  const SHARED=['premiumCurrency','premiumUntil','premiumTimed','premium','crystalFirst'];
+  const SHARED=['premiumCurrency','premiumUntil','premiumTimed','premium','crystalFirst','payApplied'];
+  // Payment receipts belong to the account, not to an individual character.
+  // Migrate old slots by union of receipt IDs only; never sum/max their stale balances.
+  function paymentHistory(){
+    const done=new Set();
+    const add=o=>{for(const id of Array.isArray(o?.payApplied)?o.payApplied:[])if(typeof id==='string'&&id)done.add(id);};
+    add(state);
+    for(const k of Object.keys(localStorage))if(/^monarch_char_c\d+$/.test(k)){
+      try{add(JSON.parse(localStorage.getItem(k)||'null'));}catch(e){console.warn('payment receipt migration',e);}
+    }
+    return [...done];
+  }
+  window.monarchAccountPaymentHistory=paymentHistory;
   const MAX=5,GOLD_PRICE=5000,CR_PRICE=700;
   const N=v=>Number(v)||0,F=n=>N(n).toLocaleString('ru-RU');
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -18931,12 +18943,18 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     const m=meta();if(id===m.active&&!fresh)return;
     if(busy()){T('Сначала заверши текущий бой');return false;}
     if(window.monarchCloud?.on&&(!monarchCloud.ready||!['ok','saving'].includes(monarchCloud.status))){T('Сначала восстанови облачную синхронизацию');return false;}
-    try{save();}catch(e){}
+    if(window.__monarchCharSwitching){return false;}
+    state.payApplied=paymentHistory();
+    try{if(save()===false){T('Не удалось сохранить персонажа');return false;}}catch(e){return false;}
     syncActive(m);
     const cur=localStorage.getItem(KEY)||JSON.stringify(state);
     let target=fresh;if(!target){try{target=JSON.parse(localStorage.getItem(SLOT(id))||'null');}catch(e){target=null;}}
     if(!target){T('Сохранение персонажа не найдено');return false;}
-    SHARED.forEach(k=>{if(state[k]!==undefined)target[k]=state[k];});monarchNormalizePremium149(target,false);
+    SHARED.forEach(k=>{if(state[k]!==undefined)target[k]=state[k];});
+    // The active snapshot is authoritative for account currency and premium, even if a field is absent.
+    target.premiumCurrency=N(state.premiumCurrency);target.premiumUntil=N(state.premiumUntil);
+    target.crystalFirst={...(state.crystalFirst||{})};target.payApplied=[...state.payApplied];
+    monarchNormalizePremium149(target,false);
     try{
       localStorage.setItem(SLOT(m.active),cur);                       /* 1) копия текущего — до любых изменений */
       localStorage.setItem(KEY,JSON.stringify(target));                /* 2) выбранный становится активным */
@@ -18946,6 +18964,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
       try{localStorage.setItem(KEY,cur);}catch(e){}
       alert('Не хватило места в памяти браузера — переключение отменено, прогресс не тронут.');return false;
     }
+    window.__monarchCharSwitching=true;
     window.save=function(){return true;};                              /* старое состояние больше не записываем */
     const o=document.createElement('div');o.className='ch-switching';o.innerHTML='<div><b>Переключение персонажа…</b><small>'+E(target.name||'Монарх')+'</small></div>';document.body.appendChild(o);
     if(window.monarchCloud&&monarchCloud.on){window.monarchCloudCommitSwitch().then(ok=>{if(ok)location.reload();else{o.remove();alert('Переключение сохранено локально, но не подтверждено облаком. Игра откроет локальную копию без перезаписи прогресса.');location.reload();}});}else setTimeout(()=>location.reload(),250);return true;
@@ -18977,6 +18996,9 @@ html body.v4 .ca-arr::before{content:"\25B8"}
   window.monarchCharDelGo=function(){const m=meta(),id=ui.pick;if(!id||id===m.active)return;
     const c=m.list.find(x=>x.id===id),inp=document.getElementById('ch-del-name');
     if(!c||!inp||inp.value.trim()!==(c.name||'Монарх')){T('Впиши имя персонажа точно, чтобы подтвердить');return;}
+    if(window.__monarchCharSwitching||window.monarchCloud?.on&&(!monarchCloud.ready||!['ok','saving'].includes(monarchCloud.status))){T('Сначала восстанови облачную синхронизацию');return;}
+    state.payApplied=paymentHistory();
+    try{if(save()===false){T('Не удалось сохранить историю покупок');return;}}catch(e){return;}
     localStorage.removeItem(SLOT(id));m.list=m.list.filter(x=>x.id!==id);setMeta(m);ui.sheet=null;ui.pick=null;
     try{log('👥 Персонаж «'+c.name+'» удалён.');}catch(e){}T('Персонаж удалён');render();};
   window.monarchCharClose=function(){ui.sheet=null;ui.pick=null;render();};
@@ -21182,24 +21204,55 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
   const tg=window.Telegram&&Telegram.WebApp,init=tg&&tg.initData;
   const post=(a,b)=>fetch(API+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({initData:init},b||{}))})
     .then(r=>r.json().then(j=>(j.code=r.status,j))).catch(()=>({ok:false,err:'net'}));
-  let busy=false;
+  let busy=false,claimBusy=false,claimTimer=0,claimRetries=0;
+  const canClaim=()=>!!(init&&window.monarchCloud?.on&&monarchCloud.ready&&monarchCloud.uid!=null&&['ok','saving'].includes(monarchCloud.status)&&!window.__monarchCharSwitching&&!window.__poly?.on);
   function apply(gs){
-    const done=new Set(Array.isArray(state.payApplied)?state.payApplied:[]);let got=[];
-    for(const g of gs||[]){if(!g||done.has(g.id))continue;done.add(g.id);
-      if(g.kind==='gems'){state.premiumCurrency=N(state.premiumCurrency)+N(g.amount);got.push('◆ '+F(g.amount));
-        const i=Number(String(g.item).slice(1));if(!isNaN(i)){state.crystalFirst=state.crystalFirst||{};state.crystalFirst[i]=1;}}
-      else if(g.kind==='prem'){const now=Date.now();state.premiumUntil=Math.max(now,N(state.premiumUntil))+N(g.amount)*86400000;state.premiumTimed=true;state.premium=true;got.push('♛ премиум +'+g.amount+' дн.');}
+    if(!canClaim())return false;
+    const ids=window.monarchAccountPaymentHistory?monarchAccountPaymentHistory():Array.isArray(state.payApplied)?state.payApplied:[];
+    const done=new Set(ids),got=[];
+    const fields=['premiumCurrency','premiumUntil','premiumTimed','premium','crystalFirst','payApplied','log'];
+    const before=Object.fromEntries(fields.map(k=>[k,state[k]]));
+    state.crystalFirst={...(state.crystalFirst||{})};
+    for(const g of Array.isArray(gs)?gs:[]){
+      if(!g||typeof g.id!=='string'||!g.id||done.has(g.id)||!Number.isSafeInteger(g.amount)||g.amount<=0)continue;
+      if(g.kind==='gems'){
+        state.premiumCurrency=N(state.premiumCurrency)+g.amount;got.push('◆ '+F(g.amount));
+        if(/^c[0-5]$/.test(String(g.item)))state.crystalFirst[Number(g.item.slice(1))]=1;
+      }else if(g.kind==='prem'){
+        const now=Date.now();state.premiumUntil=Math.max(now,N(state.premiumUntil))+g.amount*86400000;state.premiumTimed=true;state.premium=true;got.push('♛ премиум +'+g.amount+' дн.');
+      }else continue;
+      done.add(g.id);
     }
-    if(got.length){state.payApplied=[...done].slice(-400);log('💳 Покупка зачислена: '+got.join(', ')+'.');save();render();T('✅ Зачислено: '+got.join(', '));}
+    const next=[...done];
+    const changed=JSON.stringify(next)!==JSON.stringify(before.payApplied||[]);
+    if(!got.length&&!changed){state.crystalFirst=before.crystalFirst;return 0;}
+    state.payApplied=next; // never truncate: old grants can still be returned by the server
+    if(got.length)state.log=[new Date().toLocaleTimeString('ru-RU')+' · 💳 Покупка зачислена: '+got.join(', ')+'.',...(Array.isArray(state.log)?state.log:[])].slice(0,45);
+    // Persist balance and receipts together. No log() before the durable save, since log() saves too.
+    let saved=false;
+    try{saved=save()!==false;}catch(e){console.error('payment save',e);}
+    if(!saved){for(const k of fields){if(before[k]===undefined)delete state[k];else state[k]=before[k];}try{render();}catch(e){}return false;}
+    try{window.monarchCloudSyncNow?.();}catch(e){}
+    if(got.length){try{render();}catch(e){}T('✅ Зачислено: '+got.join(', '));}
     return got.length;
   }
-  function claim(tries){
-    if(!init)return;
-    post('claim').then(j=>{if(j.ok&&apply(j.grants))return;if(tries>0)setTimeout(()=>claim(tries-1),2500);});
+  function scheduleClaim(ms){clearTimeout(claimTimer);claimTimer=setTimeout(runClaim,ms);}
+  async function runClaim(){
+    if(!init||window.__monarchCharSwitching||claimBusy)return;
+    if(!canClaim()){scheduleClaim(2000);return;}
+    claimBusy=true;const owner=String(monarchCloud.uid);let result=false;
+    try{const j=await post('claim');if(j.ok&&canClaim()&&String(monarchCloud.uid)===owner)result=apply(j.grants);}
+    finally{claimBusy=false;}
+    if(window.__monarchCharSwitching)return;
+    if(result===false){scheduleClaim(5000);return;}
+    if(result>0){claimRetries=0;return;}
+    if(claimRetries>0){claimRetries--;scheduleClaim(2500);}
   }
+  function claim(tries){if(!init)return;claimRetries=Math.max(claimRetries,Number(tries)||0);if(!claimBusy)scheduleClaim(0);}
   window.monarchPayClaim=()=>claim(0);
   window.monarchBuyStars=function(item){
     if(!init||!tg.openInvoice){T('Оплата звёздами работает в игре внутри Telegram');return;}
+    if(!canClaim()){T('Дождись загрузки облака и заверши тренировку');return;}
     if(busy)return;busy=true;T('Открываю оплату…');
     post('invoice',{item}).then(j=>{busy=false;
       if(!j.ok){T(j.err==='pay_off'?'Оплата скоро заработает':'Не удалось открыть оплату, попробуй ещё раз');return;}
@@ -23862,6 +23915,7 @@ window.MONARCH_APK_IMG={"gate": "img/541bb69481ee.webp"};
   let payWait=0;
   window.monarchBuyStars=function(item){
     if(!window.MONARCH_SESS){T('Покупки работают после входа через Telegram');window.monarchApkLogin();return;}
+    if(!window.monarchCloud?.ready||!['ok','saving'].includes(monarchCloud.status)||window.__monarchCharSwitching||window.__poly?.on){T('Дождись загрузки облака и заверши тренировку');return;}
     T('Открываю оплату в Telegram…');
     post('invoice',{initData:Telegram.WebApp.initData,item}).then(j=>{
       if(!j.ok){T(j.err==='pay_off'?'Оплата скоро заработает':'Не удалось открыть оплату, попробуй ещё раз');return;}
