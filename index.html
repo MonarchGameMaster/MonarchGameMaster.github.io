@@ -1205,8 +1205,9 @@ body #view .dragon-form-panel.druid-panel .dragon-form-btn{width:auto!important;
 .prep-item span small{color:#8f97b5}
 .prep-thr{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;color:#9da3bf}</style>
 <style>
-.prep-thr button{width:26px;height:26px;border-radius:8px;border:1px solid #3b2f63;background:#1a1631;color:#e8e2ff;font-weight:800}
+.prep-thr button{width:26px;height:26px;display:grid;place-items:center;box-sizing:border-box;flex:0 0 26px;padding:0;line-height:1;border-radius:8px;border:1px solid #3b2f63;background:#1a1631;color:#e8e2ff;font-weight:800}
 .prep-thr b{min-width:36px;text-align:center;color:#fff}
+@media (max-width:390px){.prep-thr{display:grid;grid-template-columns:26px minmax(32px,1fr) 26px;gap:4px;justify-items:center}.prep-thr .prep-thr-label{grid-column:1/-1;justify-self:start}.prep-thr b{min-width:0}}
 .prep-stats{margin-top:8px;font-size:13px;color:#9da3bf}
 .prep-stats b{color:#fff}
 .prep-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
@@ -9019,11 +9020,11 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
       <div class="prep-sec"><h4>Расходники</h4>
         <div class="prep-items">
           <div class="prep-item hp"><b>🧪 ${state.potions||0}</b><span>Зелья HP<br><small>+30% HP</small></span>
-            <div class="prep-thr">авто при <button onclick="monarchPrepThr('hp',-5)">−</button><b>${state.hpThreshold||0}%</b><button onclick="monarchPrepThr('hp',5)">+</button></div></div>
+            <div class="prep-thr"><span class="prep-thr-label">авто при</span><button onclick="monarchPrepThr('hp',-5)">−</button><b>${state.hpThreshold||0}%</b><button onclick="monarchPrepThr('hp',5)">+</button></div></div>
           <div class="prep-item mp"><b>💧 ${state.manaPotions||0}</b><span>Банки MP<br><small>+45% MP</small></span>
-            <div class="prep-thr">авто при <button onclick="monarchPrepThr('mp',-5)">−</button><b>${state.mpThreshold||0}%</b><button onclick="monarchPrepThr('mp',5)">+</button></div></div>
+            <div class="prep-thr"><span class="prep-thr-label">авто при</span><button onclick="monarchPrepThr('mp',-5)">−</button><b>${state.mpThreshold||0}%</b><button onclick="monarchPrepThr('mp',5)">+</button></div></div>
         </div>
-        <div class="prep-stats">HP <b>${Math.floor(state.hp)}/${state.maxHp}</b> · MP <b>${Math.floor(state.mp)}/${state.maxMp}</b> · ⚡ <b>${state.energy}</b></div>
+        <div class="prep-stats">⚡ <b>${state.energy}</b></div>
       </div>
       <div class="prep-sec"><h4>Боевые навыки</h4>${r&&kind!=='gate'?'<div class="prep-hint">Формы включаются в бою; здесь настраиваются их наборы.</div>':''}${skillsBlock}</div>
       ${(window.monarchCombosHTML&&monarchCombosHTML(state.className))||''}<div class="prep-msg"></div>
