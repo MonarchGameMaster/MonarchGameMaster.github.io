@@ -23502,11 +23502,11 @@ body.v4 #v4nav button[data-chat-unread],.ch-tabs button[data-chat-unread]{positi
   window.monarchPublicItem=function(it){const ref="profile_"+Math.random().toString(36).slice(2);keep(ref,it);window.monarchChatItem(ref);};
   window.monarchChatItem=function(ref){const it=IT[ref];if(!it)return;
     document.querySelectorAll('.ch-ipv').forEach(x=>x.remove());
-    if(it.resource===true||it.resourceKey||it.inventory===true){const el=document.createElement('div');el.className='ch-ipv';const key=it.resourceKey||'',art=resourceImage(key),label=RESOURCE_CATALOG[key];el.innerHTML=`<div class="ch-ipv-in"><button class="ch-ipv-x" onclick="this.closest('.ch-ipv').remove()">✕</button><div class="ch-ipv-h"><div class="ch-ipv-a">${art?`<img src="${E(art)}" alt="">`:E(label?.[1]||'▣')}</div><div><small>${it.resource?'Ресурс / расходник':'Предмет сумки'}</small><b>${E(it.name)}</b>${it.resource?`<span>Количество на момент публикации: ${F(it.quantity)}</span>`:''}</div></div><p class="ch-ipv-n">Просмотр предмета. Ничего не передаётся.</p></div>`;el.addEventListener('click',e=>{if(e.target===el)el.remove();});document.body.appendChild(el);return;}
-    let vis='';try{vis=monarchItemVisual(Object.assign({id:'chat_'+ref},it),true);}catch(e){}
+    if(it.resource===true||it.resourceKey||it.inventory===true){const el=document.createElement('div');el.className='ch-ipv';const key=it.resourceKey||'',art=resourceImage(key),label=RESOURCE_CATALOG[key];el.innerHTML=`<div class="ch-ipv-in"><button type="button" class="ch-ipv-x" aria-label="Закрыть карточку" onclick="this.closest('.ch-ipv').remove()">✕</button><div class="ch-ipv-h"><div class="ch-ipv-a">${art?`<img src="${E(art)}" alt="">`:E(label?.[1]||'▣')}</div><div><small>${it.resource?'Ресурс / расходник':'Предмет сумки'}</small><b>${E(it.name)}</b>${it.resource?`<span>Количество на момент публикации: ${F(it.quantity)}</span>`:''}</div></div><p class="ch-ipv-n">Просмотр предмета. Ничего не передаётся.</p></div>`;el.addEventListener('click',e=>{if(e.target===el)el.remove();});document.body.appendChild(el);return;}
+    let vis='';try{vis=monarchItemVisual(Object.assign({id:'chat_'+ref},it));}catch(e){}
     monarchSpeedItem(it);const cs=Object.entries(it.coreStats||{}),af=(it.affixes||[]).filter(monarchAllowedAffix),up=Math.max(0,N(it.upgrade));
     const el=document.createElement('div');el.className='ch-ipv';
-    el.innerHTML=`<div class="ch-ipv-in" style="--rc:${E(it.color||'#cfd6e4')}"><button class="ch-ipv-x" onclick="this.closest('.ch-ipv').remove()">✕</button>
+    el.innerHTML=`<div class="ch-ipv-in" style="--rc:${E(it.color||'#cfd6e4')}"><button type="button" class="ch-ipv-x" aria-label="Закрыть карточку" onclick="this.closest('.ch-ipv').remove()">✕</button>
       <div class="ch-ipv-h"><div class="ch-ipv-a">${vis}</div><div><small>${E(it.rarity||'')}</small><b>${E(it.name)}${N(it.upgrade)?' +'+N(it.upgrade):''}</b><span>${E(it.slotName||it.slot||'')}${it.levelReq?' · ур. '+N(it.levelReq):''}</span></div></div>
       ${cs.length?`<div class="ch-ipv-s">${cs.map(([k,v],i)=>`<div class="${i?'':'main'}"><span>${E(SN[k]||k)}</span><b>+${k==='HST'?monarchSpeedFormat(monarchSpeedCoreValue(it,k,v,up)):F(Math.round(N(v)*(1+up*.08)))}</b></div>`).join('')}</div>`:''}
       ${af.length?`<div class="ch-ipv-s aff">${af.map(a=>`<div><span>${E(a.name)}</span><b>${a.unit==='x'?'×'+E(a.value):'+'+E(a.value)+(a.unit==='%'?'%':E(a.unit||''))}</b></div>`).join('')}</div>`:''}
@@ -27891,6 +27891,40 @@ html body.v4[data-page="settings"] #view>.v4-page>.v4-box>.v4-plate{
  html body.v4[data-page="settings"] #view>.v4-page>.v4-box>.v4-plate{
   background:var(--glass-tint)!important;
  }
+}
+</style>
+<style id="monarch-chat-item-fit">
+html body.v4 .ch-ipv .ch-ipv-h{
+ display:grid;grid-template-columns:clamp(64px,18vw,82px) minmax(0,1fr);
+ gap:10px;align-items:start;padding-right:42px;
+}
+html body.v4 .ch-ipv .ch-ipv-h>div:nth-child(2){min-width:0;align-self:center;overflow-wrap:anywhere;}
+html body.v4 .ch-ipv .ch-ipv-a{
+ position:relative;overflow:hidden;isolation:isolate;
+ width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;
+ box-sizing:border-box;padding:4px;
+ border-color:var(--rc,var(--glass-edge));
+}
+html body.v4 .ch-ipv .ch-ipv-a>.uq-frame{
+ position:relative;display:grid;place-items:center;min-height:0;min-width:0;width:100%;height:100%;
+}
+html body.v4 .ch-ipv .ch-ipv-a :is(img,.monarch-icon-fallback){
+ display:block;position:relative;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ box-sizing:border-box;object-fit:contain;object-position:center;
+}
+html body.v4 .ch-ipv .ch-ipv-a img{
+ background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px;
+ padding:1px!important;
+}
+html body.v4 .ch-ipv .ch-ipv-a .monarch-icon-fallback{display:grid;place-items:center;}
+html body.v4 .ch-ipv .ch-ipv-s>div{gap:8px;}
+html body.v4 .ch-ipv .ch-ipv-s span{min-width:0;overflow-wrap:anywhere;}
+html body.v4 .ch-ipv .ch-ipv-s b{flex:none;}
+html body.v4 .ch-ipv .ch-ipv-x{
+ display:grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;
+ padding:0!important;color:var(--glass-ink,#fff)!important;
+ background:var(--glass-thin)!important;border-color:var(--glass-edge)!important;
 }
 </style>
 </body></html>
