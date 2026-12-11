@@ -7180,7 +7180,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['ЗНАНИЯ',[['☠','Бестиарий',"go('bestiary')"],['✶','Секреты мира',"go('secrets')"]]]
   ];
   monarchMisc=function(){
-    return `<div class="v4-page">${box('НАСТРОЙКИ И ВСЕ РАЗДЕЛЫ',`<button class="v4-row" onclick="go('settings')"><span class="v4-row-i">${ic('gear')}</span><span class="v4-row-t"><b>Настройки</b></span><i class="v4-arr">▸</i></button>${MORE.map(([t,items])=>`<h4 class="v4-group">${t}</h4><div class="v4-itiles">${items.map(([g,n,a])=>`<button class="v4-itile" onclick="${a}"><span>${g}</span><b>${n}</b></button>`).join('')}</div>`).join('')}`)}</div>`;
+    return `<div class="v4-page v4-more-glass">${box('НАСТРОЙКИ И ВСЕ РАЗДЕЛЫ',`<button class="v4-row" onclick="go('settings')"><span class="v4-row-i">${ic('gear')}</span><span class="v4-row-t"><b>Настройки</b></span><i class="v4-arr">▸</i></button>${MORE.map(([t,items])=>`<h4 class="v4-group">${t}</h4><div class="v4-itiles">${items.map(([g,n,a])=>`<button class="v4-itile" onclick="${a}"><span>${g}</span><b>${n}</b></button>`).join('')}</div>`).join('')}`)}</div>`;
   };
 
   /* ---------- НАСТРОЙКИ ---------- */
@@ -27345,5 +27345,62 @@ html body #view .tv-name-spot{position:absolute!important;transform:translate(-5
 #view .tv-live-panel>div{display:flex;align-items:center;justify-content:space-between;font:600 17px Georgia,serif}
 html body #view .tv-live-panel>div button{padding:0!important;width:32px!important;min-height:32px!important;border:0!important;background:none!important;color:#ffe1b3!important;font-size:23px!important}
 html body #view .tv-live-action{width:100%!important;min-height:40px!important;padding:8px!important;color:#ffe1b3!important;background:#55361e!important;border:1px solid #c09a64!important;border-radius:8px!important;font-size:13px!important}
+</style>
+<style id="monarch-more-glass">
+/* More only. Keep the existing render tree, icons, tabs and handlers. */
+html body.v4 #view .v4-more-glass{
+ --mg-text:#f6eeff;
+ --mg-muted:#d1c2e5;
+ --mg-edge:#dac1fc45;
+ --mg-glass:radial-gradient(ellipse at 29% -12%,#d1acfa49,transparent 71%),linear-gradient(152deg,#7a61954e,#22172fd2 55%,#60477875);
+ --mg-inset:inset 0 1px 2px #e9cdff51,inset 0 -2px 6px #b57dec38,0 3px 10px #08021243;
+}
+html body.v4 #view .v4-more-glass>.v4-box{
+ padding:8px clamp(8px,3vw,14px) 14px!important;
+ margin-top:3px!important;
+ background:linear-gradient(155deg,#33273d91,#150e258c 55%,#20132ba8)!important;
+ border:1px solid #d5b7f530!important;border-radius:20px!important;
+ box-shadow:inset 0 1px 1px #e0c3fb26,0 8px 26px #05010b38!important;
+ backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+html body.v4 #view .v4-more-glass .v4-plate{
+ position:static;transform:none;width:max-content;max-width:100%;margin:0 auto 9px;
+ min-height:32px;justify-content:center;gap:7px;padding:4px clamp(6px,2.4vw,14px);
+ font-size:clamp(10px,2.7vw,14px);letter-spacing:.13em;white-space:normal;text-align:center;
+ color:#f3cb73!important;border:1px solid #e6bc697d!important;border-radius:99px!important;
+ background:radial-gradient(ellipse at 31% 0%,#edcb7951,transparent 70%),linear-gradient(165deg,#4b3b438f,#201425e8)!important;
+ box-shadow:inset 0 1px 1px #f6d89357,inset 0 -1px 4px #dca85635!important;
+}
+html body.v4 #view .v4-more-glass .v4-plate-i{flex:0 0 17px;width:17px;height:17px;border-color:#edc974}
+html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile){
+ background:var(--mg-glass)!important;border:1px solid var(--mg-edge)!important;
+ border-radius:15px!important;color:var(--mg-text)!important;box-shadow:var(--mg-inset)!important;
+ min-width:0;
+}
+html body.v4 #view .v4-more-glass .v4-row{
+ min-height:46px;padding:9px clamp(8px,3vw,13px)!important;
+ grid-template-columns:30px minmax(0,1fr) auto;gap:8px;margin-bottom:6px;
+}
+html body.v4 #view .v4-more-glass .v4-row-t b{font-size:clamp(13px,3.8vw,16px);line-height:1.15}
+html body.v4 #view .v4-more-glass .v4-row-t small{color:var(--mg-muted);font-size:clamp(10px,2.9vw,13px);line-height:1.25}
+html body.v4 #view .v4-more-glass .v4-group{margin:12px 2px 7px;color:#dab8ff;font-size:clamp(11px,3.1vw,14px);letter-spacing:.125em}
+html body.v4 #view .v4-more-glass .v4-itiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html body.v4 #view .v4-more-glass .v4-itile{min-height:clamp(70px,20vw,93px);gap:5px;padding:8px 4px!important}
+html body.v4 #view .v4-more-glass .v4-itile b{
+ max-width:100%;font-size:clamp(11px,3.25vw,14px);line-height:1.17;overflow-wrap:anywhere;
+}
+html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile):active{border-color:#e4c4ffaf!important;filter:brightness(1.13)}
+html body.v4 #view .v4-more-glass :is(.v4-row,.v4-itile):focus-visible{outline:2px solid #e7c7ff!important;outline-offset:-3px}
+html body.v4:has(#view .v4-more-glass) #v4nav{
+ border-top:1px solid #d8b5ff5a;background:linear-gradient(180deg,#332640e8,#130f20f2 79%)!important;
+ box-shadow:inset 0 1px 2px #ddc2fe25;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+html body.v4:has(#view .v4-more-glass) #v4nav button.on{
+ background:radial-gradient(ellipse at 50% 34%,#a76de559,transparent 73%),#3222448c!important;border-radius:14px!important;
+}
+html body.v4.v4-lite #view .v4-more-glass>.v4-box,html body.v4.v4-lite:has(#view .v4-more-glass) #v4nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4 #view .v4-more-glass>.v4-box{background:#21172f!important;backdrop-filter:none!important}
+}
 </style>
 </body></html>
