@@ -10,7 +10,13 @@
 function monarchDisplayClass153(n){return n==='Иллюзионист'?'Пересмешник':n;}
 function monarchDisplayClassText153(t){return String(t).replace(/иллюзионист(ами|ах|ам|ов|ом|а|у|е|ы)?(?![а-яё])/gi,(m,end)=> (m[0]==='И'?'Пересмешник':'пересмешник')+(end||''));}
 </script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+ let tgLaunch=/tgWebApp(Data|Version|Platform)=/.test(location.hash+location.search)||/MonarchAPK|Telegram/i.test(navigator.userAgent);
+ try{tgLaunch=tgLaunch||!!sessionStorage.getItem('__telegram__initParams')}catch{}
+ if(tgLaunch)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+})();
+</script>
 <script>(function(){try{var t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return;t.ready();t.expand();
 if(t.disableVerticalSwipes)t.disableVerticalSwipes();document.documentElement.classList.add('in-tg');}catch(e){}})();</script>
 <script>/* APK: сессия входа через бота */(function(){try{
@@ -24,6 +30,43 @@ var u={id:pl.u,first_name:pl.n||'Выживший'},W=Object.create(t||{});
 Object.defineProperty(W,'initData',{value:s});Object.defineProperty(W,'initDataUnsafe',{value:{user:u}});
 window.Telegram=Object.assign({},window.Telegram||{},{WebApp:W});window.MONARCH_SESS=u;
 }catch(e){}})();</script>
+<script>
+(function(){
+ const native=!window.MONARCH_SESS&&window.Telegram?.WebApp?.initData;
+ if(native||window.MONARCH_APK)return;
+ window.monarchWeb=true;
+ const token=window.MONARCH_SESS&&window.Telegram.WebApp.initData;
+ function leave(expired){
+   try{if(localStorage.getItem('monarch_sess')===token)localStorage.removeItem('monarch_sess')}catch{}
+   document.documentElement.style.visibility='hidden';
+   location.replace('./assets/login.html'+(expired?'#expired':''));
+ }
+ if(!token){leave(false);return}
+ window.webExpired=()=>leave(true);
+ function checkTab(){if(localStorage.getItem('monarch_sess')!==token)location.reload()}
+ addEventListener('storage',e=>{if(e.key==='monarch_sess'||e.key===null)checkTab()});
+ addEventListener('pageshow',checkTab);
+ let exiting=false;
+ window.webLogout=async function(){
+   if(exiting||!confirm('Сохранить прогресс в облаке и выйти из аккаунта?'))return;
+   exiting=true;
+   const overlay=document.createElement('div');
+   overlay.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:2147483647;color:white;background:#0e0a1eef;font:16px system-ui';
+   overlay.textContent='Сохраняем персонажа…';document.body.append(overlay);
+   try{
+    if(!await Promise.race([window.monarchCloudCommitSwitch(),new Promise(r=>setTimeout(()=>r(false),45000))]))throw Error();
+    if(token.startsWith('web.')){
+     const r=await fetch('https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/auth_start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({web:'logout',token}),signal:AbortSignal.timeout(12000)});
+     if(!(await r.json()).ok)throw Error()
+    }
+    if(localStorage.getItem('monarch_sess')===token){
+     for(const key of Object.keys(localStorage))if(key.startsWith('monarch')&&key!=='monarch_sess')localStorage.removeItem(key)
+    }
+    leave(false)
+   }catch{alert('Выход не подтверждён. Проверь соединение и повтори попытку.');location.reload()}
+ };
+})();
+</script>
 <script>/* Cloud: snapshot before migrations and initialization. */(function(){try{const o={};for(const k of Object.keys(localStorage))if(/^monarch/.test(k)&&k!=='monarch_cloud_meta'&&!/^monarch_(sess|guest)$/.test(k))o[k]=localStorage.getItem(k);window.__monarchCloudBootKeys=o;}catch(e){window.__monarchCloudBootKeys={};}})();</script>
 <script>/* сохранения: «Порченн…» -> «Порчен…» (опечатка в именах класса и навыка) */(function(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;const v=localStorage.getItem(k);if(v&&/[Пп]орченн/.test(v))localStorage.setItem(k,v.replace(/([Пп]орчен)н/g,'$1'));}}catch(e){}})();</script>
 <script>/* сохранения: новые названия классов */(function(){try{const R=[["Элдра — Архонт Живого Истока", "Целитель"], ["Охотник Лунной Тетивы", "Лучник"], ["Чёрная Орхидея", "Ассасин"], ["Оплот Человечества", "Боевой танк"], ["Носитель Трёх Бедствий", "Маг"], ["Проклятый наёмник", "Наёмник"], ["Монарх драконов", "Драконий рыцарь"], ["Пробуждённый Зверь", "Берсерк"]];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^monarch/i.test(k))continue;let v=localStorage.getItem(k),w=v;if(!v)continue;for(const [o,n] of R)w=w.split('"'+o+'"').join('"'+n+'"').split('"'+o+'|').join('"'+n+'|');if(w!==v)localStorage.setItem(k,w);}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7249,7 +7292,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     const u=U(),bg=state.bgAuto||{};
     const tabs=`<div class="v4-tabs">${[['general','Общее'],['auto','Автобой'],...((window.monarchIsAdmin&&monarchIsAdmin())?[['admin','Админ']]:[])].map(([k,l])=>`<button class="${sTab===k?'on':''}" onclick="monarchV4STab('${k}')">${l}</button>`).join('')}</div>`;
     let body='';
-    if(sTab==='general')body=`<h4 class="v4-group">ОФОРМЛЕНИЕ</h4>
+    if(sTab==='general')body=`${window.monarchWeb?row('↪','Выйти из аккаунта','','webLogout()'):''}<h4 class="v4-group">ОФОРМЛЕНИЕ</h4>
       ${row('🎨','Тема',val(label(THEMES,u.theme)),"monarchV4Pick('theme')")}
       ${row(ic('home'),'Стиль главной',val(label(HOMES,u.home)),"monarchV4Pick('home')")}
       ${row('🪶','Режим графики',val(label(GFX,u.gfx)),"monarchV4Pick('gfx')")}
@@ -18302,9 +18345,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 #view .hm-head .v4-bar.xp{height:5px;margin-top:6px}
 #view .hm-head .v4-res{margin-top:12px;gap:8px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #view .hm-head .v4-res button{border-radius:999px!important;padding:9px 4px!important;font-size:15px!important;justify-content:center}
-.hm-quick{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--v-line);border-radius:16px;background:var(--v-panel);overflow:hidden}
-.hm-quick button{display:flex;align-items:center;gap:9px;padding:10px 12px;background:none!important;border:0!important;color:var(--v-txt)!important;text-align:left;min-height:0}
-.hm-quick button+button{border-left:1px solid var(--v-line)!important}
+.hm-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;border-radius:0;background:none;overflow:visible}
+.hm-quick button{display:flex;align-items:center;gap:8px;padding:10px 10px;background:var(--v-panel)!important;border:1px solid var(--v-line)!important;border-radius:16px;color:var(--v-txt)!important;text-align:left;min-width:0;min-height:0}
 .hm-quick button[disabled]{opacity:.55}
 .hm-quick i{font-style:normal;font-size:20px;width:26px;text-align:center}
 .hm-quick b{display:block;font-size:14px}.hm-quick small{display:block;font-size:11.5px;color:var(--v-muted)}
@@ -20560,7 +20602,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     if(paused==='rejected'){paused='';pending=null;stamp({dirty:true,pending:null});}dirty=true;schedule(0);
   };
   async function load(){if(loading||stopped||C.ready)return;loading=true;C.status='wait';guard('☁ Загрузка персонажа из облака…');const j=await post('load',{});loading=false;if(stopped)return;
-    if(!j.ok){C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Локальный прогресс не перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
+    if(!j.ok){if(j.code===401&&window.monarchWeb){window.webExpired();return}C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Локальный прогресс не перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
     uid=j.uid;base=Number(j.ts)||0;C.uid=uid;const m=rd(),k=unpack(j.data),owned=m.uid!=null&&String(m.uid)===String(uid),local=valid(boot);
     if(j.data!=null){if(!valid(k)){lockError('Облачное сохранение не распознано. Запись заблокирована.');return;}
       if(!same(boot,k)){
@@ -20580,7 +20622,8 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
   }
   function finishSwitch(ok){if(!switching)return;switching=false;const f=switchDone;switchDone=null;if(f)f(ok);}
   function accepted(sent,rev){base=rev;pending=null;retry=0;retryAt=Date.now()+15000;paused='';C.status='ok';C.last=Date.now();dirty=dirty||bundle()!==sent.data;if(!stamp({dirty,pending:null})){dirty=true;inform('☁ Ошибка локального хранилища');closingConfirm(true);return;}closingConfirm(dirty);inform(dirty?'☁ Сохранено · есть новые изменения':bytes(sent.data)>LIMIT*.8?'☁ Сохранено · объём '+Math.ceil(bytes(sent.data)/1024)+' КБ, близко к лимиту':'☁ Сохранено в облаке',true);if(switching&&!dirty){finishSwitch(true);return;}if(dirty)schedule(priority?0:1000);}
-  async function push(closing=false){clearTimeout(timer);timer=0;if(!C.ready||stopped||paused||busy||(!dirty&&!pending))return;if(Date.now()<retryAt){schedule(retryAt-Date.now());return;}busy=true;
+  async function push(closing=false){clearTimeout(timer);timer=0;if(window.monarchWeb&&tg.initData!==localStorage.getItem('monarch_sess'))return;
+      if(!C.ready||stopped||paused||busy||(!dirty&&!pending))return;if(Date.now()<retryAt){schedule(retryAt-Date.now());return;}busy=true;
     try{
       if(!pending){const k=keys();if(!valid(k)){paused='rejected';rejectedAt=Date.now();C.status='rejected';inform('☁ Некорректное локальное сохранение');finishSwitch(false);return;}
         const data=JSON.stringify({v:1,keys:k});const n=bytes(data);C.saveBytes=n;C.saveLimit=LIMIT;
@@ -20598,7 +20641,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
         }
         // Missing/ambiguous ACK: keep exact payload and retry; never discard progress.
       }
-      if(j.code===401){paused='auth';C.status='auth';inform('☁ Вход истёк · открой игру заново');closingConfirm(true);finishSwitch(false);return;}
+      if(j.code===401){if(window.monarchWeb){window.webExpired();return}paused='auth';C.status='auth';inform('☁ Вход истёк · открой игру заново');closingConfirm(true);finishSwitch(false);return;}
       if(j.code===400||j.code===413){paused='rejected';rejectedAt=Date.now();C.status='rejected';failedData=sent.data;pending=null;dirty=true;stamp({dirty:true,pending:null});inform('☁ '+(j.code===413?'Слишком большое сохранение':'Запись отклонена')+' ('+j.code+': '+String(j.err||'unknown').slice(0,40)+')');closingConfirm(true);finishSwitch(false);return;}
       C.status='net';inform('☁ Локально сохранено · повтор '+(j.code||'сеть'));closingConfirm(true);const delay=j.code===429?Math.max(1000,Math.min(15000,(Number(j.wait)||1)*1000)):Math.min(30000,1000*2**Math.min(++retry,5));retryAt=Date.now()+delay;schedule(delay);
     }catch(e){C.status='net';dirty=true;inform('☁ Синхронизация отложена');closingConfirm(true);retryAt=Date.now()+5000;schedule(5000);}finally{busy=false;}
@@ -21262,7 +21305,7 @@ window.WHEEL_IMG={"prem": "img/e8e05c4ceb0e.webp", "gems_big": "img/90bdea8dbf14
   function claim(tries){if(!init)return;claimRetries=Math.max(claimRetries,Number(tries)||0);if(!claimBusy)scheduleClaim(0);}
   window.monarchPayClaim=()=>claim(0);
   window.monarchBuyStars=function(item){
-    if(!init||!tg.openInvoice){T('Оплата звёздами работает в игре внутри Telegram');return;}
+    if(window.monarchWeb||!init||!tg.openInvoice){T('Оплата звёздами работает в игре внутри Telegram');return;}
     if(!canClaim()){T('Дождись загрузки облака и заверши тренировку');return;}
     if(busy)return;busy=true;T('Открываю оплату…');
     post('invoice',{item}).then(j=>{busy=false;
@@ -22070,7 +22113,7 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['tip','Берите в пати лекарей и танков: в Агонии удары босса по героям становятся в 2,5 раза сильнее. Удары по боссу засчитываются в задание гильдии «Атаковать мирового босса».'],
     ['go',['Открыть Мирового босса',"go('wboss')"]]]},
   {g:'Сообщество',id:'save',ic:'☁',t:'Сохранение и вход',line:'Облако, несколько устройств',
-   s:'Прогресс хранится в облаке и привязан к твоему аккаунту Telegram. Заходи с любого устройства через бота — игра загрузит последнее сохранение.',
+   s:'Прогресс хранится в облаке и привязан к аккаунту, через который ты вошёл. Заходи с любого устройства через бота — игра загрузит последнее сохранение.',
    c:['облако Telegram','автосохранение','любое устройство'],
    f:[['ul',['Игра сохраняется сама после каждого действия и отправляет сохранение в облако.','При входе всегда берётся облачное сохранение — никаких окон «какое оставить».','Играй через бота в Telegram: в обычном браузере облако, покупки и аукцион не работают.','Персонажи (до 5) хранятся в том же аккаунте.']]]},
 
@@ -28409,5 +28452,27 @@ html body.v4 :is(.v4-x,.gd-x,.ch-ipv-x,.ch-share-x):where(:not(.ch-glass *)){
 }
 html body.v4.v4-lite :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 @media(prefers-reduced-transparency:reduce){html body.v4 :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}}
+</style>
+<style id="monarch-home-quick-separate">
+/* Independent home action tiles: no shared material or connecting border. */
+html body.v4 #view#view .hm-quick {
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #view#view .hm-quick::before,html body.v4 #view#view .hm-quick::after {content:none!important;display:none!important;}
+html body.v4 #view#view .hm-quick>button {
+ box-sizing:border-box;min-width:0!important;width:100%!important;margin:0!important;
+ border:1px solid var(--ulg-edge,var(--v-line))!important;border-radius:16px!important;
+ background:var(--ulg-tile,var(--v-panel))!important;box-shadow:var(--ulg-rim,none)!important;
+ display:flex!important;align-items:center;justify-content:flex-start;gap:8px;
+ padding:10px clamp(6px,2vw,12px)!important;text-align:left;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #view#view .hm-quick>button>i {flex:0 0 auto;}
+html body.v4 #view#view .hm-quick>button>span {min-width:0;flex:1 1 auto;}
+html body.v4 #view#view .hm-quick>button b,html body.v4 #view#view .hm-quick>button small {white-space:normal!important;overflow-wrap:anywhere;}
+html body.v4 #view#view .hm-quick>button:disabled {opacity:.55;}
 </style>
 </body></html>

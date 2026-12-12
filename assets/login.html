@@ -1,0 +1,91 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>MONARCH · Вход</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#080913}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:32px 16px;font:16px/1.45 system-ui;color:#f6f5ff;background:linear-gradient(#07081855,#0a081bd9 76%),radial-gradient(ellipse at 50% 20%,#6746a98c,transparent 62%),url(../img/541bb69481ee.webp) center/cover fixed}
+main{width:min(100%,395px)}header{text-align:center;margin:0 0 25px}h1{font:bold clamp(33px,10vw,46px) Georgia;letter-spacing:.13em;margin:8px 0;text-shadow:0 2px 20px #baa4ff69}
+svg{width:63px;color:#dac6ff}section{padding:clamp(18px,5vw,28px);background:linear-gradient(140deg,#282341d9,#100e21ed);border:1px solid #e6deff38;backdrop-filter:blur(20px);border-radius:24px;box-shadow:0 24px 70px #0008,inset 0 1px #ffffff18}
+nav{display:flex;gap:4px;padding:4px;background:#07061589;border-radius:15px;margin-bottom:18px}button,input,a{font:inherit;width:100%;border:1px solid transparent;border-radius:12px;padding:12px;color:inherit}button,a{cursor:pointer;background:transparent;font-size:15px;font-weight:650}nav button{color:#c4bed8}nav button[aria-pressed=true]{background:#494068;color:white;border-color:#ffffff20}
+label{display:block;font-size:14px;font-weight:600;margin:13px 0 6px}input{background:#09081a99;border-color:#ffffff30;min-width:0}input:focus,button:focus-visible,a:focus-visible{outline:2px solid #c6adff;outline-offset:1px}small,p{font-size:13px;color:#c5bfdc}small{display:block;margin-top:5px}
+.primary{margin-top:19px;background:linear-gradient(110deg,#ddccff,#aa93ff);color:#18102e;font-weight:750}.alt,a{display:block;text-align:center;border-color:#c5bfff4f;background:#a697e514;text-decoration:none}
+button:disabled{opacity:.55}#msg{color:#ffcbab;margin:10px 0;overflow-wrap:anywhere}#msg:empty{margin:0}#forgot{color:#d5c6ff;font-size:14px}#code{font:15px monospace}hr{border:none;border-top:1px solid #ffffff20;margin:16px 0}h2{font-size:21px;margin:0 0 8px}[hidden]{display:none!important}.pw{position:relative}.pw input{padding-right:86px}.pw button{position:absolute;right:0;top:0;width:auto;padding:14px 10px;color:#dbcaff;font-size:13px}
+</style></head>
+<body><main><header><svg viewBox="0 0 80 46" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 8L22 23 40 3 58 23 75 8 64 37H16Z M18 43H62 M31 37L40 22 49 37"/></svg><h1>MONARCH</h1></header>
+<section><div id="entry">
+<nav><button id="login">Вход</button><button id="register">Регистрация</button></nav>
+<form id="form"><h2 id="heading" hidden>Новый пароль</h2>
+<label for="user">Логин</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required>
+<small id="hint">4–24 символа · латиница, цифры и _</small>
+<div id="restore" hidden><label for="key">Код восстановления</label><input id="key" autocomplete="off" maxlength="40"></div>
+<label for="pass" id="passlabel">Пароль</label><div class="pw"><input type="password" id="pass" required maxlength="128"><button type="button" id="eye">Показать</button></div>
+<small id="length">От 10 символов</small>
+<div id="repeat" hidden><label for="pass2">Повтори пароль</label><input id="pass2" type="password" autocomplete="new-password" maxlength="128"></div>
+<button class="primary" id="submit"></button></form>
+<button id="forgot">Забыл пароль</button>
+<hr><button id="tg" class="alt">Войти через Telegram</button>
+<p>Уже играешь в Telegram? Войди через бота, чтобы продолжить за своего героя. Регистрация создаст нового.</p>
+</div>
+<div id="waiting" hidden><h2>Подтверди вход</h2><p>Открой бота, нажми «Старт» и вернись сюда. Не пересылай ссылку другим людям.</p><a id="link" target="_blank" rel="noopener noreferrer">Открыть Telegram</a><button id="cancel">Отмена</button></div>
+<div id="backup" hidden><h2>Сохрани код восстановления</h2><p>Он понадобится, если забудешь пароль. Код действует один раз. Никому его не отправляй.</p><input readonly id="code" aria-label="Код восстановления"><button id="copy">Скопировать код</button><button class="primary" id="play">Я сохранил код · Играть</button></div>
+<p role="status" id="msg"></p></section></main>
+<script>
+const $=id=>document.getElementById(id),api='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/';
+let mode,busy=false,seq=0;
+const msg=s=>$('msg').textContent=s;
+function view(id){for(const k of ['entry','waiting','backup'])$(k).hidden=k!==id;msg('')}
+function tab(m){
+ if(busy)return;mode=m;msg('');
+ for(const k of ['login','register'])$(k).setAttribute('aria-pressed',String(m===k));
+ $('submit').textContent={login:'Войти в игру',register:'Создать аккаунт',recover:'Сменить пароль'}[m];
+ $('repeat').hidden=$('length').hidden=$('hint').hidden=m==='login';
+ $('restore').hidden=$('heading').hidden=m!=='recover';
+ $('forgot').hidden=m!=='login';$('pass').autocomplete=m==='login'?'current-password':'new-password';
+ $('pass').value=$('pass2').value=$('key').value='';$('pass').type='password';$('eye').textContent='Показать'
+}
+tab('login');if(location.hash==='#expired')msg('Сессия истекла. Войди снова.');
+$('login').onclick=()=>tab('login');$('register').onclick=()=>tab('register');$('forgot').onclick=()=>tab('recover');
+$('eye').onclick=()=>{const p=$('pass');p.type=p.type==='password'?'text':'password';$('eye').textContent=p.type==='text'?'Скрыть':'Показать'};
+function lock(b){busy=b;for(const e of document.querySelectorAll('#entry button'))e.disabled=b}
+async function post(route,body){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
+ try{return await (await fetch(api+route,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(body),signal:ctrl.signal})).json()}
+ finally{clearTimeout(timer)}
+}
+function enter(j){
+ if(!j.token||!j.uid)throw Error();
+ try{
+ const m=JSON.parse(localStorage.getItem('monarch_cloud_meta')||'{}');
+ if(String(m.uid)!==String(j.uid)){
+ const keys=Object.keys(localStorage).filter(k=>k.startsWith('monarch')&&!['monarch_sess','monarch_guest'].includes(k));
+ if(keys.length)localStorage.setItem('mc_before_web_'+(m.uid||'guest'),JSON.stringify(Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]))));
+ keys.forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('mc_boot_rev')
+ }
+ localStorage.setItem('monarch_sess',j.token);
+ }catch(e){msg('Не удалось сохранить вход. Проверь доступ к памяти браузера.');return}
+ if(j.recovery){view('backup');$('code').value=j.recovery}else location.replace('../index.html')
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);msg('Код скопирован')}catch{$('code').select();msg('Скопируй выделенный код вручную')}};
+$('play').onclick=()=>location.replace('../index.html');
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const login=$('user').value.trim(),password=$('pass').value,code=$('key').value.trim();
+ if(!/^[a-zA-Z0-9_]{4,24}$/.test(login))return msg('Логин должен содержать 4–24 латинские буквы, цифры или _');
+ if(password.length<10||!password.trim())return msg('Введи пароль длиной от 10 символов.');
+ if(mode!=='login'&&password!==$('pass2').value)return msg('Пароли не совпадают.');
+ if(mode==='recover'&&!code)return msg('Введи код восстановления.');
+ lock(true);msg('Проверяем данные…');
+ try{const j=await post('auth_start',{web:mode,login,password,code});
+ if(j.ok&&j.token)enter(j);else msg(({taken:'Логин занят. Выбери другой.',credentials:'Неверный логин или пароль.',recovery:'Проверь логин и код восстановления.',limit:'Много попыток. Попробуй через 10 минут.',retry:'Повтори вход.',format:'Проверь логин и пароль.'})[j.err]||'Вход через сайт временно недоступен.')}
+ catch{msg('Сервер не ответил. Проверь соединение и повтори вход.')}finally{lock(false)}
+};
+$('cancel').onclick=()=>{seq++;view('entry');lock(false)};
+$('tg').onclick=async()=>{
+ if(busy)return;const id=++seq;lock(true);msg('Получаем ссылку…');
+ try{const j=await post('auth_start',{});if(!j.ok||!j.code||!j.url.startsWith('https://t.me/'))throw Error();
+ $('link').href=j.url;view('waiting');const end=Date.now()+600000;
+ while(id===seq&&Date.now()<end){await new Promise(r=>setTimeout(r,2400));if(id!==seq)return;
+ const a=await post('auth_poll',{code:j.code});if(id!==seq)return;if(a.token){enter(a);return}if(!a.ok)break}
+ if(id===seq){view('entry');msg('Ссылка устарела. Начни вход заново.')}
+ }catch{if(id===seq){view('entry');msg('Не удалось связаться с ботом. Попробуй снова.')}}finally{if(id===seq)lock(false)}
+};
+</script></body></html>
