@@ -28263,4 +28263,19 @@ html body,html body.v4{font-family:Inter,system-ui,-apple-system,'Segoe UI',Robo
 html body.v4 #v4nav.mlg-nav>button{font-weight:500!important}
 html body.v4 #v4nav.mlg-nav>button.on,html body.v4 #v4nav.mlg-nav>button.mlg-focus{font-weight:600!important}
 </style>
+<style id="monarch-nav-smoked-glass">
+/* Stationary smoked glass backing; moving indicator is unchanged. */
+html body.v4 #v4nav.mlg-nav:is(#v4nav){
+ background:linear-gradient(180deg,rgba(16,16,24,.84),rgba(12,12,19,.91))!important;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--glass-dark,#14101e) 84%,transparent),color-mix(in srgb,var(--glass-dark,#14101e) 91%,transparent))!important;
+ -webkit-backdrop-filter:blur(16px) saturate(115%) brightness(.86)!important;
+ backdrop-filter:blur(16px) saturate(115%) brightness(.86)!important;
+}
+html body.v4.v4-lite #v4nav.mlg-nav:is(#v4nav){
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+@media (prefers-reduced-transparency:reduce){
+ html body.v4 #v4nav.mlg-nav:is(#v4nav){background:var(--glass-dark,#14101e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+}
+</style>
 </body></html>
