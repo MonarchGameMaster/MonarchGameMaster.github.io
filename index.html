@@ -28351,7 +28351,7 @@ html body.v4.v4-lite #monarch-ulg-touch {display:none!important;}
 // One non-interactive light layer for the whole UI, independent of the nav and chat optics.
 const candidates='button,[role="button"],a,.v4-row,.v4-itile,.prep-skill,.v4-opt,.gd-member-row,.gd-row,.au-lot,.pl-step button';
 const skip='#v4nav,.ch-glass,.ch-glass-sheet,.battle-stage,.mlg-surface,#monarch-startup,#ob,[disabled],[aria-disabled="true"],.disabled';
-const scope='#view,.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,.mech-mbox,.lore-sheet,.rl-sheet,.pm-sheet,.shop-modal,.v26-sheet,#monarch-stat-details,#bg-battle-bar';
+const scope='#view,.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,.mech-mbox,.lore-sheet,.rl-sheet,.pm-sheet,.shop-modal,.v26-sheet,#monarch-stat-details,#bg-battle-bar,.ms-card,.m-blog-box,.ch-dlg,.sd-card,.ch-share-in,#gate-summary,#stage-done,#admin-catalog';
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let layer=null,el=null,id=null,holdTimer=0,fadeTimer=0,rect=null;
 function make(){if(layer?.isConnected)return layer;layer=document.createElement('span');layer.id='monarch-ulg-touch';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);return layer;}
@@ -28364,4 +28364,50 @@ function up(e){if(e.pointerId===id)clear();}
 document.addEventListener('pointerdown',down,{capture:true,passive:true});window.addEventListener('pointermove',move,{capture:true,passive:true});window.addEventListener('pointerup',up,{capture:true,passive:true});window.addEventListener('pointercancel',up,{capture:true,passive:true});window.addEventListener('scroll',()=>{if(id!==null)clear(true);},{capture:true,passive:true});window.addEventListener('blur',()=>clear(true));window.addEventListener('resize',()=>clear(true),{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear(true);});motion.addEventListener?.('change',()=>clear(true));
 })();
 </script>
+<style id="monarch-liquid-glass-extension">
+/* Section captions belong inside the panel, not on its translucent border.
+   The approved More/Settings layouts and navigation retain their original rules. */
+html body.v4 #view#view .v4-box:has(>.v4-plate):where(:not(.v4-more-glass *, .ch-glass *, .hm-head, .v4-headbox)) {
+ padding-top:12px!important;
+}
+html body.v4 #view#view .v4-box:where(:not(.v4-more-glass *, .ch-glass *, .hm-head, .v4-headbox))>.v4-plate {
+ position:relative!important;inset:auto!important;transform:none!important;
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ width:max-content;max-width:100%;min-height:30px;margin:0 auto 12px!important;
+ padding:5px clamp(8px,3vw,16px)!important;gap:8px;white-space:normal!important;text-align:center;
+ font-size:clamp(11px,3.2vw,13px);line-height:1.25;overflow-wrap:anywhere;
+ background:var(--ulg-tile)!important;border-color:var(--ulg-edge)!important;
+ box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #view#view .v4-box:where(:not(.v4-more-glass *, .ch-glass *))>.v4-plate>.v4-plate-i{flex:0 0 18px;align-self:center;}
+/* Additional neutral surfaces: reward details, shop and guild sections, mechanics and filters.
+   Keep existing semantic borders, illustrations, selection, currencies and action colors. */
+html body.v4 #view#view :is(.wbx-box,.hn-box,.v26-section,.sh-h,.s2-pack,.s2-item,.au-lot,.fg-item,.cz-bgcard,.cz-card,.pl-note,.mech-stack,.mech-rules,.gs-r,.mbag-pending,.mbag-pending-row):where(:not(.v4-more-glass,.v4-more-glass *,.ch-glass,.ch-glass *,.battle-stage,.battle-stage *,.battle-screen *,.active,.on,.checked,.done,.ok,.got,.cur,.danger,.warn,.rare,.epic,.legend,.legendary,.gold,[aria-pressed=true],[aria-selected=true],[disabled],[style*="background"],[style*="--img"],[class*="rarity"],[class*="dv-"])) {
+ background:var(--ulg-tile)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet):where(:not(.ch-glass,.ch-glass *,[style*="background-image"])) {
+ background:var(--ulg-modal)!important;box-shadow:var(--ulg-rim),0 12px 30px #0008!important;
+ border-color:var(--ulg-edge)!important;
+ -webkit-backdrop-filter:blur(16px) saturate(115%) brightness(.86)!important;backdrop-filter:blur(16px) saturate(115%) brightness(.86)!important;
+}
+html body.v4 :is(#view#view,.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet,#gate-summary,#stage-done,#admin-catalog) :is(.v26-section,.v26-stat-chip,.wbx-box,.mech-stack,.mech-rules,.gs-it,.gs-r,.mbag-pending,.mbag-pending-row,.rgo-row,.rl-cell,.v4-diff-toggle,.v4-diffs button,.gear-filter-row button,.sh-tabs button,.bag-actions button,.sd-actions button,.tli-btn,.cbx-back,.adc-back,.wb-btn,.v4-sheet-head button,.v4-x,.gd-x,.ch-ipv-x,.ch-share-x):where(:not(.v4-more-glass,.v4-more-glass *,.ch-glass,.ch-glass *,.battle-stage,.battle-stage *,.battle-screen *,.active,.on,.checked,.done,.ok,.got,.cur,.danger,.warn,.rare,.epic,.legend,.legendary,.gold,.locked,.disabled,[aria-pressed=true],[aria-selected=true],[disabled],[style*="background"],[style*="--img"],[class*="rarity"],[class*="dv-"])) {
+ background:var(--ulg-tile)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Retain the state-specific color and borders on energy pills and selected controls. */
+html body.v4 #view#view :is(.v4-pill,.v4-diffs button.on,.sh-tabs button.on,.gear-filter-row button.on):where(:not(.v4-more-glass *,.ch-glass *,.battle-screen *,[disabled],[style*="background"])) {
+ box-shadow:var(--ulg-rim)!important;
+}
+html body.v4 :is(.ms-card,.ch-dlg,.v26-sheet,.mech-mbox,#admin-catalog) :is(input:not([type]),input[type="text"],input[type="number"],input[type="search"],input[type="email"],input[type="password"],select,textarea):where(:not([disabled])){
+ background:var(--ulg-tile)!important;border-color:var(--ulg-edge)!important;color:var(--glass-ink,#fff)!important;
+}
+/* Close icons get optical chrome, not an offset from extra padding. */
+html body.v4 :is(.v4-x,.gd-x,.ch-ipv-x,.ch-share-x):where(:not(.ch-glass *)){
+ display:grid!important;place-items:center!important;padding:0!important;line-height:1!important;
+}
+html body.v4.v4-lite :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+@media(prefers-reduced-transparency:reduce){html body.v4 :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}}
+</style>
 </body></html>
