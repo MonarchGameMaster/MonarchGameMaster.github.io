@@ -28278,4 +28278,90 @@ html body.v4.v4-lite #v4nav.mlg-nav:is(#v4nav){
  html body.v4 #v4nav.mlg-nav:is(#v4nav){background:var(--glass-dark,#14101e)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 }
 </style>
+
+<style id="monarch-unified-liquid-glass">
+/* Shared optical material. The approved nav and chat are excluded from visual overrides. */
+html body.v4 {
+ --ulg-base:#171522;
+ --ulg-base:color-mix(in srgb,var(--glass-dark,#14101e) 94%,#777);
+ --ulg-highlight:rgba(255,255,255,.085);
+ --ulg-pane:radial-gradient(ellipse at 42% -50%,var(--ulg-highlight),transparent 80%),linear-gradient(165deg, color-mix(in srgb,var(--ulg-base) 55%,transparent),color-mix(in srgb,var(--ulg-base) 73%,transparent));
+ --ulg-tile:radial-gradient(ellipse at 32% -65%,#ffffff19,transparent 77%),linear-gradient(155deg,color-mix(in srgb,var(--ulg-base) 70%,transparent),color-mix(in srgb,var(--ulg-base) 82%,transparent));
+ --ulg-modal:radial-gradient(ellipse at 28% -40%,#ffffff15,transparent 78%),linear-gradient(165deg,color-mix(in srgb,var(--ulg-base) 84%,transparent),color-mix(in srgb,var(--ulg-base) 94%,transparent));
+ --ulg-edge:color-mix(in srgb,var(--glass-light,#ddd) 25%,transparent);
+ --ulg-rim:inset 0 1px 2px #ffffff20,inset 0 -1px 3px #ffffff12,inset 1px 0 3px #ffffff0d,inset -1px 0 3px #ffffff0d,0 2px 6px #00000024;
+ --ulg-action:radial-gradient(ellipse at 28% -36%,#ffffff22,transparent 75%),linear-gradient(165deg,color-mix(in srgb,var(--v-acc,#8262be) 30%,var(--ulg-base)),color-mix(in srgb,var(--v-acc,#8262be) 16%,var(--ulg-base)));
+}
+/* No per-card backdrop blur: a stationary, lightweight tint with soft optical rims. */
+html body.v4 #view#view :is(.v4-box,.panel,.gd-box,.gd-top,.gd-hero,.twr-next,.twr-spire,.twr-more,.dy-card,.s2-box,.s2-head,.s2-lavka,.au-head,.bx-head,.bx-box,.bx-fac,.rge-box,.ef-box,.ec-core,.en-cur,.df-card,.df-box,.tr-box,.class-info-block,.wb-box,.cbx-card,.cbx-head,.cbx-rbox,.fg-w-box,.hm-dq,.hm-path,.cz-doll,.cz-head,.cz-set,.skills-forms,.skills-combos,.tv-reader,.tv-roomcard,.tv-menu,.tv-live-panel,.pl-card,.hn-card,.hn-box,.hp-head,.ch-box,.prep-sec,.v4-rankbox):where(:not(.ch-glass,.ch-glass *,.v4-more-glass,.v4-more-glass *,.battle-screen,.battle-stage,.battle-side,.battle-stage *,.hm-head,.v4-headbox,.gd-chat,.gh-buff,.active,.on,.checked,.done,.ok,.got,.cur,.danger,.warn,.rare,.epic,.legend,.legendary,.gold,.dv-g,.dv-unk,[aria-pressed=true],[aria-selected=true],[disabled],[style*="--img"],[style*="background"],[class*="rarity"],[class*="dv-"])) {
+ background:var(--ulg-pane)!important;border-color:var(--ulg-edge)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 #view#view :is(.v4-rank,.v4-rank-head,.v4-cell,.v4-bstat,.v4-cards2>div,.v4-row,.v4-itile,.v4-links button,.v4-inv button,.v4-res button,.hm-quick button,.hm-dq-t,.hm-dq-o,.hm-all,.hm-chip,.twr-goal,.twr-chip,.twr-roster>span:not(.last),.twr-lvl:not(.k-trial,.k-boss,.k-mile),.gd-tabs button,.gd-seg button,.gd-sm,.gd-soon>span,.gd-don input,.gd-q button,.gh-b,.gh-ic,.gs-tabs button,.gd-chat .gc-m,.gd-chat .gc-in input,.s2-tabs button,.s2-wallet span,.s2-cap,.au-tabs button,.au-filters button,.au-q,.fg-tab,.fg-cost,.tr-tier,.tr-perk,.tr-link,.prep-skill,.sc-top,.dy-q,.dy-streak,.dy-train,.bx-stat,.bx-tab,.en-row,.en-wallet span,.enm-row,.df-pill,.df-tabs button,.mbag-tools button,.mbag-pending,.mbag-capacity,.gh-eff span:first-child,.pl-seg button,.pl-step button,.pl-row select,.pl-two button,.tv-live-title,.tv-live-action,.tv-bubble,.tv-book,.tv-crumb,.v4-tabs button,.v4-opt,.screen-back-btn,.gd-member-row,.gd-row,.hp-row,.hn-row,.cbx-rrow,.wb-prow,.su-row,.prep-item,.prep-thr button,.prep-tog,.prep-tabs button):where(:not(.ch-glass,.ch-glass *,.v4-more-glass,.v4-more-glass *,.battle-screen,.battle-stage,.battle-side,.battle-stage *,.hm-head,.v4-headbox,.gd-chat,.gh-buff,.active,.on,.checked,.done,.ok,.got,.cur,.danger,.warn,.rare,.epic,.legend,.legendary,.gold,.dv-g,.dv-unk,[aria-pressed=true],[aria-selected=true],[disabled],[style*="--img"],[style*="background"],[class*="rarity"],[class*="dv-"])) {
+ background:var(--ulg-tile)!important;border-color:var(--ulg-edge)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Preserve illustrated header and artwork. Home profile has a plain existing panel. */
+html body.v4 #view#view .v4-page.hm .v4-box.hm-head:where(:not([style*="background"],[style*="--img"])) {
+ background:var(--ulg-pane)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Keep emphasis and active states distinct. Don't replace rarity, destructive or disabled states. */
+html body.v4 #view#view :is(.hm-go,.twr-go,.v4-btn,.monarch-detail-btn,.gd-go:not(.alt,.warn),.gd-don>button,.s2-buy,.au-go,.fg-go,.hn-go,.wb-go,.df-go,.pl-go .go,.prep-go,.tv-btn,.su-btn,.en-btn):where(:not(.ch-glass *,.v4-more-glass *,.battle-screen *,.danger,.warn,.alt,.done,.ok,.disabled,.v4-btn-gold,[disabled],[style*="background"],[style*="--img"],[class*="dv-"])) {
+ background:var(--ulg-action)!important;box-shadow:var(--ulg-rim)!important;
+}
+html body.v4 #view#view :is(.gd-tabs button.on,.gd-seg button.on,.au-tabs button.on,.s2-tabs button.on,.fg-tab.on,.bx-tab.on,.v4-tabs button.on,.df-tabs button.on,.pl-seg button.on,.prep-tabs button.on,.prep-skill.on,.v4-opt.on):where(:not(.ch-glass *,.battle-screen *,[disabled],[style*="background"],[class*="dv-"])),
+html body.v4 :is(.prep-sheet,.v4-sheet) :is(.prep-skill.on,.prep-tabs button.on,.v4-opt.on):where(:not([disabled])) {
+ background:var(--ulg-action)!important;box-shadow:var(--ulg-rim)!important;
+}
+/* Large overlays can afford a single blur layer; inner tiles never add further blur. */
+html body.v4 :is(.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,#mech-modal .mech-mbox,#lore-overlay .lore-sheet,#roul-ov .rl-sheet,.pm-sheet,.shop-modal,#monarch-v26-preview .v26-sheet,#monarch-stat-details,.ch-share-in):where(:not(.dv-g,.dv-unk,[class*="dv-"],[style*="background-image"])) {
+ background:var(--ulg-modal)!important;border-color:var(--ulg-edge)!important;
+ box-shadow:var(--ulg-rim),0 12px 30px #0008!important;
+ -webkit-backdrop-filter:blur(16px) saturate(115%) brightness(.86)!important;backdrop-filter:blur(16px) saturate(115%) brightness(.86)!important;
+}
+html body.v4 :is(.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,#mech-modal .mech-mbox,#lore-overlay .lore-sheet,#roul-ov .rl-sheet,.pm-sheet,.shop-modal,#monarch-v26-preview .v26-sheet,#monarch-stat-details,.ch-share-in) :is(.prep-sec,.prep-item,.prep-thr button,.prep-tog,.prep-tabs button,.prep-skill,.v4-opt,.v4-sheet-head button,.ch-attach-search,.ch-attach-row,.ch-attach-cats button,.ch-glass-plus,.screen-back-btn):where(:not(.ch-glass,.ch-glass *,.v4-more-glass,.v4-more-glass *,.battle-screen,.battle-stage,.battle-side,.battle-stage *,.hm-head,.v4-headbox,.gd-chat,.gh-buff,.active,.on,.checked,.done,.ok,.got,.cur,.danger,.warn,.rare,.epic,.legend,.legendary,.gold,.dv-g,.dv-unk,[aria-pressed=true],[aria-selected=true],[disabled],[style*="--img"],[style*="background"],[class*="rarity"],[class*="dv-"])) {
+ background:var(--ulg-tile)!important;border-color:var(--ulg-edge)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.v4 :is(.monarch-nick-dialog,.settings-panel,.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.mbag-dialog,.tv-dialog) :is(input:not([type]),input[type="text"],input[type="number"],input[type="password"],input[type="search"],input[type="email"],select,textarea):where(:not([disabled])) {
+ background:var(--ulg-tile)!important;color:var(--glass-ink,#fff)!important;border-color:var(--ulg-edge)!important;
+}
+html body.v4 #bg-battle-bar {background:var(--ulg-modal)!important;box-shadow:var(--ulg-rim)!important;border-color:var(--ulg-edge)!important;}
+/* Combat: subtle static glass on neutral controls only. Never change skill art, action colors, gauges or arena. */
+html body.v4 #view#view .battle-screen :is(.battle-control,.battle-log-btn,.battle-journal,.battle-message):where(:not(.attack,.ultimate,.battle-ultimate,.skill,.auto-on,.on,.active,.danger,[disabled],[style*="background"])) {
+ background:var(--ulg-tile)!important;box-shadow:var(--ulg-rim)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Disable browser blue tap rectangle, keep native keyboard focus visible. */
+html body.v4 :is(button,[role="button"],a,input,select,textarea),html body.v4 :is(button,[role="button"],a) * {-webkit-tap-highlight-color:transparent!important;}
+#monarch-ulg-touch {position:fixed;left:0;top:0;pointer-events:none!important;z-index:2147482000;display:block;margin:0;padding:0;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 280ms ease-out;contain:strict;background:radial-gradient(circle 48px at var(--ulg-x,50%) var(--ulg-y,50%),#ffffff2b,#ffffff0e 52%,transparent 100%);}
+#monarch-ulg-touch.ulg-on {visibility:visible;opacity:1;transition:opacity 100ms ease-out;}
+#monarch-ulg-touch.ulg-fading {visibility:visible;opacity:0;}
+#monarch-ulg-touch.ulg-hold {background:radial-gradient(circle 65px at var(--ulg-x,50%) var(--ulg-y,50%),#ffffff3c,#ffffff15 52%,transparent 100%);}
+html body.v4.v4-lite {--ulg-pane:color-mix(in srgb,var(--ulg-base) 86%,transparent);--ulg-tile:color-mix(in srgb,var(--ulg-base) 91%,transparent);--ulg-modal:var(--ulg-base);--ulg-rim:inset 0 1px 0 #ffffff17;}
+html body.v4.v4-lite :is(.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,#mech-modal .mech-mbox,#lore-overlay .lore-sheet,#roul-ov .rl-sheet,.pm-sheet,.shop-modal,#monarch-v26-preview .v26-sheet,#monarch-stat-details,.ch-share-in) {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html body.v4.v4-lite #monarch-ulg-touch {display:none!important;}
+@media(prefers-reduced-motion:reduce){#monarch-ulg-touch{display:none!important;}}
+@media(prefers-reduced-transparency:reduce){html body.v4{--ulg-pane:var(--ulg-base);--ulg-tile:var(--ulg-base);--ulg-modal:var(--ulg-base);}html body.v4 :is(.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,#mech-modal .mech-mbox,#lore-overlay .lore-sheet,#roul-ov .rl-sheet,.pm-sheet,.shop-modal,#monarch-v26-preview .v26-sheet,#monarch-stat-details,.ch-share-in){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
+</style>
+
+<script id="monarch-unified-liquid-touch">
+(()=>{'use strict';
+// One non-interactive light layer for the whole UI, independent of the nav and chat optics.
+const candidates='button,[role="button"],a,.v4-row,.v4-itile,.prep-skill,.v4-opt,.gd-member-row,.gd-row,.au-lot,.pl-step button';
+const skip='#v4nav,.ch-glass,.ch-glass-sheet,.battle-stage,.mlg-surface,#monarch-startup,#ob,[disabled],[aria-disabled="true"],.disabled';
+const scope='#view,.v4-sheet,.prep-sheet,.gd-sheet,.au-sheet,.df-sheet,.mbag-dialog,.ch-ipv-in,.tv-dialog,.settings-panel,.monarch-nick-dialog,.mech-mbox,.lore-sheet,.rl-sheet,.pm-sheet,.shop-modal,.v26-sheet,#monarch-stat-details,#bg-battle-bar';
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let layer=null,el=null,id=null,holdTimer=0,fadeTimer=0,rect=null;
+function make(){if(layer?.isConnected)return layer;layer=document.createElement('span');layer.id='monarch-ulg-touch';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer);return layer;}
+function clear(immediate=false){clearTimeout(holdTimer);clearTimeout(fadeTimer);id=null;el=null;rect=null;if(!layer)return;layer.classList.remove('ulg-on','ulg-hold');if(immediate){layer.classList.remove('ulg-fading');return;}layer.classList.add('ulg-fading');fadeTimer=setTimeout(()=>layer?.classList.remove('ulg-fading'),300);}
+function point(x,y){if(!rect||!layer)return;layer.style.setProperty('--ulg-x',Math.max(0,Math.min(rect.width,x-rect.left))+'px');layer.style.setProperty('--ulg-y',Math.max(0,Math.min(rect.height,y-rect.top))+'px');}
+function down(e){if(!document.body.classList.contains('v4')||document.body.classList.contains('v4-lite')||motion.matches||!e.isPrimary||e.button!==0||id!==null)return;const t=e.target.closest?.(candidates);if(!t||!t.closest(scope)||t.closest(skip)||t.matches('input,textarea,select'))return;rect=t.getBoundingClientRect();if(rect.width<8||rect.height<8)return;el=t;id=e.pointerId;const l=make();clearTimeout(fadeTimer);clearTimeout(holdTimer);l.classList.remove('ulg-fading','ulg-hold');l.style.left=rect.left+'px';l.style.top=rect.top+'px';l.style.width=rect.width+'px';l.style.height=rect.height+'px';l.style.borderRadius=getComputedStyle(t).borderRadius;point(e.clientX,e.clientY);l.classList.add('ulg-on');holdTimer=setTimeout(()=>{if(el?.isConnected&&id!==null)l.classList.add('ulg-hold');},180);}
+function move(e){if(e.pointerId!==id||!rect)return;if(!el?.isConnected||e.clientX<rect.left-8||e.clientX>rect.right+8||e.clientY<rect.top-8||e.clientY>rect.bottom+8){clear();return;}point(e.clientX,e.clientY);}
+function up(e){if(e.pointerId===id)clear();}
+// Passive listeners never intercept click, drag, scroll, combat or input handling.
+document.addEventListener('pointerdown',down,{capture:true,passive:true});window.addEventListener('pointermove',move,{capture:true,passive:true});window.addEventListener('pointerup',up,{capture:true,passive:true});window.addEventListener('pointercancel',up,{capture:true,passive:true});window.addEventListener('scroll',()=>{if(id!==null)clear(true);},{capture:true,passive:true});window.addEventListener('blur',()=>clear(true));window.addEventListener('resize',()=>clear(true),{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear(true);});motion.addEventListener?.('change',()=>clear(true));
+})();
+</script>
 </body></html>
