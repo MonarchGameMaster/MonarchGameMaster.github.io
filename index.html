@@ -17609,12 +17609,13 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   function hero(){
     const best=N(state.towerBest),cur=Math.max(1,N(state.towerFloor)),a=heroArt();
     const lastMile=Math.floor(best/25)*25,nextMile=lastMile+25,pct=Math.min(100,(best-lastMile)/25*100);
+    const left=Math.max(0,Math.floor((towerSeasonEnd()-Date.now())/60000)),days=Math.floor(left/1440);
+    const clockShort=(days?days+'д ':'')+Math.floor(left%1440/60)+'ч '+String(left%60).padStart(2,'0')+'м';
     return `<section class="twr-hero rift-hero" style="${a?`--twr-art:url('${a}')`:''}">
-      <div class="twr-top"><span class="twr-kick">MONARCH · РАЗЛОМ МИРОВ</span><span class="twr-time" title="Каждый понедельник в 00:00 Разрыв смыкается и открывается заново">◷ ${towerClock()}</span></div>
-      <h1>Разрыв измерений</h1>
-      <div class="twr-prog"><div class="twr-num"><b>${best}</b><small>измерений за сезон</small></div><span>следующий рубеж — ${nextMile}</span></div>
+      <div class="twr-top"><h1>Разрыв измерений</h1><span class="twr-time" title="До конца сезона" aria-label="До конца сезона ${towerClock()}">◷ ${clockShort}</span></div>
+      <div class="twr-prog"><span>За сезон <b>${best}</b></span><span>Рубеж <b>${nextMile}</b></span></div>
       <div class="twr-bar big"><i style="width:${pct}%"></i></div>
-      <div class="twr-stats"><span>🏆 <b>${F(rec())}</b> рекорд за всё время</span><span>⚔ <b>${F(N(state.towerWins))}</b> побед</span><span>🔱 <b>${F(N(state.towerSeals))}</b> печатей</span></div>
+      <div class="twr-stats"><span title="Рекорд за всё время"><b>${F(rec())}</b>Рекорд</span><span><b>${F(N(state.towerWins))}</b>Победы</span><span><b>${F(N(state.towerSeals))}</b>Печати</span></div>
     </section>`;
   }
 
@@ -28872,4 +28873,27 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
  window.addEventListener('monarch-cloud-initialized',mountCurrent,{once:true});
 })();
 </script>
+<style id="rift-grid">
+html body.v4 #view .twr-hero.rift-hero{
+ min-height:0;gap:0;padding:14px;box-sizing:border-box;font-variant-numeric:tabular-nums;
+ background:linear-gradient(180deg,#08091c85,#070b1c47 29%,#08091cda 65%,#08081bf5),var(--twr-art) center 42%/cover no-repeat!important
+}
+#view .rift-hero .twr-top{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}
+#view .rift-hero .twr-top h1{margin:0;font:800 clamp(16px,4.95vw,22px)/1.2 system-ui,sans-serif;letter-spacing:-.025em;color:#fff}
+#view .rift-hero .twr-time{padding:5px 8px;line-height:1.2;font-size:12px;letter-spacing:0;font-variant-numeric:tabular-nums;background:#0b0c23cf}
+#view .rift-hero .twr-prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:baseline;margin:38px 0 0;gap:6px}
+#view .rift-hero .twr-prog>span{display:flex;align-items:baseline;gap:6px;font:650 clamp(12px,3.4vw,14px)/1.2 system-ui,sans-serif;color:#f5f4ff;white-space:nowrap;opacity:1;text-shadow:0 1px 5px #000}
+#view .rift-hero .twr-prog>span:last-child{justify-content:flex-end;color:#ffda8b}
+#view .rift-hero .twr-prog b{font:800 clamp(18px,5.6vw,24px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#view .rift-hero .twr-bar.big{height:7px;margin:9px 0 14px}
+#view .rift-hero .twr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#view .rift-hero .twr-stats>span{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;padding:7px 2px;white-space:nowrap;border-radius:12px!important;font:600 11px/1.2 system-ui,sans-serif;color:#c5c6e1}
+#view .rift-hero .twr-stats b{font:800 clamp(13px,3.7vw,16px)/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:355px){
+ html body.v4 #view .twr-hero.rift-hero{padding:12px 10px}
+ #view .rift-hero .twr-top h1{font-size:15px!important}
+ #view .rift-hero .twr-time{padding:5px;font-size:11px!important}
+ #view .rift-hero .twr-stats b{font-size:12px!important}
+}
+</style>
 </body></html>
