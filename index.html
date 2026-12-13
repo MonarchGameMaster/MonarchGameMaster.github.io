@@ -3881,7 +3881,7 @@ CLASS_DATA[SEI_CN]={main:'STR',sub:'AGI',mult:{STR:2,AGI:1.5},role:'Физиче
 function seiActive(){return state.className===SEI_CN;}
 const SEI_THIRST_MAX=5;
 function seiThirst(){return Math.min(SEI_THIRST_MAX,Math.max(0,Math.floor(Number(state.seiThirst)||0)));}
-function seiThirstFactor(i,st=seiThirst()){return i===5?1+2*st:i===6?1+5*st:1;}
+function seiThirstFactor(i,st=seiThirst()){return i===2?1+st:i===5?1+2*st:i===6?1+5*st:1;}
 // Only the next successfully landed primary attack can consume a combo.
 function seiLastAttack(){return Number.isInteger(state.seiLastAttack)?state.seiLastAttack:-1;}
 function seiCombo(i){const a=window.__seiThirstAction;const prev=a&&a.i===i&&!a.committed?a.prev:seiLastAttack();return (i===1&&prev===0)||(i===3&&prev===2)||(i===5&&prev===4);}
@@ -3893,10 +3893,14 @@ function seiCommitHit(i,crit,lethal){
  if(i===a.i&&!a.committed){
   const combo=seiCombo(i),st=seiThirst();
   a.committed=true;
-  state.seiThirst=Math.min(SEI_THIRST_MAX,(i>=5?(i===5&&combo?st:0):st+1+(crit?1:0)+(i===1&&combo?1:0))+(lethal?2:0));
+  state.seiThirst=i===2?1:Math.min(SEI_THIRST_MAX,(i>=5?(i===5&&combo?st:0):st+1+(crit?1:0)+(i===1&&combo?1:0))+(lethal?2:0));
+  // Only landed hits advance the rotation. Basic fillers keep the pending finisher.
+  if(i===0){
+    if(![2,3,4,6].includes(state.seiNext))state.seiNext=state.seiNext===5?4:1;
+  }else state.seiNext=i===5&&!combo?0:(i+1)%7;
   state.seiLastAttack=i;
  }
- else if(lethal)state.seiThirst=Math.min(SEI_THIRST_MAX,seiThirst()+2);
+ else if(lethal&&a.i!==2)state.seiThirst=Math.min(SEI_THIRST_MAX,seiThirst()+2);
 }
 
 function seiIndex(n){return /^(Атака|Критический удар|Удар выжившего|Рывок скорости)$/i.test(n)?0:SEI_NAMES.indexOf(String(n).replace(/ · крит(?:ический удар)?$/i,''));}
@@ -9049,7 +9053,7 @@ window.DRUID_SPRITES={"base": "img/00bfff5af9c1.webp", "heal": "img/5ad50b4e64e6
   window.monarchMoveClassSkill=function(n,d){state.skillLoadout=moveIn(state.skillLoadout||[],n,d);state.autoSkillIndex=0;save();prepRender();};
   function orderStrip(sel,mv,cls,form,list){
     if(!sel.length)return '';
-    return `<div class="prep-order"><h5>Приоритет в автобое <small>автобой сам копит и взрывает стаки; при равных условиях раньше идёт навык слева</small></h5><div class="prep-order-row">${sel.map((n,i)=>{const def=(list||[]).find(x=>x[0]===n);const role=window.monarchSkillRole?monarchSkillRole(n,cls||state.className,form||'base',def):null;const tag=role?`<em class="sk-role ${role.cls}${role.ready?' ready':''}" title="${esc(role.txt+(role.tip?' — '+role.tip:''))}">${esc(role.txt)}</em>`:'';return `<div class="po-item"><span class="po-n">${i+1}</span>${window.monarchSkillIcon?monarchSkillIcon(n,26):''}<b>${esc(n)}</b>${tag}<div class="po-arrows"><button ${i===0?'disabled':''} onclick="${mv(n,-1)}" aria-label="Раньше">◀</button><button ${i===sel.length-1?'disabled':''} onclick="${mv(n,1)}" aria-label="Позже">▶</button></div></div>`;}).join('')}</div></div>`;
+    return `<div class="prep-order"><h5>Приоритет в автобое <small>автобой сам копит и взрывает стаки; при равных условиях первым идёт навык с меньшим номером</small></h5><div class="prep-order-row">${sel.map((n,i)=>{const def=(list||[]).find(x=>x[0]===n);const role=window.monarchSkillRole?monarchSkillRole(n,cls||state.className,form||'base',def):null;const tag=role?`<em class="sk-role ${role.cls}${role.ready?' ready':''}" title="${esc(role.txt+(role.tip?' — '+role.tip:''))}">${esc(role.txt)}</em>`:'';return `<div class="po-item"><span class="po-n">${i+1}</span>${window.monarchSkillIcon?monarchSkillIcon(n,26):''}<b>${esc(n)}</b>${tag}<div class="po-arrows"><button ${i===0?'disabled':''} onclick="${mv(n,-1)}" aria-label="Раньше">◀</button><button ${i===sel.length-1?'disabled':''} onclick="${mv(n,1)}" aria-label="Позже">▶</button></div></div>`;}).join('')}</div></div>`;
   }
   window.monarchOrderStrip=orderStrip;
   function toastP(t){const el=document.querySelector('.prep-msg');if(el){el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}}
@@ -9086,7 +9090,7 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
     }
    
     return `<div class="prep-sheet" onclick="event.stopPropagation()">
-      <div class="prep-head"><div><small>ПОДГОТОВКА К БОЮ</small><h3>${title}</h3>${window.monarchPtsNoteHTML?monarchPtsNoteHTML():''}<span>${esc(cls)} · ур. ${state.level}${sub}</span></div><button class="prep-x" onclick="monarchPrepClose()">✕</button></div>
+      <div class="prep-head"><div><small>ПОДГОТОВКА К БОЮ</small><h3>${title}</h3>${window.monarchPtsNoteHTML?monarchPtsNoteHTML():''}<span>${esc(cls)} · ур. ${state.level}${sub}</span></div><button class="prep-x" aria-label="Закрыть" onclick="monarchPrepClose()"></button></div>
       ${window.monarchMechOpen?'<button class="mech-open-btn" type="button" onclick="event.stopPropagation();monarchMechOpen()">⚙ Механика класса</button>':''}
       <div class="prep-sec"><h4>Расходники</h4>
         <div class="prep-items">
@@ -14574,7 +14578,22 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
     return `<div class="mech-legend">${['⚔ Урон','⚔ Урон · ⚡+1|копит стаки','💥 Взрыв|тратит стаки','✚ Лечение','🛡 Защита','💨 Уклонение','⬆ Усиление','⬇ Ослабление','💫 Контроль|оглушение','💧 Мана'].map(x=>{const [a,b]=x.split('|');const cls={'⚔':'r-dmg','💥':'r-burst','✚':'r-heal','🛡':'r-def','💨':'r-dodge','⬆':'r-buff','⬇':'r-debuff','💫':'r-cc','💧':'r-mana'}[a.split(' ')[0]]||'r-dmg';return `<span><em class="mech-chip ${cls}">${H(a)}</em>${b?`<small>${H(b)}</small>`:''}</span>`;}).join('')}</div>`;
   }
   window.monarchMechHTML=function(c){
-    c=c||state.className;const m=M[c];if(!m)return '';
+    c=c||state.className;
+    if(c===SEI_CN)return `<div class="mech-rules">
+      <b>Жажда убийства · до ${SEI_THIRST_MAX} зарядов</b>
+      <p>Обычная атака, «Пополам», «Без сопротивления» и «За гранью зрения» дают один заряд за действие. Крит добавляет ещё один, убийство даёт два. При пяти зарядах все боевые навыки наносят критический урон.</p>
+      <b>Связки</b>
+      <p>После обычной атаки «Пополам» гарантирует крит и даёт дополнительный заряд.</p>
+      <p>«Перекрёстное рассечение» взрывает все заряды. Каждый добавляет 100% базового урона навыка. При пяти зарядах оба удара вместе наносят ×6. После попадания всегда остаётся один заряд.</p>
+      <p>После «Перекрёстного рассечения» навык «Без сопротивления» наносит двойной урон.</p>
+      <p>После «За гранью зрения» навык «На части» сохраняет накопленные заряды. Затем можно сразу усилить ими ультимейт.</p>
+      <b>Расход зарядов</b>
+      <p>«На части» и «Мир уже разрезан» всегда наносят критический урон и расходуют все заряды, кроме описанной связки. При пяти зарядах множитель урона «На части» равен ×${seiThirstFactor(5,5)}, ультимейта — ×${seiThirstFactor(6,5)}.</p>
+      <b>Полный автобой</b><p>Обычная атака → Пополам → Перекрёстное рассечение. Затем Без сопротивления → За гранью зрения → На части → Мир уже разрезан. Оба взрыва ждут 5/5. Пока не хватает зарядов, маны или навык на откате, герой использует обычную атаку.</p></div>`;
+    const m=M[c];if(!m){
+      const d=classInfo(c);
+      return `<div class="mech-rules"><b>${H(d.role||'Боевые навыки')}</b>${d.skills.map(([n,cost,mult])=>`<p>${H(n)} · ${mult>0?'урон ×'+mult:'эффект'}</p>`).join('')}<p>Ультимейт — ${H(d.ult||'—')}</p></div>`;
+    }
     const curF=(window.monarchCurForm&&state.className===c)?monarchCurForm():'base';
     const keys=Object.keys(m.forms);
     return `<p class="v4-muted mech-intro">${H(m.intro)}</p>${legend()}
@@ -18447,7 +18466,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     let diff='';try{diff=currentGateDifficulty&&GATE_DIFFICULTIES.find(x=>x.id===gateDifficultyFor(g.id)).label;}catch(e){}
     const sub=inGate?`Этап ${N(state.stage)+1}/3 · бой ${Math.min(7,N(state.enemy)+1)}/7`:`Ур. ${g.level}+ · 3 этапа${diff?' · '+E(diff):''}`;
     const btn=inGate?`<button class="hm-go" onclick="go('battle')">⚔ ВЕРНУТЬСЯ В БОЙ</button>`
-      :`<button class="hm-go" onclick="monarchHomeEnter('${g.id}')">⚔ ВОЙТИ ВО ВРАТА <span>ϟ 4</span></button>`;
+      :`<button class="hm-go" onclick="monarchHomeEnter('${g.id}')">⚔ Войти во врата <span>ϟ 4</span></button>`;
     return `<section class="hm-gate" style="--img:url('${IMG(g.locationImage)}')">
       <div class="hm-gate-in"><span class="hm-chip">${inGate?'ИДЁТ БОЙ':'ВРАТА РАНГА '+E(g.rank)+' ОТКРЫТЫ'}</span>
       <h2>${E(g.location)}</h2><p>${sub}</p>${btn}
@@ -18470,7 +18489,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     if(dqOpen&&window.monarchDailyHomeBox){const h=monarchDailyHomeBox();const m=h.match(/<div class="dq-list">[\s\S]*?<\/div><div class="dq-train/);body=m?m[0].replace(/<div class="dq-train$/,''):'';}
     return `<section class="hm-dq ${dqOpen?'open':''}"><div class="hm-dq-h">
       <button class="hm-dq-t" onclick="monarchHomeDq()"><b>Ежедневка <span>${done}/${TASKS.length}</span>${streakNow()>0?`<i class="hm-fire">🔥${streakNow()}</i>`:''}</b><small>${line}</small><u>${dqOpen?'▴':'▾'}</u></button>
-      <button class="hm-dq-o" onclick="go('daily')">Открыть ›</button></div>
+      <button class="hm-dq-o" onclick="go('daily')">Открыть</button></div>
       <div class="hm-seg">${segs}</div>${body}</section>`;
   }
   function pathCard(){
@@ -24360,7 +24379,17 @@ body.v4.v4-lite .uq-frame:is(.uq-W1,.uq-W2,.uq-W3,.uq-W4,.uq-W5) .uq-spark:befor
 .wb-bhp{position:relative;display:block;height:13px;border-radius:7px;background:#2a0d18;border:1px solid #6a2a40;overflow:hidden;font-style:normal}
 .wb-bhp em{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b0173f,#ff4d6d)}
 .wb-bhp u{position:relative;display:block;text-align:center;line-height:11px;font-size:9.5px;font-weight:800;text-decoration:none;color:#fff}
-.wb-go{font-style:normal;font-size:22px;color:var(--v-gold,#ffd76a)}
+#view .wb-ban.wb-art{justify-content:space-between;gap:8px;cursor:pointer}
+#view .wb-ban.wb-art .wb-action{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ min-height:42px;min-width:clamp(78px,23vw,106px);padding:0 10px;box-sizing:border-box;
+ color:#fff;font-size:14px;line-height:1.15;font-weight:800;white-space:nowrap;
+ border:1px solid #e6d7ffa6;border-radius:13px;
+ background:linear-gradient(160deg,#885adeee,#512298f5);
+ box-shadow:inset 0 1px 3px #ffffff42,0 3px 12px #08011799;text-shadow:0 1px 3px #260b54;
+}
+#view .wb-ban.wb-art:active .wb-action{transform:scale(.96);filter:brightness(1.2)}
+#view .wb-ban.wb-art:focus-visible .wb-action{outline:2px solid white;outline-offset:2px}
 @keyframes wbPulse{50%{box-shadow:0 0 26px #ff4d6d77}}
 /* ---------- окно рейда (раскладка варианта 3, цвета — из темы) ---------- */
 body.wbr-on .battle-message{display:none}
@@ -25144,10 +25173,10 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
     if(c){const left=bLeft(c),pct=left/Math.max(1,N(c.hp))*100,tl=c.end*1000-now();
       const sub=R()?'Ты в рейде — вернуться к бою':c.killed?'Повержен! Забери награду':c.joined?'Ты уже был в рейде · уйдёт через '+fmt(tl):'Рейды стартуют каждую минуту · уйдёт через '+fmt(tl);
       return `<img class="wb-bg" src="${BAN(N(c.ord))}" alt=""><span><small class="live">● МИРОВОЙ БОСС АТАКУЕТ</small><b>${E(NAMES[N(c.ord)])}</b>
-        <i class="wb-bhp"><em style="width:${pct.toFixed(1)}%"></em><u>${F(left)} / ${F(c.hp)}</u></i><small>${sub}</small></span><i class="wb-go">›</i>`;}
+        <i class="wb-bhp"><em style="width:${pct.toFixed(1)}%"></em><u>${F(left)} / ${F(c.hp)}</u></i><small>${sub}</small></span><strong class="wb-action">${R()?'В бой':c.killed?'Награда':c.joined?'К рейду':'В бой'}</strong>`;}
     const st=N(d.next.start)*1000-now(),o=N(d.next.ord);
     return `<img class="wb-bg" src="${BAN(o)}" alt=""><span><small>МИРОВОЙ БОСС АТАКУЕТ ЧЕРЕЗ</small><b class="wb-cdn">${fmt(st)}</b>
-      <small>${E(NAMES[o])} · HP ${F(d.next.hp)} · в ${hm(d.next.start)}</small></span><i class="wb-go">›</i>`;}
+      <small>${E(NAMES[o])} · HP ${F(d.next.hp)} · в ${hm(d.next.start)}</small></span><strong class="wb-action">К рейду</strong>`;}
   function banner(){
     if(typeof page==='undefined'||page!=='home')return;const v=document.getElementById('view');if(!v)return;
     let el=v.querySelector('.wb-ban');
@@ -27347,19 +27376,37 @@ const oldUnlocked=window.monarchSkillUnlockedNow,oldUlt=window.monarchUltUnlocke
 window.monarchSkillUnlockedNow=n=>seiActive()?seiIndex(n)>=0&&state.level>=SEI_LEVEL[seiIndex(n)]:oldUnlocked(n);
 window.monarchUltUnlocked=()=>seiActive()?state.level>=SEI_LEVEL[6]:oldUlt();
 window.monarchSkillUnlockLevel=(c,f,n)=>c===CN?(SEI_LEVEL[seiIndex(n)]||1):oldReq(c,f,n);
-const oldAuto=window.monarchAutoPick;window.monarchAutoPick=function(loadout){if(!seiActive()||!active())return oldAuto.apply(this,arguments);if(state.hp/state.maxHp<.25&&monarchCdLeft('__shield')===0&&!state.shieldUp)return '__shield';const full=seiThirst()===SEI_THIRST_MAX,wantUlt=state.autoUlt!==false&&state.level>=SEI_LEVEL[6],last=seiLastAttack();
- if(full&&last===4&&ready(5))return N[5];
- const canPair=ready(4)&&ready(5)&&state.mp>=seiCost(4)+seiCost(5)+(wantUlt&&ready(6)?seiCost(6):0);
- if(full&&wantUlt&&ready(6)&&(!canPair||last===5))return '__ult';
- if(full&&canPair)return N[4];
- if(full&&ready(5)&&(!wantUlt||monarchCdLeft('__ult')>2||state.mp<seiCost(6)))return N[5];
- if(last===2&&ready(3))return N[3];
- if(last===0&&ready(1))return N[1];
- const i=[2,4,3,1].find(ready);return i?N[i]:null;};
+const oldAuto=window.monarchAutoPick;window.monarchAutoPick=function(loadout){if(!seiActive()||!active())return oldAuto.apply(this,arguments);if(state.hp/state.maxHp<.25&&monarchCdLeft('__shield')===0&&!state.shieldUp)return '__shield';const full=seiThirst()===SEI_THIRST_MAX;
+ const possible=i=>state.level>=SEI_LEVEL[i]&&state.maxMp>=seiCost(i);
+ const ult=state.autoUlt!==false&&possible(6);
+ const chain=possible(4)&&possible(5)&&state.maxMp>=seiCost(4)+seiCost(5);
+ const next=state.seiNext||0;
+ if(next===1)return ready(1)?N[1]:null;
+ if(next===2&&possible(2))return full&&ready(2)?N[2]:null;
+ if(next===3&&possible(3))return ready(3)?N[3]:null;
+ if(next===4&&possible(4)){
+   if(chain&&(seiThirst()<SEI_THIRST_MAX-1||!ready(5)||state.mp<seiCost(4)+seiCost(5)))return null;
+   return ready(4)?N[4]:null;
+ }
+ if(next===5&&chain&&seiCombo(5))return ready(5)?N[5]:null;
+ if((next===6||next===5&&!chain)&&ult)return full&&ready(6)?'__ult':null;
+ // A locked skill or disabled ultimate ends this cycle.
+ if(next>=2)state.seiNext=0;
+ return null;};
+function seiStackLabel(i){
+ const st=seiThirst(),cap=SEI_THIRST_MAX;
+ if(i===2)return 'Взрыв → 1';
+ if(i===5)return seiCombo(5)?'Сохранит '+st:'Взрыв → 0';
+ if(i===6)return 'Взрыв → 0';
+ const n=i===1&&seiCombo(1)?3:i>0&&st===cap?2:1;
+ return st===cap?'5/5 · макс.':'+'+Math.min(cap-st,n)+(n===1&&st<cap-1?'–2':'')+' ст.';
+}
 // One fixed class, no combat form registry. Keep all five active skills visible, with level locks.
 function prep(){if(!seiActive())return;state.skillLoadout=N.slice(1,6);ULTIMATE_MANA_COST=seiCost(6);}
 let lastSei=false;monarchHook('render',p=>function(){if(seiActive())prep();else if(lastSei)originalSync();lastSei=seiActive();return p.apply(this,arguments);});
-function decorate(root){if(!seiActive())return;const st=root.querySelector('.battle-stage');if(st){st.classList.add('sei-stage');const h=st.querySelector('.battle-side:not(.enemy) img.battle-class-sprite');if(h)h.style.setProperty('transform','none','important');}if(page==='skills'){const note=root.querySelector('.v4-box .v4-muted');if(note)note.textContent='Сэйдзиро · пять активных навыков, обычная атака и ультимейт. Жажда убийства: 0–5. При 5 стаках активные атаки гарантированно критуют. Связки: Одно мгновение → Пополам (крит, +1 стак); Перекрёстное рассечение → Без сопротивления (×2 урона); За гранью зрения → На части (без расхода стаков). Ультимейт расходует стаки, КД 6 ходов.';for(const b of root.querySelectorAll('.v4-row[onclick*="monarchV4Skill"]')){const i=seiIndex(b.querySelector('b')?.textContent);if(i<1||i>5)continue;b.removeAttribute('onclick');b.disabled=state.level<SEI_LEVEL[i];const t=b.querySelector('small');if(t)t.textContent=`${seiCost(i)} MP · ${Math.round(SEI_MULT[i]*100)}% · откат ${SEI_CD[i]} х.${i===1?' · после «Одно мгновение»: крит, +1 стак':i===3?' · после «Перекрёстное рассечение»: ×2':i===5?' · +200%/стак; после «За гранью зрения» без расхода':''}${state.level<SEI_LEVEL[i]?' · 🔒 '+SEI_LEVEL[i]+' ур.':''}`;b.querySelector('.v4-sw')?.remove();}}root.querySelectorAll('.battle-screen .dragon-form-in-battle,.battle-screen .dragon-form-panel').forEach(e=>e.remove());for(const b of root.querySelectorAll('.battle-controls .battle-control,.battle-bottom-row .battle-ultimate')){let i=-1;if(b.classList.contains('attack'))i=0;else if(b.classList.contains('battle-ultimate'))i=6;else if(b.classList.contains('skill')){const m=(b.getAttribute('onclick')||'').match(/(?:useSkill|towerUseSkill|monarchFarmSkill)\('([^']+)'/);if(m)i=seiIndex(m[1]);}if(i<0)continue;const g=b.querySelector('.glyph');if(g)g.innerHTML=`<img class="sk-ico sk-img" src="${paths[i]}" alt="">`;const name=b.querySelector(':scope>b,:scope>span:not(.glyph)');if(name)name.textContent=N[i];const sm=b.querySelector('small');if(sm)sm.textContent=i?`${seiCost(i)} MP · ${Math.round(SEI_MULT[i]*100)}%${seiCombo(i)?' · связка':''}`:'+2% MP · 280%';b.title=`${N[i]} · ${Math.round(SEI_MULT[i]*100)}% физ. атаки · игнор защиты ${Math.round(seiPen(i)*100)}%${i>=5?' · гарант. крит · '+(i===5&&seiCombo(i)?'стаки сохраняются':'расход всей жажды')+', ×'+seiThirstFactor(i):i>0&&(seiThirst()===5||i===1&&seiCombo(i))?' · гарант. крит':''}${i===1&&seiCombo(i)?' · связка: +1 стак':i===3&&seiCombo(i)?' · связка: ×2 урона':i===5&&seiCombo(i)?' · связка активна':''}${i===6?' · КД '+SEI_CD[6]+' ходов':''}`;if(i&&state.level<SEI_LEVEL[i]){b.disabled=true;let e=b.querySelector('.v14-lock');if(!e){e=document.createElement('span');e.className='v14-lock';b.append(e);}e.textContent='🔒 '+SEI_LEVEL[i]+' ур.';}else if(i&&!ready(i))b.disabled=true;}}
+function decorate(root){if(!seiActive())return;const st=root.querySelector('.battle-stage');if(st){st.classList.add('sei-stage');const h=st.querySelector('.battle-side:not(.enemy) img.battle-class-sprite');if(h)h.style.setProperty('transform','none','important');}if(page==='skills'){const note=root.querySelector('.v4-box .v4-muted');if(note)note.textContent='Сэйдзиро · пять активных навыков, обычная атака и ультимейт. Жажда убийства: 0–5. При 5 стаках активные атаки гарантированно критуют. Связки: Одно мгновение → Пополам (крит, всего +3); Перекрёстное рассечение (взрыв, остаток 1) → Без сопротивления (×2 урона); За гранью зрения → На части (без расхода стаков). Ультимейт расходует стаки, КД 6 ходов.';for(const b of root.querySelectorAll('.v4-row[onclick*="monarchV4Skill"]')){const i=seiIndex(b.querySelector('b')?.textContent);if(i<1||i>5)continue;b.removeAttribute('onclick');b.disabled=state.level<SEI_LEVEL[i];const t=b.querySelector('small');if(t)t.textContent=`${seiCost(i)} MP · ${Math.round(SEI_MULT[i]*100)}% · откат ${SEI_CD[i]} х.${i===1?' · после «Одно мгновение»: крит, +1 стак':i===2?' · взрыв +100%/стак, остаток 1':i===3?' · после «Перекрёстное рассечение»: ×2':i===5?' · +200%/стак; после «За гранью зрения» без расхода':''}${state.level<SEI_LEVEL[i]?' · 🔒 '+SEI_LEVEL[i]+' ур.':''}`;b.querySelector('.v4-sw')?.remove();}}root.querySelectorAll('.battle-screen .dragon-form-in-battle,.battle-screen .dragon-form-panel').forEach(e=>e.remove());for(const b of root.querySelectorAll('.battle-controls .battle-control,.battle-bottom-row .battle-ultimate')){let i=-1;if(b.classList.contains('attack'))i=0;else if(b.classList.contains('battle-ultimate'))i=6;else if(b.classList.contains('skill')){const m=(b.getAttribute('onclick')||'').match(/(?:useSkill|towerUseSkill|monarchFarmSkill)\('([^']+)'/);if(m)i=seiIndex(m[1]);}if(i<0)continue;b.dataset.seiStacks=seiStackLabel(i);
+const g=b.querySelector('.glyph');if(g)g.innerHTML=`<img class="sk-ico sk-img" src="${paths[i]}" alt="">`;const name=b.querySelector(':scope>b,:scope>span:not(.glyph)');if(name)name.textContent=N[i];const sm=b.querySelector('small');if(sm)sm.textContent=i?`${seiCost(i)} MP · ${Math.round(SEI_MULT[i]*100)}%${seiCombo(i)?' · связка':''}`:'+2% MP · 280%';b.title=`${N[i]} · ${Math.round(SEI_MULT[i]*100)}% физ. атаки · игнор защиты ${Math.round(seiPen(i)*100)}%${i>=5?' · гарант. крит · '+(i===5&&seiCombo(i)?'стаки сохраняются':'расход всей жажды')+', ×'+seiThirstFactor(i):i>0&&(seiThirst()===5||i===1&&seiCombo(i))?' · гарант. крит':''}${i===1&&seiCombo(i)?' · связка: +1 стак':i===3&&seiCombo(i)?' · связка: ×2 урона':i===5&&seiCombo(i)?' · связка активна':''}${i===6?' · КД '+SEI_CD[6]+' ходов':''}`;b.title+=' · '+seiStackLabel(i)+' · Жажда '+seiThirst()+'/5'+(i===2?' · ×'+seiThirstFactor(2):'');
+if(i&&state.level<SEI_LEVEL[i]){delete b.dataset.seiStacks;b.disabled=true;let e=b.querySelector('.v14-lock');if(!e){e=document.createElement('span');e.className='v14-lock';b.append(e);}e.textContent='🔒 '+SEI_LEVEL[i]+' ур.';}else if(i&&!ready(i))b.disabled=true;}}
 monarchViewPart(decorate);monarchHook('render',p=>function(){const r=p.apply(this,arguments);const v=document.getElementById('view');if(v&&seiActive())decorate(v);return r;});
 // Dynamic polygon splitting: the visible pixel bounds are measured, and the same lines drive the masks and cut glow.
 const alphaCache=new Map();function alpha(im){if(alphaCache.has(im.currentSrc))return alphaCache.get(im.currentSrc);let b=[0,0,1,1];try{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,128,128);const a=ctx.getImageData(0,0,128,128).data;let x0=128,y0=128,x1=-1,y1=-1;for(let y=0;y<128;y++)for(let x=0;x<128;x++)if(a[(y*128+x)*4+3]>35){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);}if(x1>=0)b=[x0/128,y0/128,(x1+1)/128,(y1+1)/128];}catch(e){}alphaCache.set(im.currentSrc,b);return b;}
@@ -27434,8 +27481,8 @@ for(const key of ['useSkill','towerUseSkill','monarchFarmSkill']){const p=window
 const u=window.useUltimate;window.useUltimate=function(...a){if(seiActive()){prep();if(!ready(6))return;}return u.apply(this,a);};
 for(const key of ['towerPlayerStrike','monarchFarmStrike']){const p=window[key];window[key]=function(...a){if(seiActive()&&a[1]===N[6]){if(!ready(6))return;a[0]=6;a[2]=seiCost(6);}return p.apply(this,a);};}
 monarchHook('render',p=>function(){const r=p.apply(this,arguments);if(effects.length||heroMotion){const st=document.querySelector('#view .sei-stage');if(!st||!seiActive()||!active())clearFx();else if(!frameId)frameId=requestAnimationFrame(drawFrame);}return r;});
-for(const [key,flag] of [['startGate','gateActive'],['towerStart','towerBattleActive'],['monarchFarmStart','farmBattleActive']])monarchHook(key,p=>function(){if(seiActive()&&!active()&&(key!=='startGate'||!state.stage||state.seiThirstGate!==state.selectedGateId||state.farmGate||state.towerGate||state.defFight)){state.seiThirst=0;state.seiLastAttack=-1;state.seiThirstGate=state.selectedGateId;}return p.apply(this,arguments);});
-monarchHook('stopGate',p=>function(){if(seiActive()){state.seiThirst=0;state.seiLastAttack=-1;}return p.apply(this,arguments);});
+for(const [key,flag] of [['startGate','gateActive'],['towerStart','towerBattleActive'],['monarchFarmStart','farmBattleActive']])monarchHook(key,p=>function(){if(seiActive()&&!active()&&(key!=='startGate'||!state.stage||state.seiThirstGate!==state.selectedGateId||state.farmGate||state.towerGate||state.defFight)){state.seiThirst=0;state.seiLastAttack=-1;state.seiNext=0;state.seiThirstGate=state.selectedGateId;}return p.apply(this,arguments);});
+monarchHook('stopGate',p=>function(){if(seiActive()){state.seiThirst=0;state.seiLastAttack=-1;state.seiNext=0;}return p.apply(this,arguments);});
 window.SEI_TEST={patterns,polys,seiRaw,seiCost,seiThirst,seiThirstFactor};if(seiActive())prep();
 })();
 </script>
@@ -28454,25 +28501,211 @@ html body.v4.v4-lite :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-
 @media(prefers-reduced-transparency:reduce){html body.v4 :is(.ms-card,.m-blog-box,.ch-dlg,.sd-card,.v26-sheet,.mech-mbox,.mbag-dialog,.ch-ipv-in,.ch-share-in,.gd-sheet,.au-sheet,.df-sheet,.tv-dialog,.pm-sheet){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}}
 </style>
 <style id="monarch-home-quick-separate">
-/* Independent home action tiles: no shared material or connecting border. */
+/* Keep the space between the two actions clear even in WebViews without flex gap. */
 html body.v4 #view#view .hm-quick {
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:8px!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;overflow:visible!important;
+ display:flex!important;justify-content:space-between!important;gap:0!important;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:none!important;box-shadow:none!important;filter:none!important;overflow:visible!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-html body.v4 #view#view .hm-quick::before,html body.v4 #view#view .hm-quick::after {content:none!important;display:none!important;}
+html body.v4 #view#view .hm-quick::before,html body.v4 #view#view .hm-quick::after {content:none!important;display:none!important}
 html body.v4 #view#view .hm-quick>button {
- box-sizing:border-box;min-width:0!important;width:100%!important;margin:0!important;
+ box-sizing:border-box;flex:0 0 calc(50% - 6px)!important;width:calc(50% - 6px)!important;min-width:0!important;margin:0!important;
  border:1px solid var(--ulg-edge,var(--v-line))!important;border-radius:16px!important;
- background:var(--ulg-tile,var(--v-panel))!important;box-shadow:var(--ulg-rim,none)!important;
- display:flex!important;align-items:center;justify-content:flex-start;gap:8px;
+ background:var(--ulg-tile,var(--v-panel))!important;
+ box-shadow:inset 0 1px 3px #ffffff26,inset 0 -1px 2px #ffffff10!important;
+ overflow:hidden!important;isolation:isolate;display:flex!important;align-items:center;justify-content:flex-start;gap:6px;
  padding:10px clamp(6px,2vw,12px)!important;text-align:left;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-html body.v4 #view#view .hm-quick>button>i {flex:0 0 auto;}
-html body.v4 #view#view .hm-quick>button>span {min-width:0;flex:1 1 auto;}
-html body.v4 #view#view .hm-quick>button b,html body.v4 #view#view .hm-quick>button small {white-space:normal!important;overflow-wrap:anywhere;}
-html body.v4 #view#view .hm-quick>button:disabled {opacity:.55;}
+html body.v4 #view#view .hm-quick>button>i {flex:0 0 26px;display:grid;place-items:center}
+html body.v4 #view#view .hm-quick>button>i img {max-width:28px!important;object-fit:contain}
+html body.v4 #view#view .hm-quick>button>span {min-width:0;flex:1 1 auto}
+html body.v4 #view#view .hm-quick>button b,html body.v4 #view#view .hm-quick>button small {white-space:normal!important;overflow-wrap:anywhere}
+html body.v4 #view#view .hm-quick>button:disabled {opacity:.55}
+#view .hm-head .v4-hero-txt{grid-template-columns:minmax(0,1fr)}
+html body.v4 #view .hm-head .monarch-profile-name {
+ box-sizing:border-box;min-width:0;flex-wrap:nowrap;gap:5px;padding-right:36px;
+ font-size:clamp(17px,5.3vw,26px)!important;overflow-wrap:anywhere;
+}
+#view .hm-head .monarch-profile-name .mnk-name{min-width:0;white-space:normal;overflow-wrap:anywhere}
+html body.v4 #view#view .hm-head .monarch-nick-pencil {
+ display:grid!important;place-items:center;flex:0 0 28px!important;box-sizing:border-box;
+ width:28px!important;height:28px!important;min-width:0!important;min-height:0!important;
+ font-size:16px!important;line-height:1!important;padding:0!important;border-radius:9px!important;
+}
+@media(max-width:370px){
+ #view .hm-head .monarch-profile-main{gap:10px!important;padding-inline:6px!important}
+ #view .hm-quick button b{font-size:13px}
+ #view .hm-quick button small{font-size:11px}
+}
+</style>
+<style id="home-alignment">
+#view .hm .v4-tiles.four .v4-tile b{
+ display:grid;place-items:center;align-self:stretch;text-align:center;
+ padding:0 1px;margin:0 0 4px;min-height:2.5em;font-size:clamp(10px,2.85vw,13px);
+ line-height:1.16;overflow-wrap:normal;text-wrap:balance
+}
+#view .hm .v4-tiles.four .v4-tile{background-position:center}
+html body.v4 #view#view .hm :is(.hm-gate-in,.hm-dq,.hm-path){padding:14px!important}
+#view .hm .hm-gate-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}
+#view .hm .hm-gate-in>*{grid-column:1/-1}
+#view .hm .hm-gate-in .hm-chip{grid-column:1;justify-self:start;letter-spacing:.02em}
+#view .hm .hm-gate-in .hm-all{position:static;grid-column:2;grid-row:1}
+#view .hm .hm-dq-h{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+html body.v4 #view#view .hm button.hm-dq-t{
+ padding:0 19px 0 0!important;min-width:0;min-height:46px;background:none!important;
+ border:none!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important
+}
+#view .hm .hm-dq-t u{right:1px}
+#view .hm .hm-path{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#view .hm .hm-path-ic{display:none}
+#view .hm .hm-path em{display:flex;align-items:center;gap:5px}
+#view .hm .hm-path em::before{content:"⚑";color:var(--v-acc)}
+html body.v4 #view#view .hm :is(.hm-gate h2,.hm-path b,.hm-dq-t b,h3.v4-sec){
+ font-size:16px!important;font-weight:800!important;line-height:1.25!important;letter-spacing:normal;color:var(--v-txt)!important
+}
+#view .hm h3.v4-sec{margin-inline:15px}
+html body.v4 #view#view .hm .hm-gate :is(h2,p){margin:0!important}
+html body.v4 #view#view .hm :is(.hm-gate p,.hm-path small,.hm-dq-t small){
+ display:block;font-size:13px!important;line-height:1.35;color:var(--v-muted);white-space:normal;overflow-wrap:anywhere
+}
+#view .hm :is(.hm-path small,.hm-dq-t small){margin-top:4px}
+html body.v4 #view#view .hm button:is(.hm-go,.hm-dq-o){
+ display:flex;align-items:center;justify-content:center;min-height:48px!important;gap:6px;
+ padding:10px 12px!important;font-size:14px!important;font-weight:800!important;letter-spacing:.02em!important;
+ color:#fff!important;border:1px solid #d6c6ff40!important;border-radius:14px!important;
+ background:var(--ulg-action)!important;box-shadow:var(--ulg-rim)!important
+}
+#view .hm .hm-go{margin-top:6px}
+@media(max-width:365px){
+ html body.v4 #view#view .hm :is(.hm-chip,.hm-all){font-size:10px!important;padding:5px 6px!important}
+ html body.v4 #view#view .hm button.hm-dq-o{padding-inline:8px!important}
+}
+</style>
+<style id="survivor-grid">
+html body.v4 #view#view :is(.v4-inv,.v4-links){grid-auto-rows:1fr;gap:8px!important}
+html body.v4 #view#view .v4-inv>button{
+ grid-template-columns:auto auto!important;grid-template-rows:24px auto!important;
+ justify-content:center;align-content:center;align-items:center;text-align:center;
+ padding:6px 2px!important;gap:3px 4px!important;min-height:56px!important
+}
+html body.v4 #view#view .v4-inv>button>span{grid-row:1!important;grid-column:1;width:20px;height:20px}
+html body.v4 #view#view .v4-inv>button>b{grid-column:2;grid-row:1;font-size:clamp(11px,3.2vw,14px)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html body.v4 #view#view .v4-inv>button>small{grid-column:1/-1;font-size:clamp(10px,2.95vw,12px)!important;text-align:center}
+#view .v4-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body.v4 #view#view .v4-links>button{
+ display:grid!important;grid-template-columns:28px minmax(0,1fr);align-items:center;
+ text-align:left;gap:8px;padding:8px 10px!important;min-width:0;min-height:56px!important;
+ font-size:clamp(13px,3.65vw,15px)!important;line-height:1.2;font-weight:800;letter-spacing:0
+}
+#view .v4-links>button>span{width:28px;height:28px}
+#view .v4-links>button:last-child:nth-child(odd){grid-column:1/-1}
+html body.v4 #view#view .v4-links>button:last-child:nth-child(odd){grid-template-columns:28px auto;justify-content:center}
+html body.v4 #view#view :is(.v4-inv,.v4-links)>button>span{display:grid;place-items:center}
+html body.v4 #view#view :is(.v4-inv,.v4-links)>button>span img{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain;transform:none!important;margin:0!important;position:static!important
+}
+@media(max-width:365px){
+ html body.v4 #view#view .v4-links>button{padding-inline:7px!important;gap:5px;font-size:12.5px!important}
+ html body.v4 #view#view .v4-inv{gap:5px!important}
+ html body.v4 #view#view .v4-inv>button>span{width:17px;height:17px}
+}
+html body.v4 #view#view :is(.v4-inv,.v4-links)>button>span{line-height:1!important;grid-template:100% / 100%}
+html body.v4 #view#view .v4-inv>button{column-gap:3px!important;grid-template-rows:minmax(24px,auto) auto!important}
+@media(max-width:340px){
+ html body.v4 #view#view .v4-inv>button>b{font-size:10px!important}
+}
+</style>
+<style id="prep-layout">
+#prep-overlay .prep-x,#mech-modal .mech-mh button{position:relative;display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;padding:0!important;line-height:1;border:1px solid #aa91fb66;border-radius:12px;background:#28213f;color:#eeeaff}
+#prep-overlay .prep-x::before,#prep-overlay .prep-x::after{content:"";position:absolute;width:17px;height:2px;top:50%;left:50%;border-radius:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
+#prep-overlay .prep-x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+html body.v4 #prep-overlay .mech-open-btn{display:block;width:100%;margin:0 auto 10px;padding:10px;min-height:44px;background:var(--ulg-action,#392d59)!important;color:#fff!important;box-shadow:var(--ulg-rim);border-radius:14px!important;border:1px solid #cabaff55!important;font-size:14px;font-weight:800}
+#mech-modal{z-index:2147483646;overscroll-behavior:contain;color:#f5f2ff}
+#mech-modal .mech-mbox{background-color:#161327!important;overflow-wrap:anywhere}
+#mech-modal .mech-mh{gap:8px}
+#mech-modal .mech-rules p{line-height:1.5;margin:6px 0 12px}
+:is(#prep-overlay,#view .prep-embed) :is(.prep-skills,.prep-items,.prep-order-row){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
+:is(#prep-overlay,#view .prep-embed) :is(.prep-sec,.prep-item,.po-item,.prep-skill,.prep-head>div){min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+:is(#prep-overlay,#view .prep-embed) .prep-skill{display:flex;align-items:stretch;min-width:0;padding:8px!important;gap:4px;text-align:left}
+:is(#prep-overlay,#view .prep-embed) .prep-skill .sk-ico{position:static!important;align-self:flex-start;order:-1}
+:is(#prep-overlay,#view .prep-embed) .prep-skill>i{position:static;order:-2;text-align:right;line-height:30px;font-size:12px}
+:is(#prep-overlay,#view .prep-embed) .prep-skill:has(.sk-ico)>i{position:absolute;top:7px;right:8px;max-width:calc(100% - 46px);line-height:1.3}
+:is(#prep-overlay,#view .prep-embed) :is(.prep-skill,.po-item) b{font-size:12px;line-height:1.22;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:2.44em}
+:is(#prep-overlay,#view .prep-embed) :is(.prep-skill,.po-item) .sk-role{margin-top:auto;max-width:100%;white-space:normal}
+:is(#prep-overlay,#view .prep-embed) .po-arrows{margin-top:auto;gap:6px}
+:is(#prep-overlay,#view .prep-embed) .po-arrows button{min-width:0;min-height:34px}
+#prep-overlay .prep-item{grid-template-rows:1fr auto;column-gap:4px}
+#prep-overlay .prep-item>b{font-size:16px}
+#prep-overlay .prep-item>span{font-size:12px}
+#prep-overlay .prep-thr{display:grid;grid-template-columns:28px 1fr 28px;gap:4px;justify-items:center}
+#prep-overlay .prep-thr-label{grid-column:1/-1}
+#prep-overlay .prep-thr b{min-width:0}
+</style>
+<style id="sei-stacks">
+html body #view#view#view#view#view .battle-screen .battle-controls>.battle-control[data-sei-stacks]>:is(.sk-tag,.atk-tag,.ult-tag,.sk-role){display:none!important}
+#view .battle-control[data-sei-stacks]::after{content:attr(data-sei-stacks);display:block;position:static;flex:none;order:10;font-size:10px;font-weight:800;line-height:1.2;color:#8ee9ff;white-space:nowrap;letter-spacing:0}
+#view .battle-control[data-sei-stacks^="Взрыв"]::after{color:#ffd47d}
+</style>
+<style id="menu-audit">
+/* Shared controls, scoped to menu actions. Keep destructive and disabled states. */
+html body.v4 :is(#view#view,.prep-sheet) :is(.mech-open-btn,.dy-train,.twr-go,.df-go,.hn-go,.hm-go,.hm-dq-o,.v4-gate .v4-btn,.monarch-detail-btn,.panel .actions button.primary,.pl-go .go,.prep-go,.s2-buy,.fg-go,.wb-btn.primary):not(.warn,.danger,.alt,.disabled,.done,.ok,:disabled){
+ background:var(--ulg-action,#392d59)!important;box-shadow:var(--ulg-rim)!important;color:#faf8ff!important;
+ border:1px solid #d6c6ff40!important;border-radius:14px!important;min-height:44px;
+ font-size:14px!important;font-weight:800!important;line-height:1.25;letter-spacing:.02em!important;text-align:center;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box
+}
+html body :is(button.settings-close,button.adc-x,button.v4-x,button.bag-x,button.v26-close,button.hn-x,button.lore-x,button.tli-x,button.ch-ipv-x,button.ch-share-x,button.ch-glass-sheet-x,button[aria-label="Закрыть"]:not(.prep-x),#mech-modal .mech-mh button,button[onclick="monarchShopClose()"]){
+ display:inline-grid!important;place-items:center!important;box-sizing:border-box;flex:none;padding:0!important;line-height:1!important;letter-spacing:0!important;text-indent:0!important;text-align:center!important;min-width:32px;min-height:32px;aspect-ratio:1;border-radius:11px!important;color:var(--v-txt,#f5f2ff)!important;background:var(--ulg-tile,#27213e)!important;border:1px solid #c0aeff52!important
+}
+#view :is(.v4-page,.hp-grp,.hp-ch,.hp-tt,.rge-box,.v4-tiles>button,.fg-tab,.s2-tabs button,.su-info b,.sc-name,.twr-ln){min-width:0;overflow-wrap:anywhere}
+#view .v4-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view .v4-tiles.three .v4-tile :is(b,small){text-align:center;align-self:center;max-width:100%;box-sizing:border-box}
+#view .v4-tiles.three .v4-tile b{padding:0 2px 3px;display:grid;place-items:center;min-height:2.5em;font-size:clamp(11px,3.3vw,13px)}
+#view .v4-tiles.three .v4-tile small{margin:0 0 6px;padding:2px 4px}
+#view .hp-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+#view .hp-steps button{min-width:0;align-content:center}
+#view .hp-row{grid-template-columns:30px minmax(0,1fr) 12px;gap:8px}
+#view .rge-box{overflow-wrap:anywhere}
+#view .rge-tbl :is(th,td){white-space:normal!important;overflow-wrap:anywhere;padding:6px 3px}
+#view .sc-name,#view .ch-card>b{white-space:normal;overflow-wrap:anywhere}
+#view .sc-name{font-size:clamp(14px,4.2vw,19px);line-height:1.15;letter-spacing:normal}
+#view .twr-roster>span{max-width:100%;white-space:normal;border-radius:9px}
+#view .twr-goal b,#view .twr-lvl .twr-ln{white-space:normal;overflow-wrap:anywhere}
+#view .twr-lvl{height:auto;grid-template-columns:32px minmax(0,1fr) 18px}
+#view :is(.fg-tabs,.s2-tabs,.gd-tabs,.hn-tabs,.au-chips) button{box-sizing:border-box;line-height:1.2;min-height:40px}
+@media(max-width:480px){
+ #view .v4-energy{grid-template-columns:38px minmax(0,1fr) minmax(0,1fr);gap:6px}
+ #view .v4-energy-orb{width:38px;height:38px}
+ #view .v4-energy-num{grid-template-columns:auto auto;justify-content:start;overflow-wrap:anywhere}
+ #view .v4-energy-num b{font-size:clamp(19px,5.9vw,28px)}
+ #view .v4-energy-num small{font-size:12px}
+ #view .v4-energy-side .v4-pill{white-space:normal;text-align:center;max-width:100%;padding:4px 6px}
+ #view .v4-energy-side small{font-size:10px}
+ #view .s2-tabs button{flex-direction:column;justify-content:center;gap:4px;padding:7px 2px!important;font-size:12px!important}
+ #view .fg-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .fg-tab{white-space:normal!important;padding:8px 4px!important;font-size:12px!important}
+ #view .su-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px}
+ #view .su-row :is(.su-btn,.su-max){grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px}
+ #view .su-row .su-btn small{margin:0}
+ #view :is(.gd-tabs,.hn-tabs,.au-chips){display:flex;flex-wrap:wrap;gap:6px}
+ #view :is(.gd-tabs,.hn-tabs,.au-chips)>button{flex:1 1 auto;padding:6px 9px!important;white-space:normal;font-size:12px!important}
+}
+@media(max-width:370px){#view .hp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view .v4-page.hp,#view .hp-grp{grid-template-columns:minmax(0,1fr)}
+#view .hp-head,#view .hp-steps,#view .hp-steps b,#view .hp-g{min-width:0;overflow-wrap:anywhere}
+#view .hp-steps button{grid-template-columns:minmax(0,1fr);align-content:center;grid-template-rows:30px auto;align-items:center}
+#view .hn-bows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+#view .hn-bow{min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#view .hn-bow>*{min-width:0;max-width:100%;white-space:normal}
+#view .hn-bow button{align-self:end}
+#view :is(.bx-name,.bx-fmeta,.bx-ftile>span,.bx-ftile>div){min-width:0;white-space:normal;overflow-wrap:anywhere}
+#view .bx-fmeta .weakness-icons{display:flex;flex-wrap:wrap;max-width:100%;padding:3px 4px;margin:0;box-sizing:border-box}
+@media(max-width:480px){
+ #view .fg-tabs .fg-tab:last-child:nth-child(odd){grid-column:1/-1}
+ #view .hn-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #view .hn-tabs>button{padding:5px 1px!important;min-width:0}
+}
 </style>
 </body></html>
