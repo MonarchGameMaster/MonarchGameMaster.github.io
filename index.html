@@ -7078,6 +7078,11 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   };
 
   /* ---------- ГЛАВНАЯ ---------- */
+  function compactLocationIcon(key,g){
+    if(!window.monarchOriginalLocations())return g;
+    const src=window.monarchLocationIcons[({catalog:'shop',defense:'def'})[key]||key];
+    return src?`<img class="mi location-icon" src="${src}" alt="">`:g;
+  }
   const SECTIONS=[
     ['Сражения',[['Врата','gates',49,'⛩','go(\'gates\')'],['Разрыв измерений','tower',34,'♜','go(\'tower\')'],['Защита населения','defense',49,'🛡','go(\'defense\')'],['Фарм-зона','farm',29,'⚔','go(\'farm\')']]],
     ['Добыча и ремесло',[['Таверна','tavern',29,'☕','monarchTavernOpen()'],['Работа','work',3,'⚒','go(\'work\')'],['Кузница','forge',38,'✧','go(\'forge\')']]],
@@ -7100,8 +7105,8 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     const u=U(),inGate=state.gateActive;
     const banner=`<div class="v4-banner" style="--img:url('${classArt(state.className)}')"><div class="v4-banner-txt"><span class="v4-chip-gold">${inGate?'ИДЁТ БОЙ':'ОХОТА ЖДЁТ'}</span><h2>${inGate?esc(currentGate().location):esc(monarchDisplayClass153(state.className))}</h2><p>${inGate?`Этап ${state.stage+1}/3 · бой ${Math.min(7,state.enemy+1)}/7`:'Врата открыты. Монстры ждут выжившего.'}</p><button class="v4-btn-gold" onclick="${inGate?"go('battle')":"go('gates')"}">${inGate?'Вернуться в бой':'К вратам'}</button></div></div>`;
     const secs=SECTIONS.map(([t,items])=>`<h3 class="v4-sec">${t}</h3>`+(u.home==='pictures'
-      ?`<div class="v4-tiles ${items.length===4?'four':items.length===3?'three':''}">${items.map(([n,,img,,act])=>`<button class="v4-tile" style="--img:url('${(n==='Таверна'?'img/20051c5873c9.webp':(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img))}')" onclick="${act}"><b>${n}</b></button>`).join('')}</div>`
-      :`<div class="v4-itiles">${items.map(([n,,,g,act])=>`<button class="v4-itile" onclick="${act}"><span>${g}</span><b>${n}</b></button>`).join('')}</div>`)).join('');
+      ?`<div class="v4-tiles ${items.length===4?'four':items.length===3?'three':''}">${items.map(([n,,img,,act])=>`<button class="v4-tile" style="--img:url('${(window.monarchOriginalLocations()&&window.monarchLocationArt[n])||(n==='Таверна'?'img/20051c5873c9.webp':(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img))}')" onclick="${act}"><b>${n}</b></button>`).join('')}</div>`
+      :`<div class="v4-itiles">${items.map(([n,key,,g,act])=>`<button class="v4-itile" onclick="${act}"><span>${compactLocationIcon(key,g)}</span><b>${n}</b></button>`).join('')}</div>`)).join('');
     return `<div class="v4-page">${box('',heroHead()+resPills(),'v4-headbox').replace('<section class="v4-box v4-headbox"','<section class="v4-box v4-headbox" style="'+BGSTYLE()+'"')}${banner}${secs}</div>`;
   };
 
@@ -7133,7 +7138,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function freeTiles(){
     const working=typeof isCharacterWorking==='function'&&isCharacterWorking();
     const t=[['Фарм-зона','бой за боем',29,"go('farm')"],['Работа',working?'на смене':'профессии',3,"go('work')"],['Разрыв измерений','бесконечная глубина',34,"go('tower')"]];
-    return `<div class="v4-divider"><span>БЕЗ ЭНЕРГИИ</span></div><div class="v4-tiles three">${t.map(([n,s,img,act])=>`<button class="v4-tile" style="--img:url('${(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img)}')" onclick="${act}"><b>${n}</b><small>${s}</small></button>`).join('')}</div>`;
+    return `<div class="v4-divider"><span>БЕЗ ЭНЕРГИИ</span></div><div class="v4-tiles three">${t.map(([n,s,img,act])=>`<button class="v4-tile" style="--img:url('${(window.monarchOriginalLocations()&&window.monarchLocationArt[n])||(window.MONARCH_TILE_IMG||{})[n]||LOC((window.MONARCH_TILE_LOC||{})[n]||img)}')" onclick="${act}"><b>${n}</b><small>${s}</small></button>`).join('')}</div>`;
   }
   function diffRow(g){
     const chosen=gateDifficultyFor(g.id),prog=gateProgress(g.id);
@@ -10248,6 +10253,11 @@ window.forge=forge=function(){
 window.MONARCH_TILE_IMG={"Врата": "img/6b4b32aa327e.webp", "Башня": "img/370e3c8b619a.webp", "Фарм-зона": "img/789c292f1368.webp", "Работа": "img/c8016f529874.webp", "Кузница": "img/255f2f384a68.webp", "Аукцион": "img/88ee5ce59570.webp", "Магазин": "img/1d2266791114.webp", "Гильдия": "img/c73c3396472c.webp", "События": "img/2f61bcf21c56.webp", "Чат": "img/e7dd766e2708.webp"};
 window.MONARCH_NAV_IMG={"home": "img/fc697a5c4b78.webp", "gates": "img/6b97e52e2f7e.webp", "tower": "img/5fd7aef3af2b.webp", "hunter": "img/179179c32825.webp", "chat": "img/de1eb5bb9367.webp", "misc": "img/930af3079a99.webp"};
 window.MONARCH_ICONS={"bag": "img/808f40e981fc.webp", "wardrobe": "img/09331919b346.webp", "skills": "img/f10fc04b65b5.webp", "classes": "img/650b8bea9409.webp", "mastery": "img/34f1e8992530.webp", "forge": "img/dcef0fbbbdfb.webp", "farm": "img/ff942196cf36.webp", "work": "img/e3c5c539fa68.webp", "auction": "img/b9862e6af142.webp", "shop": "img/09bf3e71c07f.webp", "guild": "img/e111031eff9b.webp", "events": "img/362d22b7bc38.webp", "bestiary": "img/c4fc121fe750.webp", "secrets": "img/2ad89aaba6cf.webp", "wheel": "img/12d4772cf72a.webp", "case": "img/74d78cacaffa.webp", "lavka": "img/500c7a5560be.webp", "tree": "img/d3b06e14da24.webp", "scrolls": "img/ed56bcce877b.webp", "lock": "img/09825c00f7e0.webp", "miner": "img/83d85c74a888.webp", "alchemist": "img/a5d536f31b7c.webp", "banker": "img/14c5a2e13d50.webp", "stickers": "img/e9a35e6175f2.webp", "gold": "img/bbb933d10286.webp", "crystal": "img/631a8285b1e3.webp", "potion_hp": "img/58a335d5ea45.webp", "potion_mp": "img/9bd45a12dd8f.webp", "vars": "img/cffe915ba7a4.webp", "scroll": "img/45e052a28fcf.webp", "herb": "img/af457bdeb1fc.webp", "core": "img/e32bac91544e.webp", "energy": "img/aa795f02916a.webp", "seal": "img/8169cae74c4b.webp", "xp": "img/938d98f0da4d.webp", "premium_key": "img/b41878db5234.webp", "cases": "img/74d78cacaffa.webp", "helmet": "img/9f85131c225a.webp", "armor": "img/1124805fbf00.webp", "shoulders": "img/560d2428e31c.webp", "gloves": "img/749ce809ec38.webp", "pants": "img/4b3ccb1f5465.webp", "boots": "img/979decbba525.webp", "weapon": "img/46cece4752c6.webp", "necklace": "img/565b24699a03.webp", "earrings": "img/7692096f17d2.webp", "ring": "img/b3ffa120b7c1.webp", "bracelet": "img/93f8d486830b.webp", "belt": "img/40155546e21c.webp", "str": "img/94ac89c5620e.webp", "int": "img/03f77c2d604c.webp", "vit": "img/f5f0d23ce930.webp", "agi": "img/1aa1a1c30043.webp", "def": "img/3246edcdca94.webp", "wil": "img/164c866d2065.webp", "acc": "img/f2ef9d4c8f4d.webp", "crit": "img/0d6540876b5f.webp", "spd": "img/32416c6e8f82.webp", "pen": "img/ecef09c7f06e.webp", "spi": "img/65171470ccc2.webp", "vamp": "img/7bed90e0449d.webp", "avatars": "img/c2da9d757298.webp", "frames": "img/fbcbeec6e2ac.webp", "backgrounds": "img/3842e7964448.webp", "titles": "img/44ee518f1b05.webp", "effects": "img/97a0ca6362cb.webp", "looks": "img/a40fb6f27f58.webp", "hits": "img/8777eb59ca19.webp", "crystal_shop": "img/3759f0b745e2.webp", "premium": "img/087d466c3085.webp", "goods": "img/3ba6770d1585.webp"};
+// Keep original art separate from the theme's mutable cache.
+window.monarchOriginalLocations=()=>state.ui?.theme!=='dusk';
+window.monarchLocationArt=Object.freeze({...window.MONARCH_TILE_IMG,
+ 'Таверна':'img/20051c5873c9.webp','Разрыв измерений':'img/d0f322b24abe.webp','Защита населения':'img/a9ac495e5209.webp'});
+window.monarchLocationIcons=Object.freeze({...window.MONARCH_NAV_IMG,...window.MONARCH_ICONS});
 window.MONARCH_TILE_LOC={'Врата':49,'Разрыв измерений':40,'Разрыв':40,'Фарм-зона':2,'Работа':5,'Кузница':30,'Магазин':12,'Аукцион':28,'Гильдия':25,'Чат':1,'События':44};
 window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
 
@@ -10735,8 +10745,9 @@ window.MONARCH_PAGE_ART={tower:"img/f4329ddc8fc3.webp"};
   const SKIP='.rl-tier,.tr-pips,.lv-ctabs,.cz-title,.dv-pop,.sys-err,.unk-name,.tl,textarea,input,script,style,.ch-text,.log';
   const l3k=(l,L)=>{const x=L.find(y=>y[0]===l);return x?x[1]:'';};
   function swap(node,key){
-    const u=MONARCH_ICONS[key];if(!u)return false;
-    const img=document.createElement('img');img.className='mi';img.src=u;img.alt='';
+    const locationIcon=page==='home'&&window.monarchOriginalLocations()&&node.parentElement?.closest('.v4-itile,.hm-quick');
+    const u=(locationIcon&&window.monarchLocationIcons?.[key])||MONARCH_ICONS[key];if(!u)return false;
+    const img=document.createElement('img');img.className=locationIcon?'mi location-icon':'mi';img.src=u;img.alt='';
     const t=node.textContent;const m=t.match(/^(\s*)(\S+?)(\s*)$/u);
     if(m&&GLYPH.test(m[2])){node.replaceWith(img);return true;}
     return false;
@@ -19664,6 +19675,7 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
   const themeNow=()=>{const b=document.body;const c=b&&[...b.classList].find(x=>x.startsWith('theme-'));return c?c.slice(6):'monarch';};
   function tileImg(){
     const src=IMG('bg_forest');if(!src)return LOCI(6);
+    if(window.monarchOriginalLocations())return src;
     const th=themeNow();if(TT[th])return TT[th];
     const PAL=window.MONARCH_ART_PAL;if(!PAL||ttBusy)return src;ttBusy=true;
     const pal=PAL[th]||PAL.monarch,top=(th==='ink'||th==='mono'||th==='unknown')?'#ffffff':'#f6f8ff';
@@ -23259,7 +23271,7 @@ button.gh-b{cursor:pointer}
 })();
 </script>
 <script id="dusk-tiles">
-window.DUSK_TILES={"gates": "img/5d74af9accce.webp", "tower": "img/d0f322b24abe.webp", "defense": "img/9ae1d930eadb.webp", "farm": "img/c141bfa9e072.webp", "work": "img/f651605127d4.webp", "forge": "img/d1def4fbcb13.webp", "hunt": "img/63a84c0afcb4.webp", "catalog": "img/a372f75ae096.webp", "auction": "img/9ec53b3cf76b.webp", "guild": "img/45984d30b46d.webp", "chat": "img/aca2d7bdc15f.webp", "events": "img/7aae0d224628.webp"};
+window.DUSK_TILES={"tavern":"img/tavern-dusk.webp","gates": "img/5d74af9accce.webp", "tower": "img/d0f322b24abe.webp", "defense": "img/9ae1d930eadb.webp", "farm": "img/c141bfa9e072.webp", "work": "img/f651605127d4.webp", "forge": "img/d1def4fbcb13.webp", "hunt": "img/63a84c0afcb4.webp", "catalog": "img/a372f75ae096.webp", "auction": "img/9ec53b3cf76b.webp", "guild": "img/45984d30b46d.webp", "chat": "img/aca2d7bdc15f.webp", "events": "img/7aae0d224628.webp"};
 </script>
 <style id="dusk-css">
 /* Тема «Сумрачная хроника»: тёмная живопись, свечи и туман; у каждого раздела свой арт на фоне */
@@ -23306,7 +23318,7 @@ body.v4.theme-dusk #view .twr-hero::before,body.v4.theme-dusk #view .twr-hero::a
     if(u)b.style.setProperty('--dusk-bg',`url("${u}")`);else b.style.removeProperty('--dusk-bg');
   }
   /* плитки активностей: в этой теме — воздушные арты */
-  const TILE={'Врата':'gates','Разрыв измерений':'tower','Защита населения':'defense','Фарм-зона':'farm','Работа':'work','Кузница':'forge','Охота':'hunt','Магазин':'catalog','Аукцион':'auction','Гильдия':'guild','Чат':'chat','События':'events'};
+  const TILE={'Таверна':'tavern','Врата':'gates','Разрыв измерений':'tower','Защита населения':'defense','Фарм-зона':'farm','Работа':'work','Кузница':'forge','Охота':'hunt','Магазин':'catalog','Аукцион':'auction','Гильдия':'guild','Чат':'chat','События':'events'};
   function tiles(){
     if(!document.body.classList.contains('theme-dusk')||!window.DUSK_TILES)return;
     document.querySelectorAll('#view .v4-tile').forEach(t=>{if(t.dataset.dusk)return;const b=t.querySelector('b');const k=TILE[(b?b.textContent:t.textContent).trim()];
@@ -29109,4 +29121,4 @@ body.v4:not(.v4-lite) #lm-box::backdrop{backdrop-filter:blur(12px);-webkit-backd
 #lm-box .pio-card{text-align:center;padding:17px 5px}
 #lm-box .pio-card small{margin-bottom:13px}
 #lm-box [data-do=equip]{margin-bottom:8px}
-</style></body></html>
+</style><style>html body.v4:not(.theme-dusk) #view img.location-icon{filter:none!important}</style></body></html>
