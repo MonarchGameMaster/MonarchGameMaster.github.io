@@ -6262,7 +6262,7 @@ function statRoll(item,stat){
     }
     item.affixes.push({key:a[0],name:a[1],value,unit:a[2],...(['critChance','critMultiplier'].includes(a[0])?{_critV1:1,b:value,value:monarchCritRound(value*(1+.04*Math.max(0,Number(item.affLv)||0)))}:{})});
   }item._v623=true;monarchCritNormalizeItem(item);return item;}
- window.monarchEnsureItemStats=ensureItemStats;
+ window.monarchMailStat=statRoll;window.monarchEnsureItemStats=ensureItemStats;
  window.monarchAltarPreview153=function(item){
  const t=Math.max(1,Math.min(7,Number(item.tier)||1)), max=t===7, next=Math.min(7,t+1), lv=Math.max(item.levelReq||1,Math.min(150,state.level||1));
  const up=Number(item.upgrade)||0, m=1+up*.08, custom=!!(item.adminCustom&&item.stats&&typeof item.stats==='object');
@@ -7219,9 +7219,9 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     const cells=monarchMainStatusCells(d);
     const base=window.monarchPrimHTML?monarchPrimHTML():Object.keys(state.stats).map(k=>{const m=info.mult&&info.mult[k];return `<div class="v4-bstat ${m?'main':''}">${m?`<em>×${m}</em>`:''}<span>${STAT_RU[k]||k}</span><b>${fmt(state.stats[k])}</b>${state.points>0?`<button onclick="addStat('${k}')">+</button>`:''}${window.monarchStatLine?monarchStatLine(k):''}</div>`;}).join('');
     const status=box('СТАТУС',`
-      <div class="v4-line"><div class="v4-bar hp"><i style="width:${pct(state.hp,state.maxHp)}%"></i></div><span>HP ${fmt(state.hp)}/${fmt(state.maxHp)}</span></div>
-      <div class="v4-line"><div class="v4-bar mp"><i style="width:${pct(state.mp,state.maxMp)}%"></i></div><span>MP ${fmt(state.mp)}/${fmt(state.maxMp)}</span></div>
-      <div class="v4-line"><div class="v4-bar xp"><i style="width:${pct(state.xp,state.xpNeed)}%"></i></div><span>Опыт ${fmt(state.xp)}/${fmt(state.xpNeed)}</span></div>
+      <div class="v4-line"><div class="v4-bar hp"><i style="width:${pct(state.hp,state.maxHp)}%"></i></div><span><b>HP</b> ${fmt(state.hp)}/${fmt(state.maxHp)}</span></div>
+      <div class="v4-line"><div class="v4-bar mp"><i style="width:${pct(state.mp,state.maxMp)}%"></i></div><span><b>MP</b> ${fmt(state.mp)}/${fmt(state.maxMp)}</span></div>
+      <div class="v4-line"><div class="v4-bar xp"><i style="width:${pct(state.xp,state.xpNeed)}%"></i></div><span><b>Опыт</b> ${fmt(state.xp)}/${fmt(state.xpNeed)}</span></div>
       <div class="v4-grid2">${cells.map(([i,n,v])=>`<div class="v4-cell"><span>${i}</span><small>${n}</small><b>${v}</b></div>`).join('')}</div>
       <button type="button" class="v4-btn-gold monarch-detail-btn" data-monarch-details onclick="monarchOpenStatDetails()">ПОДРОБНЫЕ ПОКАЗАТЕЛИ</button><div class="v4-cards2"><div><small>⚔ Боевая мощь</small><b>${fmt(d.power)}</b></div><div onclick="go('wardrobe')"><small>🛡 Экипировка</small><b>${equippedCount()}<span>/12</span></b></div></div>
       <div class="v4-sub-h">Характеристики ${state.points>0?`<span class="v4-chip-gold">+${state.points} очков</span>`:''}</div>
@@ -20606,7 +20606,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     if(paused==='rejected'&&Date.now()-rejectedAt>=30000&&failedData!==bundle()&&bytes(bundle())<=LIMIT){paused='';pending=null;failedData=null;stamp({dirty:true,pending:null});schedule(0);return;}
     if(paused)return;if(priority)schedule(70);else if(!timer&&!busy)schedule(60000);}
   function lockError(text){stopped=true;C.status='invalid';C.ready=false;guard(text,true);}
-  function ready(k){if(window.__monarchInvalidSavedClass||typeof state==='undefined'||!ALL_CLASSES.includes(state.className)){lockError('Класс не распознан. Запись заблокирована.');return false;}try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}C.ready=true;C.status='ok';C.last=Date.now();lastSig=sig(keys());veil.style.display='none';return true;}
+  function ready(k){if(window.__monarchInvalidSavedClass||typeof state==='undefined'||!ALL_CLASSES.includes(state.className)){lockError('Класс не распознан. Запись заблокирована.');return false;}try{sessionStorage.removeItem(BOOTFLAG)}catch(e){}C.ready=true;C.status='ok';C.last=Date.now();lastSig=sig(keys());veil.style.display='none';queueMicrotask(()=>window.dispatchEvent(new Event('monarch-cloud-initialized')));return true;}
   async function conflict(j,k){paused='conflict';C.status='conflict';dirty=true;stamp({dirty:true});closingConfirm(true);inform('☁ Конфликт сохранений · нажми');
     // Never auto-merge inventories or overwrite a newer cloud save. Both versions survive.
     if(k&&valid(k))await recovery(uid,'cloud',JSON.stringify({v:1,keys:k}),Number(j.ts)||0);
@@ -21356,7 +21356,14 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   };
   const TYPE_RU={sword:'Меч',shield:'Меч и щит',staff:'Посох',dagger:'Парные кинжалы',spear:'Копьё',bow:'Лук',knuckle:'Боевые перчатки'};
   const BY_NAME={};for(const [t,arr] of Object.entries(W))arr.forEach((n,i)=>BY_NAME[n]={t,i,key:t+(i+1),lvl:LV[i]});
-  window.MONARCH_WEAPONS2={W,LV,BY_NAME,TYPE_RU};
+  // Cosmetics share sword mechanics. No new entry in the weighted weapon pool.
+  const katana=['Касуми','Хиганбана','Райдзин','Ониби','Ятагарасу','Тамамо-но-Маэ'].map(n=>'Катана «'+n+'»');
+  katana.forEach((name,i)=>{
+    const key='katana'+(i+1);
+    WEAPON_IMG[key]='assets/katana.svg#k'+(i+1);
+    BY_NAME[name]={t:'sword',i,key,lvl:LV[i]};
+  });
+  window.MONARCH_WEAPONS2={W,LV,BY_NAME,TYPE_RU,katana};
   const IMG=k=>(window.WEAPON_IMG&&WEAPON_IMG[k])||'';
   const anchor=t=>t==='staff'||t==='catalyst'?'INT':(t==='dagger'||t==='bow')?'AGI':'STR';
   /* картинка: новое оружие — по имени */
@@ -21366,7 +21373,7 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
   const TYPES=Object.keys(W),LEGACY=['axe','scythe','catalyst'];
   function remake(item){
     if(!item||item.slot!=='weapon'||item._w2||item.uniqueVisual)return item;
-    const pool=TYPES.concat(LEGACY),t=pool[Math.floor(Math.random()*pool.length)];
+    const pool=TYPES.concat(LEGACY),roll=Math.random()*pool.length,t=pool[Math.floor(roll)];
     item._w2=1;
     if(LEGACY.includes(t)){const oA=item.stat||anchor(item.weaponType),nA=anchor(t),suf=String(item.name||'').split(' ').slice(-1)[0]||'Разлома';
       item.weaponType=t;item.name={axe:'Секира',scythe:'Коса',catalyst:'Катализатор'}[t]+' '+suf;
@@ -21377,7 +21384,8 @@ window.WEAPON_IMG={"sword1": "img/3459d5b06570.webp", "sword2": "img/5b52b06e22c
     let i=0;for(let k=0;k<LV.length;k++)if(L>=LV[k])i=k;
     if(i>0&&Math.random()<.35)i--;                     /* иногда — оружие ступенью ниже */
     const oldA=item.stat||anchor(item.weaponType),newA=anchor(t);
-    item.weaponType=t;item.name=W[t][i];item.weaponTier=i+1;item.image=IMG(t+(i+1))||item.image;
+    const skin=t==='sword'&&roll%1<.5;
+    item.weaponType=t;item.name=skin?katana[i]:W[t][i];item.weaponTier=i+1;item.image=IMG(BY_NAME[item.name].key)||item.image;
     if(item.coreStats&&oldA!==newA&&item.coreStats[oldA]!=null){item.coreStats[newA]=N(item.coreStats[newA])+N(item.coreStats[oldA]);delete item.coreStats[oldA];}
     if(oldA!==newA)item.stat=newA;
     if(t==='shield'){item.coreStats=item.coreStats||{};item.coreStats.DEF=N(item.coreStats.DEF)+Math.max(1,Math.round(N(item.value||item.coreStats[newA])*.5));}
@@ -21902,11 +21910,12 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
     ['ul',['Вмещает 140 предметов. Нажми на вещь — откроется карточка со сравнением с надетой.','🔒 Закреплённые вещи стоят первыми и защищены от продажи и жертвы в кузнице.','Ненужное: продать за золото, выставить на аукцион, разобрать (камни Варса + ✨ Эхо) или отдать в жертву при возвышении.']],
     ['go',['Открыть экипировку',"go('inventory')"]]]},
 
-  {g:'Герой',id:'weapons',ic:'🗡',t:'Оружие',line:'7 видов × 6 моделей, уровни 1–95',
-   s:'В игре 42 новых оружия: мечи, щиты, посохи, кинжалы, копья, луки и боевые перчатки — по 6 моделей каждого вида. Чем выше уровень модели, тем сильнее она выглядит и тем выше её требования.',
+  {g:'Герой',id:'weapons',ic:'🗡',t:'Оружие',line:'7 видов и 6 обликов катан',
+   s:'В игре 42 модели оружия и 6 именных катан. Основные виды — мечи, щиты, посохи, кинжалы, копья, луки и боевые перчатки — по 6 моделей каждого вида. Чем выше уровень модели, тем сильнее она выглядит и тем выше её требования.',
    c:['7 видов','модели с 1 / 12 / 28 / 48 / 72 / 95 ур.','+ топор, коса, катализатор'],
-   f:[['h','Виды и главная характеристика'],
-    ['t',[['Меч','Сила'],['Щит','Сила + Защита'],['Копьё','Сила'],['Боевые перчатки','Сила'],['Посох','Интеллект'],['Кинжал','Ловкость'],['Лук','Ловкость'],['Топор, коса (старые)','Сила'],['Катализатор (старый)','Интеллект']]],
+   f:[['p','Катаны отличаются от мечей названием и обликом. Сэйдзиро получает их в стартовом сундуке и по почте за каждые 15 уровней.'],
+    ['h','Виды и главная характеристика'],
+    ['t',[['Меч и катана','Сила'],['Щит','Сила + Защита'],['Копьё','Сила'],['Боевые перчатки','Сила'],['Посох','Интеллект'],['Кинжал','Ловкость'],['Лук','Ловкость'],['Топор, коса (старые)','Сила'],['Катализатор (старый)','Интеллект']]],
     ['h','Где взять'],
     ['ul',['Выпадает во вратах, Красных вратах и Разрыве.','«Снаряжение дня» в магазине, рулетки, аукцион.','Модель подбирается по уровню: у каждого вида 6 моделей для уровней 1, 12, 28, 48, 72 и 95.']],
     ['tip','Выбирай оружие под главную характеристику своего класса: магу — посох, лучнику и убийце — лук или кинжал, бойцу — меч, копьё или перчатки.'],
@@ -26524,10 +26533,11 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
   const SLOT_RU={helmet:'Шлем',armor:'Нагрудник',shoulders:'Наплечники',gloves:'Перчатки',belt:'Пояс',legs:'Поножи',boots:'Сапоги'};
 
   /* оружие под класс — та же логика, что у сетов мировых боссов (+ щит для танка) */
-  function weaponType(){const c=String(state.className||'');let m='';try{m=classInfo(c).main;}catch(e){}
+  function weaponType(c=state.className){let m='';try{m=classInfo(c).main;}catch(e){}
     if(/Боевой танк|Оплот/.test(c))return 'shield';
     if(/Лучник/.test(c))return 'bow';if(/Берсерк|Наёмник/.test(c))return 'knuckle';if(/Драконий|Монарх драконов|Жнец/.test(c))return 'spear';
     if(/Ассасин|Ариэтта|Иллюзионист/.test(c))return 'dagger';if(m==='INT'||/Маг|Целитель|Элдра|Некрос|Архангел|Терний|Носитель/.test(c))return 'staff';return 'sword';}
+  window.monarchClassWeaponType=weaponType;
   /* тип брони под класс */
   function armorType(){const c=String(state.className||'');let m='';try{m=classInfo(c).main;}catch(e){}
     if(m==='INT'||/Маг|Целитель|Элдра|Некрос|Архангел|Терний|Носитель/.test(c))return 'magic';
@@ -26558,6 +26568,7 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
     it.weaponType=t;it._w2=1;it.weaponTier=1;
     it.name=(W&&W.W[t]&&W.W[t][0])||({sword:'Меч',shield:'Меч и щит',staff:'Посох',dagger:'Кинжалы',spear:'Копьё',bow:'Лук',knuckle:'Кастеты'}[t]+' новобранца');
     it.image=(window.WEAPON_IMG&&WEAPON_IMG[t+'1'])||it.image;
+    if(state.className===SEI_CN){it.name=W.katana[0];it.image=WEAPON_IMG.katana1;}
     it.id=uid('w');it.starterGift=1;return restat(it);
   }
   function makeArmor(slot,typ){
@@ -28708,4 +28719,157 @@ html body :is(button.settings-close,button.adc-x,button.v4-x,button.bag-x,button
  #view .hn-tabs>button{padding:5px 1px!important;min-width:0}
 }
 </style>
+<style id="status-and-mail">
+html body.v4 #view .v4-box>.v4-line{grid-template-columns:42% minmax(0,1fr);column-gap:12px;margin:6px 0}
+html body.v4 #view .v4-box>.v4-line>span{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:clamp(10px,2.95vw,13px);font-variant-numeric:tabular-nums}
+#view .v4-line>span>b{font-weight:700;color:var(--v-txt)}
+html body.v4 #view#view .v4-box>.v4-grid2{gap:7px;margin:12px 0}
+html body.v4 #view#view .v4-grid2>.v4-cell{
+ border-radius:14px!important;border:1px solid #c9b8ff32!important;padding:8px!important;min-height:54px;
+ grid-template-columns:20px minmax(0,1fr);gap:3px 6px;align-content:center;
+}
+#view .v4-grid2>.v4-cell>span{grid-row:1/3;display:grid;place-items:center}
+#view .v4-grid2>.v4-cell>span img{width:19px!important;height:19px!important;object-fit:contain}
+html body.v4 #view .v4-grid2>.v4-cell small{font-size:clamp(9px,2.6vw,11px);white-space:normal;line-height:1.2}
+html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:14px;line-height:1.15}
+#view .v4-grid2>.v4-cell:last-child:nth-child(odd){grid-column:1/-1}
+#view .lm-link,#lm-box button{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;background:var(--ulg-action,#382660)!important;color:#faf8ff!important;font-weight:750;border:1px solid #d1bdff52!important;border-radius:14px!important;box-shadow:var(--ulg-rim);font-size:14px}
+#view .lm-link{width:100%;margin:0 auto}
+#view .lm-link strong,#lm-box strong{color:#ffd27a}
+#lm-box{box-sizing:border-box;width:min(94vw,440px);max-height:84dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0 14px 14px;background:#151326;color:#f7f4ff;border:1px solid #9674d188;border-radius:20px;font:14px/1.45 system-ui}
+#lm-box::backdrop{background:#040313c7}
+#lm-box header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;position:sticky;top:0;background:#151326;z-index:1;font-size:18px}
+#lm-box header button{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1}
+#lm-box article{padding:12px;border:1px solid #d0c0ff38;background:#ffffff06;border-radius:15px;margin-bottom:10px;overflow-wrap:anywhere}
+#lm-box p{color:#ccc7e1;margin:6px 0 10px}
+#lm-box .lm-gear{display:flex;align-items:center;gap:10px;margin:10px 0}
+#lm-box .lm-gear img{width:52px;height:52px;object-fit:contain;border:1px solid #ffbd55;border-radius:11px;background:#372531}
+#lm-box small{display:block;color:#cbc6e0;font-size:12px}
+#lm-box article button{width:100%}
+#lm-box .lm-msg{color:#ffcf95}
+</style>
+<script id="milestone-mail">
+(()=>{
+ const allowed=()=>!!state&&(!window.monarchCloud?.on||monarchCloud.ready)&&!window.__poly?.on&&!window.__monarchCharSwitching&&ALL_CLASSES.includes(state.className);
+ // Elemental bonuses use the same affix keys as factionDamageResult.
+ // Capture the current form once. Opening the letter cannot reroll its effects.
+ function effects(c,form){
+   const phys=['physical','critChance','critMultiplier'];
+   const profiles={
+     'Сэйдзиро':phys,'Наёмник':phys,
+     'Боевой танк':['physical',({curse:'fire',paradise:'holy',void:'shadow'})[form]||'holy','skillPower'],
+     'Драконий рыцарь':['physical','lightning',form==='evil'?'shadow':'critMultiplier'],
+     'Маг':['arcane',({warlock:'shadow',eclipse:'fire',plague:'poison'})[form]||'lightning','skillPower'],
+     'Владыка Некроса':['arcane','shadow','skillPower'],
+     'Целитель':['arcane',form==='rose'?'bleed':'holy','skillPower'],
+     'Берсерк':['physical','lightning',form==='volcano'?'fire':'critMultiplier'],
+     'Ассасин':['physical',({moon:'bleed',venom:'poison'})[form]||'shadow','critMultiplier'],
+     'Лучник':['pierce','lightning',({venom:'poison',void:'shadow'})[form]||'critChance'],
+     'Падший Архангел':['arcane','holy','shadow'],
+     'Дракула — Князь Ночи':['bleed','shadow','arcane'],
+     'Каэль — Принц Вечной Мерзлоты':['ice','physical','arcane'],
+     'Ариэтта — Маэстро Багровых Нитей':['pierce','arcane',form==='finale'?'physical':'bleed'],
+     'Иллюзионист':['arcane','skillPower','critMultiplier'],
+     'Жнец-Кукловод':['arcane','physical','shadow'],
+     'Мать Терний — Владычица Порченого Сада':['arcane','poison','bleed']
+   };
+   return profiles[c]||[classInfo(c).main==='INT'?'arcane':'physical','skillPower','critChance'];
+ }
+ function issue(){
+   if(!allowed()||state.level<15)return false;
+   let changed=false;
+   const box=state.levelMail||(state.levelMail={});
+   for(let lv=15;lv<=Math.min(150,state.level);lv+=15){
+     if(box[lv])continue;
+     box[lv]={cls:state.className,form:monarchSpecForm(),id:'lm_'+lv+'_'+crypto.getRandomValues(new Uint32Array(2)).join('_'),claimed:false};
+     changed=true;
+   }
+   return changed;
+ }
+ function weapon(lv,m){
+   const c=m.cls,ci=classInfo(c),t=monarchClassWeaponType(c);
+   const {LV,W,katana,BY_NAME}=MONARCH_WEAPONS2;
+   const k=LV.filter(n=>n<=lv).length;
+   const [rarity,color,tier]=MONARCH_RARITIES.find(r=>r[0]==='Легендарная');
+   const name=c===SEI_CN?katana[k-1]:W[t][k-1];
+   const it={id:m.id,name,slot:'weapon',slotName:'Оружие',weaponType:t,weaponTier:k,
+     image:window.WEAPON_IMG?.[BY_NAME[name].key]||'',level:lv,levelReq:lv,itemLevel:lv,upgrade:0,rarity,color,tier,
+     rank:GATE_RANKS.filter(r=>r.base<=lv).at(-1).rank,visualVariant:k,
+     _w2:1,_v627:true,_v623:true,_critCoreV1:1,_attackSpeedV1:1,_el3:true,_el3b:true};
+   const extra=/Сэйдзиро|Наёмник/.test(c)?['CDMG','PEN']:/Боевой танк/.test(c)?['STR','WIL']:/Целитель/.test(c)?['WIL','VIT']:
+     /Ассасин|Лучник/.test(c)?['STR','CDMG']:/Ариэтта/.test(c)?['INT','CDMG']:
+     /Жнец|^Маг$/.test(c)?['AGI','CDMG']:/Архангел/.test(c)?['STR','CDMG']:
+     /Дракула|Терний/.test(c)?['VIT','CDMG']:['CDMG','PEN'];
+   const keys=[...new Set([ci.main,ci.sub,...extra,'ACC','VIT'])].slice(0,4);
+   it.coreStats=Object.fromEntries(keys.map((key,i)=>[key,Math.max(1,Math.round(monarchMailStat(it,key)*[1.2,1.1,1,.95][i]))]));
+   it.stat=ci.main;it.value=it.coreStats[it.stat];
+   it.affixes=effects(c,m.form).map(key=>{
+     const [,name,unit]=[...MONARCH_COMBAT_AFFIXES,...MONARCH_ELEMENT_AFFIXES,['physical','Физический урон','%']].find(a=>a[0]===key);
+     if(key.startsWith('crit')){const b=monarchCritRollAffix(it,key,.7);return {key,name,unit,value:b,b,_critV1:1}}
+     return key==='skillPower'?{key,name,unit,value:15}:{key,name,unit,value:5,_e3:1};
+   });
+   return it;
+ }
+ const list=()=>Object.keys(state.levelMail||{}).map(Number).filter(n=>n>0&&n<=150&&n%15===0).sort((a,b)=>b-a);
+ const count=()=>list().filter(n=>!state.levelMail[n].claimed).length;
+ function claim(lv,d){
+   const m=state.levelMail?.[lv];
+   if(!m||m.claimed||!allowed()||!list().includes(lv)||lv>state.level)return;
+   const note=t=>d.querySelector('[data-lv="'+lv+'"] .lm-msg').textContent=t;
+   if(!monarchBagCanPurchase('gear',1))return note('Сумка заполнена. Освободи одну ячейку. Оружие останется в письме.');
+   const x=weapon(lv,m);
+   if(state.gearBag.some(it=>it.id===x.id))return note('Оружие уже в сумке.');
+   if(!monarchBagPutGear(x))return;
+   m.claimed=true;
+   let saved=false;
+   try{saved=save()!==false}catch(e){console.error(e)}
+   if(!saved){
+     m.claimed=false;
+     const i=state.gearBag.findIndex(it=>it.id===x.id);
+     if(i>=0)state.gearBag.splice(i,1);
+     return note('Не удалось сохранить. Попробуй ещё раз.');
+   }
+   paint(d);render();
+   if(window.monarchCloud?.on&&monarchCloud.ready)window.monarchCloudSyncNow?.();
+ }
+ function paint(d){
+   d.innerHTML='<header><b>Почта</b><button type="button" aria-label="Закрыть">×</button></header>'+
+   (list().map(lv=>{
+     const m=state.levelMail[lv],x=weapon(lv,m);
+     const stats=Object.entries(x.coreStats).map(([k,v])=>esc(monarchStatLabelRU(k))+' +'+v).join(' · ');
+     return `<article data-lv="${lv}"><b>Награда за ${lv}-й уровень</b>
+      <p>Оружие для класса «${esc(monarchDisplayClass153(m.cls))}».</p>
+      <div class="lm-gear"><img src="${esc(x.image)}" alt=""><div><strong>${esc(x.name)}</strong><small>Легендарное оружие · ур. ${lv}</small></div></div>
+      ${m.claimed?'<small>Получено</small>':`<p>${stats}</p><small>${x.affixes.map(a=>esc(a.name)+' +'+a.value+'%').join(' · ')}</small><p class="lm-msg" role="status"></p><button data-claim="${lv}">Забрать в сумку</button>`}</article>`;
+   }).join('')||'<p>Писем пока нет. Первое легендарное оружие придёт на 15-м уровне.</p>');
+   d.querySelector('header button').onclick=()=>d.close();
+   d.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claim(Number(b.dataset.claim),d));
+ }
+ window.monarchLevelMailOpen=()=>{
+   if(!allowed()||document.getElementById('lm-box'))return;
+   if(issue())save();
+   const d=document.createElement('dialog');d.id='lm-box';d.setAttribute('aria-label','Почта');
+   d.onclose=()=>d.remove();paint(d);document.body.append(d);d.showModal();
+ };
+ const prev=window.monarchLevelUp;
+ window.monarchLevelUp=function(){const r=prev.apply(this,arguments);issue();return r};
+ monarchHook('save',prev=>function(){issue();return prev.apply(this,arguments)});
+ function mount(root){
+   if(!['home','misc'].includes(page)||!allowed())return;
+   const host=root.querySelector('.v4-page');if(!host||host.querySelector('.lm-link'))return;
+   if(issue())queueMicrotask(()=>{if(allowed())save()});
+   const n=count();if(!n&&page==='home')return;
+   const b=document.createElement('button');b.className='lm-link';b.type='button';
+   b.setAttribute('onclick','monarchLevelMailOpen()');
+   b.innerHTML='Почта'+(n?' <strong>К получению · '+n+'</strong>':'');
+   if(page==='home'&&host.querySelector('.v4-headbox'))host.querySelector('.v4-headbox').after(b);
+   else host.prepend(b);
+ }
+ monarchViewPart(mount);
+ const mountCurrent=()=>{const v=document.getElementById('view');if(v)mount(v)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountCurrent,{once:true});
+ else mountCurrent();
+ window.addEventListener('monarch-cloud-initialized',mountCurrent,{once:true});
+})();
+</script>
 </body></html>
