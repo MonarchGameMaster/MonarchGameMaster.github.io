@@ -7594,7 +7594,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['z_2','Абсолютная воля','mythic',()=>monarchAchAllRank('S','IV'),'Архивный титул: Пройти каждые S-врата на сложности IV (прежняя система)','z_2'],
     ['xm_end','Конец Системы','divine',()=>monarchAchAllRank('SSS','deadly'),'Архивный титул: Пройти каждые SSS-врата на ☠ (прежняя система)','xm_end'],
     ['xm_last','Последний Монарх','divine',()=>monarchAchGates('SSS')>=500&&state.level>=150,'150 уровень и 500 прохождений SSS-врат','xm_last'],
-    ['xm_root','[ДОСТУП: ROOT]','divine',()=>TITLES.every(t=>t[0]==='xm_root'||String(t[4]).startsWith('Архивный титул:')||(()=>{try{return t[3]()}catch(e){return false}})()),'Получить все остальные титулы','xm_root'],
+    ['pioneer','Первопроходец','divine',()=>!!window.monarchPioneerOwned?.(),'Войти в первую сотню игроков и забрать титул из письма','pioneer'],
+    ['xm_root','[ДОСТУП: ROOT]','divine',()=>TITLES.every(t=>t[0]==='xm_root'||t[0]==='pioneer'||String(t[4]).startsWith('Архивный титул:')||(()=>{try{return t[3]()}catch(e){return false}})()),'Получить все остальные титулы','xm_root'],
     ['g_outsystem','Внесистемная сущность','divine',()=>monarchAchDeadlyRank('SSS')>=5,'Архивный титул: Пройти SSS-врата на ☠ 5 раз (прежняя система)','anomaly'],
     ['g_godmessenger','Посланник бога','divine',()=>monarchAchAllRank('SSS'),'Пройти каждые SSS-врата хотя бы раз','messenger'],
     ['g_star_eater','Поглощает звёзды','divine',()=>(state.killTotal||0)>=250000,'Победить 250 000 монстров во вратах','star_eater'],
@@ -7614,7 +7615,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     ['rg_t1','Тот, кто закрывает Красное','mythic',()=>!!(window.monarchRedAch&&window.monarchRedAch('rg_t1')),'Закрыть 100 Красных врат любого размера','rgH']
   ];
   /* admin: режим «всё открыто» для титулов + выдача всех рамок и эффектов */
-  TITLES.forEach(t=>{const c0=t[3];if(c0&&c0.__adm)return;const f=()=>!!state.adminUnlockAll||(()=>{try{return !!c0()}catch(e){return false}})();f.__adm=true;t[3]=f;});
+  TITLES.forEach(t=>{if(t[0]==="pioneer")return;const c0=t[3];if(c0&&c0.__adm)return;const f=()=>!!state.adminUnlockAll||(()=>{try{return !!c0()}catch(e){return false}})();f.__adm=true;t[3]=f;});
   window.monarchAdminUnlockCosm=function(){const c=C();c.owned.frames=FRAMES.map(f=>f[0]);c.owned.effects=EFFECTS.map(f=>f[0]);return {frames:FRAMES.length,effects:EFFECTS.length,titles:TITLES.length};};
   const BG_RAR={D:'common',C:'uncommon',B:'rare',A:'epic',S:'legendary',SS:'mythic',SSS:'divine'};
   const bgUnlocked=g=>!!state.adminUnlockAll||Object.values(gateProgress(g.id)||{}).some(v=>v>0);
@@ -7771,7 +7772,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   function tlRankProg(pref,diff){const G=(typeof GATES!=='undefined'?GATES:[]).filter(g=>String(g.id).split('-')[0]===pref);const done=G.filter(g=>{const p=(state.gateDifficultyProgress||{})[g.id]||{};return diff?(Number(p[diff])||0)>0:Object.values(p).some(v=>v>0);}).length;return [done,G.length];}
   function tlProg(t){
     const [id,,,cond,how]=t;const own=tlOk(t);
-    if(id==='xm_root'){const L=TITLES.filter(x=>x[0]!=='xm_root'&&!String(x[4]).startsWith('Архивный титул:'));return [{l:'Получено титулов',c:L.filter(tlOk).length,g:L.length}];}
+    if(id==='xm_root'){const L=TITLES.filter(x=>x[0]!=='xm_root'&&x[0]!=='pioneer'&&!String(x[4]).startsWith('Архивный титул:'));return [{l:'Получено титулов',c:L.filter(tlOk).length,g:L.length}];}
     const src=String(cond).replace(/^\(\)\s*=>\s*/,'').trim();
     if(src==='true')return [{l:'Выполнено',c:1,g:1,b:true}];
     if(src.startsWith('{'))return [{l:own?'Выполнено':'Не выполнено',c:own?1:0,g:1,b:true}];
@@ -9969,6 +9970,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
     progenitor:()=>`<i class="tl-o-roots"></i><i class="tl-o-leaves"></i><i class="tl-o-life"></i>`
   };
   window.monarchTitleSpan=function(name,rar,fx){
+    if(fx==='pioneer')return '<span class="cz-title pio"><svg aria-hidden="true" class="pio-edge" viewBox="0 0 160 30" preserveAspectRatio="none"><rect x=".8" y=".8" width="158.4" height="28.4" rx="6" pathLength="100"/></svg><i class="pio-glint"></i><i class="pio-star pio-l"></i><b class="pio-name">Первопроходец</b><i class="pio-star pio-r"></i></span>';
     if(!fx||!LAYERS[fx])return `<span class="cz-title t-${rar}">${esc(name)}</span>`;
     const n=esc(name);
     const outside=OUTSIDE[fx]?`<span class="tl-out tl-out-${fx}">${OUTSIDE[fx]()}</span>`:'';
@@ -20621,9 +20623,11 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     if(paused==='auth'){inform('☁ Открой игру заново через Telegram. Локальный прогресс сохранён.');return;}
     if(paused==='rejected'){paused='';pending=null;stamp({dirty:true,pending:null});}dirty=true;schedule(0);
   };
+  C.pioneer=action=>post('pioneer',{action});
   async function load(){if(loading||stopped||C.ready)return;loading=true;C.status='wait';guard('☁ Загрузка персонажа из облака…');const j=await post('load',{});loading=false;if(stopped)return;
     if(!j.ok){if(j.code===401&&window.monarchWeb){window.webExpired();return}C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Локальный прогресс не перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
-    uid=j.uid;base=Number(j.ts)||0;C.uid=uid;const m=rd(),k=unpack(j.data),owned=m.uid!=null&&String(m.uid)===String(uid),local=valid(boot);
+    uid=j.uid;base=Number(j.ts)||0;C.uid=uid;
+    if(j.data&&Number.isInteger(j.pioneer))C.pioneerState=j.pioneer;const m=rd(),k=unpack(j.data),owned=m.uid!=null&&String(m.uid)===String(uid),local=valid(boot);
     if(j.data!=null){if(!valid(k)){lockError('Облачное сохранение не распознано. Запись заблокирована.');return;}
       if(!same(boot,k)){
         if(owned&&local){const ack=m.pending&&Number(m.pending.ts)===base&&m.pending.hash&&m.pending.hash===await hash(j.data);const compatible=Number(m.synced||0)===base||ack;
@@ -20654,7 +20658,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
       }
       const sent=pending;C.status='saving';if(sent.priority)inform('☁ Сохранение…');const j=await post('save',sent,closing||sent.priority);if(stopped)return;
       C.lastResult={status:j.code||0,error:j.err||null,bytes:bytes(sent.data),ts:sent.ts,base:sent.base};indicator.title='HTTP '+C.lastResult.status+' · '+C.lastResult.bytes+' байт · '+(C.lastResult.error||'OK');
-      if(j.ok&&Number(j.ts)===sent.ts){accepted(sent,sent.ts);return;}
+      if(j.ok&&Number(j.ts)===sent.ts){accepted(sent,sent.ts);if(!sent.base)window.monarchRefreshPioneer?.(j.pioneer);return;}
       if(j.code===409||j.ok){const latest=await post('load',{});if(latest.ok&&String(latest.uid)===String(uid)){
           if(latest.data===sent.data&&Number(latest.ts)>=sent.ts){accepted(sent,Number(latest.ts));return;}
           if(Number(latest.ts)!==base){await conflict(latest,unpack(latest.data));finishSwitch(false);return;}
@@ -28811,46 +28815,122 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
    });
    return it;
  }
- const list=()=>Object.keys(state.levelMail||{}).map(Number).filter(n=>n>0&&n<=150&&n%15===0).sort((a,b)=>b-a);
- const count=()=>list().filter(n=>!state.levelMail[n].claimed).length;
- function claim(lv,d){
-   const m=state.levelMail?.[lv];
-   if(!m||m.claimed||!allowed()||!list().includes(lv)||lv>state.level)return;
-   const note=t=>d.querySelector('[data-lv="'+lv+'"] .lm-msg').textContent=t;
-   if(!monarchBagCanPurchase('gear',1))return note('Сумка заполнена. Освободи одну ячейку. Оружие останется в письме.');
-   const x=weapon(lv,m);
-   if(state.gearBag.some(it=>it.id===x.id))return note('Оружие уже в сумке.');
-   if(!monarchBagPutGear(x))return;
-   m.claimed=true;
-   let saved=false;
-   try{saved=save()!==false}catch(e){console.error(e)}
-   if(!saved){
-     m.claimed=false;
-     const i=state.gearBag.findIndex(it=>it.id===x.id);
-     if(i>=0)state.gearBag.splice(i,1);
-     return note('Не удалось сохранить. Попробуй ещё раз.');
-   }
-   paint(d);render();
-   if(window.monarchCloud?.on&&monarchCloud.ready)window.monarchCloudSyncNow?.();
+ const P=-100;
+ const gift={claimed:false,read:false,deleted:true};
+ let status=-1,seq=0;
+ function setGift(value){
+   if(!Number.isInteger(value)||value<0||value>3)return;
+   status=value;Object.assign(gift,{claimed:value>=2,read:value>=1,deleted:value===3});
  }
- function paint(d){
-   d.innerHTML='<header><b>Почта</b><button type="button" aria-label="Закрыть">×</button></header>'+
-   (list().map(lv=>{
-     const m=state.levelMail[lv],x=weapon(lv,m);
+ window.monarchPioneerOwned=()=>gift.claimed;
+ window.monarchRefreshPioneer=async value=>{
+   const cloud=window.monarchCloud;if(!cloud?.ready||!cloud.pioneer)return;
+   const ticket=++seq;
+   if(!Number.isInteger(value)){const j=await cloud.pioneer('status');if(!j.ok||ticket!==seq)return;value=j.pioneer}
+   if(value===status)return;
+   setGift(value);
+   if(['misc','home','wardrobe','hunter'].includes(page)&&!window.__monarchCharSwitching)render();
+ };
+ if(window.monarchCloud?.ready)queueMicrotask(()=>window.monarchRefreshPioneer());else window.addEventListener('monarch-cloud-initialized',()=>window.monarchRefreshPioneer(window.monarchCloud.pioneerState),{once:true});
+ const letters=()=>({...state.levelMail,[P]:gift});
+ const list=()=>[...(gift.deleted?[]:[P]),...Object.keys(state.levelMail||{}).map(Number).filter(n=>n>0&&n<=150&&n%15===0&&!state.levelMail[n]?.deleted).sort((a,b)=>b-a)];
+ const count=()=>list().filter(n=>!letters()[n].claimed).length;
+ const unread=m=>!m.read&&!m.claimed;
+ const sender='Ассоциация охотников';
+ const subject=lv=>lv===P?"Ты в первой сотне!":'Награда за '+lv+'-й уровень';
+ const envelope='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="m3 7 9 7 9-7"/></svg>';
+ async function change(d,action,lv){
+   if(d.busy)return;
+   if(lv===P&&action==='equip'){if(gift.claimed&&allowed()&&state.cosm?.title!=='pioneer'){monarchCzPick('title','pioneer');paint(d,P)}return}
+   const part=lv===P||(!lv&&((action==='undo'&&d.undo===P)||(action==='read'&&unread(gift)&&!gift.deleted)||(action==='claim'&&!gift.claimed&&!gift.deleted)));
+   let got=0;
+   if(part&&allowed()&&d.mailbox===state.levelMail){
+     d.busy=true;d.inert=true;++seq;
+     const op=action==='open'?'read':action;
+     let j;
+     try{j=await window.monarchCloud.pioneer(op)}catch(e){}finally{d.busy=false;d.inert=false}
+     if(!j?.ok||![0,1,2,3].includes(j.pioneer))return paint(d,lv,'Не удалось связаться с сервером. Попробуй ещё раз.');
+     got=Number(!gift.claimed&&j.pioneer>=2);setGift(j.pioneer);
+     if(!d.open||d.mailbox!==state.levelMail)return;
+     if(got||action==='delete'||action==='undo')render();
+     if(lv===P||action==='undo'){
+       d.undo=action==='delete'?P:0;
+       return paint(d,gift.deleted||action==='undo'?0:P,action==='delete'?'Письмо удалено.':'');
+     }
+   }
+   if(!d.open||!allowed()||d.mailbox!==state.levelMail)return d.close();
+   const levels=list().filter(k=>k!==P),box=state.levelMail||{},old={},added=[];
+   if(lv&&!levels.includes(lv))return paint(d);
+   let next=0,note='',undo=0;
+   function mark(k,props){old[k]={...box[k]};Object.assign(box[k],props)}
+   try{
+     if(action==='open'){next=lv;if(unread(box[lv]))mark(lv,{read:true})}
+     if(action==='read')for(const k of levels)if(unread(box[k]))mark(k,{read:true});
+     if(action==='delete'&&box[lv]?.claimed){mark(lv,{deleted:true});undo=lv;note='Письмо удалено.'}
+     if(action==='undo'&&box[d.undo]?.deleted){mark(d.undo,{deleted:false})}
+     if(action==='claim'){
+       next=lv;
+       for(const k of lv?[lv]:levels){
+         const m=box[k];if(m.claimed||k>state.level)continue;
+         if(state.gearBag.some(it=>it.id===m.id)){note='Предмет уже в сумке.';continue}
+         if(!monarchBagCanPurchase('gear',1)){note='В сумке нет места. Остальные вложения сохранены в почте.';break}
+         const x=weapon(k,m);
+         if(!monarchBagPutGear(x)){note='Проверь свободное место в сумке.';break}
+         added.push(x.id);mark(k,{claimed:true,read:true});
+       }
+       if(!lv&&(got||added.length))note='Получено вложений: '+(added.length+got)+'. '+note;
+     }
+     if(Object.keys(old).length&&save()===false)throw Error('save');
+   }catch(e){
+     for(const [k,v] of Object.entries(old))box[k]=v;
+     for(const id of added){const i=state.gearBag.findIndex(x=>x.id===id);if(i>=0)state.gearBag.splice(i,1)}
+     return paint(d,lv,'Не удалось сохранить изменения. Попробуй ещё раз.');
+   }
+   d.undo=undo;
+   paint(d,next,note);
+   if(added.length)render();
+   if(Object.keys(old).length&&window.monarchCloud?.on&&monarchCloud.ready)window.monarchCloudSyncNow?.();
+ }
+ function paint(d,lv=0,note=''){
+   const levels=list(),box=letters(),n=count(),fresh=levels.filter(k=>unread(box[k])).length;
+   const msg=note?'<div class="lm-msg" role="status">'+esc(note)+(d.undo?' <button data-do="undo">Отменить</button>':'')+'</div>':'';
+   let body='';
+   if(!lv){
+     if(levels.length)body=`<div class="lm-tools"><button data-do="read" ${fresh?'':'disabled'}>Прочитать все</button><button data-do="claim" ${n?'':'disabled'}>Забрать всё${n?' · '+n:''}</button></div>`;
+     body+=msg+(levels.map(k=>{
+       const m=box[k];
+       return `<button class="lm-letter" data-do="open" data-key="${k}"><span class="lm-icon ${unread(m)?'lm-new':''}">${envelope}</span><span><small>${k===P?'Команда MONARCH':sender}</small><b>${subject(k)}</b><small class="${m.claimed?'':'lm-gold'}">${m.claimed?'Получено':'Есть вложение'}${unread(m)?' · Новое':''}</small></span><span aria-hidden="true">›</span></button>`
+     }).join('')||'<p>Во входящих пока нет писем.</p>');
+   }else if(lv===P){
+     body=`<article><small>От кого · Команда MONARCH</small><h3>Ты в первой сотне!</h3>
+       <p>Спасибо, что играешь в MONARCH с самого начала.</p>
+       <p>На память об этих днях дарим тебе титул «Первопроходец». Его получат только первые 100 игроков.</p>
+       <div class="lm-attach pio-card"><small>Вложение · Божественный титул</small>${monarchPublicTitle('pioneer')}</div>
+       ${msg}${gift.claimed?`<div class="lm-taken">✓ Титул получен</div><button data-do="equip" ${state.cosm?.title==='pioneer'?'disabled':''}>${state.cosm?.title==='pioneer'?'Надето':'Надеть титул'}</button><button data-do="delete">Удалить письмо</button>`:'<button data-do="claim">Забрать титул</button>'}</article>`;
+   }else{
+     const m=box[lv],x=weapon(lv,m);
      const stats=Object.entries(x.coreStats).map(([k,v])=>esc(monarchStatLabelRU(k))+' +'+v).join(' · ');
-     return `<article data-lv="${lv}"><b>Награда за ${lv}-й уровень</b>
-      <p>Оружие для класса «${esc(monarchDisplayClass153(m.cls))}».</p>
-      <div class="lm-gear"><img src="${esc(x.image)}" alt=""><div><strong>${esc(x.name)}</strong><small>Легендарное оружие · ур. ${lv}</small></div></div>
-      ${m.claimed?'<small>Получено</small>':`<p>${stats}</p><small>${x.affixes.map(a=>esc(a.name)+' +'+a.value+'%').join(' · ')}</small><p class="lm-msg" role="status"></p><button data-claim="${lv}">Забрать в сумку</button>`}</article>`;
-   }).join('')||'<p>Писем пока нет. Первое легендарное оружие придёт на 15-м уровне.</p>');
-   d.querySelector('header button').onclick=()=>d.close();
-   d.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claim(Number(b.dataset.claim),d));
+     body=`<article data-lv="${lv}"><small>От кого · ${sender}</small><h3>${subject(lv)}</h3>
+       <p>Поздравляем с ${lv}-м уровнем!</p><p>Мы подобрали для тебя легендарное оружие с учётом особенностей класса «${esc(monarchDisplayClass153(m.cls))}». Удачи во вратах!</p>
+       <div class="lm-attach"><small>Вложение · 1 предмет</small>
+       <div class="lm-gear"><img src="${esc(x.image)}" alt=""><div><strong>${esc(x.name)}</strong><small>Легендарное оружие · ур. ${lv}</small></div></div>
+       <details><summary>Характеристики</summary><p>${stats}</p><small>${x.affixes.map(a=>esc(a.name)+' +'+a.value+'%').join(' · ')}</small></details></div>
+       ${msg}${m.claimed?'<div class="lm-taken" role="status">✓ Вложение получено</div><button data-do="delete">Удалить письмо</button>':'<button data-do="claim">Забрать в сумку</button>'}</article>`;
+   }
+   d.innerHTML=`<header>${lv?'<button data-do="back">‹ Входящие</button>':'<b>Входящие</b>'}<button data-do="close" aria-label="Закрыть">×</button></header>${body}`;
+   d.scrollTop=0;
+   d.querySelectorAll('button[data-do]').forEach(b=>b.onclick=()=>{
+     const a=b.dataset.do;
+     if(a==='close')return d.close();
+     if(a==='back')return paint(d);
+     change(d,a,Number(b.dataset.key)||lv);
+   });
  }
  window.monarchLevelMailOpen=()=>{
    if(!allowed()||document.getElementById('lm-box'))return;
    if(issue())save();
    const d=document.createElement('dialog');d.id='lm-box';d.setAttribute('aria-label','Почта');
-   d.onclose=()=>d.remove();paint(d);document.body.append(d);d.showModal();
+   d.mailbox=state.levelMail;d.onclose=()=>d.remove();paint(d);document.body.append(d);d.showModal();
  };
  const prev=window.monarchLevelUp;
  window.monarchLevelUp=function(){const r=prev.apply(this,arguments);issue();return r};
@@ -28859,12 +28939,23 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
    if(!['home','misc'].includes(page)||!allowed())return;
    const host=root.querySelector('.v4-page');if(!host||host.querySelector('.lm-link'))return;
    if(issue())queueMicrotask(()=>{if(allowed())save()});
-   const n=count();if(!n&&page==='home')return;
+   const n=count();
+   if(page==='misc'){
+     const chat=host.querySelector('.v4-itile[onclick*="monarchV4Tab"][onclick*="chat"]');
+     if(!chat||host.querySelector('.lm-tile'))return;
+     const tile=document.createElement('button');
+     tile.type='button';tile.className='v4-itile lm-tile';
+     tile.setAttribute('onclick','monarchLevelMailOpen()');
+     tile.setAttribute('aria-label',n?'Почта, наград к получению '+n:'Почта');
+     tile.innerHTML=`<span aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path fill="currentColor" fill-opacity=".26" d="M2 9 16 2l14 7v17H2Z"/><path d="m2 9 14 10L30 9M2 26l10-10m18 10L20 16"/><path fill="var(--v-gold,#fdc973)" stroke="none" d="m16 13 4 5-4 5-4-5z"/></svg></span><b>Почта</b>${n?'<i aria-hidden="true">'+n+'</i>':''}`;
+     chat.after(tile);return;
+   }
+   if(!n)return;
+   const head=host.querySelector('.v4-headbox');if(!head)return;
    const b=document.createElement('button');b.className='lm-link';b.type='button';
    b.setAttribute('onclick','monarchLevelMailOpen()');
-   b.innerHTML='Почта'+(n?' <strong>К получению · '+n+'</strong>':'');
-   if(page==='home'&&host.querySelector('.v4-headbox'))host.querySelector('.v4-headbox').after(b);
-   else host.prepend(b);
+   b.innerHTML='Почта <strong>К получению · '+n+'</strong>';
+   head.after(b);
  }
  monarchViewPart(mount);
  const mountCurrent=()=>{const v=document.getElementById('view');if(v)mount(v)};
@@ -28966,4 +29057,56 @@ html body.v4 :is(#view,.sc-ov) .sc-stage .sc-hero{position:relative;inset:auto;g
 html body.v4 .sc-stage.sc-sei .sc-hero img.sc-sprite{width:96%!important;max-width:96%!important;min-width:0;height:100%!important;object-fit:contain!important;object-position:center bottom}
 .sc-stage.sc-sei{container-type:inline-size}
 .sc-stage.sc-sei.sc-wide .sc-hero{max-height:121cqw;align-self:center;width:100%;height:calc(100% - 26px)}
+</style><style>
+#view .lm-tile{position:relative}
+#view .lm-tile svg{display:block;color:var(--v-acc2,#c5abff);filter:drop-shadow(0 0 4px var(--v-acc))}
+#view .lm-tile>i{position:absolute;top:5px;right:5px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:20px;font:700 11px system-ui;color:white;background:#d32c59;box-shadow:0 0 6px #f2346550}
+body.v4 #lm-box{background:var(--ulg-modal,#151326);box-shadow:var(--ulg-rim);border-color:var(--ulg-edge)}
+body.v4 #lm-box article{background:var(--ulg-tile);box-shadow:var(--ulg-rim)}
+body.v4 #lm-box header{background:var(--ulg-base,#151326)}
+body.v4:not(.v4-lite) #lm-box::backdrop{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+</style><style>#lm-box .lm-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 14px}
+#lm-box .lm-tools button{font-size:13px;padding:4px}
+#lm-box button:disabled{opacity:.52}
+#lm-box button.lm-letter{width:100%;margin-bottom:9px;padding:12px 10px;display:grid;grid-template-columns:36px 1fr 12px;gap:9px;text-align:left;background:var(--ulg-tile)!important;border-color:var(--ulg-edge)!important}
+#lm-box .lm-letter small{font-weight:500;margin:2px 0}
+#lm-box .lm-letter b{display:block;line-height:1.35}
+#lm-box .lm-icon{position:relative;display:grid;place-items:center;color:#bbb5cc;border-radius:12px;height:36px;background:#ffffff0b}
+#lm-box .lm-new{background:#a187ff24;color:#dacbff}
+#lm-box .lm-new:after{content:'';position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ffbb69}
+#lm-box .lm-gold{color:#ffd593}
+#lm-box header button[data-do=back],#lm-box button[data-do=delete],#lm-box button[data-do=undo],#lm-box .lm-tools button[data-do=read]{background:var(--ulg-tile)!important}
+#lm-box header button[data-do=back]{width:auto;padding:0 12px;font-size:14px}
+#lm-box h3{margin:5px 0 14px;font-size:18px}
+#lm-box article p{color:#e6e2f4}
+#lm-box .lm-attach{padding:10px;margin:16px 0 12px;background:#0003;border:1px solid #ffffff20;border-radius:12px}
+#lm-box summary{cursor:pointer;color:#d6c6ff;font-size:13px;padding:4px 0}
+#lm-box .lm-taken,#lm-box .lm-msg{margin:8px 0 12px;text-align:center;font-size:13px}
+#lm-box .lm-taken{color:#99eac9}
+#lm-box button[data-do=delete]{color:#ffb6bc!important}
+#lm-box button[data-do=undo]{display:inline-flex;min-height:36px;padding:0 10px}
+</style><style>html body .cz-title.pio{
+ display:inline-flex!important;position:relative!important;isolation:isolate;align-items:center;justify-content:center;vertical-align:middle;
+ max-width:100%;min-width:0;box-sizing:border-box;white-space:nowrap;line-height:1.15!important;
+ padding:.47em 1.54em!important;border-radius:.58em!important;border:1px solid #ffe4a8!important;
+ background:repeating-linear-gradient(0deg,#a799ff0e 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 110%,#58338a,#171436 62%,#080b1b)!important;
+ color:#fff1cf!important;overflow:visible!important;
+ box-shadow:inset 0 0 0 2px #100d25,inset 0 0 0 3px #bf90f4,0 0 0 1px #30194e,0 0 10px #9058fb99!important;
+ font:800 clamp(10px,3vw,13px)/1.15 system-ui!important;letter-spacing:.015em!important;text-transform:none!important;
+}
+.pio .pio-name{font:inherit!important;color:#fff4d8!important;text-shadow:0 0 .45em #ffc66672;position:relative;z-index:2}
+.pio .pio-edge{position:absolute;inset:-1px;width:calc(100% + 2px)!important;height:calc(100% + 2px)!important;pointer-events:none;overflow:visible}
+.pio-edge rect{fill:none;stroke:#fff9de;stroke-width:1.65;stroke-linecap:round;stroke-dasharray:11 39;animation:pio-run 4s linear infinite;filter:drop-shadow(0 0 2px #ffae42)}
+.pio .pio-star{position:absolute;top:50%;width:1.18em;height:1.18em;background:linear-gradient(135deg,#fff,#ffc66f 62%,#c47d2c);clip-path:polygon(50% 0,60% 36%,84% 18%,66% 42%,100% 50%,66% 58%,84% 82%,60% 64%,50% 100%,40% 64%,16% 82%,34% 58%,0 50%,34% 42%,16% 18%,40% 36%);transform:translateY(-50%);animation:pio-twinkle 4s ease-in-out infinite}
+.pio .pio-l{left:.32em}.pio .pio-r{right:.32em;animation-delay:-2s}
+.pio .pio-glint{position:absolute;inset:2px;overflow:hidden;border-radius:.45em;pointer-events:none}
+.pio .pio-glint:before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#e0c1ff1f 42%,#fff5ce80 50%,transparent 61%);animation:pio-pass 4s ease-in-out infinite}
+@keyframes pio-run{to{stroke-dashoffset:-100}}
+@keyframes pio-twinkle{0%,100%{transform:translateY(-50%) rotate(0) scale(.8)}50%{transform:translateY(-50%) rotate(90deg) scale(1.13);background:#ffffeb}}
+@keyframes pio-pass{0%,15%{transform:translateX(-90%)}70%,100%{transform:translateX(90%)}}
+.v4-lite .pio *,.v4-lite .pio *:before,.v4-nofx .pio *,.v4-nofx .pio *:before{animation:none!important}
+@media(prefers-reduced-motion:reduce){.pio *,.pio *:before{animation:none!important}}
+#lm-box .pio-card{text-align:center;padding:17px 5px}
+#lm-box .pio-card small{margin-bottom:13px}
+#lm-box [data-do=equip]{margin-bottom:8px}
 </style></body></html>
