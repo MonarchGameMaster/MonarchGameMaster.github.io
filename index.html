@@ -5,7 +5,12 @@
 <link id="monarch-inter-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap" media="print" onload="this.media='all'">
 
 <script>document.documentElement.classList.add('mt-wait');setTimeout(function(){document.documentElement.classList.remove('mt-wait');},4000);</script>
-<style>html.mt-wait img.mi,html.mt-wait img.mi-e,html.mt-wait img.nav-img{visibility:hidden!important} img.sc-sprite{transition:opacity .15s} img.sc-sprite:not([data-tr="1"]){opacity:0}</style>
+<style>html.mt-wait img.mi,html.mt-wait img.mi-e,html.mt-wait img.nav-img{visibility:hidden!important} img.sc-sprite{transition:opacity .15s} img.sc-sprite:not([data-tr="1"]){opacity:0}
+.prep-autosell-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.prep-autosell-opt{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border:1px solid #46506a;border-radius:10px;background:#0d1426;color:#e8eaff;font-size:13px;font-weight:700}
+.prep-autosell-opt input{width:18px;height:18px;accent-color:#b47aff;flex:0 0 auto}
+.prep-autosell-opt em{font-style:normal;margin-left:auto;font-size:11px;opacity:.8}
+</style>
 <script id="m153-class-display">
 function monarchDisplayClass153(n){return n==='Иллюзионист'?'Пересмешник':n;}
 function monarchDisplayClassText153(t){return String(t).replace(/иллюзионист(ами|ах|ам|ов|ом|а|у|е|ы)?(?![а-яё])/gi,(m,end)=> (m[0]==='И'?'Пересмешник':'пересмешник')+(end||''));}
@@ -9107,6 +9112,11 @@ function monarchFormReqLv(cls,k){if(!k||k==='base')return 1;if(cls===window.THOR
             <div class="prep-thr"><span class="prep-thr-label">авто при</span><button onclick="monarchPrepThr('mp',-5)">−</button><b>${state.mpThreshold||0}%</b><button onclick="monarchPrepThr('mp',5)">+</button></div></div>
         </div>
         <div class="prep-stats">⚡ <b>${state.energy}</b></div>
+      </div>
+      <div class="prep-sec prep-autosell"><h4>Автоматическая продажа добычи</h4>
+        <div class="prep-hint">Выбранные редкости будут автоматически продаваться при получении после боя. Остальные предметы попадут в инвентарь как обычно.</div>
+        <div class="prep-autosell-grid">${window.monarchAutoSellOptionsHTML?monarchAutoSellOptionsHTML():''}</div>
+        <div class="prep-hint">${window.monarchAutoSellSummary?monarchAutoSellSummary():''}</div>
       </div>
       <div class="prep-sec"><h4>Боевые навыки</h4>${r&&kind!=='gate'?'<div class="prep-hint">Формы включаются в бою; здесь настраиваются их наборы.</div>':''}${skillsBlock}</div>
       ${(window.monarchCombosHTML&&monarchCombosHTML(state.className))||''}<div class="prep-msg"></div>
@@ -29262,6 +29272,63 @@ function monarchImpactDuration(weight,speed){
 
 
 
+})();
+</script>
+
+<script id="monarch-auto-sell-loot-v1">
+(function(){
+  'use strict';
+  const R=[
+    ['Обычная','#b8c0cc',1],['Необычная','#62c98b',2],['Редкая','#55a9ff',3],
+    ['Эпическая','#b47aff',4],['Легендарная','#ffbd55',5],['Мифическая','#ff657f',6],['Божественная','#f5f5f5',7]
+  ];
+  const N=v=>Number(v)||0;
+  function cfg(){
+    if(!state.autoSellRarities||typeof state.autoSellRarities!=='object')state.autoSellRarities={};
+    return state.autoSellRarities;
+  }
+  window.monarchAutoSellOptionsHTML=function(){
+    const c=cfg();
+    return R.map(([name,color,tier])=>`<label class="prep-autosell-opt"><input type="checkbox" ${c[tier]?'checked':''} onchange="monarchAutoSellToggle(${tier},this.checked)"><span style="color:${color}">${name}</span></label>`).join('');
+  };
+  window.monarchAutoSellSummary=function(){
+    const c=cfg(),names=R.filter(x=>c[x[2]]).map(x=>x[0]);
+    return names.length?'Автопродажа включена: '+names.join(', '):'Автопродажа выключена';
+  };
+  window.monarchAutoSellToggle=function(tier,on){
+    if(!R.some(x=>x[2]===Number(tier)))return;
+    cfg()[tier]=!!on;
+    try{save();}catch(e){}
+    if(typeof prepRender==='function'){} // prepRender is scoped in the preparation module; the checkbox state persists immediately.
+    const box=document.querySelector('#prep-overlay .prep-autosell');
+    if(box){const grid=box.querySelector('.prep-autosell-grid');if(grid)grid.innerHTML=window.monarchAutoSellOptionsHTML();const summary=box.querySelector('.prep-hint:last-child');if(summary)summary.textContent=window.monarchAutoSellSummary();}
+  };
+  const previous=window.monarchGive;
+  if(typeof previous!=='function')return;
+  window.monarchGive=function(item,source){
+    const result=previous.apply(this,arguments);
+    try{
+      if(!item||!item.id||!source||item.adminCreated)return result;
+      const tier=Math.max(1,Math.min(7,N(item.tier)||1));
+      if(!cfg()[tier])return result;
+      const bag=Array.isArray(state.gearBag)?state.gearBag:[];
+      const index=bag.findIndex(x=>String(x.id)===String(item.id));
+      if(index<0)return result;
+      const price=typeof window.monarchSellPrice==='function'?Math.max(0,N(window.monarchSellPrice(item))):0;
+      if(price<=0)return result;
+      bag.splice(index,1);
+      state.gold=N(state.gold)+price;
+      if(Array.isArray(state.inventoryItems)){
+        const label=String(item.name)+' ['+String(item.rarity)+']';
+        const i=state.inventoryItems.indexOf(label);if(i>=0)state.inventoryItems.splice(i,1);
+      }
+      const msg='Автопродажа: '+item.name+' · '+item.rarity+' · +'+Math.round(price).toLocaleString('ru-RU')+' золота.';
+      if(typeof log==='function')log(msg);
+      if(window.monarchV4Toast)window.monarchV4Toast('Автопродажа · +'+Math.round(price).toLocaleString('ru-RU')+' ◉');
+      try{save();}catch(e){}
+    }catch(err){console.warn('MONARCH auto-sell:',err);}
+    return result;
+  };
 })();
 </script>
 </body></html>
