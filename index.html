@@ -4833,7 +4833,7 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,null,.90));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   if(seiActive()&&state.towerEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.towerEnemyHp<=dmg);
-  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
+  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
  if(state.towerEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();towerWinFloor();return;}
   monarchNecroGuardianTick('tower');
@@ -5256,7 +5256,7 @@ function damageEnemy(dmg,label){
  if(unifiedFactor===null&&!/^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim()))dmg=Math.floor(dmg*(1+monarchAffixTotal('skillPower')/100));
  const mob=currentMonster();if(mob&&mob[6])dmg=Math.floor(dmg*(1+monarchAffixTotal('bossDamage')/100));
  const affinity=factionDamageResult(dmg,label);dmg=monarchPvEMobArmorGate(monarch154DamageBonus(affinity.damage,label,crit,affinity.type,unifiedFactor),mob);
- if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);state.enemyHp-=dmg;
+ if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);state.enemyHp-=dmg;
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
@@ -5661,7 +5661,7 @@ function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)ret
 
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){const ser=state.farmSeries;if(ser)state.farmNotice='Серия прервана: '+ser.done+'/'+ser.total+' побед.';log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');monarchFarmExit();}save();}
@@ -9339,14 +9339,16 @@ window.ASSASSIN_SPRITES={"base": "img/9df95f9463e3.webp", "shadow": "img/8695214
       if(state.asHide){m*=2;state.asHide=0;log('🌑 Из невидимости: урон ×2.');}
       if(label==='Казнь из тени'&&(state.asShade||0)>0){m*=1+.3*state.asShade;log('💥 Казнь из тени: '+state.asShade+' 🌑 — +'+(state.asShade*30)+'%.');state.asShade=0;}
     }
-    if(f==='moon'){
+    let moonFinish=false; if(f==='moon'){
       let mh=0;try{mh=monsterMaxHp();}catch(e){mh=0;}
-      if(mh&&state.enemyHp<mh*.3){m*=1.5;if(label==='Жатва'){m*=1.6;log('🌙 Жатва: казнь ослабленного врага!');}}
+      if(mh&&state.enemyHp<mh*.3){m*=1.5;if(label==='Жатва'){moonFinish=true;m*=1.6;log('🌙 Жатва: казнь ослабленного врага!');}}
       if(state.asOath>0){m*=1.3;state.asOath--;}
     }
     if(f==='venom'&&label==='Змеиная казнь'&&(state.asPoison||0)>0){m*=1+.2*state.asPoison;log('💥 Змеиная казнь: '+state.asPoison+' ☠️ — +'+(state.asPoison*20)+'%.');state.asPoison=0;}
     const mark=window.__monarch154Resolved,alreadyCrit=!!(mark&&!mark.used&&mark.label===String(label||'')&&mark.crit)||/^(?:критический удар)$|(?: · крит(?:ический удар)?)$/i.test(String(label||''));
-    const r=forceCrit&&!alreadyCrit?monarch154ResolvedHit(de,this,Math.max(1,Math.floor(dmg*m*monarch155CritMult())),label,true):de.call(this,Math.max(1,Math.floor(dmg*m)),label);
+    const previousFx=window.__assassinStrikeFx;
+    window.__assassinStrikeFx=forceCrit?'counter':moonFinish?'finish':null;
+    let r;try{r=forceCrit&&!alreadyCrit?monarch154ResolvedHit(de,this,Math.max(1,Math.floor(dmg*m*monarch155CritMult())),label,true):de.call(this,Math.max(1,Math.floor(dmg*m)),label);}finally{window.__assassinStrikeFx=previousFx;}
     const dealt=Math.max(0,before-state.enemyHp),killed=state.enemy!==e0||state.stage!==s0;
     if(killed){state.asBleed=0;state.asPoison=0;state.asShade=0;state.asCloud=0;return r;}
     if(f==='shadow'&&label!=='Казнь из тени')state.asShade=Math.min(3,(state.asShade||0)+1);
@@ -29084,9 +29086,9 @@ body.v4-nofx .necro-impact-layer,body.v4-lite .necro-impact-layer{display:none!i
  const disabled=()=>document.body.classList.contains('v4-nofx')||document.body.classList.contains('v4-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches;
  function pos(st){const h=st.querySelector('.battle-side.enemy .battle-figure');if(!h)return null;const a=st.getBoundingClientRect();let r=(h.querySelector('img.battle-enemy-art,img.cb-boss-img,.battle-enemy-sprite,img')||h).getBoundingClientRect();if(!r.width||!r.height)r=h.getBoundingClientRect();if(!a.width||!a.height||!r.width||!r.height)return null;return {x:(r.left+r.width*.5-a.left)/a.width,y:(r.top+r.height*.48-a.top)/a.height,size:Math.min(a.width*.62,a.height*.98,Math.max(r.width*.98,r.height*.96))/a.width};}
  function mode(){return [page,!!state.towerGate,!!state.farmGate,!!state.defFight,!!state.wbRaid,!!state.cbFight,!!state.huntFight].join('|');}
- function mount(st){if(stage===st&&layer?.isConnected)return;stage=st;layer=document.createElement('div');layer.className='necro-impact-layer';layer.setAttribute('aria-hidden','true');const host=st.querySelector('.battle-side.enemy .battle-figure');if(!host)return;host.appendChild(layer);for(const e of q)e.el=null;}
+ function mount(st){if(stage===st&&layer?.isConnected)return;stage=st;layer=document.createElement('div');layer.className='necro-impact-layer';if(handler==='monarchTankImpact')layer.style.mixBlendMode='normal';layer.setAttribute('aria-hidden','true');const host=st.querySelector('.battle-side.enemy .battle-figure');if(!host)return;host.appendChild(layer);for(const e of q)e.el=null;}
  function draw(t){raf=0;const st=stageNow();if(!st||state.className!==CN||disabled()){q.length=0;layer?.remove();layer=stage=null;return;}mount(st);if(!layer?.isConnected){q.length=0;return;}const sr=st.getBoundingClientRect(),hr=layer.getBoundingClientRect();for(let i=q.length-1;i>=0;i--){const e=q[i],p=(t-e.t)/e.dur;if(p>=1||e.mode!==mode()){e.el?.remove();q.splice(i,1);continue;}if(!e.el){e.el=document.createElement('div');e.el.className='necro-impact-art';e.el.style.backgroundImage='url("'+base+e.id+'.webp")';layer.appendChild(e.el);}const u=Math.max(0,p),a=e.at,z=a.size*st.clientWidth;let sc=e.c[1]+(e.c[2]-e.c[1])*Math.min(1,u/.7);const opacity=Math.min(1,u/e.c[3],(1-u)/.48);Object.assign(e.el.style,{left:(sr.left-hr.left+a.x*sr.width+(e.c[5]||0)*z*sc)+'px',top:(sr.top-hr.top+a.y*sr.height+(e.c[6]||0)*z*sc)+'px',width:z+'px',height:z+'px',opacity:String(Math.max(0,opacity)),transform:'translate(-50%,-50%) rotate('+(e.rot+(e.c[4]||0)*u)+'deg) scale('+sc*(e.flip?-1:1)+','+sc+')',filter:e.id==='soul'?'brightness(1.35)':''});}if(q.length)raf=requestAnimationFrame(draw);else{layer?.remove();layer=stage=null;}}
- window[handler]=function(label,dmg,forced){try{if(state.className!==CN||!(dmg>0)||disabled())return;const st=stageNow(),at=st&&pos(st);if(!at)return;const id=select(label);if(!id)return;const c=cfg[id],speed=Math.max(1,Math.min(3,Number(state.battleSpeed)||1));const t=performance.now(),delay=0;if(q.length&&q[q.length-1].id===id&&t-q[q.length-1].t<25)return;q.push({id,c,at,t:t+delay,dur:c[0]/speed,mode:mode(),rot:0,flip:false,el:null});while(q.length>(speed>=3?1:limit))q.shift().el?.remove();if(!raf)raf=requestAnimationFrame(draw);}catch(e){/* visual only */}};
+ window[handler]=function(label,dmg,forced){try{if(state.className!==CN||!(dmg>0)||disabled())return;const st=stageNow(),at=st&&pos(st);if(!at)return;const id=select(label);if(!id)return;const c=cfg[id],speed=Math.max(1,Math.min(3,Number(state.battleSpeed)||1));const t=performance.now(),delay=0;if(id==='bleed'&&q.some(e=>t-e.t<e.dur))return;if(q.length&&q[q.length-1].id===id&&t-q[q.length-1].t<25)return;q.push({id,c,at,t:t+delay,dur:c[0]/speed,mode:mode(),rot:0,flip:false,el:null});while(q.length>(speed>=3?1:limit))q.shift().el?.remove();if(!raf)raf=requestAnimationFrame(draw);}catch(e){/* visual only */}};
  // Warm only the class-specific assets when selected, not during startup of other classes.
  let warmed=false;function warm(){if(warmed||state.className!==CN)return;warmed=true;for(const id of Object.keys(cfg)){const im=new Image();im.src=base+id+'.webp';}}monarchViewPart(warm);warm();
 
@@ -29137,6 +29139,60 @@ body.v4-nofx .necro-impact-layer,body.v4-lite .necro-impact-layer{display:none!i
    if(window.__mgTrue||n==='Чума')return;
    return /^(атака|критический удар|рывок скорости)$/i.test(n)?'basic':mage[n];
  },2);
+ const assassin={
+ 'Теневой разрез':'slash','Метка смерти':'mark','Шквал клинков':'flurry','Казнь':'execute','Фантомный предел':'phantom',
+ 'Теневой выпад':'thrust','Удар двойника':'double','Теневой шаг':'step','Клинки сумрака':'twilight','Казнь из тени':'shadow',
+ 'Кровавый серп':'sickle','Багровый вихрь':'whirlwind','Алый полумесяц':'crescent','Жатва':'harvest',
+ 'Отравленный веер':'fan','Змеиный укус':'bite','Ядовитое облако':'cloud','Нейротоксин':'toxin','Танец вееров':'dance','Змеиная казнь':'snakes'
+ };
+ register('Ассасин','img/assassin-hit/',{
+ slash:[180,.82,1.08,.04,5],mark:[190,1.17,.77,.04,0,0,.04],flurry:[200,.75,1.09,.04,-6],execute:[190,.85,1.07,.04,0,-.13,.04],phantom:[260,.63,1.06,.04,7],basic:[150,1.14,1.53,.04,-4],
+ thrust:[180,.79,1,.04,0,-.37],double:[190,.82,1.05,.04,6],step:[180,.8,1,.04,0,-.32],twilight:[210,1.16,.71,.04,15],shadow:[260,.78,1.02,.04,-7],counter:[180,.87,1.1,.04,-9,-.21,-.06],
+ sickle:[180,.82,1.01,.04,-19,-.12,-.1],whirlwind:[210,.72,1.05,.04,39],crescent:[200,.83,1.06,.04,16,-.08,-.12],harvest:[240,1.12,.84,.04,6],bleed:[150,.73,.96,.04],finish:[270,1.15,.65,.04,38],
+ fan:[180,.69,1.17,.04,13],bite:[190,.91,1.13,.04,0,0,-.25],cloud:[200,.68,1.08,.04,-6],toxin:[190,.5,1.11,.04,5],dance:[210,.86,1.18,.04,49],snakes:[270,.81,1.13,.04,0,0,-.15]
+ },'monarchAssassinImpact',label=>{
+   const n=clean(label);
+   if(window.__asTrue)return n==='Кровотечение'?'bleed':null;
+   const id=/^(атака|критический удар|рывок скорости)$/i.test(n)?'basic':assassin[n];
+   return id&&(window.__assassinStrikeFx||id);
+ },2);
+ const healer={
+ 'Удар лозой':'vine','Шип':'thorn','Хватка корней':'roots','Гнев чащи':'wrath',
+ 'Луч жизни':'ray',
+ 'Шипастый хлыст':'whip','Кровавый бутон':'bud','Шипы увядания':'wither',
+ 'Алый вальс':'waltz','Объятия шипов':'embrace','Кровавый пир':'feast'
+ };
+ register('Целитель','img/healer-hit/',{
+ vine:[180,.83,1.04,.04,-14,.17,-.14],thorn:[180,.79,1.03,.04,0,-.23,-.21],
+ roots:[210,1.17,.82,.05,4],wrath:[270,.6,1.09,.04,-5,-.09,-.03],
+ ray:[210,.83,1.01,.04,0,.01,-.14],
+ whip:[180,.81,1.1,.04,-18,.13,-.11],bud:[200,.48,.96,.04,9],wither:[190,.68,1.04,.04,7],
+ waltz:[270,.72,1.12,.04,55],embrace:[210,1.18,.82,.05],feast:[210,1.08,.64,.04,-17]
+ },'monarchHealerImpact',label=>{
+   if(window.__drTick)return;
+   const n=clean(label);
+   return Object.prototype.hasOwnProperty.call(healer,n)?healer[n]:null;
+ },2);
+ const tank={
+ 'Удар щитом':'bash','Адская тюрьма':'prison','Ответный удар':'reply','Сокрушительный натиск':'charge','Провокация':'reflect',
+ 'Драконья ярость':'fury','Пасть проклятия':'maw','Оковы проклятия':'chains','Кровавый натиск':'rush','Гнев проклятого':'wrath',
+ 'Небесная кара':'judgment','Священные оковы':'shackles'
+ };
+ const tankBasic={base:'basic',curse:'fire',paradise:'holy'};
+ register('Боевой танк','img/tank-hit/',{
+ bash:[180,.78,1.04,.04,0,-.31],prison:[240,1.22,.95,.04],reply:[210,.62,1.13,.04,4],
+ charge:[270,.81,1.07,.04,0,-.33],reflect:[180,.82,1,.04,0,-.28],basic:[150,.77,1.13,.04,8],
+ fury:[210,.64,1.08,.04,0,0,-.16],maw:[240,1.24,.77,.04],chains:[210,1.22,.96,.04,-4],
+ rush:[190,.8,1.03,.04,0,-.29,-.09],wrath:[300,.67,1.06,.04,0,0,-.18],fire:[150,.91,1.42,.04,0,-.07,-.09],
+ judgment:[270,.77,.97,.04,0,0,-.14],shackles:[210,1.04,.79,.04,-6],holy:[150,.6,.87,.04,0,.09]
+ },'monarchTankImpact',label=>{
+   const f=state.oplotForm||'base',n=clean(label);
+   if(f==='void')return;
+   return /^(атака|критический удар|рывок скорости)$/i.test(n)?tankBasic[f]:tank[n];
+ },2);
+
+
+
 
 })();
 </script>
