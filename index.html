@@ -4833,7 +4833,7 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,null,.90));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   if(seiActive()&&state.towerEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.towerEnemyHp<=dmg);
-  state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
+  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
  if(state.towerEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();towerWinFloor();return;}
   monarchNecroGuardianTick('tower');
@@ -4984,7 +4984,7 @@ function monarchNecroGuardianTick(mode){
   if(mode==='tower'){
     if(!state.towerBattleActive||state.towerEnemyHp<=0)return;
     const resolved=monarchSpecEnabled()?Math.max(1,Math.floor(dmg*monarchUnifiedSheet().ratio)):dmg;
-    state.towerEnemyHp=Math.max(0,state.towerEnemyHp-resolved);
+    window.monarchNecroImpact?.(skName,resolved,true);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-resolved);
     log(`⚔ ${skName}: ${fmt(resolved)} урона${crit?' (крит)':''}.`);
     if(heavy){const hl=Math.max(1,Math.floor(state.maxHp*0.03));state.hp=Math.min(state.maxHp,state.hp+(window.monarchNamedHealAmount?monarchNamedHealAmount(hl):(hl)));log(`🩸 Дух-призрак защитника восстанавливает хозяину +${fmt(hl)} HP.`);}
     if(state.towerEnemyHp<=0)towerWinFloor();
@@ -5256,7 +5256,7 @@ function damageEnemy(dmg,label){
  if(unifiedFactor===null&&!/^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim()))dmg=Math.floor(dmg*(1+monarchAffixTotal('skillPower')/100));
  const mob=currentMonster();if(mob&&mob[6])dmg=Math.floor(dmg*(1+monarchAffixTotal('bossDamage')/100));
  const affinity=factionDamageResult(dmg,label);dmg=monarchPvEMobArmorGate(monarch154DamageBonus(affinity.damage,label,crit,affinity.type,unifiedFactor),mob);
- if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);state.enemyHp-=dmg;
+ if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);state.enemyHp-=dmg;
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
@@ -5661,7 +5661,7 @@ function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)ret
 
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){const ser=state.farmSeries;if(ser)state.farmNotice='Серия прервана: '+ser.done+'/'+ser.total+' побед.';log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');monarchFarmExit();}save();}
@@ -8647,13 +8647,18 @@ window.NECRO_PORTRAIT="img/51e7a46e5a9c.webp";
     const dealt=Math.max(0,before-Math.max(0,state.enemyHp)),killed=state.enemy!==e0||state.stage!==s0;
 
     if(killed){state.necroCurse=0;state.necroGrav=0;}
+    let raised=null;
     if(killed&&f!=='base'){
-      const guard=idx===6;let got=null;
-      if(guard)got=addSoul('marshal','страж этапа');
-      else if(Math.random()<extractChance())got=addSoul(RANK[Math.min(idx,4)]);
+      const guard=idx===6;
+      if(guard)raised=addSoul('marshal','страж этапа');
+      else if(Math.random()<extractChance())raised=addSoul(RANK[Math.min(idx,4)]);
       if(state.necroSure>0)state.necroSure--;
-      if(got)window.__necroRise={u:got,t:Date.now()};
     }
+    const avatarHarvest=f==='avatar'&&window.__necroSkill==='Длань Некроса'&&!window.__necroArmyHit;
+    if(avatarHarvest&&!raised&&state.gateActive&&(dealt>0||killed)){
+      raised=addSoul('mage','Длань Некроса');
+    }
+    if(raised)window.__necroRise={u:raised,t:Date.now()};
     return r;
   };});
 
@@ -13460,7 +13465,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
       legion:{'Строй легиона':{r:'def',on:()=>N(state.necroGuard)>0,d:'−40% ×2'},'Знамя мёртвых':{r:'buff',on:()=>N(state.necroBanner)>0,want:()=>army()>=2&&enP()>.35?50:-1,d:'армия +30% ×3'},
         'Восстань!':{r:'buff',on:()=>N(state.necroSure)>0,want:()=>enP()<.45?45:-1,d:'убитый восстанет'},'Натиск легиона':D({bonus:()=>army()?8:0,d:'+удар армии'}),'Команда: в атаку':D({bonus:()=>army()?8:0,d:'+удар армии'})},
       shroud:{'Панцирь из душ':{r:'def',on:()=>N(state.necroShell)>0,d:'−50% ×2'},'Шквал когтей':D({bonus:()=>10,d:'3 удара'})},
-      avatar:{'Сожжение душ':B('souls',{thr:3,d:'+30% за душу (до 3)'}),'Шторм душ':B('souls',{thrFn:()=>5,d:'сжигает всю армию'}),
+      avatar:{'Длань Некроса':{r:'build',st:'souls',add:1,d:'При попадании призывает душу мага в армию'},'Сожжение душ':B('souls',{thr:3,d:'+30% за душу (до 3)'}),'Шторм душ':B('souls',{thrFn:()=>5,d:'сжигает всю армию'}),
         'Поглощение армии':{r:'mana',x:['heal'],want:()=>army()>=2&&(mpP()<.35||hpP()<.45)?65:-1,d:'2 души → MP и HP'}}
     }
   };
@@ -14509,8 +14514,8 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
         shroud:{lvl:40,passive:['Души не бьют, а становятся бронёй: каждая +6% урона Владыки и −3% получаемого урона (до −45%).','Удары крадут 5% урона в HP («Пожирание души» — 15%).'],stacks:[],
           skills:{'Когти душ':'Чистый урон.','Разрыв плоти':'Чистый урон.','Пожирание души':'Урон, ✚ 15% урона → HP.','Панцирь из душ':'🛡 2 атаки врага слабее на 50%.','Шквал когтей':'Урон + ещё 2 удара.','Казнь Некроса':'Чистый урон.'}},
         avatar:{lvl:60,passive:['Урон навыков +35%. Навыки-сожжения тратят души армии: +30% к удару за каждую. 👑 Маршалы не сгорают, первыми сгорают слабейшие души.'],
-          stacks:[['souls','Души армии, накопленные в Легионе.']],
-          skills:{'Длань Некроса':'Чистый урон.','Сожжение душ':'💥 Сжигает до 3 душ: +30% за каждую (3 души = ×1,9).','Падение короны':'Чистый урон.','Поглощение армии':'💧 ✚ 2 души → +20% MP и +10% HP.','Шторм душ':'💥 Сжигает ВСЮ армию: +30% за каждую душу.','Суд Некроса':'Чистый урон.'}}
+          stacks:[['souls','Длань Некроса пополняет армию при попадании. Из поверженных врагов тоже можно поднять души.']],
+          skills:{'Длань Некроса':'Урон и +1 душа мага при попадании. Если добивание уже подняло душу, засчитывается она.','Сожжение душ':'💥 Сжигает до 3 душ: +30% за каждую (3 души = ×1,9).','Падение короны':'Чистый урон.','Поглощение армии':'💧 ✚ 2 души → +20% MP и +10% HP.','Шторм душ':'💥 Сжигает ВСЮ армию: +30% за каждую душу.','Суд Некроса':'Чистый урон.'}}
       },
       rules:['Армия и Маршалы сохраняются между врагами и вратами. Проклятие и Пресс сгорают со смертью врага.','Смена формы тратит ход, откат 3 хода. Формы открываются на 20 / 40 / 60 уровне.']},
 
@@ -14696,7 +14701,7 @@ try{if(state.gateActive&&monarchAutoOn()){state.auto=true;startAutoTimer();}}cat
 (function(){
   const IMG={one:'img/0de72d588d56.webp',x:'img/31f900e79ac9.webp'};
   monarchViewPart(function(root){try{
-    const h=window.__necroSlash;if(!h)return;
+    if(state.className==='Владыка Некроса'&&window.monarchNecroImpact)return;const h=window.__necroSlash;if(!h)return;
     const dur=h.heavy?1600:1400,e=Date.now()-h.t;if(e<0||e>=dur)return;
     const fig=root.querySelector('.battle-stage .battle-side.enemy .battle-figure');if(!fig||fig.querySelector('.necro-slash'))return;
     const d=document.createElement('div');d.className='necro-slash'+(h.heavy?' heavy':'');
@@ -20121,6 +20126,13 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     if(TURN.has(state.className))return '__form:'+b;
     return autoSwitch(b)?'switched':null;
   };
+  function avatarBuildingSouls(loadout){
+    if(state.className!=='Владыка Некроса'||cur()!=='avatar')return false;
+    if((window.necroArmyInfo?.().army.length||0)>=3)return false;
+    const available=state.autoAllSkills===false?loadout:allSkills(loadout);
+    return Array.isArray(available)&&available.includes('Длань Некроса')&&
+      window.monarchAutoScore?.('Длань Некроса',available)>0;
+  }
   const prevPick=window.monarchAutoPick;
   if(typeof prevPick==='function'){
     window.monarchAutoPick=function(loadout){
@@ -20128,7 +20140,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
         const form=window.monarchAutoFormAction();
         if(form&&form!=='switched')return form;
         if(form==='switched')return window.monarchAutoPick.call(this,(state.skillLoadout||[]).slice(0,5));
-        if(!monarch159LongIllusionFight()&&state.autoUlt!==false&&ultReady()&&wantUlt()){
+        if(!monarch159LongIllusionFight()&&state.autoUlt!==false&&ultReady()&&wantUlt()&&!avatarBuildingSouls(loadout)){
           if(state.className==='Наёмник'){useUltimate(true);const A=allSkills(state.skillLoadout);return prevPick.call(this,A.length?A:(state.skillLoadout||[]).slice(0,5));}
           return '__ult';
         }
@@ -26236,6 +26248,7 @@ html body .dv-g::after{display:none!important}
     return {x:Math.min(.92,Math.max(.08,(r.left+r.width*.5-s.left)/s.width)),y:Math.min(.9,Math.max(.1,(r.top+r.height*.46-s.top)/s.height)),size:Math.min(.52,Math.max(.14,Math.min(r.width,r.height)/s.width))};
   }
   function add(label,kind,side,ult,at){try{
+    if(side==='enemy'&&state.className==='Владыка Некроса')return;
     if(document.body.classList.contains('v4-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const st=stageNow();if(!st)return;
     const dst=at||pos(st,side),src=pos(st,side==='enemy'?'player':'enemy');if(!dst)return;
@@ -29117,4 +29130,51 @@ body.v4:not(.v4-lite) #lm-box::backdrop{backdrop-filter:blur(12px);-webkit-backd
 #lm-box .pio-card{text-align:center;padding:17px 5px}
 #lm-box .pio-card small{margin-bottom:13px}
 #lm-box [data-do=equip]{margin-bottom:8px}
-</style><style>html body.v4:not(.theme-dusk) #view img.location-icon{filter:none!important}</style></body></html>
+</style><style>html body.v4:not(.theme-dusk) #view img.location-icon{filter:none!important}</style>
+<style id="monarch-necro-impact-css">
+#view .battle-stage .necro-impact-layer{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible;mix-blend-mode:screen}
+#view .battle-stage .necro-impact-art{position:absolute;pointer-events:none;background-position:center;background-size:contain;background-repeat:no-repeat;transform-origin:center;will-change:transform,opacity}
+body.v4-nofx .necro-impact-layer,body.v4-lite .necro-impact-layer{display:none!important}
+</style>
+<script id="monarch-necro-impact-v1">
+(function(){'use strict';
+ const CN='Владыка Некроса',base='img/necro-hit/';
+ const maps={
+ base:{'Гравитационный пресс':'press','Печать проклятия':'seal','Проклятие':'soul','Разлом пространства':'rift','Остановка времени':'soul','Сингулярность':'burst','Коллапс мироздания':'void'},
+ legion:{'Натиск легиона':'blades','Знамя мёртвых':'spirits','Восстань!':'spirits','Марш смерти':'claw','Команда: в атаку':'blades','Марш вечного легиона':'spirits'},
+ shroud:{'Когти душ':'claw','Разрыв плоти':'rift','Пожирание души':'soul','Шквал когтей':'cross','Казнь Некроса':'void','Пожиратель легиона':'chains'},
+ avatar:{'Длань Некроса':'claw','Сожжение душ':'seal','Падение короны':'shards','Шторм душ':'spirits','Суд Некроса':'cross','Суд вечной тьмы':'shards'}};
+ const cfg={burst:[180,.78,1.15,.06],press:[240,1.35,.72,.15],soul:[240,.78,1.18,.3],spirits:[270,1.15,.85,.25,45],blades:[190,1.3,.8,.06],claw:[210,1.25,.85,.08],summon:[150,.85,1.12,.06],chains:[240,1.22,.82,.25],shards:[300,.75,1.2,.18],cross:[180,.85,1.1,.04],seal:[240,.88,1.04,.3],rift:[190,.9,1.1,.05],void:[300,1.12,.72,.15]};
+ const fallback={base:'burst',legion:'blades',shroud:'cross',avatar:'shards'};
+ const q=[];let raf=0,layer=null,stage=null,serial=0;
+ const stageNow=()=>document.querySelector('#view .battle-stage');
+ const disabled=()=>document.body.classList.contains('v4-nofx')||document.body.classList.contains('v4-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function pos(st){const h=st.querySelector('.battle-side.enemy .battle-figure');if(!h)return null;const a=st.getBoundingClientRect();let r=(h.querySelector('img.battle-enemy-art,img.cb-boss-img,.battle-enemy-sprite,img')||h).getBoundingClientRect();if(!r.width||!r.height)r=h.getBoundingClientRect();if(!a.width||!a.height||!r.width||!r.height)return null;return {x:(r.left+r.width*.5-a.left)/a.width,y:(r.top+r.height*.48-a.top)/a.height,size:Math.min(a.width*.62,a.height*.98,Math.max(r.width*.98,r.height*.96))/a.width};}
+ function select(label,forced){const f=state.necroForm||'base',n=String(label||'').replace(/\s*·\s*крит(?:ический удар)?$/i,'');if(window.__necroCurseTick||n==='Проклятие')return 'soul';if(forced||window.__necroArmyHit||window.__necroGuardianHit||/^(Армия душ|Приказ:|Дух защитника:)/.test(n))return 'summon';if(f==='shroud'&&n==='Казнь Некроса')return 'void';if(f==='shroud'&&n==='Пожиратель легиона')return 'chains';return maps[f]?.[n]||fallback[f]||'burst';}
+ function mode(){return [page,!!state.towerGate,!!state.farmGate,!!state.defFight,!!state.wbRaid,!!state.cbFight,!!state.huntFight].join('|');}
+ function mount(st){if(stage===st&&layer?.isConnected)return;stage=st;layer=document.createElement('div');layer.className='necro-impact-layer';layer.setAttribute('aria-hidden','true');const host=st.querySelector('.battle-side.enemy .battle-figure');if(!host)return;host.appendChild(layer);for(const e of q)e.el=null;}
+ function draw(t){raf=0;const st=stageNow();if(!st||state.className!==CN||disabled()){q.length=0;layer?.remove();layer=stage=null;return;}mount(st);if(!layer?.isConnected){q.length=0;return;}const sr=st.getBoundingClientRect(),hr=layer.getBoundingClientRect();for(let i=q.length-1;i>=0;i--){const e=q[i],p=(t-e.t)/e.dur;if(p>=1||e.mode!==mode()){e.el?.remove();q.splice(i,1);continue;}if(!e.el){e.el=document.createElement('div');e.el.className='necro-impact-art';e.el.style.backgroundImage='url("'+base+e.id+'.webp")';layer.appendChild(e.el);}const u=Math.max(0,p),a=e.at,z=a.size*st.clientWidth*(e.id==='summon'?.78:1);let sc=e.c[1]+(e.c[2]-e.c[1])*Math.min(1,u/.7);if(e.id==='void')sc=u<.3?.8+u:1.1-(u-.3)*.55;if(e.id==='seal')sc+=.045*Math.sin(u*12);const opacity=Math.min(1,u/e.c[3],(1-u)/.48);Object.assign(e.el.style,{left:(sr.left-hr.left+a.x*sr.width)+'px',top:(sr.top-hr.top+a.y*sr.height)+'px',width:z+'px',height:z+'px',opacity:String(Math.max(0,opacity)),transform:'translate(-50%,-50%) rotate('+(e.rot+(e.c[4]||0)*u)+'deg) scale('+sc*(e.flip?-1:1)+','+sc+')',filter:e.id==='soul'?'brightness(1.35)':''});}if(q.length)raf=requestAnimationFrame(draw);else{layer?.remove();layer=stage=null;}}
+ window.monarchNecroImpact=function(label,dmg,forced){try{if(state.className!==CN||!(dmg>0)||disabled())return;const st=stageNow(),at=st&&pos(st);if(!at)return;const id=select(label,forced),c=cfg[id],speed=Math.max(1,Math.min(3,Number(state.battleSpeed)||1));const t=performance.now(),delay=0;const n=++serial;q.push({id,c,at,t:t+delay,dur:c[0]/speed,mode:mode(),rot:id==='summon'?((n*47)%100)-50:0,flip:id==='summon'&&n%2===0,el:null});while(q.length>(speed>=3?1:2))q.shift().el?.remove();if(!raf)raf=requestAnimationFrame(draw);}catch(e){/* visual only */}};
+ // Warm only the class-specific assets when selected, not during startup of other classes.
+ let warmed=false;function warm(){if(warmed||state.className!==CN)return;warmed=true;for(const id of Object.keys(cfg)){const im=new Image();im.src=base+id+'.webp';}}monarchViewPart(warm);warm();
+})();
+</script>
+<script id="monarch-merc-impact-v1">
+(function(){'use strict';
+ const CN='Наёмник',base='img/merc-hit/';
+ const maps={'Шаг в ноль':'slash','Ломающий лоукик':'impact','Нулевой импульс':'impact','Удар без замаха':'slash','Чтение дыхания':'cross','Обнажение':'draw','Шаг сквозь':'step','Тысяча разрезов':'multi','Нулевой разрез':'zero','Отсечение сухожилий':'low','Отражённая сталь':'parry','Захлёст серпа':'hook','Выстрел в упор':'shot','Жатва':'harvest','Весь арсенал':'arsenal','Пронзающий выпад':'thrust','Веер ножей':'knives','Контратака':'cross'};
+ const cfg=Object.fromEntries(Object.entries({slash:150,cross:150,impact:210,draw:150,step:180,multi:240,zero:210,low:150,parry:180,hook:180,shot:150,harvest:210,arsenal:300,thrust:180,knives:240}).map(([k,v])=>[k,[v,.88,1.08,.04]]));
+ const q=[];let raf=0,layer=null,stage=null,serial=0;
+ const stageNow=()=>document.querySelector('#view .battle-stage');
+ const disabled=()=>document.body.classList.contains('v4-nofx')||document.body.classList.contains('v4-lite')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function pos(st){const h=st.querySelector('.battle-side.enemy .battle-figure');if(!h)return null;const a=st.getBoundingClientRect();let r=(h.querySelector('img.battle-enemy-art,img.cb-boss-img,.battle-enemy-sprite,img')||h).getBoundingClientRect();if(!r.width||!r.height)r=h.getBoundingClientRect();if(!a.width||!a.height||!r.width||!r.height)return null;return {x:(r.left+r.width*.5-a.left)/a.width,y:(r.top+r.height*.48-a.top)/a.height,size:Math.min(a.width*.62,a.height*.98,Math.max(r.width*.98,r.height*.96))/a.width};}
+ function select(label){return maps[String(label||'').replace(/\s*·\s*крит(?:ический удар)?$/i,'')]||'slash';}
+ function mode(){return [page,!!state.towerGate,!!state.farmGate,!!state.defFight,!!state.wbRaid,!!state.cbFight,!!state.huntFight].join('|');}
+ function mount(st){if(stage===st&&layer?.isConnected)return;stage=st;layer=document.createElement('div');layer.className='necro-impact-layer';layer.setAttribute('aria-hidden','true');const host=st.querySelector('.battle-side.enemy .battle-figure');if(!host)return;host.appendChild(layer);for(const e of q)e.el=null;}
+ function draw(t){raf=0;const st=stageNow();if(!st||state.className!==CN||disabled()){q.length=0;layer?.remove();layer=stage=null;return;}mount(st);if(!layer?.isConnected){q.length=0;return;}const sr=st.getBoundingClientRect(),hr=layer.getBoundingClientRect();for(let i=q.length-1;i>=0;i--){const e=q[i],p=(t-e.t)/e.dur;if(p>=1||e.mode!==mode()){e.el?.remove();q.splice(i,1);continue;}if(!e.el){e.el=document.createElement('div');e.el.className='necro-impact-art';e.el.style.backgroundImage='url("'+base+e.id+'.webp")';layer.appendChild(e.el);}const u=Math.max(0,p),a=e.at,z=a.size*st.clientWidth*(e.id==='summon'?.78:1);let sc=e.c[1]+(e.c[2]-e.c[1])*Math.min(1,u/.7);if(e.id==='void')sc=u<.3?.8+u:1.1-(u-.3)*.55;if(e.id==='seal')sc+=.045*Math.sin(u*12);const opacity=Math.min(1,u/e.c[3],(1-u)/.48);Object.assign(e.el.style,{left:(sr.left-hr.left+a.x*sr.width)+'px',top:(sr.top-hr.top+a.y*sr.height)+'px',width:z+'px',height:z+'px',opacity:String(Math.max(0,opacity)),transform:'translate(-50%,-50%) rotate('+(e.rot+(e.c[4]||0)*u)+'deg) scale('+sc*(e.flip?-1:1)+','+sc+')',filter:e.id==='soul'?'brightness(1.35)':''});}if(q.length)raf=requestAnimationFrame(draw);else{layer?.remove();layer=stage=null;}}
+ window.monarchMercImpact=function(label,dmg,forced){try{if(state.className!==CN||!(dmg>0)||disabled())return;const st=stageNow(),at=st&&pos(st);if(!at)return;const id=select(label,forced),c=cfg[id],speed=Math.max(1,Math.min(3,Number(state.battleSpeed)||1));const t=performance.now(),delay=0;if(q.length&&q[q.length-1].id===id&&t-q[q.length-1].t<25)return;const n=++serial;q.push({id,c,at,t:t+delay,dur:c[0]/speed,mode:mode(),rot:id==='summon'?((n*47)%100)-50:0,flip:id==='summon'&&n%2===0,el:null});while(q.length>1)q.shift().el?.remove();if(!raf)raf=requestAnimationFrame(draw);}catch(e){/* visual only */}};
+ // Warm only the class-specific assets when selected, not during startup of other classes.
+ let warmed=false;function warm(){if(warmed||state.className!==CN)return;warmed=true;for(const id of Object.keys(cfg)){const im=new Image();im.src=base+id+'.webp';}}monarchViewPart(warm);warm();
+})();
+</script>
+</body></html>
