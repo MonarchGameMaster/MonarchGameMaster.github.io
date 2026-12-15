@@ -4838,7 +4838,7 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,null,.90));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   if(seiActive()&&state.towerEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.towerEnemyHp<=dmg);
-  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
+  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
  if(state.towerEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();towerWinFloor();return;}
   monarchNecroGuardianTick('tower');
@@ -5261,7 +5261,7 @@ function damageEnemy(dmg,label){
  if(unifiedFactor===null&&!/^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim()))dmg=Math.floor(dmg*(1+monarchAffixTotal('skillPower')/100));
  const mob=currentMonster();if(mob&&mob[6])dmg=Math.floor(dmg*(1+monarchAffixTotal('bossDamage')/100));
  const affinity=factionDamageResult(dmg,label);dmg=monarchPvEMobArmorGate(monarch154DamageBonus(affinity.damage,label,crit,affinity.type,unifiedFactor),mob);
- if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);state.enemyHp-=dmg;
+ if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);state.enemyHp-=dmg;
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
@@ -5666,7 +5666,7 @@ function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)ret
 
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){const ser=state.farmSeries;if(ser)state.farmNotice='Серия прервана: '+ser.done+'/'+ser.total+' побед.';log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');monarchFarmExit();}save();}
@@ -29260,7 +29260,8 @@ function monarchImpactOpacity(progress){
  };
  const celestialCfg={
    palm:[180,.63,1.08,.04],feather:[190,.79,1.02,.04],word:[190,.85,1.04,.04],
-   prayer:[210,.71,1,.04,13,0,.17],halo:[240,.84,1.1,.04,16],verdict:[280,.74,1.06,.04,0,0,-.22]
+   prayer:[210,.71,1,.04,13,0,.17],halo:[240,.84,1.1,.04,16],verdict:[280,.74,1.06,.04,0,0,-.22],
+   overthrow:[300,.75,1.12,.04]
  };
  for(const form of ['holy','fallen']){
    const fallen=form==='fallen';
@@ -29276,6 +29277,7 @@ function monarchImpactOpacity(progress){
  const ownEffect=(effects,name)=>Object.hasOwn(effects,name)?effects[name]:undefined;
  register('Падший Архангел','img/celestial-hit/',celestialCfg,'monarchCelestialImpact',label=>{
    const form=state.fa?.form||'base',name=clean(label);
+   if(name==='Ниспровержение Божества')return 'overthrow';
    if(form==='base')return ownEffect(angelBase,name);
    const id=ownEffect(angelForms,name);
    if(id&&(form==='holy'||form==='fallen'))return form+'-'+id;
@@ -29284,12 +29286,66 @@ function monarchImpactOpacity(progress){
    'Укол трости':'cane','Бокал крови':'goblet','Взгляд из тени':'gaze',
    'Плащ нетопыря':'cloak','Танец с тенями':'dance','Поцелуй ночи':'kiss'
  };
- register('Дракула — Князь Ночи','img/celestial-hit/',{
+ const vampireForms={
+   'Укус графа':'bite','Рой нетопырей':'bats','Кровавые шипы':'spikes',
+   'Гипноз':'hypnosis','Кровавый пир':'feast','Багровое затмение':'eclipse'
+ };
+ const vampireCfg={
    cane:[180,.81,1.13,.04,0,-.36],goblet:[210,.73,1.05,.04,14],
    gaze:[190,.76,1.02,.04],cloak:[220,.92,1.14,.04,-14],
-   dance:[250,.73,1.09,.04,21],kiss:[280,.92,1.02,.04,0,0,-.28]
- },'monarchVampireImpact',label=>{
-   if((state.drk?.form||'base')==='base')return ownEffect(vampireBase,clean(label));
+   dance:[250,.73,1.09,.04,21],kiss:[280,.92,1.02,.04,0,0,-.28],
+   'eternal-night':[300,.76,1.14,.04]
+ };
+ for(const form of ['count','moon']){
+   Object.assign(vampireCfg,{
+     [form+'-bite']:[180,1.1,.86,.04],
+     [form+'-bats']:[220,.77,1.03,.04],
+     [form+'-spikes']:[205,.75,1.07,.04],
+     [form+'-hypnosis']:[215,.84,1.02,.04,12],
+     [form+'-feast']:[260,1.14,.85,.04,22],
+     [form+'-eclipse']:[280,.73,1.1,.04]
+   });
+ }
+ register('Дракула — Князь Ночи','img/celestial-hit/',vampireCfg,'monarchVampireImpact',label=>{
+   const form=state.drk?.form||'base',name=clean(label);
+   if(name==='Вечная ночь')return 'eternal-night';
+   if(form==='base')return ownEffect(vampireBase,name);
+   const id=ownEffect(vampireForms,name);
+   if(id&&(form==='count'||form==='moon'))return form+'-'+id;
+ },2);
+
+ const kaelForms={
+   base:{
+     'Удар в чехле':'sheathed','Холодный взгляд':'gaze','Шаг сквозь метель':'blizzard-step',
+     'Шёпот мёртвых':'whisper','Обнажённый клинок':'unsheathed','Последний принц':'prince'
+   },
+   frost:{
+     'Рунный удар':'frost-rune','Вьюга клинков':'frost-blades','Хватка стужи':'frost-grip',
+     'Дыхание могилы':'frost-breath','Ледяной раскол':'frost-split','Жатва душ':'frost-harvest'
+   },
+   lord:{
+     'Рунный удар':'lord-rune','Стрелки мерзлоты':'lord-archers','Рыцари вечной зимы':'lord-knights',
+     'Личи стужи':'lord-liches','Ледяной приказ':'lord-command','Жатва душ':'lord-harvest'
+   }
+ };
+ register('Каэль — Принц Вечной Мерзлоты','img/kael-hit/',{
+   sheathed:[175,.81,1.08,.04],gaze:[185,.83,1.05,.04],'blizzard-step':[190,.8,1.05,.04],
+   whisper:[205,.79,1.05,.04],unsheathed:[185,.85,1.1,.04],prince:[245,.73,1.04,.04,0,0,-.10],
+   'frost-rune':[180,.78,1.06,.04],'frost-blades':[215,.8,1.12,.04],
+   'frost-grip':[210,1.13,.91,.04],'frost-breath':[210,.76,1.04,.04],
+   'frost-split':[270,.69,1.1,.04],'frost-harvest':[255,.84,1.07,.04],
+   'lord-rune':[190,.75,1.06,.04],'lord-archers':[190,.79,1.03,.04,0,0,-.13],
+   'lord-knights':[205,.78,1.1,.04],'lord-liches':[215,.78,1.04,.04,0,0,-.12],
+   'lord-command':[205,.76,1.14,.04],'lord-harvest':[275,1.12,.83,.04,18],
+   'winter-throne':[300,.73,1.1,.04,0,0,-.18],army:[170,.72,.92,.04]
+ },'monarchKaelImpact',label=>{
+   const form=state.kael?.form||'base',name=clean(label);
+   if(name==='Трон вечной зимы')return 'winter-throne';
+   if(name==='Армия мерзлоты')return 'army';
+   const effects=ownEffect(kaelForms,form);
+   if(!effects)return;
+   if(/^(атака|критический удар|рывок скорости)$/i.test(name))return effects['Рунный удар']||'sheathed';
+   return ownEffect(effects,name);
  },2);
 
 
