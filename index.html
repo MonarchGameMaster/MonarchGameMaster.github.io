@@ -26009,7 +26009,8 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
     const heavy=f.turn%4===0,info=B[f.key]||{};
     const DEF=N(classStat('DEF')),L=N(state.level),red=1-monarch154Armor(1,DEF,L);
     const cf=window.monarchBalDef?N(monarchBalDef())||1:1;
-    let dmg=N(state.maxHp)*(heavy?0.14:0.06)*(1-red)*cf*(0.9+Math.random()*0.2);
+    const hitRate=heavy?0.154:0.066;
+    let dmg=N(state.maxHp)*hitRate*(1-red)*cf*(0.9+Math.random()*0.2);
     dmg=Math.max(1,Math.round(Math.min(dmg,N(state.maxHp)*0.3)));
     if(window.__monarchShieldOn){log('🛡 '+info.n+': «'+(heavy?info.heavy:info.hit)+'» — удар принят щитом.');dmg=0;}
     else{state.hp=Math.max(0,N(state.hp)-dmg);log((heavy?'💥 ':'')+info.n+': «'+(heavy?info.heavy:info.hit)+'» — '+F(dmg)+' урона.');
