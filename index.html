@@ -3878,11 +3878,11 @@ const SEI_MULT=[2.8,3.2,3.8,4.2,4.6,3,2.5];
 const SEI_CD=[0,2,3,4,4,5,6];
 const SEI_COST=[0,8,10,12,14,16,20];
 const SEI_LEVEL=[1,1,1,8,14,26,29];
-CLASS_DATA[SEI_CN]={main:'STR',sub:'AGI',mult:{STR:2,AGI:1.5},role:'Физический урон · мгновенное рассечение',skills:SEI_NAMES.slice(1,6).map((n,i)=>[n,SEI_COST[i+1],SEI_MULT[i+1]]),passives:[SEI_NAMES[7],'Жажда убийства','Безупречная техника'],ult:SEI_NAMES[6],tree:['Мастер клинка'],mechanic:'Жажда убийства: до 5 стаков. Атака/навык +1, крит +1, убийство +2. «На части» и ультимейт расходуют стаки (+200% / +500% урона за стак), не создают стаки за сам удар. При 5 стаках все активные атакующие навыки гарантированно критуют. Связки: Одно мгновение → Пополам (гарантированный крит и +1 дополнительный стак); Перекрёстное рассечение → Без сопротивления (×2 урона, полный пробой); За гранью зрения → На части (без расхода стаков). Без форм и кровотечения. +15 п.п. к шансу крита, +0,30 к крит. множителю, +15% физического урона, игнорирование 25% защиты.'};
+CLASS_DATA[SEI_CN]={main:'STR',sub:'AGI',mult:{STR:2,AGI:1.5},role:'Физический урон · мгновенное рассечение',skills:SEI_NAMES.slice(1,6).map((n,i)=>[n,SEI_COST[i+1],SEI_MULT[i+1]]),passives:[SEI_NAMES[7],'Жажда убийства','Безупречная техника'],ult:SEI_NAMES[6],tree:['Мастер клинка'],mechanic:'Жажда убийства: до 5 стаков. Атака/навык +1, крит +1, убийство +2. «На части» и ультимейт расходуют стаки (+200% / +380% урона за стак), не создают стаки за сам удар. При 5 стаках все активные атакующие навыки гарантированно критуют. Связки: Одно мгновение → Пополам (гарантированный крит и +1 дополнительный стак); Перекрёстное рассечение → Без сопротивления (×2 урона, полный пробой); За гранью зрения → На части (без расхода стаков). Без форм и кровотечения. +15 п.п. к шансу крита, +0,30 к крит. множителю, +15% физического урона, игнорирование 25% защиты.'};
 function seiActive(){return state.className===SEI_CN;}
 const SEI_THIRST_MAX=5;
 function seiThirst(){return Math.min(SEI_THIRST_MAX,Math.max(0,Math.floor(Number(state.seiThirst)||0)));}
-function seiThirstFactor(i,st=seiThirst()){return i===2?1+st:i===5?1+2*st:i===6?1+5*st:1;}
+function seiThirstFactor(i,st=seiThirst()){return i===2?1+st:i===5?1+2*st:i===6?1+3.8*st:1;}
 // Only the next successfully landed primary attack can consume a combo.
 function seiLastAttack(){return Number.isInteger(state.seiLastAttack)?state.seiLastAttack:-1;}
 function seiCombo(i){const a=window.__seiThirstAction;const prev=a&&a.i===i&&!a.committed?a.prev:seiLastAttack();return (i===1&&prev===0)||(i===3&&prev===2)||(i===5&&prev===4);}
@@ -3913,7 +3913,7 @@ const ALL_CLASSES=['Владыка Некроса','Наёмник','Драко�
 ALL_CLASSES.push(SEI_CN);
 MONARCH_PASSIVES_151[SEI_CN]=[
  [SEI_NAMES[7],'Постоянно','+15 п.п. к шансу критического удара, +0,30 к критическому множителю, +15% физического урона; обычная атака игнорирует 25% брони.'],
- ['Жажда убийства','0–5 стаков','Атака/навык +1, крит +1, убийство +2. «На части» (+200% урона за стак) и ультимейт (+500% за стак) расходуют все стаки, не создавая стаки за сам удар. Убийство даёт +2. После «За гранью зрения» навык «На части» сохраняет стаки. Ультимейт всегда критует и полностью пробивает броню.'],
+ ['Жажда убийства','0–5 стаков','Атака/навык +1, крит +1, убийство +2. «На части» (+200% урона за стак) и ультимейт (+380% за стак) расходуют все стаки, не создавая стаки за сам удар. Убийство даёт +2. После «За гранью зрения» навык «На части» сохраняет стаки. Ультимейт всегда критует и полностью пробивает броню.'],
  ['Безупречная техника','При 5 стаках','Все активные атакующие навыки гарантированно критуют. «Одно мгновение» → «Пополам»: гарантированный крит и +1 дополнительный стак. «Перекрёстное рассечение» → «Без сопротивления»: двойной урон и полный пробой брони.']];
 // Resolve illustrations from the embedded self-contained asset package.
 // This function was missing in the previous build and caused ReferenceError
@@ -4336,6 +4336,9 @@ var monsterLevelScale;
 function monarchGateStageTuning(g=currentGate()){
   return !!(typeof window.monarchFixedRegularGate==='function'&&monarchFixedRegularGate(g)&&!state.farmGate&&!state.farmBattleActive&&!state.towerBattleActive&&!state.wbFight);
 }
+function monarchGateMobStrength(g){
+  return monarchGateStageTuning(g)&&['B','A','S','SS','SSS'].includes(g.rank)?1.10:1;
+}
 function monarchGateStageFactor(stage,kind,g=currentGate()){
   const gate=monarchGateStageTuning(g), rate=kind==='hp'?(gate?.15:.28):(gate?.08:.24);
   return 1+stage*rate;
@@ -4685,7 +4688,8 @@ function monarchRedGateRarityWeights(S,g){
  if(k>=0){w[k]-=extra;w[5]+=extra*.4;w[6]+=extra*.6;}
  return w;
 }
-function monarchStageLoot(){const p=monarchProfile(),g=currentGate();if(Math.random()<p[0]*3.2)monarchGive(monarchNewItem(monarchGateRollRarity(monarchGateRarityWeights(g)),g),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
+const MONARCH_EQUIPMENT_DROP_RATE=0.90;
+function monarchStageLoot(){const p=monarchProfile(),g=currentGate();if(Math.random()<p[0]*MONARCH_EQUIPMENT_DROP_RATE)monarchGive(monarchNewItem(monarchGateRollRarity(monarchGateRarityWeights(g)),g),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
 var monarchFarmLoot;
 var monarchIcon;
 function monarchEquip(id){const x=state.gearBag.find(a=>a.id===id);if(!x)return;if(state.level<(x.levelReq||x.level||1)){alert('Требуется уровень '+(x.levelReq||x.level||1)+'.');return;}state.equippedGear[x.slot]=id;log('Экипировано: '+x.name);save();render();}
@@ -4838,7 +4842,7 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,null,.90));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   if(seiActive()&&state.towerEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.towerEnemyHp<=dmg);
-  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
+  window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);window.monarchArietteImpact?.(label,dmg);state.towerEnemyHp=Math.max(0,state.towerEnemyHp-dmg);
  log(`${label}: ${fmt(dmg)} урона${crit?' · критический удар':''}.`);
  if(state.towerEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();towerWinFloor();return;}
   monarchNecroGuardianTick('tower');
@@ -5218,7 +5222,7 @@ function monarchPvEMobArmor(dmg,level,guardian=false,seiLabel=null,armorMul=1){
  const pen=Math.max(0,Number(classStat('PEN'))||0), mitigation=rating*(1-Math.min(.85,pen/(pen+25+L*2)));
  const raw=Math.max(0,Number(dmg)||0),mit=seiActive()?mitigation*(1-seiPen(seiIndex(seiLabel||window.__seiAction||"Атака"))):mitigation;return raw>0?Math.max(1,Math.floor(raw*(1-mit))):0;
 }
-function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate&&!state.farmGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6],null,(g.id==='tower'&&g.towerFloor) ? .90 : 1);}
+function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate&&!state.farmGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6],null,(g.id==='tower'&&g.towerFloor) ? .90 : monarchGateMobStrength(g));}
 // Class/form-aware leech. Existing equipment rolls are retained for eligible forms.
 function monarchClassHasVamp(c=state.className){return ['Дракула — Князь Ночи','Драконий рыцарь','Боевой танк','Маг','Владыка Некроса','Целитель','Ассасин'].includes(c);}
 function monarchVampProfile(){
@@ -5261,7 +5265,7 @@ function damageEnemy(dmg,label){
  if(unifiedFactor===null&&!/^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim()))dmg=Math.floor(dmg*(1+monarchAffixTotal('skillPower')/100));
  const mob=currentMonster();if(mob&&mob[6])dmg=Math.floor(dmg*(1+monarchAffixTotal('bossDamage')/100));
  const affinity=factionDamageResult(dmg,label);dmg=monarchPvEMobArmorGate(monarch154DamageBonus(affinity.damage,label,crit,affinity.type,unifiedFactor),mob);
- if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);state.enemyHp-=dmg;
+ if(monarch157BasicContext&&!monarch157BasicContext.hit&&dmg>0&&state.enemyHp>0){monarch157BasicContext.hit=true;monarch157RestoreMana();}const lethal=state.enemyHp-dmg<=0;if(seiActive()&&dmg>0&&state.enemyHp>0)seiCommitHit(seiIndex(label),crit,lethal);monarchApplyClassVamp(Math.min(Math.max(0,Number(state.enemyHp)||0),Math.max(0,dmg)),label);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);window.monarchArietteImpact?.(label,dmg);state.enemyHp-=dmg;
  if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
@@ -5666,7 +5670,7 @@ function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)ret
 
 monarchCore('monarchFarmReward',monarchFarmReward);window.monarchFarmReward=monarchDispatch('monarchFarmReward');
 
-function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
+function monarchFarmStrike(mult=1,label='Атака',mana=0){if(!state.farmBattleActive||isCharacterWorking())return;if(state.mp<mana){log('Недостаточно маны.');return;}state.mp-=mana;const basic=label==='Атака'&&mana===0&&mult===1,hit=basic?attackDamage():null;const raw=basic?(seiActive()?hit.d*monarchBalMult():hit.d):monarchSpecSideRaw(classInfo(state.className).main,mult,label);const seiRoll=seiActive()&&!basic?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;const crit=basic?hit.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();const amount=basic?raw:seiRoll?seiRoll.d:raw*(crit?monarch155CritMult():1);const dmg=Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(amount)),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),monarchFarmEnemy().level));if(label==='Атака'&&mana===0&&dmg>0&&state.farmEnemyHp>0)monarch157RestoreMana();if(seiActive()&&state.farmEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.farmEnemyHp<=dmg);window.monarchNecroImpact?.(label,dmg);window.monarchMercImpact?.(label,dmg);window.monarchDragonImpact?.(label,dmg);window.monarchMageImpact?.(label,dmg);window.monarchAssassinImpact?.(label,dmg);window.monarchHealerImpact?.(label,dmg);window.monarchTankImpact?.(label,dmg);window.monarchBowImpact?.(label,dmg);window.monarchCelestialImpact?.(label,dmg);window.monarchVampireImpact?.(label,dmg);window.monarchKaelImpact?.(label,dmg);window.monarchArietteImpact?.(label,dmg);state.farmEnemyHp=Math.max(0,state.farmEnemyHp-dmg);log(label+': '+fmt(dmg)+' урона'+(crit?' · критический удар':''));if(state.farmEnemyHp<=0){if(window.monarchNamedKill)monarchNamedKill();monarchFarmReward();return;}monarchFarmEnemyTurn();save();render();}
 monarchCore('monarchFarmStrike',monarchFarmStrike);window.monarchFarmStrike=monarchDispatch('monarchFarmStrike');
 
 function monarchFarmEnemyTurn(){if(!state.farmBattleActive)return;const e=monarchFarmEnemy();let dmg=Math.max(1,Math.floor(monarch154Armor(e.atk,classStat('DEF'),e.level||state.level)));if(window.__monarchShieldOn)dmg=0;if(window.monarchNamedIncoming)dmg=monarchNamedIncoming(dmg,typeof enemy!=='undefined'?enemy.name:e.name);state.hp=Math.max(0,state.hp-dmg);if(window.monarchNamedEmergency)monarchNamedEmergency();log(e.name+' наносит '+fmt(dmg)+' урона.');autoPotions();if(state.hp<=0){const ser=state.farmSeries;if(ser)state.farmNotice='Серия прервана: '+ser.done+'/'+ser.total+' побед.';log('Поражение в фарм-зоне. Попытка завершена; лимит убийств не потрачен.');monarchFarmExit();}save();}
@@ -6427,7 +6431,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
 
 /* V3.6.35: admin item creation runs inside the original game state scope. */
 
-/* V3.6.37 — reliable equipment drops for farm and tower; gate rates untouched. */
+/* Random equipment rewards for the farm zone and Dimensional Rift. */
 (function(){
   function awardItem(source, rarity, armorSource){
     try {
@@ -6445,7 +6449,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   }
   /* Farm zone previously only granted gold/consumables/materials, never equipment. */
   monarchFarmLoot=function(){
-    if(Math.random()<0.008) awardItem('фарм-зона',undefined,{...monarchFarmLocation(),armorLootSource:'farm'});
+    if(Math.random()<0.008*MONARCH_EQUIPMENT_DROP_RATE) awardItem('фарм-зона',undefined,{...monarchFarmLocation(),armorLootSource:'farm'});
     if(state.profession==='miner' && Math.random()<Math.min(.12,.025*(1+professionBonus('miner')*5))){
       state.varsStones++;state.lootStats.stones++;log('Рудокоп нашёл камень Варса в фарм-зоне.');
     }
@@ -6455,7 +6459,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   towerClaimFloorReward=function(f){
     originalTowerClaim(f);
     var chance=(f%10===0)?0.12:0.04;
-    if(Math.random()<chance) awardItem(f%10===0?'награда босса Разрыва':'награда глубины Разрыва',undefined,monarchArmorRiftSource(f));
+    if(Math.random()<chance*MONARCH_EQUIPMENT_DROP_RATE) awardItem(f%10===0?'награда босса Разрыва':'награда глубины Разрыва',undefined,monarchArmorRiftSource(f));
   };
 })();
 /* MONARCH V3.6.44 — предметы из админ-панели сохраняют введённые характеристики */
@@ -11849,11 +11853,13 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const mean=k=>base.length?base.reduce((a,b)=>a+(Number(b[k])||1),0)/base.length:1;
     const h=clamp(Number(x[2])/mean(2),.75,x[6]?1.20:1.35),a=clamp(Number(x[3])/mean(3),.75,x[6]?1.18:1.35);
     // Existing engine applies stage, selected difficulty, red-gate multiplier and guardian bonuses once.
-    x[2]=r.hp*h*(x[6]?1.12:1)/g.mult;
+    const strength=monarchGateMobStrength(g);
+    x[2]=r.hp*h*(x[6]?1.12:1)*strength/g.mult;
     const red=state.redGate;
     const isRed=!!(red&&!red.towerBlock&&red.id===g.id&&red.diff===gateDifficultyFor(g.id));
     // MONARCH: only gate attack, once per fresh monster calculation.
-    x[3]=r.atk*a*(x[6]?1.07:1)/(g.mult*(1+Math.pow(g.level,.75)*.018))*(isRed?.95:.93)*(monarchGateStageTuning(g)?(x[6]?.80:.85):1);
+    x[3]=r.atk*a*(x[6]?1.07:1)/(g.mult*(1+Math.pow(g.level,.75)*.018))*(isRed?.95:.93)*(monarchGateStageTuning(g)?(x[6]?.80:.85):1)*strength;
+    x[4]*=strength;
     return x;
   };
 })();
@@ -14461,20 +14467,34 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
           skills:{'Выход на сцену':'Урон, выходят 2 куклы.','Пришить':'Урон, 🧵+2, кукла сразу с ⚡+1.','Танец марионеток':'Куклы бьют, каждой ⚡+1.','Антракт':'Лечение 6% HP за куклу.','Номер с огоньком':'💥 Самая заряженная кукла: +60% за ⚡.','Занавес!':'💥 Вся труппа: +35% за ⚡; 5 кукол — Аншлаг ×1,5.','Последний поклон':'Ульта: взрыв всей труппы +40% за ⚡, затем 2 новые куклы.'}},
         prima:{lvl:40,passive:['Атаки поднимают 🌹 Крещендо (до 5): +8% урона за уровень. Лечение — пауза: −2.','🎎 Нити кукловода на враге (до 6): при 6 враг становится Марионеткой и бьёт сам себя.'],cards:[['🌹','Крещендо','на себе · до 5','Кульминация на 5 — ×1,6.'],['🎎','Марионетка','на враге · до 6','Увертюра +1, Золотая нить +2, Танец на нитях при 4+ — сразу.']],
           skills:{'Увертюра':'Урон, 🌹+1, 🎎+1.','Золотая нить':'Урон, 🎎+2.','Ария':'Урон +10% за уровень 🌹.','Розы на сцене':'Лечение 12% HP, 🌹 −2.','Танец на нитях':'Урон; при 🎎4+ враг — марионетка.','Кульминация':'При 🌹5 ×1,6, крещендо сбрасывается.','Лебединая ария':'Ульта: 🌹5, удар ×1,4, враг бьёт сам себя дважды.'}},
-        finale:{lvl:60,passive:['За один ход действуют обе куклы: навык Штопки + навык Пуговки. 16 пар — у каждой своя связка.','Удары кукол никогда не промахиваются; половина стаков переходит на следующего врага.'],cards:[['✂','Надрезы','на враге · до 4','Штопка режет; открытый надрез кровоточит каждый ход.'],['🪡','Швы','на враге · до 4','Пуговка зашивает надрезы: +8% урона кукол за шов. 4 шва — Сшит.'],['📍','Проколы','на враге · до 6','−5% брони за каждый; 6 — Сквозная строчка.'],['🎻','Струны','на себе · до 10','10 — Кульбит: куклы меняются оружием, ×1,5.'],['👑','Перекройка','раз на врага','✂+🪡 4 и 📍6 → 12% макс. HP врага (боссы 6%).']],
-          skills:{'Раскрой':'✂ Штопка: урон, ✂+1.','Гильотина':'✂ Штопка: распарывает все 🪡 (+25% за шов).','Кровопускание':'✂ Штопка: кровотечение надрезов ×2 сразу.','Подкладка':'✂ Штопка: блок следующего удара.','Сквозной стежок':'🪡 Пуговка: зашивает 2 ✂, 📍+1.','Пуговицы на глаза':'🪡 Пуговка: 📍+2, 2 атаки врага с промахом 50%.','Пришить тень':'🪡 Пуговка: 📍+2, враг −25% ×2.','Перешить':'🪡 Пуговка: лечение 10% HP, 🎻+1.','Алый занавес':'Ульта: +15% за каждый ✂🪡📍, 🎻 сразу 10.'}}
+        finale:{
+          lvl:60,
+          passive:['Штопка и Пуговка действуют за один ход. Каждая обычная атака куклы даёт 1 стежок.','Общие стежки сохраняются между врагами. Удары кукол не промахиваются.'],
+          cards:[['🪡','Стежки','у кукол · до 6','«Гильотина» и «Алый занавес» расходуют всю шкалу. «Кровопускание» усиливается от стежков и сохраняет их.']],
+          skills:{
+            'Раскрой':'Штопка наносит урон и добавляет 2 стежка.',
+            'Гильотина':'Усиленный удар Штопки за каждый потраченный стежок. При 6 стежках срабатывает «Перекройка».',
+            'Кровопускание':'Урон растёт с каждым накопленным стежком. Стежки сохраняются.',
+            'Подкладка':'Штопка прикрывает Ариэтту от следующего удара.',
+            'Сквозной стежок':'Пуговка наносит урон и добавляет 3 стежка.',
+            'Пуговицы на глаза':'Пуговка добавляет 1 стежок. Две следующие атаки врага могут промахнуться с шансом 50%.',
+            'Пришить тень':'Удар Штопки в этой паре сильнее на 25%. Пуговка ослабляет следующие две атаки врага на 25%.',
+            'Перешить':'Пуговка восстанавливает 10% максимального HP.',
+            'Алый занавес':'Тратит все стежки. Каждый даёт +100% урона. При 6 стежках удар ×10,5 и гарантированное попадание.'
+          }
+        }
       },
-      rules:['Премиум-класс: весь урон Ариэтты ×1,15.','Смена акта не тратит ход и не имеет отката.','Па-де-де: три разные пары подряд — следующий ход ×1,3. Та же пара два хода подряд — связка не срабатывает.'],
+      rules:['Смена акта не тратит ход и не имеет отката.','В Алом Финале «Раскрой» и «Сквозной стежок» дают 5 стежков за один ход.'],
       formNames:{base:'🎭 Фасад',conf:'🎩 Конферансье',prima:'🌹 Прима',finale:'🩸 Алый Финал'}},
 
     'Иллюзионист':{intro:'Пересмешник, второй в иерархии клоунской труппы «Фасад» после Режиссёра: +5% ко всему урону. Вне врат — Мастер зеркал. Во вратах три формы, смена бесплатная: Джокер, Большой трюк (30 ур.), Мастер зеркал (60 ур.). В бою сразу все 5 навыков формы, атака картой и ульта.',
       forms:{
         base:{lvl:0,passive:['🃏 Карты (до 7): атака картой +1 (каждая 3-я +2 — Шулерская рука), Двойная ставка +1, Ловкость рук +2.','Веер сжигает все карты залпом, Удар скипетром сильнее на 12% за каждую карту и при 5+ оглушает (раз за бой).'],stacks:[],
-          skills:{'Веер':'💥 Урон ×1 за каждую карту, тратит все; при 7 картах ещё ×1,3 (Полная колода).','Двойная ставка':'Урон, +1 карта, следующий навык ×1,6.','Соты':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага.','Ловкость рук':'Урон, +2 карты, +1 обман, возвращает часть маны.','Удар скипетром':'Урон +12% за карту; 5+ карт — оглушение. После отражения Сот +40% (Ответный звон).','Джокер в рукаве':'Ульта: случайная масть — ♥ лечение 20%, ♦ урон ×1,5, ♣ враг пропускает ход и +3 карты, ♠ Соты и обман на максимум.'}},
+          skills:{'Веер':'💥 Урон ×1 за каждую карту, тратит все; при 7 картах ещё ×1,3 (Полная колода).','Двойная ставка':'Урон, +1 карта, следующий навык ×1,45.','Соты':'Щит 15% HP на 2 хода, 40% поглощённого отражается во врага.','Ловкость рук':'Урон, +2 карты, +1 обман, возвращает часть маны.','Удар скипетром':'Урон +12% за карту; 5+ карт — оглушение. После отражения Сот +40% (Ответный звон).','Джокер в рукаве':'Ульта: случайная масть — ♥ лечение 20%, ♦ урон ×1,5, ♣ враг пропускает ход и +3 карты, ♠ Соты и обман на максимум.'}},
         trick:{lvl:30,passive:['🎩 Фокус хода — каждый ход новый: Огненный (+30% урона), Двойной (навык повторяется на 50%), Ускользающий (враг промахнётся), Щедрый (+1 сфера, навык за полцены).','🔮 Сферы (до 4): атака картой и Шляпа +1. Фейерверк взрывает все; 4 разных цвета — Радуга ×1,5.'],stacks:[],
           skills:{'Шляпа фокусника':'Урон, +1 сфера, +1 карта и сюрприз: +2 карты, лечение 8% или +2 обмана.','Часовой трюк':'Враг пропускает ход, +1 карта, следующий навык бесплатно. Откат 4 хода.','Фейерверк':'💥 Тратит все сферы (+0,9 урона за сферу) и карты (×0,55 за карту), затем +1 карта.','Раскрытие':'💥 Тратит весь обман: +20% урона за стак, +1 карта.','Последний фокус':'Добивание: враг ниже 30% HP — ×1,6. Залп всех карт (×0,55 за карту), затем +1 карта.','Исчезновение':'Ульта: неуязвим на ход; сферы, карты и обман уходят в удар (+10% за каждый).'}},
         mirror:{lvl:60,passive:['🪞 Копия, запертая в зеркале: пока пробуждена, бьёт из зеркала каждый ход (60% силы) и возвращает врагу 15% полученного урона.','💠 Трещины на враге (до 10): +4% урона за каждую. Зеркальная карта: +1 карта (до 7) и +1 трещина (с копией +2 трещины).'],stacks:[],
-          skills:{'Отражение':'Урон, копия на 3 хода (или +3 хода), +1 трещина.','Зеркальный удар':'Урон; копия бьёт вместе с героем на 100%, +2 трещины. Без копии ×1,25. Расходует все карты: отдельный залп ×0,55 за карту.','Зеркальный щит':'Следующий удар врага возвращается к нему ×1,5, +3 трещины.','Подмена':'Копия принимает следующий удар врага, +2 обмана.','Разбить зеркало':'💥 Тратит копию и трещины: +30% за трещину; 10 трещин — враг пропускает ход.','Зал зеркал':'Ульта: 5 ударов из разных отражений, трещины 10/10, затем Разбить зеркало бесплатно.'}}
+          skills:{'Отражение':'Урон, копия на 3 хода (или +3 хода), +1 трещина.','Зеркальный удар':'Урон; копия бьёт вместе с героем на 100%, +2 трещины. Без копии ×1,25. Расходует все карты: отдельный залп ×0,55 за карту.','Зеркальный щит':'Следующий удар врага возвращается к нему ×1,5, +3 трещины.','Подмена':'Копия принимает следующий удар врага, +2 обмана.','Разбить зеркало':'💥 Тратит копию и трещины: +30% за трещину; 10 трещин — враг пропускает ход.','Зал зеркал':'Ульта: 5 ударов из разных отражений, поднимает трещины минимум до 7/10, затем «Разбить зеркало» бесплатно.'}}
       },
       rules:['Пассивный бонус класса: весь урон Пересмешника ×1,05.','🌫 Обман (до 5): каждый стак — 8% шанс, что враг ударит по иллюзии; после промаха +1 карта.','Карты, обман и сферы переходят на следующего врага; копия, трещины и щиты — нет.','Связки: Ставка на всё, Полная колода, Ответный звон, Шулер · Радуга, Остановленное время, Из шляпы, Под занавес · Два отражения, Ловушка, Подлог, Треск.','🎭 Маска не падает (с 60 ур.): раз за заход смертельный удар оставляет 1 HP и даёт 3 обмана.'],
       formNames:{base:'🃏 Джокер',trick:'🎩 Большой трюк',mirror:'🪞 Мастер зеркал'}},
@@ -14831,21 +14851,27 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
 #view .battle-control.attack.ar-atk-p{border-color:#7d0a22!important;box-shadow:0 0 0 1px #a3102f,0 0 18px rgba(125,10,34,.85),inset 0 0 14px rgba(125,10,34,.45)!important}
 </style>
 <script id="monarch-ariette">
+function monarchArietteDollGap(){
+ const speed=Number(state.battleSpeed)||1;
+ return speed>=3?180:speed>=1.5?380:620;
+}
 /* Ариэтта — Маэстро Багровых Нитей. Премиум-класс (+15% урона). Вне врат — фрак. Во вратах 4 акта:
    Фасад (нити 🧵 + смех 🎭), Конферансье (куклы-стаки 🎭 с зарядом ⚡ и взрывами),
-   Прима (крещендо 🌹 + марионетка 🎎), Алый Финал (две куклы за ход: надрезы ✂, швы 🪡, проколы 📍, струны 🎻). */
+   Прима (крещендо 🌹 + марионетка 🎎), Алый Финал (две куклы за ход, общие стежки). */
 (function(){
   const CN='Ариэтта — Маэстро Багровых Нитей';
   const IMG={"aura_masks": "img/49cf292345cf.webp", "aura_roses": "img/b2d34f2ea52b.webp", "aura_theater": "img/9e449e86122c.webp", "blank": "img/bc037050fe5b.webp", "btn_conf": "img/b204abf5d6df.webp", "btn_facade": "img/29a04ab849f4.webp", "btn_finale": "img/3f79ac9441b0.webp", "btn_prima": "img/6f055beb82b1.webp", "class_art": "img/bb49c81b2f9f.webp", "doll_pugovka": "img/7b55129aa462.webp", "doll_shtopka": "img/ac357d2cf30e.webp", "fx_needle": "img/133b78ef49d4.webp", "fx_scissors": "img/962efb3e95c8.webp", "fx_spot": "img/daaac183ce2c.webp", "fx_thread": "img/d002ef0404f5.webp", "giant": "img/904bbeb58b13.webp", "ha_red": "img/575f56317205.webp", "ha_s0": "img/965345a1013a.webp", "ha_s1": "img/447a6a2592c6.webp", "ha_s2": "img/00f1eb31a968.webp", "ha_s3": "img/88f90ae74fd8.webp", "ha_white": "img/128fd4cfeab2.webp", "ic_c_antrakt": "img/c8d6366cca6d.webp", "ic_c_ogonek": "img/83e0ae619204.webp", "ic_c_prishit": "img/0fdfeeb0f7da.webp", "ic_c_tanec": "img/17971ad8c58b.webp", "ic_c_vyhod": "img/ac88935a129f.webp", "ic_c_zanaves": "img/d8bffbdee76c.webp", "ic_f_dstezhok": "img/0e224b7078db.webp", "ic_f_igla": "img/4cfd3a04ccf7.webp", "ic_f_mask": "img/facf071c8c56.webp", "ic_f_nomer": "img/818385918dee.webp", "ic_f_petlya": "img/81223688a3b4.webp", "ic_f_raspustit": "img/ed5c5b38c58f.webp", "ic_p_aria": "img/b763fde72658.webp", "ic_p_kulm": "img/fcdce6ab1f6b.webp", "ic_p_nit": "img/d57d3d11a8ab.webp", "ic_p_rozy": "img/df173509c063.webp", "ic_p_tanec": "img/3f48ac154344.webp", "ic_p_uvertura": "img/2a840d37f0e7.webp", "ic_u_conf": "img/5d29d53741b5.webp", "ic_u_facade": "img/a493cab28940.webp", "ic_u_finale": "img/750295415e1b.webp", "ic_u_prima": "img/e1aebe41684b.webp", "ic_x_pugovka_pereshit": "img/7587b7c8f4f2.webp", "ic_x_pugovka_prishit_ten": "img/ad5372f619fb.webp", "ic_x_pugovka_pugovitsy": "img/b517a4cf5500.webp", "ic_x_pugovka_stezhok": "img/cb4222a22632.webp", "ic_x_shtopka_gilotina": "img/3789cc151c21.webp", "ic_x_shtopka_krovopuskanie": "img/5e0427bd82d4.webp", "ic_x_shtopka_podkladka": "img/c75d664feea6.webp", "ic_x_shtopka_raskroy": "img/47468ea0ba55.webp", "portrait": "img/a529e9cf52a2.webp", "pup_ballerina": "img/2eff343d8227.webp", "pup_harlequin": "img/134bc91f2d67.webp", "pup_nutcracker": "img/5c3b65c92691.webp", "pup_pawn": "img/5a527dd3ec99.webp", "pup_soldier": "img/156bfabd4596.webp", "spr_conf": "img/c99ab3fdcbe2.webp", "spr_facade": "img/9bede347fe24.webp", "spr_prima": "img/2c23456fae9a.webp", "str_ballerina": "img/ee6e00ac4062.webp", "str_harlequin": "img/e4c135db7415.webp", "str_nutcracker": "img/26c732a5c914.webp", "str_pawn": "img/43e1e730baba.webp", "str_soldier": "img/17c70f8b0e0a.webp"};
   const N=v=>Number(v)||0;
   const isA=()=>!!(state&&state.className===CN),inG=()=>isA()&&state.gateActive;
   const PREMIUM=1.05;
+  const MAX_STITCHES=6;
+  const SHADOW_PAIR_BONUS=1.25;
   /* ---------- данные ---------- */
   const SK={
     base:[['Игла в рукаве',20,1.5],['Двойной стежок',24,1.6],['Распустить шов',40,2.0],['Смертельный номер',56,2.6],['Петля на горле',28,1.4],['Смена маски',30,0]],
     conf:[['Выход на сцену',26,1.2],['Пришить',32,1.4],['Номер с огоньком',36,1.0],['Занавес!',56,1.8],['Танец марионеток',30,0.6],['Антракт',30,0]],
     prima:[['Увертюра',26,1.3],['Золотая нить',28,1.2],['Ария',34,1.7],['Кульминация',56,2.6],['Танец на нитях',36,0.9],['Розы на сцене',30,0]],
-    finale:[['Раскрой',16,0.95],['Гильотина',26,1.45],['Кровопускание',22,0.6],['Подкладка',16,0.3],['Сквозной стежок',16,0.8],['Пуговицы на глаза',20,0.5],['Пришить тень',18,0.5],['Перешить',18,0]]
+    finale:[['Раскрой',16,3.2],['Гильотина',26,1.75],['Кровопускание',22,2.8],['Подкладка',16,0.3],['Сквозной стежок',16,2.2],['Пуговицы на глаза',20,1.6],['Пришить тень',18,1.1],['Перешить',18,0]]
   };
   const SHT=['Раскрой','Гильотина','Кровопускание','Подкладка'],PUG=['Сквозной стежок','Пуговицы на глаза','Пришить тень','Перешить'];
   const ULT={base:'Маска за маской',conf:'Последний поклон',prima:'Лебединая ария',finale:'Алый занавес'};
@@ -14855,7 +14881,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   CLASS_DATA[CN]={main:'AGI',sub:'WIL',mult:{AGI:2,WIL:1.5},role:'Труппа «Фасад», прима · премиум · четыре акта',skills:SK.base,
     passives:['Фасад','Багровые нити','Смех за маской','Пришитая труппа','Ария примы','Кукольный дуэт','Четыре финала'],ult:'Маска за маской',
     tree:['Шут из тени','Хозяйка марионеток','Маэстро Багровых Нитей'],secret:true,premium:true,
-    mechanic:'Премиум-класс: +5% ко всему урону. Фасад — нити 🧵 на враге и смех 🎭. Конферансье — каждый удар выводит куклу (стак с зарядом ⚡), взрывы «Номер с огоньком» и «Занавес!». Прима — крещендо 🌹 и марионетка 🎎: враг бьёт сам себя. Алый Финал — две куклы бьют за один ход: надрезы ✂, швы 🪡, проколы 📍, десять струн 🎻, 16 связок пар и Перекройка.'};
+    mechanic:'Премиум-класс: +5% ко всему урону. Фасад — нити 🧵 на враге и смех 🎭. Конферансье — каждый удар выводит куклу (стак с зарядом ⚡), взрывы «Номер с огоньком» и «Занавес!». Прима — крещендо 🌹 и марионетка 🎎: враг бьёт сам себя. Алый Финал — две куклы бьют за один ход: общие стежки 🪡 сохраняются между врагами и усиливают «Гильотину» и «Алый занавес».'};
   const O=window.MONARCH_CLASS_OVERRIDE=window.MONARCH_CLASS_OVERRIDE||{};O[CN]={art:IMG.class_art,sprite:IMG.spr_conf};
   const AV=window.MONARCH_CLASS_AVATARS=window.MONARCH_CLASS_AVATARS||{};AV[CN]=[IMG.portrait,IMG.class_art];
   const SPR={base:IMG.spr_facade,conf:IMG.spr_conf,prima:IMG.spr_prima,finale:IMG.blank};
@@ -14865,22 +14891,30 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     conf:{'Выход на сцену':IMG.ic_c_vyhod,'Пришить':IMG.ic_c_prishit,'Танец марионеток':IMG.ic_c_tanec,'Антракт':IMG.ic_c_antrakt,'Номер с огоньком':IMG.ic_c_ogonek,'Занавес!':IMG.ic_c_zanaves,'Последний поклон':IMG.ic_u_conf},
     prima:{'Увертюра':IMG.ic_p_uvertura,'Золотая нить':IMG.ic_p_nit,'Ария':IMG.ic_p_aria,'Розы на сцене':IMG.ic_p_rozy,'Танец на нитях':IMG.ic_p_tanec,'Кульминация':IMG.ic_p_kulm,'Лебединая ария':IMG.ic_u_prima},
     finale:{'Раскрой':IMG.ic_x_shtopka_raskroy,'Гильотина':IMG.ic_x_shtopka_gilotina,'Кровопускание':IMG.ic_x_shtopka_krovopuskanie,'Подкладка':IMG.ic_x_shtopka_podkladka,'Сквозной стежок':IMG.ic_x_pugovka_stezhok,'Пуговицы на глаза':IMG.ic_x_pugovka_pugovitsy,'Пришить тень':IMG.ic_x_pugovka_prishit_ten,'Перешить':IMG.ic_x_pugovka_pereshit,'Алый занавес':IMG.ic_u_finale}};
-  const TAGS={'Маска за маской':'💥🧵 удар за нить (мин. 2) · 🎭','Последний поклон':'💥 вся труппа +40%/⚡ · 5 кукол ×1,5','Лебединая ария':'🌹5/5 · ×2,2 · враг — марионетка','Алый занавес':'💥✂🪡📍 +15%/стак · 🎻10','Игла в рукаве':'🧵+1','Двойной стежок':'🧵+2','Петля на горле':'🧵+1 · враг −30%','Смена маски':'✚ 8% · 🎭+2','Распустить шов':'💥🧵 +30% за нить','Смертельный номер':'🎭3 → ×1,5',
+  const TAGS={'Маска за маской':'💥🧵 удар за нить (мин. 2) · 🎭','Последний поклон':'💥 вся труппа +40%/⚡ · 5 кукол ×1,5','Лебединая ария':'🌹5/5 · ×2,2 · враг — марионетка','Алый занавес':'🪡 Тратит стежки · ×10,5 при 6/6','Игла в рукаве':'🧵+1','Двойной стежок':'🧵+2','Петля на горле':'🧵+1 · враг −30%','Смена маски':'✚ 8% · 🎭+2','Распустить шов':'💥🧵 +30% за нить','Смертельный номер':'🎭3 → ×1,5',
     'Выход на сцену':'🎭+2 куклы','Пришить':'🧵+2 · кукла ⚡+1','Танец марионеток':'куклы бьют · ⚡+1','Антракт':'✚ 6% за куклу','Номер с огоньком':'💥 1 кукла · +60%/⚡','Занавес!':'💥 вся труппа · +35%/⚡',
     'Увертюра':'🌹+1 · 🎎+1','Золотая нить':'🎎+2','Ария':'🌹 +10%/ур.','Розы на сцене':'✚ 12% · 🌹−2','Танец на нитях':'🎎4+ → марионетка','Кульминация':'💥🌹5 ×1,6'};
   Object.assign(window.MONARCH_SKILL_TAG=window.MONARCH_SKILL_TAG||{},TAGS);
-  const DTAG={'Раскрой':['⚔','✂+1'],'Гильотина':['⚔↑','✂+2','💥🪡'],'Кровопускание':['🩸×2','💥✂'],'Подкладка':['🛡 Блок'],'Сквозной стежок':['⚔','🪡+2','📍+1'],'Пуговицы на глаза':['👁 50%','📍+2'],'Пришить тень':['⬇25%','📍+2','🪡+1'],'Перешить':['✚10%','🎻+1']};
+  const DTAG={
+    'Раскрой':['🪡 +2'],'Гильотина':['💥 Тратит стежки'],'Кровопускание':['⚔ Урон за стежки'],
+    'Подкладка':['🛡 Блок'],'Сквозной стежок':['🪡 +3'],'Пуговицы на глаза':['👁 50%','🪡 +1'],
+    'Пришить тень':['✂ Удар Штопки +25%'],'Перешить':['✚ 10% HP']
+  };
   /* ---------- состояние ---------- */
   function Z(){const z=state.ar=state.ar&&typeof state.ar==='object'?state.ar:{};
-    const D={form:'base',ek:'',thr:0,laugh:0,knot:0,loop:0,dolls:[],bleed:0,bleedT:0,skip:0,cresc:0,mar:0,marCd:0,puppet:0,cuts:0,seams:0,pierce:0,strings:0,kulbit:0,padede:0,hist:[],lastPair:'',pad:0,blind:0,blindP:.5,weakT:0,weakP:.25,counter:0,sewnUsed:0,recutUsed:0,bis:0,carry:null,pick:{}};
+    const D={form:'base',ek:'',thr:0,laugh:0,knot:0,loop:0,dolls:[],bleed:0,bleedT:0,skip:0,cresc:0,mar:0,marCd:0,puppet:0,stitches:z.form==='finale'?Math.min(MAX_STITCHES,N(z.cuts)+N(z.seams)+N(z.pierce)):0,lastPair:'',pad:0,blind:0,blindP:.5,weakT:0,weakP:.25,pick:{}};
     for(const k in D)if(z[k]===undefined)z[k]=Array.isArray(D[k])?[]:(D[k]&&typeof D[k]==='object'?{}:D[k]);
     if(!ORDER.includes(z.form))z.form='base';if(!Array.isArray(z.dolls))z.dolls=[];return z;}
   const form=()=>Z().form;
   const enemyKey=()=>(state.stage||0)+':'+(state.enemy||0)+':'+(state.selectedGateId||'');
-  function syncEnemy(){const z=Z(),k=enemyKey();if(z.ek===k)return;const was=z.ek;z.ek=k;
-    const c=z.carry;z.thr=0;z.knot=0;z.loop=0;z.mar=0;z.puppet=0;z.cuts=0;z.seams=0;z.pierce=0;z.bleed=0;z.bleedT=0;z.sewnUsed=0;z.recutUsed=0;z.skip=0;
-    if(was&&c){z.cuts=Math.min(4,c.cuts);z.seams=Math.min(4,c.seams);z.pierce=Math.min(6,c.pierce);}
-    z.carry=null;}
+  function syncEnemy(){
+    const z=Z(),key=enemyKey();
+    if(z.ek===key)return;
+    Object.assign(z,{ek:key,thr:0,knot:0,loop:0,mar:0,puppet:0,bleed:0,bleedT:0,skip:0,blind:0,weakT:0});
+  }
+  function addStitches(z,count){z.stitches=Math.min(MAX_STITCHES,z.stitches+count);}
+  function spendStitches(z){const count=z.stitches;z.stitches=0;return count;}
+  window.monarchArietteUltCharged=()=>Z().stitches>=MAX_STITCHES;
   const P=()=>monarchUnifiedEffectRaw(()=>30+N(classStat('AGI'))*4,1.561);                     /* база навыка, как в useSkill */
   const ATK=()=>monarchSpecEnabled()?monarchSpecProfile().atk:Math.max(1,18+N(classStat('STR'))*2+N(classStat('INT'))*1.2+N(classStat('AGI'))*2);
   const heal=f=>{const h=Math.max(0,Math.floor(state.maxHp*f));if(h>0)state.hp=Math.min(state.maxHp,state.hp+(window.monarchNamedHealAmount?monarchNamedHealAmount(h):(h)));return h;};
@@ -14904,6 +14938,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(!inG()||window.__arRaw)return de.apply(this,arguments);
     syncEnemy();const z=Z(),f=z.form,LB=String(label||'').replace(/\s·\sкритический удар$/i,'');
     const isAtk=/^(Атака|Критический удар)$/.test(LB),ult=LB===ULT[f];
+    const preparedUlt=f==='finale'&&ult&&z.stitches>=MAX_STITCHES;
     let m=PREMIUM;hitDepth++;
     try{
     if(f==='base'){
@@ -14912,20 +14947,26 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
       if(LB==='Распустить шов'&&z.thr>0){m*=1+.30*z.thr;log('💥 Распустить шов: '+z.thr+' 🧵 — +'+(z.thr*30)+'%.');z.thr=0;}
       if(ult){const hits=Math.max(2,z.thr);m*=.45*hits;log('🎭 Маска за маской: '+hits+' ударов.');z.thr=0;z.knot=1;laugh();}
     }else if(f==='conf'){
-      if(LB==='Номер с огоньком'&&z.dolls.length){let i=0;z.dolls.forEach((x,j)=>{if(x.ch>z.dolls[i].ch)i=j;});const d=z.dolls.splice(i,1)[0];m*=1+.6*d.ch;boom([d]);log('💥 Номер с огоньком: '+PUP[d.t].n+' ⚡'+d.ch+' — +'+(d.ch*60)+'%.');fx('enemy',IMG.fx_thread,1000);}
+      if(LB==='Номер с огоньком'&&z.dolls.length){let i=0;z.dolls.forEach((x,j)=>{if(x.ch>z.dolls[i].ch)i=j;});const d=z.dolls.splice(i,1)[0];m*=1+.6*d.ch;boom([d]);log('💥 Номер с огоньком: '+PUP[d.t].n+' ⚡'+d.ch+' — +'+(d.ch*60)+'%.');}
       if((LB==='Занавес!'||ult)&&z.dolls.length){const all=z.dolls.splice(0),ch=all.reduce((s,d)=>s+d.ch,0),full=all.length>=5;m*=1+(ult?.4:.35)*ch;if(full){m*=1.5;laugh();}boom(all);log('💥 '+(ult?'Последний поклон':'Занавес!')+': '+all.length+' кукол, ⚡'+ch+(full?' · Аншлаг ×1,5':'')+'.');fx('spot',IMG.fx_spot,1600);comboFlash(ult?'Последний поклон':'Занавес!',true);}
     }else if(f==='prima'){
       m*=1+.08*z.cresc;
       if(LB==='Ария')m*=1+.10*z.cresc;
       if(ult){z.cresc=5;m*=1.4*1.6;z.puppet=2;z.mar=2;log('🌹 Лебединая ария: Кульминация ×1,4, враг — марионетка ×2.');laugh();comboFlash('Лебединая ария',true);}
       else if(LB==='Кульминация'&&z.cresc>=5){m*=1.6;z.cresc=0;log('💥 Кульминация на пике крещендо ×1,6!');comboFlash('Кульминация',true);}
-    }else if(f==='finale'){
-      m*=1+.08*z.seams+.05*z.pierce+(z.pierce>=6?.30:0);
-      if(ult){const n=z.cuts+z.seams+z.pierce,ready=recutReady();m*=1+.15*n;z.strings=10;log('🎻 Алый занавес: '+n+' стаков — +'+(n*15)+'%.');if(ready){m*=1.5;doRecut(true);}z.cuts=0;z.seams=0;z.pierce=0;comboFlash('Алый занавес',true);laugh();}
+    }else if(f==='finale'&&ult){
+      const stitches=spendStitches(z);
+      const bonus=1+stitches+(preparedUlt?3.5:0);
+      m*=bonus;
+      log('🪡 Алый занавес: '+stitches+'/6 стежков, урон ×'+String(bonus).replace('.',',')+'.');
+      comboFlash('Алый занавес',true);laugh();
     }
     }catch(e){console.warn('ariette dmg',e);}
     const e0=state.enemy,s0=state.stage;
-    let r;try{r=de.call(this,Math.max(1,Math.floor(dmg*m)),label);}finally{hitDepth--;}
+    const prevNoMiss=window.__arNoMiss;
+    if(preparedUlt)window.__arNoMiss=1;
+    let r;try{r=de.call(this,Math.max(1,Math.floor(dmg*m)),label);}
+    finally{if(preparedUlt)window.__arNoMiss=prevNoMiss;hitDepth--;}
     const killed=state.enemy!==e0||state.stage!==s0||!state.gateActive;
     try{
     if(f==='base'&&!killed){
@@ -14947,7 +14988,6 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
       const mar={'Увертюра':1,'Золотая нить':2}[LB]||0;if(mar)z.mar=Math.min(6,z.mar+mar);
       if((LB==='Танец на нитях'&&z.mar>=4)||z.mar>=6)makePuppet();
     }
-    if(f==='finale'&&killed){z.carry={cuts:Math.floor(z.cuts/2),seams:Math.floor(z.seams/2),pierce:Math.floor(z.pierce/2)};if(window.__arLastDoll==='s'){z.carry.cuts=Math.max(1,z.carry.cuts);}}
     if(!isAtk&&!ult&&f!=='finale'&&Math.random()<.2&&hitDepth===0)laugh();
     }catch(e){console.warn('ariette after',e);}
     return r;};});
@@ -14967,11 +15007,6 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
       if(window.__arSoldier){const k=window.__arSoldier;window.__arSoldier=0;if(state.gateActive&&state.enemyHp>0){window.__arRaw=1;try{monarchDerivedBalance(()=>damageEnemy(Math.floor(dmg*.3*k),'Залп солдатиков'));}finally{window.__arRaw=0;}}}}catch(e){}
     return r;};});
   /* ---------- Финал: пара навыков кукол за один ход ---------- */
-  const COMBO={
-    'Раскрой|Сквозной стежок':'Строчка по разрезу','Раскрой|Пуговицы на глаза':'Вслепую','Раскрой|Пришить тень':'Тень под ножом','Раскрой|Перешить':'Шов на ходу',
-    'Гильотина|Сквозной стежок':'Распоротый шов','Гильотина|Пуговицы на глаза':'Слепая гильотина','Гильотина|Пришить тень':'Казнь в тени','Гильотина|Перешить':'Ампутация и заплатка',
-    'Кровопускание|Сквозной стежок':'Кровавая строчка','Кровопускание|Пуговицы на глаза':'Слепое кровотечение','Кровопускание|Пришить тень':'Тень истекает','Кровопускание|Перешить':'Переливание',
-    'Подкладка|Сквозной стежок':'Ножницы наизготовку','Подкладка|Пуговицы на глаза':'Глухая оборона','Подкладка|Пришить тень':'Двойная подкладка','Подкладка|Перешить':'Заплатка на заплатку'};
   const def=n=>String(n).indexOf('__atk')===0?[n,0,1]:SK.finale.find(x=>x[0]===n);
   const half=n=>Math.ceil(skillManaCost(def(n)[1])/2);
   const pairCost=(s,p)=>(String(s).indexOf('__atk')===0?0:half(s))+(String(p).indexOf('__atk')===0?0:half(p));
@@ -14994,82 +15029,82 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(state.mp<need){const msg='Недостаточно маны для пары ('+need+' MP).';if(window.monarchV4Toast)monarchV4Toast(msg);else log(msg);return false;}
     pk[side]=name;return true;
   }
-  function recutReady(){const z=Z();return z.cuts+z.seams>=4&&z.pierce>=6&&!z.recutUsed;}
-  function doRecut(fromUlt){const z=Z();let mx=0;try{mx=monsterMaxHp();}catch(e){}let boss=false;try{boss=!!currentMonster()[6];}catch(e){}
-    const d=Math.floor(mx*(boss?.06:.12)*(fromUlt?1.5:1));z.recutUsed=1;log('👑 Перекройка: враг раскроен по выкройке — '+fmt(d)+' урона.');comboFlash('Перекройка',true);laugh();
-    if(d>0&&state.gateActive&&state.enemyHp>0){window.__arRaw=1;try{damageEnemy(d,'Перекройка');}finally{window.__arRaw=0;}}
-    z.cuts=0;z.seams=0;z.pierce=0;}
-  function dollHit(name,pm,combo,cutThisTurn){
-    if(name==='__atk_s'||name==='__atk_p'){if(!state.gateActive||state.enemyHp<=0)return {killed:true};
-      const sd=name==='__atk_s',z0=Z(),e0=state.enemy,s0=state.stage,h=attackDamage();window.__arRaw=1;window.__arNoMiss=1;
-      try{damageEnemy(Math.max(1,Math.floor(Number(h.d)*pm)),(sd?'✂ Штопка · удар':'🪡 Пуговка · укол')+(h.crit?' · крит':''));}finally{window.__arRaw=0;window.__arNoMiss=0;}
-      window.__arLastDoll=sd?'s':'p';if(sd)fx('enemy',IMG.fx_scissors,900);else (window.monarchArFx?monarchArFx('__needle',620):setTimeout(()=>fx('enemy',IMG.fx_needle,900),620));
-      const gone=state.enemy!==e0||state.stage!==s0||!state.gateActive||state.enemyHp<=0;
-      if(!gone){if(sd)z0.cuts=Math.min(4,z0.cuts+1);else z0.pierce=Math.min(6,z0.pierce+1);}
-      return {killed:gone};}
-    const z=Z();if(!state.gateActive||state.enemyHp<=0)return {killed:true};
-    const d=def(name);let mult=d[2],crit=false;const e0=state.enemy,s0=state.stage;
-    if(name==='Гильотина'&&combo==='Казнь в тени'){let mx=1;try{mx=monsterMaxHp();}catch(e){}if(state.enemyHp/mx<.3)mult*=1.5;}
-    if(name==='Гильотина'&&z.seams>0){mult*=1+.25*z.seams;log('💥 Гильотина вскрывает '+z.seams+' 🪡 — +'+(z.seams*25)+'%.');z.cuts=Math.min(4,z.cuts+z.seams);z.seams=0;}
-    else if(name==='Гильотина'&&z.cuts>=4){mult*=1+.15*z.cuts;z.bleedT=2;z.bleed=2;comboFlash('Кровавая выкройка');}
-    if(name==='Гильотина'&&combo==='Слепая гильотина')crit=true;
-    if(name==='Раскрой'&&combo==='Вслепую'&&Math.random()<.3)crit=true;
-    let dealt=0;
-    if(name==='Кровопускание'&&z.cuts>0){const k=combo==='Тень истекает'?3:2;dealt+=Math.floor(P()*.07*z.cuts*k);}
-    let dmg=Math.floor((monarchSpecEnabled()?monarchSpecProfile().atk*1.561:P())*mult*pm*(crit?monarch155CritMult():1))+dealt;
-    if(mult>0||dealt>0){window.__arNoMiss=1;window.__arLastDoll=SHT.includes(name)?'s':'p';
-      const hp0=state.enemyHp,lbl=(SHT.includes(name)?'✂ ':'🪡 ')+name+(crit?' · крит':'');try{monarchUnifiedHit(lbl,()=>damageEnemy(Math.max(1,dmg),lbl));}finally{window.__arNoMiss=0;}
-      if(combo==='Ампутация и заплатка'&&name==='Гильотина')healAbs((hp0-state.enemyHp)*.25);
-      if(combo==='Переливание'&&name==='Кровопускание')healAbs(dealt*.3);
-      fx('enemy',SHT.includes(name)?IMG.fx_scissors:IMG.fx_needle,1000);}
-    const killed=state.enemy!==e0||state.stage!==s0||!state.gateActive;
-    z.strings=Math.min(10,z.strings+1);
-    if(killed)return {killed:true};
-    /* стаки */
-    if(name==='Раскрой')z.cuts=Math.min(4,z.cuts+(combo==='Тень под ножом'?2:1));
-    if(name==='Гильотина')z.cuts=Math.min(4,z.cuts+2);
-    if(name==='Подкладка'){z.pad=combo==='Заплатка на заплатку'?2:1;if(combo==='Ножницы наизготовку')z.counter=1;}
-    if(name==='Сквозной стежок'){const s=Math.min(z.cuts,combo==='Кровавая строчка'?4:2);z.cuts-=s;z.seams=Math.min(4,z.seams+s+(combo==='Строчка по разрезу'?1:0));z.pierce=Math.min(6,z.pierce+1);}
-    if(name==='Пуговицы на глаза'){z.pierce=Math.min(6,z.pierce+2);z.blind=2;z.blindP=combo==='Слепое кровотечение'?.75:.5;}
-    if(name==='Пришить тень'){z.pierce=Math.min(6,z.pierce+2);if(z.cuts>0){z.cuts--;z.seams=Math.min(4,z.seams+1);}z.weakT=2;z.weakP=combo==='Двойная подкладка'?.4:.25;}
-    if(name==='Перешить'){let f=.10;if(combo==='Шов на ходу'){f=.12;if(z.cuts>0){z.cuts--;z.seams=Math.min(4,z.seams+1);}}if(combo==='Заплатка на заплатку')f=.20;if(state.hp/state.maxHp<.3)f+=.10;if(combo!=='Ампутация и заплатка')heal(f);z.strings=Math.min(10,z.strings+1);}
-    if(cutThisTurn&&['Сквозной стежок','Пуговицы на глаза','Пришить тень'].includes(name)&&z.cuts>0&&z.seams<4){z.seams++;log('✚ Крест-накрест: Крестовой шов.');}
-    if(combo==='Ножницы наизготовку'&&name==='Сквозной стежок')z.cuts=Math.min(4,z.cuts+1);
-    return {killed:false};
+  function dollHit(name,isStitcher,bonus){
+    if(!state.gateActive||state.enemyHp<=0)return false;
+    const z=Z(),target=enemyKey();
+    const basic=name.startsWith('__atk_');
+    let multiplier=def(name)[2],stitches=basic?1:0;
+    switch(name){
+      case 'Раскрой': stitches=2;break;
+      case 'Сквозной стежок': stitches=3;break;
+      case 'Пуговицы на глаза': stitches=1;break;
+      case 'Кровопускание': multiplier+=.32*z.stitches;break;
+      case 'Гильотина': {
+        const spent=spendStitches(z);
+        multiplier+=2.10*spent;
+        log('🪡 Гильотина: потрачено '+spent+' стежков.');
+        if(spent===MAX_STITCHES)comboFlash('Перекройка',true);
+        break;
+      }
+      case 'Подкладка': z.pad=1;break;
+      case 'Перешить': heal(.10);break;
+    }
+    if(multiplier>0){
+      const hit=basic?attackDamage():null;
+      const damage=Math.max(1,Math.floor((basic?hit.d:P()*multiplier)*bonus));
+      const label=basic
+        ?(isStitcher?'✂ Штопка · удар':'🪡 Пуговка · укол')+(hit.crit?' · крит':'')
+        :(isStitcher?'✂ ':'🪡 ')+name;
+      const previousNoMiss=window.__arNoMiss;
+      window.__arNoMiss=1;
+      try{
+        if(basic)damageEnemy(damage,label);
+        else monarchUnifiedHit(label,()=>damageEnemy(damage,label));
+      }finally{window.__arNoMiss=previousNoMiss;}
+    }
+    if(state.gateActive)addStitches(z,stitches);
+    const sameTarget=state.gateActive&&state.enemyHp>0&&enemyKey()===target;
+    if(sameTarget&&name==='Пуговицы на глаза'){z.blind=2;z.blindP=.5;}
+    if(sameTarget&&name==='Пришить тень'){z.weakT=2;z.weakP=.25;}
+    return sameTarget;
   }
   window.ariettePick=function(side,name){if(!inG()||form()!=='finale'||window.__arPairBusy)return;const z=Z();z.pick=z.pick||{};if(!pairSelect(z.pick,side,name))return;
     if(z.pick.s&&z.pick.p){const s=z.pick.s,p=z.pick.p;window.__arPairBusy=1;render();
       setTimeout(()=>{window.__arPairBusy=0;const zz=Z();zz.pick={};if(inG()&&form()==='finale')window.ariettePair(s,p,false);else render();},450);return;}save();render();};
   function ariettePair(s,p,fromAuto){
-    if(!inG())return;syncEnemy();const z=Z();const cost=pairCost(s,p);
+    if(!inG()||form()!=='finale'||!pairRows.s.includes(s)||!pairRows.p.includes(p))return;
+    syncEnemy();const z=Z(),cost=pairCost(s,p);
     if(state.mp<cost){const msg='Недостаточно маны для пары ('+cost+' MP).';log(msg);if(!fromAuto&&window.monarchV4Toast)monarchV4Toast(msg);save();render();return;}
-    state.mp-=cost;const key=s+'|'+p;let combo=COMBO[key]||null;
-    if(key===z.lastPair){combo=null;log('🎭 Сбитый такт: та же пара — связка не сработала.');}
-    z.hist=(z.hist||[]).concat(key).slice(-3);z.lastPair=key;
-    let pm=1;if(z.padede){pm*=1.3;z.padede=0;log('🩰 Па-де-де: пара ×1,3.');laugh();}
-    if(z.kulbit){pm*=1.5;z.kulbit=0;log('🎻 Кульбит: куклы поменялись оружием — ×1,5.');comboFlash('Кульбит');}
-    if(combo){comboFlash(combo);if(['Строчка по разрезу'].includes(combo))pm*=1.10;}
-    const order=key==='Гильотина|Сквозной стежок'?[p,s]:[s,p];let cut=false;
-    const doRecutNow=recutReady();
-    const pairHits=()=>{for(const n of order){const r=dollHit(n,pm,combo,cut);if(n==='Раскрой'||n==='Гильотина')cut=true;if(r.killed)break;}};if(s==='__atk_s'&&p==='__atk_p')monarch157BasicAction(pairHits);else pairHits();
-    if(state.gateActive&&state.enemyHp>0&&doRecutNow)doRecut(false);
-    if(state.gateActive&&state.enemyHp>0&&z.bis){z.bis=0;log('🔁 Бис после поклона: куклы повторяют пару вполсилы.');for(const n of order){const r=dollHit(n,.5,combo,cut);if(r.killed)break;}}
-    if(z.hist.length===3&&new Set(z.hist).size===3){z.padede=1;z.hist=[];}
-    if(z.seams>=4&&!z.sewnUsed){z.sewnUsed=1;z.skip=1;log('🎀 Сшит: враг пропустит ход.');comboFlash('Сшит');}
-    if(z.strings>=10){z.strings=0;z.kulbit=1;log('🎻 Десять струн натянуты — следующий ход Кульбит.');}
+    state.mp-=cost;
+    z.lastPair=s+'|'+p;
+    const target=enemyKey(),played=[s];
+    const pairHits=()=>{
+      if(dollHit(s,true,p==='Пришить тень'?SHADOW_PAIR_BONUS:1)){
+        played.push(p);
+        dollHit(p,false,1);
+      }
+    };
+    if(s==='__atk_s'&&p==='__atk_p')monarch157BasicAction(pairHits);
+    else pairHits();
+    if(state.gateActive&&enemyKey()===target)window.__arPairFx=played;
     if(!fromAuto&&state.gateActive)enemyTurn();
     save();if(page==='battle'||page==='gates')render();
   }
   window.ariettePair=ariettePair;
-  function autoPair(){const z=Z();syncEnemy();let mx=1;try{mx=monsterMaxHp();}catch(e){}const hpP=state.hp/state.maxHp,enP=state.enemyHp/mx;
-    let s='Раскрой',p='Сквозной стежок';
-    if(hpP<.35){s='Подкладка';p='Перешить';}
-    else if(z.seams>=2||(z.cuts>=4)||enP<.3){s='Гильотина';p=z.pierce>=4?'Пуговицы на глаза':'Сквозной стежок';}
-    else if(z.cuts>=3){s='Кровопускание';p='Пришить тень';}
-    else if(z.pierce<6){p=z.lastPair==='Раскрой|Сквозной стежок'?'Пуговицы на глаза':'Сквозной стежок';}
-    if(s+'|'+p===z.lastPair)p=PUG.find(x=>x!==p&&x!=='Перешить')||p;
-    if(state.mp<pairCost(s,p)){s='Раскрой';p='Сквозной стежок';if(state.mp<pairCost(s,p))return null;}
-    return [s,p];}
+  function autoPair(){
+    const z=Z();
+    syncEnemy();
+    let pair=['Раскрой','Сквозной стежок'];
+    if(state.hp/state.maxHp<.35)pair=['Кровопускание','Перешить'];
+    else if(z.stitches>=5){
+      const charge=['Кровопускание','Пуговицы на глаза'];
+      const readyNext=state.autoUlt!==false&&monarchUltUnlocked()&&monarchCdLeft('__ult')<=1;
+      const worthUlt=!!currentMonster()[6]||state.enemyHp/Math.max(1,monsterMaxHp())>.35;
+      pair=z.stitches<MAX_STITCHES&&readyNext&&worthUlt&&state.mp>=ULTIMATE_MANA_COST+pairCost(...charge)
+        ?charge:['Гильотина','Пришить тень'];
+    }
+    return state.mp>=pairCost(...pair)?pair:null;
+  }
   /* ---------- навыки без урона и спецход Финала ---------- */
   monarchHook('useSkill',function(us){return function(name,fromAuto){
     if(!inG())return us.apply(this,arguments);syncEnemy();const z=Z();
@@ -15082,7 +15117,6 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
       if(!fromAuto&&state.gateActive)enemyTurn();save();if(page==='battle'||page==='gates')render();return;}
     if(name==='Танец марионеток'&&z.form==='conf'){const r=us.apply(this,arguments);try{if(state.gateActive){const n=z.dolls.length;z.dolls.forEach(d=>d.ch=Math.min(d.t==='nutcracker'?4:3,d.ch+1));if(n){window.__arRaw=1;try{damageEnemy(Math.floor(ATK()*.15*n*PREMIUM),'Танец марионеток: труппа');}finally{window.__arRaw=0;}}}}catch(e){}return r;}
     return us.apply(this,arguments);};});
-  monarchHook('useUltimate',function(uu){return function(fromAuto){const r=uu.apply(this,arguments);try{if(inG()&&form()==='finale')Z().bis=1;}catch(e){}return r;};});
   /* ---------- ход врага ---------- */
   monarchHook('enemyTurn',function(et){return function(){
     if(!inG())return et.apply(this,arguments);syncEnemy();const z=Z(),f=z.form,e0=state.enemy,s0=state.stage;
@@ -15091,7 +15125,6 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     /* куклы Конферансье (и вполсилы в Приме) */
     if((f==='conf'||f==='prima')&&z.dolls.length){const k=f==='conf'?.10:.05;window.__arRaw=1;try{damageEnemy(Math.max(1,Math.floor(ATK()*k*z.dolls.length*PREMIUM)),'Труппа');}finally{window.__arRaw=0;}if(!alive())return;}
     if(z.bleedT>0){const bd=Math.floor(ATK()*.25*PREMIUM);z.bleedT--;window.__arRaw=1;try{damageEnemy(bd,'Кровотечение');}finally{window.__arRaw=0;}if(!alive())return;}
-    if(f==='finale'&&z.cuts>0){window.__arRaw=1;try{monarchUnifiedEffectHit('✂ Надрезы кровоточат',()=>damageEnemy(Math.max(1,Math.floor(P()*.07*z.cuts*PREMIUM)),'✂ Надрезы кровоточат'));}finally{window.__arRaw=0;}if(!alive())return;}
     if(z.skip){z.skip=0;log('⏸ Враг пропускает ход.');return;}
     if(z.puppet>0){z.puppet--;const hp0=state.hp;const r=et.apply(this,arguments);const lost=Math.max(0,hp0-state.hp);state.hp=hp0;
       const self=Math.max(Math.floor(ATK()*.8),lost*2);if(state.gateActive&&state.enemyHp>0){window.__arRaw=1;try{damageEnemy(self,'🎎 Марионетка бьёт сама себя');}finally{window.__arRaw=0;}}log('🎎 Марионетка ударила сама себя.');return r;}
@@ -15104,8 +15137,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     else if(f==='finale'&&z.blind>0){z.blind--;if(Math.random()<z.blindP)missed=true;}
     const hp0=state.hp,r=et.apply(this,arguments),lost=Math.max(0,hp0-state.hp);
     if(lost>0){
-      if(blocked||missed){state.hp=hp0;log(blocked?'🛡 Штопка закрыла Ариэтту собой.':'👁 Враг промахнулся — пуговицы на глазах.');
-        if(blocked&&z.counter){z.counter=0;if(state.gateActive&&state.enemyHp>0){window.__arRaw=1;try{damageEnemy(Math.floor(ATK()*.6*PREMIUM),'✂ Ножницы наизготовку');}finally{window.__arRaw=0;}}}}
+      if(blocked||missed){state.hp=hp0;log(blocked?'🛡 Штопка закрыла Ариэтту собой.':'👁 Враг промахнулся — пуговицы на глазах.');}
       else if(cut>0)state.hp=Math.min(state.maxHp,state.hp+Math.floor(lost*Math.min(.7,cut)));
       if(f==='conf'&&z.dolls.length&&Math.random()<.25){let i=0;z.dolls.forEach((x,j)=>{if(x.ch<z.dolls[i].ch)i=j;});const d=z.dolls.splice(i,1)[0];log('🎭 '+PUP[d.t].n+' сломалась от удара.');}
     }
@@ -15113,7 +15145,6 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   /* ---------- формы ---------- */
   window.arietteSetForm=function(k){
     if(!inG()||!ORDER.includes(k)||N(state.level)<REQ[k])return;const z=Z();if(z.form===k)return;
-    if(k==='finale'&&z.thr>0){z.cuts=Math.min(4,z.cuts+z.thr);z.thr=0;}
     z.form=k;z.pick={};try{state.skillLoadout=monarchFormLoadout(CN,k,SK[k]);}catch(e){state.skillLoadout=SK[k].slice(0,5).map(x=>x[0]);}
     log({base:'🎭 Фасад: маска с оскалом.',conf:'🎩 Конферансье: «Дамы и господа!»',prima:'🌹 Прима выходит на сцену.',finale:'🩸 Алый Финал: огромная тень берёт нити.'}[k]);
     if(k==='conf')fx('spot',IMG.fx_spot,1600);
@@ -15122,7 +15153,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
   monarchHook('classBattleArt',function(cb){return function(n){if(n===CN)return state.gateActive&&isA()?(SPR[form()]||IMG.spr_facade):IMG.spr_conf;return cb.apply(this,arguments);};});
   monarchHook('classArt',function(ca){return function(n){if(n===CN)return IMG.class_art;return ca.apply(this,arguments);};});
   monarchHook('startGate',function(sg){return function(){const fresh=(N(state.stage))===0;const r=sg.apply(this,arguments);
-    if(state.gateActive&&isA()){const z=Z();if(fresh){z.form='base';z.dolls=[];z.cresc=0;z.strings=0;z.kulbit=0;z.padede=0;z.hist=[];z.lastPair='';z.bis=0;try{state.skillLoadout=monarchFormLoadout(CN,'base',SK.base);}catch(e){}}z.ek='';z.carry=null;syncEnemy();}
+    if(state.gateActive&&isA()){const z=Z();if(fresh){z.form='base';z.dolls=[];z.cresc=0;z.stitches=0;z.lastPair='';window.__arPairFx=null;try{state.skillLoadout=monarchFormLoadout(CN,'base',SK.base);}catch(e){}}z.ek='';syncEnemy();}
     return r;};});
   const autoPrev=window.monarchAutoPick;
   window.monarchAutoPick=function(loadout){
@@ -15141,17 +15172,17 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(f==='base')return `🧵 Нити ${z.thr}/5 · 🎭 Смех ${z.laugh}/3${z.knot?' · Узел':''}`;
     if(f==='conf'){const ch=z.dolls.reduce((s,d)=>s+d.ch,0);return `🎭 Кукол ${z.dolls.length}/5 · ⚡ ${ch}${z.dolls.length>=5?' · Аншлаг!':''}`;}
     if(f==='prima')return `🌹 Крещендо ${z.cresc}/5 · 🎎 Нити ${z.mar}/6${z.puppet?' · Марионетка':''}${z.dolls.length?' · труппа '+z.dolls.length:''}`;
-    return `✂ ${z.cuts} · 🪡 ${z.seams} · 📍 ${z.pierce}/6 · 🎻 ${z.strings}/10${z.kulbit?' · Кульбит!':''}${z.padede?' · Па-де-де':''}${recutReady()?' · 👑 Перекройка готова':''}`;}
+    return `🪡 Стежки ${z.stitches}/${MAX_STITCHES}`;}
   const DESC={base:'Удары вешают 🧵 (+6% урона за нить), навыки копят 🎭; на 3 — Приступ смеха ×1,5. 5 нитей — Узел: враг −40%.',
     conf:'Каждый удар выводит куклу типа врага (⚡1–3). Куклы прикрывают (−8% урона за каждую). «Номер с огоньком» и «Занавес!» взрывают их.',
     prima:'Атаки поднимают 🌹 (+8% за уровень), лечение — пауза −2. 🎎 6 нитей — враг бьёт сам себя. Кульминация на 🌹5 ×1,6.',
-    finale:'Выбери навык Штопки и навык Пуговки — обе бьют за один ход. Режь ✂, шей 🪡, прокалывай 📍; 4 швов — Сшит, 10 струн — Кульбит.'};
+    finale:'Выбери навык Штопки и навык Пуговки — обе бьют за один ход. Обе куклы копят общие стежки. «Гильотина» и «Алый занавес» расходуют их.'};
   function controls(){const z=Z(),f=z.form,lv=N(state.level);
     return `<section class="dragon-form-panel ar-panel"><div class="dragon-form-buttons">${ORDER.map(k=>{const lock=lv<REQ[k];return `<button class="dragon-form-btn ${f===k?'active':''}" ${lock?'disabled':''} style="--form-color:${FORM[k].color};${lock?'opacity:.45;filter:grayscale(.8);':''}" onclick="arietteSetForm('${k}')"><i class="mfb-art full" style="background-image:url('${BTN[k]}')"></i><b>${FORM[k].btn}</b>${lock?`<small>🔒 ${REQ[k]} ур.</small>`:''}</button>`;}).join('')}</div><div class="dragon-form-passive"><span class="dragon-form-glyph" style="--form-color:${FORM[f].color}">✦</span><span><b>${FORM[f].name} · ${info()}</b><small>${DESC[f]} Премиум: +5% урона. Смена акта не тратит ход.</small></span></div></section>`;}
   monarchHook('battleScene',function(bs){return function(){let h=bs.apply(this,arguments);if(!inG())return h;return h.replace('<div class="battle-topline">','<div class="dragon-form-in-battle">'+controls()+'</div><div class="battle-topline">');};});
   function duoPanel(){const z=Z(),pk=z.pick||{};const AN={'__atk_s':'удар Штопки','__atk_p':'укол Пуговки'};const row=(lab,list,side)=>{const atk='__atk_'+side;return `<div class="ar-row"><button class="ar-rowatk ${pk[side]===atk?'on':''}" ${window.__arPairBusy||pk[side]!==atk&&state.mp<pairNeed(side,atk,pk)?'disabled':''} onclick="ariettePick('${side}','${atk}')" title="Обычный удар куклы — без маны"><i>⚔</i>${lab}</button>${list.map(n=>{const c=half(n);return `<button class="${pk[side]===n?'on':''}" ${window.__arPairBusy||pk[side]!==n&&state.mp<pairNeed(side,n,pk)?'disabled':''} onclick="ariettePick('${side}','${n}')"><img src="${(window.SKILL_IMG_FORM[CN].finale||{})[n]||''}" alt=""><b>${n}</b><small>${c} MP</small><span class="ar-tags">${(DTAG[n]||[]).map(t=>`<em>${t}</em>`).join('')}</span></button>`;}).join('')}</div>`;};
-    const s=pk.s,p=pk.p,cb=s&&p?COMBO[s+'|'+p]:null;
-    return `<div class="ar-duo">${row('Штопка',SHT,'s')}${row('Пуговка',PUG,'p')}<div class="ar-hint">${s||p?`Выбрано: <b>${AN[s]||s||'—'}</b> + <b>${AN[p]||p||'—'}</b>`:'Выбери навык или ⚔ удар в каждом ряду — куклы ударят вместе'}${cb?` · связка «${cb}»`:''} · ${pairHint(pk)}</div></div>`;}
+    const s=pk.s,p=pk.p;
+    return `<div class="ar-duo">${row('Штопка',SHT,'s')}${row('Пуговка',PUG,'p')}<div class="ar-hint">${s||p?`Выбрано: <b>${AN[s]||s||'—'}</b> + <b>${AN[p]||p||'—'}</b>`:'Выбери навык или ⚔ удар в каждом ряду — куклы ударят вместе'} · ${pairHint(pk)}</div></div>`;}
   /* ---------- визуал на сцене ---------- */
   monarchViewPart(function(root){try{
     if(!inG())return;const z=Z(),f=z.form;syncEnemy();
@@ -15161,7 +15192,6 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(f==='base'){chip('.battle-side.enemy .battle-unit-name',[['🧵',z.thr]],'ar');chip('.battle-side:not(.enemy) .battle-unit-name',[['🎭',z.laugh]],'ar');}
     if(f==='conf')chip('.battle-side:not(.enemy) .battle-unit-name',[['🎭',z.dolls.length],['⚡',z.dolls.reduce((s,d)=>s+d.ch,0)]],'ar');
     if(f==='prima'){chip('.battle-side.enemy .battle-unit-name',[['🎎',z.mar]],'ar');chip('.battle-side:not(.enemy) .battle-unit-name',[['🌹',z.cresc]],'ar');}
-    if(f==='finale'){chip('.battle-side.enemy .battle-unit-name',[['✂',z.cuts],['🪡',z.seams],['📍',z.pierce]],'ar');chip('.battle-side:not(.enemy) .battle-unit-name',[['🎻',z.strings]],'ar');}
     if((f==='conf'||f==='prima')&&!st.querySelector('.ar-stage')){
       const T=document.createElement('div');T.className='ar-stage'+(f==='prima'?' prima':'');let t=f==='conf'?`<i class="ar-curtain" style="background-image:url('${IMG.aura_theater}')"></i>`:'';
       /* куклы: передний ряд у рампы (поверх героя, низко) и одна висит на нитях между героем и врагом */
@@ -15179,7 +15209,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
       const im=(src,cls,x,b,w,zz)=>src?`<img class="${cls}" src="${src}" alt="" style="--x:${x};--b:${b};--w:${w};--z:${zz}">`:'';
       if(f==='base')h+=im(IMG.aura_masks,'ar-aura',.5,.5,1.25,1);
       if(f==='prima'){h+=im(IMG.aura_roses,'ar-roses',.5,.05,1.1,5);z.dolls.slice(0,3).forEach((d,i)=>{const s=[[.06,.0,.32],[.9,.0,.32],[.82,.44,.28]][i];h+=im(IMG[PUP[d.t].img],'ar-pup',s[0],s[1],s[2],2);});}
-      if(f==='finale'){const sw=z.kulbit;h+=im(IMG.giant,'ar-giant',.58,.40,1.55,0)+im(sw?IMG.doll_pugovka:IMG.doll_shtopka,'ar-doll',.28,-.03,.62,4)+im(sw?IMG.doll_shtopka:IMG.doll_pugovka,'ar-doll d2',.92,-.02,.62,4);}
+      if(f==='finale'){h+=im(IMG.giant,'ar-giant',.58,.40,1.55,0)+im(IMG.doll_shtopka,'ar-doll',.28,-.03,.62,4)+im(IMG.doll_pugovka,'ar-doll d2',.92,-.02,.62,4);}
       L.innerHTML=h;fig.insertBefore(L,fig.firstChild);}
     /* эффекты */
     const now=Date.now();
@@ -15192,17 +15222,18 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     if(f==='finale'){const ctl=root.querySelector('.battle-controls');if(ctl&&!root.querySelector('.ar-duo')){ctl.classList.add('ar-finale-ctl');ctl.insertAdjacentHTML('afterend',duoPanel());}}
   }catch(e){console.warn('ariette view',e);}});
   /* ---------- базовая атака: стаки акта и значок на кнопке ---------- */
-  /* Алый Финал: базовая атака — удар обеих кукол: Штопка надрезает (✂+1), Пуговка прокалывает (📍+1), каждый удар 100% */
+  /* Алый Финал: базовая атака — удар обеих кукол: каждая кукла добавляет стежок */
   monarchHook('damageEnemy',function(de){return function(dmg,label){
     if(!inG()||window.__arRaw||form()!=='finale')return de.apply(this,arguments);
     const LB=String(label||'').replace(/\s·\sкритический удар$/i,'');
     if(!/^(Атака|Критический удар)$/.test(LB))return de.apply(this,arguments);
     syncEnemy();const z=Z(),crit=/крит/i.test(String(label)),e0=state.enemy,s0=state.stage,gone=()=>state.enemy!==e0||state.stage!==s0||!state.gateActive||state.enemyHp<=0;
     let r;window.__arNoMiss=1;
-    try{r=de.call(this,Math.max(1,Math.floor(N(dmg))),'✂ Штопка · удар'+(crit?' · крит':''));window.__arLastDoll='s';fx('enemy',IMG.fx_scissors,900);
-      if(gone())return r;z.cuts=Math.min(4,z.cuts+1);
-      r=de.call(this,Math.max(1,Math.floor(N(dmg))),'🪡 Пуговка · укол'+(crit?' · крит':''));window.__arLastDoll='p';(window.monarchArFx?monarchArFx('__needle',620):setTimeout(()=>fx('enemy',IMG.fx_needle,900),620));
-      if(!gone())z.pierce=Math.min(6,z.pierce+1);
+    try{r=de.call(this,Math.max(1,Math.floor(N(dmg))),'✂ Штопка · удар'+(crit?' · крит':''));fx('enemy',IMG.fx_scissors,900);
+      if(state.gateActive)addStitches(z,1);
+      if(gone())return r;
+      r=de.call(this,Math.max(1,Math.floor(N(dmg))),'🪡 Пуговка · укол'+(crit?' · крит':''));(window.monarchArFx?monarchArFx('__needle',monarchArietteDollGap()):setTimeout(()=>fx('enemy',IMG.fx_needle,900),monarchArietteDollGap()));
+      if(state.gateActive)addStitches(z,1);
     }finally{window.__arNoMiss=0;}
     return r;};});
   /* в Финале базовая атака нажимается дважды: 1-е нажатие — Штопка (рамка алая), 2-е — Пуговка (тёмно-багровая), затем обе бьют */
@@ -15217,7 +15248,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
     window.__arAtkBusy=1;render();
     setTimeout(()=>{window.__arAtkBusy=0;window.__arAtkPick=0;if(inG()&&form()==='finale')manualAtk();else render();},450);
   };
-  const ATK_TAG={base:'🧵+1',conf:'🎭 +1 кукла',prima:'🌹+1',finale:'✂+1 · 📍+1 · 2 нажатия'};
+  const ATK_TAG={base:'🧵+1',conf:'🎭 +1 кукла',prima:'🌹+1',finale:'🪡 +2 · 2 нажатия'};
   window.MONARCH_ATTACK_TAG=window.MONARCH_ATTACK_TAG||{};
   window.MONARCH_ATTACK_TAG[CN]=()=>ATK_TAG[form()]||'';
   monarchViewPart(function(root){try{
@@ -15226,7 +15257,7 @@ body #view .battle-screen .battle-controls.bc-rows.bc-rows.ar-finale-ctl.ar-fina
       if(!t){if(em)em.remove();b.classList.remove('has-atk-tag');return;}
       if(!em){em=document.createElement('em');em.className='atk-tag';b.appendChild(em);}if(em.textContent!==t)em.textContent=t;b.classList.add('has-atk-tag');
       const pk=form()==='finale'?(window.__arAtkPick||0):0;b.classList.toggle('ar-atk-s',pk===1);b.classList.toggle('ar-atk-p',pk>=2);
-      if(form()==='finale'){b.title='Два нажатия: Штопка ✂+1, затем Пуговка 📍+1';const lb=pk===1?'✂ Штопка · жми ещё':pk>=2?'✂ + 🪡 удар!':t;if(em.textContent!==lb)em.textContent=lb;}});
+      if(form()==='finale'){b.title='Два нажатия. Каждый удар куклы даёт один стежок.';const lb=pk===1?'✂ Штопка · жми ещё':pk>=2?'✂ + 🪡 удар!':t;if(em.textContent!==lb)em.textContent=lb;}});
   }catch(e){}});
   if(isA()){const all=ORDER.flatMap(k=>SK[k].map(x=>x[0]));if(!Array.isArray(state.skillLoadout)||state.skillLoadout.some(n=>!all.includes(n)))state.skillLoadout=SK.base.slice(0,5).map(x=>x[0]);}
 })();
@@ -16026,7 +16057,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     mirror:{'Отражение':IMG.ic_m_reflect,'Зеркальный удар':IMG.ic_m_strike,'Зеркальный щит':IMG.ic_m_shield,'Подмена':IMG.ic_m_swap,'Разбить зеркало':IMG.ic_m_break,'Зал зеркал':IMG.ic_u_mirror}};
   /* значки: {c} карты, {d} обман, {h} соты, {m} копия, {x} трещины, {s} сферы — маленькие картинки */
   const STI={c:[IMG.st_cards,'Карты'],d:[IMG.st_deceit,'Обман'],h:[IMG.st_hex,'Соты'],m:[IMG.st_copy,'Копия в зеркале'],x:[IMG.st_crack,'Трещины'],s:[IMG.st_sphere,'Сферы']};
-  const TAG={'Джокер в рукаве':'масть: ♥ ✚20% · ♦ ×1,5 · ♣ 💫{c}+3 · ♠ {h}{d}','Исчезновение':'неуязвим 1 ход · 💥{s}{c}{d} +10%/стак','Зал зеркал':'5 ударов · {x}до 10 · 💥Разбить зеркало','Веер':'💥{c} ×1 за карту','Двойная ставка':'{c}+1 · след. ×1,6','Соты':'{h} 15% HP · ↩40%','Ловкость рук':'{c}+2 · {d}+1 · MP','Удар скипетром':'{c} +12%/карта · 5+ 💫',
+  const TAG={'Джокер в рукаве':'масть: ♥ ✚20% · ♦ ×1,5 · ♣ 💫{c}+3 · ♠ {h}{d}','Исчезновение':'неуязвим 1 ход · 💥{s}{c}{d} +10%/стак','Зал зеркал':'5 ударов · {x}мин. 7 · 💥Разбить зеркало','Веер':'💥{c} ×1 за карту','Двойная ставка':'{c}+1 · след. ×1,45','Соты':'{h} 15% HP · ↩40%','Ловкость рук':'{c}+2 · {d}+1 · MP','Удар скипетром':'{c} +12%/карта · 5+ 💫',
     'Шляпа фокусника':'{s}+1 · {c}+1 · 🎲 бонус','Часовой трюк':'{c}+1 · ⏱ враг пропускает ход','Фейерверк':'💥{s} ×0,9 · {c} ×0,55/карта · +1 карта','Раскрытие':'💥{d} +20% за стак · {c}+1','Последний фокус':'☠ <30% HP ×1,6 · 💥{c} ×0,55/карта · +1 карта',
     'Отражение':'{m} 3 хода · {x}+1','Зеркальный удар':'💥{c} ×0,55/карта · {x}+2','Зеркальный щит':'🛡 ↩ ×1,5','Подмена':'{m} принимает удар · {d}+2','Разбить зеркало':'💥{x} +30% за трещину'};
   const ATAG={base:'{c}+1',trick:'{s}+1 · {c}+1',mirror:'{c}+1 · {x}+1'};
@@ -16121,15 +16152,15 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     let m=factor(),extra=[],post=[];const last=z.last;
     if(f==='trick'&&z.focus==='fire')m*=1.3;
     if(f==='mirror')m*=1+.04*z.cracks;
-    if(isSk&&z.dbl&&LB!=='Двойная ставка'){m*=1.6;z.dbl=0;log('🎲 Двойная ставка сыграла: ×1,6.');}
+    if(isSk&&z.dbl&&LB!=='Двойная ставка'){m*=1.45;z.dbl=0;log('🎲 Двойная ставка сыграла: ×1,45.');}
     /* ----- Джокер ----- */
     if(f==='base'){
       if(isAtk){fx('card','',650);post.push(()=>{z.atk++;const n=z.atk%3===0?2:1;addCards(n);if(n===2)log('🃏 Шулерская рука: +2 карты.');});}
-      if(LB==='Веер'){const n=Math.max(1,z.cards);m*=n;if(z.cards>=7){m*=1.3*1.15;comboFlash('Полная колода',true);}if(last==='Двойная ставка')comboFlash('Ставка на всё');
-        log('💥 Веер: '+z.cards+' 🃏 — залп ×'+(1*n*(z.cards>=7?1.3*1.15:1)).toFixed(2).replace('.',',')+'.');fx('volley',IMG.st_cards,1000,{n:Math.min(7,n)});post.push(()=>{z.cards=0;});}
+      if(LB==='Веер'){const n=Math.max(1,z.cards);m*=n;if(z.cards>=7){m*=1.3;comboFlash('Полная колода',true);}if(last==='Двойная ставка')comboFlash('Ставка на всё');
+        log('💥 Веер: '+z.cards+' 🃏 — залп ×'+(1*n*(z.cards>=7?1.3:1)).toFixed(2).replace('.',',')+'.');fx('volley',IMG.st_cards,1000,{n:Math.min(7,n)});post.push(()=>{z.cards=0;});}
       if(LB==='Двойная ставка'){m147fx('double','enemy');post.push(()=>{addCards(1);z.dbl=1;});}
       if(LB==='Ловкость рук'){m147fx('hand','enemy');post.push(()=>{addCards(2);addDeceit(1);const c=skillManaCost(24);state.mp=Math.min(state.maxMp,state.mp+Math.floor(c*.4));});}
-      if(LB==='Удар скипетром'){m*=1+.12*z.cards;if(z.hexRefl){m*=1.4;z.hexRefl=0;comboFlash('Ответный звон');}
+      if(LB==='Удар скипетром'){m*=1+0.12*z.cards;if(z.hexRefl){m*=1.4;z.hexRefl=0;comboFlash('Ответный звон');}
         const need=last==='Ловкость рук'?3:5;if(z.cards>=need&&!z.stunUsed){z.stunUsed=1;z.skip=1;log('💫 Удар скипетром оглушил врага'+(need===3?' (Шулер)':'')+'.');if(need===3)comboFlash('Шулер');}
         fx('enemy',IMG.fx_scepter,800,{cls:'scepter'});}
       if(ult){const r=Math.floor(Math.random()*4);const suit=['♥ Черви','♦ Бубны','♣ Трефы','♠ Пики'][r];comboFlash('Джокер в рукаве · '+suit,true);m147fx('joker','stage',r);
@@ -16159,7 +16190,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
       if(LB==='Разбить зеркало'){const n=z.cracks;m*=1+.3*n;if(n>0)m*=1+0.000000*Math.min(10,n)/10;if(last==='Подмена'){m*=1.5;comboFlash('Подлог');}if(n>=10){m*=1.20;z.skip=1;comboFlash('Треск',true);}log('💥 Разбить зеркало: '+n+' трещин — +'+(n*30)+'%.');
         fx('enemy','',1500,{cls:'mbreak',r0:14+n*8.6});fx('shake','',380);post.push(()=>{z.cracks=0;z.copyT=0;});}
       if(ult){m*=.32;for(let i=0;i<4;i++)extra.push([1,'🪞 Зал зеркал · отражение '+(i+2)]);comboFlash('Зал зеркал',true);fx('stage',IMG.fx_shatter,1500,{cls:'shatter'});fx('shake','',600);
-        for(let i=0;i<5;i++)(()=>0)('enemy',IMG.fx_rift,900,{cls:'rift',d:i*140,x:(i%2?1:-1)*(10+i*6)});post.push(()=>{z.cracks=10;z.freeBreak=1;});}
+        for(let i=0;i<5;i++)(()=>0)('enemy',IMG.fx_rift,900,{cls:'rift',d:i*140,x:(i%2?1:-1)*(10+i*6)});post.push(()=>{z.cracks=Math.max(z.cracks,7);z.freeBreak=1;});}
     }
     const e0=state.enemy,s0=state.stage;
     const val=Math.max(1,Math.floor(N(dmg)*m));
@@ -20130,6 +20161,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     return left0('__ult')===0&&N(state.mp)>=cost;}
   const left0=k=>window.monarchCdLeft?N(monarchCdLeft(k)):0;
   function wantUlt(){let mx=1;try{mx=N(monsterMaxHp());}catch(e){}const ep=mx>0?N(state.enemyHp)/mx:1;let boss=false;try{boss=!!currentMonster()[6];}catch(e){}
+    if(state.className==='Ариэтта — Маэстро Багровых Нитей'&&state.ar?.form==='finale'&&!window.monarchArietteUltCharged())return false;
     return boss||ep>.35;}
   const hpP=()=>N(state.maxHp)>0?N(state.hp)/N(state.maxHp):1;
   window.monarchAutoFormAction=function(){
@@ -22237,8 +22269,8 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
       play:['Обычная форма — меч в чехле, без стаков. Переключение бесплатное.','Рыцарь стужи: ❄ Иней на враге (каждый — враг бьёт на 5% слабее). «Вьюга клинков» +2. «Ледяной раскол» взрывает Иней (+35% за стак).','Повелитель мёртвых: призывай лучников, рыцарей и личей (до 5). Армия бьёт холодом каждый ход, рыцари снижают урон по тебе.','Армия сохраняется между врагами и этапами, но бьёт только в форме Повелителя.','Ледяная ярость: смени форму при 4+ Инея или бойцов — следующий навык ×1,5. Ульта: враг пропускает ход, у Повелителя может встать Багровый палач.'],
       err:['Звать армию и уходить в Стужу — армия молчит.','«Жатва душ» на обычном монстре: она жертвует армию.']},
     'Ариэтта — Маэстро Багровых Нитей':{
-      play:['+15% ко всему урону. Четыре акта, смена бесплатная.','Фасад: удары вешают 🧵 Нити (до 5, +6% урона каждая), на 5 — Узел. Навыки копят 🎭 Смех: на 3 — следующий удар ×1,5. «Распустить шов» взрывает нити.','С 20 ур. Конферансье: удары выводят кукол по типу врага, каждая прикрывает (−8% урона). «Танец марионеток» заряжает, «Занавес!» взрывает всю труппу (5 кукол — Аншлаг ×1,5).','С 40 ур. Прима: копи 🌹 Крещендо до 5 и 🎎 Нити до 6 — враг станет Марионеткой и бьёт сам себя. «Кульминация» на 5 🌹 — ×1,6.','С 60 ур. Алый Финал: каждый ход бьют две куклы — Штопка и Пуговка, 16 пар со своими связками. Три разные пары подряд — Па-де-де ×1,3.'],
-      err:['Повторять одну пару в Финале два хода подряд — связка не сработает.','Лечиться в Приме без нужды: лечение снимает 2 🌹.']},
+      play:['+15% ко всему урону. Четыре акта, смена бесплатная.','Фасад: удары вешают 🧵 Нити (до 5, +6% урона каждая), на 5 — Узел. Навыки копят 🎭 Смех: на 3 — следующий удар ×1,5. «Распустить шов» взрывает нити.','С 20 ур. Конферансье: удары выводят кукол по типу врага, каждая прикрывает (−8% урона). «Танец марионеток» заряжает, «Занавес!» взрывает всю труппу (5 кукол — Аншлаг ×1,5).','С 40 ур. Прима: копи 🌹 Крещендо до 5 и 🎎 Нити до 6 — враг станет Марионеткой и бьёт сам себя. «Кульминация» на 5 🌹 — ×1,6.','С 60 ур. Алый Финал: выбери действие для каждой куклы. Раскрой и Сквозной стежок дают 5 общих стежков. Потрать их на Гильотину или добери шестой под Алый занавес.'],
+      err:['Тратить Алый занавес в начале боя, когда у кукол пустая шкала стежков.','Лечиться в Приме без нужды: лечение снимает 2 🌹.']},
     'Иллюзионист':{
       play:['+15% ко всему урону. В бою сразу все 5 навыков формы, атака картой и ульта. Смена формы бесплатная.','Джокер: копи 🃏 карты (до 7). «Веер» сжигает все карты залпом, на 7 — ещё ×1,3. «Удар скипетром» на 5+ картах оглушает.','С 30 ур. Большой трюк: каждый ход новый Фокус (огненный, двойной, ускользающий, щедрый). Копи 🔮 сферы, 4 разных цвета → «Фейерверк» с Радугой ×1,5.','С 60 ур. Мастер зеркал: «Отражение» будит копию — она бьёт каждый ход. Зеркальная карта копит карты (до 7) и трещины (до 10). «Зеркальный удар» выпускает карты (×0,55 за карту); «Разбить зеркало» тратит трещины (+30% за трещину, на 10 — оглушение).','🌫 Обман: шанс, что враг ударит по иллюзии. Карты, обман и сферы переходят на следующего врага.'],
       err:['Жать «Веер» на 1–2 картах.','Забывать про копию в Мастере зеркал — без неё «Зеркальный удар» слабее.']},
@@ -25423,9 +25455,9 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
   'use strict';
   const CN='Ариэтта — Маэстро Багровых Нитей';
   const FX={'Раскрой':['raskroy','e','slash'],'Гильотина':['guillotine','e','drop','feet'],'Кровопускание':['bloodlet','e','slash'],'Подкладка':['lining','p','guard'],
-    'Сквозной стежок':['stitch','e','thrust','cover'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin','pin'],'Перешить':['resew','p','heal'],'__needle':['needle_atk','e','thrust']};
-  const DUR=1050,GAP=620;
-  const live=[];let seen=null,init=false,uid=0;
+    'Сквозной стежок':['stitch','e','thrust','cover'],'Пуговицы на глаза':['buttons','e','slam'],'Пришить тень':['shadow','e','pin','pin'],'Перешить':['resew','p','heal'],'__needle':['needle_atk','e','thrust'],'__atk_s':['raskroy','e','slash'],'__atk_p':['needle_atk','e','thrust']};
+  const DUR=1050;
+  const live=[];let seen=null,uid=0;
   function host(side){
     if(side==='e')return document.querySelector('#view .battle-side.enemy .battle-figure')||document.querySelector('#view .wbr-art');
     return document.querySelector('#view .battle-side:not(.enemy) .battle-figure');}
@@ -25460,11 +25492,12 @@ html body #view .dragon-form-buttons.fb-has-base>button>b{font-size:clamp(9px,2.
     const r=prev.apply(this,arguments);
     try{
       live.forEach(put);
-      const z=state&&state.ar;
-      if(state.className===CN&&z&&typeof page!=='undefined'){
-        const h=z.hist;
-        if(!init){seen=h;init=true;}
-        else if(h!==seen){seen=h;if(page==='battle'&&state.gateActive&&z.lastPair){const [a,b]=String(z.lastPair).split('|');play(a,0);play(b,GAP);}}
+      const pair=window.__arPairFx;
+      if(state.className===CN&&state.ar?.form==='finale'&&pair&&pair!==seen){
+        seen=pair;
+        if(page==='battle'&&state.gateActive){
+          pair.forEach((name,index)=>play(name,index===0?0:monarchArietteDollGap()));
+        }
       }
     }catch(x){}
     return r;};});
@@ -27157,7 +27190,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
    if(c==='Иллюзионист'){const z=state.il||{};P('Карты','🃏',N(z.cards),icons.cards,true);P('Обман','🎭',N(z.deceit),icons.deceit,true);map(P,z,[['hex','Соты','🛡','hex'],['copyT','Копия в зеркале','🪞','copy'],['mshield','Зеркальный щит','🛡'],['swap','Подмена','🔄'],['free','Бесплатный навык','✦'],['freeBreak','Бесплатный разлом','🪞'],['hatNext','Шляпа фокусника','🎩'],['finBoost','Усиление фокуса','🎩'],['vanish','Исчезновение','💨']]);if(z.form==='trick'){P('Сферы','🔮',z.spheres?.length||0,icons.spheres,true);const f={fire:'Огненный',double:'Двойной',slip:'Ускользающий',gen:'Щедрый'}[z.focus];if(f)P('Фокус хода: '+f,'🎩',1);}map(D,z,[['cracks','Трещины','🪞','cracks'],['skip','Пропуск хода','💫']]);}
    if(c==='Жнец-Кукловод'){const z=state.rp||{};P('Души','👻',N(z.souls),icons.soul,true);map(P,z,[['lines','Строки чернил','📖','ink'],['bookmark','Закладка','🔖','bookmark'],['cards','Карты','🃏','cards'],['spheres','Сферы','🔮','spheres'],['copyT','Копия в зеркале','🪞','copy'],['hex','Соты','🛡','hex'],['shroud','Покров','🕯'],['director','Режиссёр','🎬']]);P('Куклы','🎭',z.dolls?.length,icons.doll);map(D,z,[['marks','Метки жнеца','☠','mark'],['threads','Нити','🧵','thread'],['cracks','Трещины','🪞','cracks'],['noose','Петля','⛓'],['skip','Пропуск хода','💫']]);}
    if(c==='Берсерк'){const z=state.bk||{};P('Ярость','🔥',N(state.bkRage),icons.rage,true);P('Броня монстра','🦾',state.bkArmor);map(P,z,[['magma','Магма','🌋','magma'],['charge','Заряд','⚡','charge'],['skin','Каменная кожа','🪨'],['wingsT','Крылья бури','🌪'],['dodge','Уклонение','💨'],['srv','Срыв','🔥']]);map(D,z,[['skip','Пропуск хода','💫']]);}
-   if(c.startsWith('Ариэтта')){const z=state.ar||{};map(D,z,[['thr','Нити','🧵'],['knot','Узел','🪢'],['loop','Петля','➰'],['mar','Нити марионетки','🎎'],['puppet','Марионетка','🎭'],['cuts','Разрезы','✂'],['seams','Швы','🪡'],['pierce','Проколы','📍'],['bleed','Кровотечение','🩸'],['weakT','Ослабление','🔻'],['skip','Пропуск хода','💫']]);map(P,z,[['laugh','Смех','🎭'],['cresc','Крещендо','🌹'],['strings','Струны','🎻'],['kulbit','Кульбит','🎪'],['padede','Па-де-де','🎶']]);P('Куклы','🎭',z.dolls?.length);if(z.form==='conf')P('Заряды кукол','⚡',(z.dolls||[]).reduce((s,d)=>s+N(d.ch),0));}
+   if(c.startsWith('Ариэтта')){const z=state.ar||{};map(D,z,[['thr','Нити','🧵'],['knot','Узел','🪢'],['loop','Петля','➰'],['mar','Нити марионетки','🎎'],['puppet','Марионетка','🎭'],['bleed','Кровотечение','🩸'],['weakT','Ослабление','🔻'],['skip','Пропуск хода','💫']]);map(P,z,[['laugh','Смех','🎭'],['cresc','Крещендо','🌹']]);if(z.form==='finale')P('Стежки','🪡',N(z.stitches)+'/6',null,true);P('Куклы','🎭',z.dolls?.length);if(z.form==='conf')P('Заряды кукол','⚡',(z.dolls||[]).reduce((s,d)=>s+N(d.ch),0));}
    if(c.startsWith('Мать Терний')){const z=state.tg||{};map(D,z,[['seeds','Семена','🌱'],['thorns','Шипы','🥀'],['rot','Мор','☠'],['venom','Яд','🟣'],['fogT','Смертный туман','🌫'],['cage','Терновая клетка','⛓'],['weakT','Ослабление','🔻'],['skip','Пропуск хода','💫']]);map(P,z,[['bloom','Цветение','🌸'],['crows','Вороны','🐦'],['sap','Сок','🍃'],['refl','Отражение','↩'],['boost','Усиление пары','✦'],['rush','Буйный рост','🌿']]);}
   }
   if(c===SEI_CN&&(active||state.towerBattleActive||state.farmBattleActive))P('Жажда убийства','⚔',seiThirst()+'/5','img/seijiro/skill_8.webp',true);
@@ -29346,6 +29379,44 @@ function monarchImpactOpacity(progress){
    if(!effects)return;
    if(/^(атака|критический удар|рывок скорости)$/i.test(name))return effects['Рунный удар']||'sheathed';
    return ownEffect(effects,name);
+ },2);
+
+ const arietteForms={
+   base:{
+     'Игла в рукаве':'sleeve','Двойной стежок':'double-stitch','Распустить шов':'unravel',
+     'Смертельный номер':'deadly-act','Петля на горле':'noose','Маска за маской':'masks'
+   },
+   conf:{
+     'Выход на сцену':'entrance','Пришить':'stitch-in-place','Номер с огоньком':'bang',
+     'Занавес!':'curtain','Танец марионеток':'marionette-dance','Последний поклон':'final-bow'
+   },
+   prima:{
+     'Увертюра':'overture','Золотая нить':'gold-thread','Ария':'aria',
+     'Кульминация':'climax','Танец на нитях':'string-dance','Лебединая ария':'swan-aria'
+   }
+ };
+ register('Ариэтта — Маэстро Багровых Нитей','img/ariette-hit/',{
+   sleeve:[180,.83,1.04,.04,0,-.17,.13],
+   'double-stitch':[200,.78,1.05,.04],
+   unravel:[230,1.10,.88,.04,8],
+   'deadly-act':[255,.76,1.12,.04],
+   noose:[190,1.06,.87,.04,9],
+   masks:[300,.75,1.07,.04],
+   entrance:[185,.80,1.04,.04,0,0,-.10],
+   'stitch-in-place':[195,.82,1.05,.04,0,.10,-.13],
+   bang:[215,.72,1.12,.04,0,.10,-.09],
+   curtain:[250,1.16,.85,.04],
+   'marionette-dance':[195,.80,1.08,.04,12],
+   'final-bow':[300,.76,1.10,.04,0,0,-.11],
+   overture:[185,.82,1.06,.04,0,-.11,0],
+   'gold-thread':[180,.84,1.13,.04],
+   aria:[210,.75,1.12,.04,0,.05,0],
+   climax:[255,.69,1.14,.04],
+   'string-dance':[210,1.12,.93,.04,9],
+   'swan-aria':[300,.76,1.12,.04,0,0,-.10]
+ },'monarchArietteImpact',label=>{
+   const effects=ownEffect(arietteForms,state.ar?.form||'base');
+   return effects&&ownEffect(effects,clean(label));
  },2);
 
 
