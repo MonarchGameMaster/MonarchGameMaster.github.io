@@ -177,9 +177,12 @@
   window.arbiterVisualHit=function(label){
     if(!active())return;
     if(!trial)trial={stance:stance(),action:null};
-    const ult=label===ARB_ULT,i=arbiterIndex(label),side=stance(),speed=Number(state.battleSpeed)||1,pace=speed>=3?.68:speed>=2?.85:1;
+    const ult=label===ARB_ULT,i=arbiterIndex(label),side=stance();
+    // Fit the animation into the native turn interval, with time for the cut to remain readable.
+    const total=Math.min(ult?1300:1120,Math.floor(monarchTurnMs()*(ult?.96:.92)));
+    const pace=total/1120;
     trial.stance=side;
-    trial.action={start:performance.now(),arms:ult?[0,1]:[side],fx:ult?10:i>=0?i:side*5,vanishAt:24*pace,hitAt:88*pace,appearBefore:40*pace,visibleFor:120*pace,end:310*pace,target:enemyPoint(view()?.querySelector('.battle-stage'))};
+    trial.action={start:performance.now(),arms:ult?[0,1]:[side],fx:ult?10:i>=0?i:side*5,vanishAt:120*pace,hitAt:290*pace,appearBefore:100*pace,visibleFor:300*pace,end:total,hold:200*pace,target:enemyPoint(view()?.querySelector('.battle-stage'))};
     schedule();
   };
   function decorate(){
@@ -386,7 +389,7 @@
       if(target&&effect.naturalWidth&&since>=0&&since<action.end-action.hitAt){
         const scale=Math.min(stage.clientWidth*.85/effect.naturalWidth,(target.h||rect.h)*1.18/Math.max(effect.naturalWidth,effect.naturalHeight));
         const w=effect.naturalWidth*scale,h=effect.naturalHeight*scale;
-        front.save();front.globalAlpha=1-ease((since-55)/Math.max(1,action.end-action.hitAt-55));front.drawImage(effect,Math.max(0,Math.min(stage.clientWidth-w,target.x-w/2)),Math.max(0,Math.min(stage.clientHeight-h,target.y-h/2)),w,h);front.restore();
+        front.save();front.globalAlpha=1-ease((since-action.hold)/Math.max(1,action.end-action.hitAt-action.hold));front.drawImage(effect,Math.max(0,Math.min(stage.clientWidth-w,target.x-w/2)),Math.max(0,Math.min(stage.clientHeight-h,target.y-h/2)),w,h);front.restore();
       }
     }
     drawHand(front, rect, action, age);

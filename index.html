@@ -1380,8 +1380,12 @@ img.sk-img{border-radius:7px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,
 #lore-overlay .lore-sheet{width:min(100%,560px);max-height:94vh;overflow-y:auto;background:#0d0b1a;border:1px solid #3b2f63;border-bottom:0;border-radius:20px 20px 0 0;animation:prepUp .22s ease-out}
 .lore-art{position:relative;aspect-ratio:4/3;background-size:cover;background-position:center}
 .lore-art::after{content:"";position:absolute;inset:auto 0 0 0;height:35%;background:linear-gradient(transparent,#0d0b1a)}
+#lore-overlay .lore-full-art .lore-art{display:flex;align-items:center;justify-content:center;aspect-ratio:auto;background:#0d0b1a;overflow:hidden}
+#lore-overlay .lore-full-art .lore-art>img{display:block;width:100%;height:auto;max-height:58vh;max-height:58dvh;object-fit:contain;object-position:center;flex:none}
+#lore-overlay .lore-full-art .lore-art::after{content:none}
 .lore-x{position:absolute;z-index:2;top:10px;right:10px;width:36px;height:36px;border-radius:10px;background:rgba(10,8,20,.75);border:1px solid #3b2f63;color:#fff;font-size:16px}
 .lore-body{padding:0 16px 20px;color:#d9d3f2;position:relative;z-index:2;margin-top:-14px}
+#lore-overlay .lore-full-art .lore-body{padding-top:12px;margin-top:0}
 .lore-body small{color:#a58bff;letter-spacing:.16em;font-weight:900;font-size:11px}
 .lore-body h2{margin:2px 0 2px;font-size:22px;color:#fff}
 .lore-body h4{margin:0 0 10px;color:#ffd76a;font-size:15px;font-style:italic;font-weight:700}
@@ -3990,6 +3994,7 @@ const CLASS_BATTLE_MINIATURES = {
   'Дракула — Князь Ночи':'dracula.png',
   'Каэль — Принц Вечной Мерзлоты':'kael.png'
 };
+function arbiterIdleArt(form){return 'img/telekinesis/idle-'+(form==='dark'?'dark':'holy')+'.webp';}
 function classBattleArt(className){
  if(className===ARB_CN)return 'img/telekinesis/'+(arbiterForm()==='dark'?'hero.webp':'hero-holy.webp');
  if(className===SEI_CN)return "img/seijiro/idle.webp";
@@ -7816,7 +7821,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     return `<div class="cz-head"><b>${esc(state.name||'Монарх')}</b>${titleHTML()}</div>
       <div class="cz-doll" style="${bgStyle()}">
         <div class="cz-col">${SLOTS_L.map(slotCard).join('')}</div>
-        <div class="cz-center">${avaHTML('xl','')}<div class="cz-lv">ур. ${state.level}</div><div class="cz-cnt">${si.count?`${SET_TYPE[si.type]||''} ${si.count}/7`:`${total}/12`}</div>${window.monarchUqAuraHTML?monarchUqAuraHTML():''}<img class="cz-mini" src="${classBattleArt(state.className)}" alt=""></div>
+        <div class="cz-center">${avaHTML('xl','')}<div class="cz-lv">ур. ${state.level}</div><div class="cz-cnt">${si.count?`${SET_TYPE[si.type]||''} ${si.count}/7`:`${total}/12`}</div>${window.monarchUqAuraHTML?monarchUqAuraHTML():''}<img class="cz-mini" src="${state.className===ARB_CN?arbiterIdleArt((state.dollSkin||{})[ARB_CN]):classBattleArt(state.className)}" alt=""></div>
         <div class="cz-col">${SLOTS_R.map(slotCard).join('')}</div>
       </div>${bonus}
       <div class="cz-cos">${cos.map(([t,n,p])=>`<button onclick="monarchCzTab('${t}')">${p}<span>${n}</span></button>`).join('')}</div>
@@ -9774,6 +9779,14 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
       'Последний разлом выбросил его в Сеул — без короны, без имени и без памяти о том, как жить. Он снимает крохотную комнату в Мапхо, носит худи и работает в ночном круглосуточном. Мёртвые его королевства всё ещё идут за ним: рыцари, лучники и личи ждут зова в тени за спиной.',
       'Во вратах он позволяет себе вспомнить, кем был. Рыцарь стужи — принц с рунным клинком, что замораживает врага удар за ударом. Повелитель мёртвых — король, чья армия встаёт по первому слову. Каэль не ищет искупления. Он просто не позволит этому миру замёрзнуть так же, как замёрз его.']}
   };
+  LORE[SEI_CN]={title:'Мир уже разрезан',text:[
+    'Никто не знает, сколько лет Сэйдзиро. В списках выживших его имени нет, а самые старые записи о нём появились ещё до Ночи Падения. На всех он выглядит одинаково: седые волосы, закрытые глаза, потёртый плащ и катана, которую он почти никогда не вынимает из ножен.',
+    'После появления Врат его видели там, где обычные отряды уже не могли сдержать тварей. Свидетели утверждали, что он не двигался с места: сначала наступала тишина, а затем пространство перед ним разделялось тонкой линией. Клинок уже был в ножнах, когда становилось понятно, что удар состоялся.',
+    'Сэйдзиро принадлежит к скрытой гильдии, о которой не существует открытых сведений. Её название, цели и состав неизвестны. Даже когда Система пыталась определить происхождение его силы, она возвращала только одну запись: «Воплощение кровожадности». Одни полагают, что он вобрал в себя волю всех убийц мира; другие считают, что это всего лишь имя техники. Сам старик никогда не давал объяснений.',
+    'Он сражается с закрытыми глазами не потому, что лишён зрения. Ему не нужно следить за противником: он чувствует миг, когда любое сопротивление становится бесполезным. С каждым рассечением его Жажда убийства усиливается, а последующие движения становятся всё точнее. Когда он решает завершить бой, накопленная сила высвобождается в одном ударе.',
+    'За двадцать лет после появления Врат Сэйдзиро ни разу не попросил награды и не назвал себя героем. Вне сражений его можно застать за чашкой чая. Он редко говорит, не вступает в споры и уходит прежде, чем кто-либо успевает спросить о его прошлом.',
+    'Те, кто однажды видел его предельную технику, запомнили не взмах катаны, а невозможную тишину после него. В тот миг мир уже был разрезан.'
+  ]};
   LORE[ARB_CN]={title:'Право последнего приговора',text:[
     'До появления первых Врат в закрытых архивах Европы существовал орден, называвший себя Палатой Последней Инстанции. Его члены хранили свидетельства о явлениях, которым не находилось объяснения. Среди них была девушка, чьё имя позднее исчезло из всех записей. Её учили выслушивать обе стороны и никогда не обнажать клинок ради чужой мести.',
     'В первую неделю катастрофы под зданием архива раскрылись Врата. Внутри обнаружился разрушенный зал суда неизвестного мира. На двух противоположных постаментах лежали клинки — ослепительно белый Абсолюцио и чёрный Анафема, в прожилках которого горел алый свет. Один уничтожил печать, другой удерживал разлом открытым. Никто не мог унести оба: их силы отталкивали друг друга.',
@@ -9791,8 +9804,9 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
   function clanHTML(n){return `<div class="lore-troupe clan"><b>🌿 Клан «Ядовитая лоза»</b><small>Место в иерархии: ${n} из ${CLAN.length}</small><ol>${CLAN.map((t,i)=>`<li class="${i+1===n?'on':''}"><span>${esc(t[0])}</span><em>${esc(t[1])}</em></li>`).join('')}</ol></div>`;}
   window.monarchLoreOpen=function(i){
     const t=tiles[i];if(!t)return;const L=LORE[t.name];
+    const fullArt=[SEI_CN,ARB_CN,'Мать Терний — Владычица Порченого Сада','Иллюзионист'].includes(t.name);
     let o=document.getElementById('lore-overlay');if(!o){o=document.createElement('div');o.id='lore-overlay';o.onclick=monarchLoreClose;document.body.appendChild(o);}
-    o.innerHTML=`<div class="lore-sheet" onclick="event.stopPropagation()"><div class="lore-art" style="background-image:url('${t.img}')"><button class="lore-x" onclick="monarchLoreClose()">✕</button></div>
+    o.innerHTML=`<div class="lore-sheet${fullArt?' lore-full-art':''}" onclick="event.stopPropagation()"><div class="lore-art"${fullArt?'':` style="background-image:url('${t.img}')"`}>${fullArt?`<img src="${esc(t.img)}" alt="${esc(monarchDisplayClass153(t.name))}">`:''}<button class="lore-x" onclick="monarchLoreClose()">✕</button></div>
       <div class="lore-body"><small>ИСТОРИЯ</small><h2>${esc(monarchDisplayClass153(t.name))}</h2>${L?`<h4>${esc(L.title)}</h4>${L.troupe?troupeHTML(L.troupe):''}${L.clan?clanHTML(L.clan):''}${L.text.map(p=>`<p>${esc(p).replace(/\[\[ERR\]\]/g,'<span class="sys-err" data-t="ОШИБКА СИСТЕМЫ">ОШИБКА СИСТЕМЫ</span>')}</p>`).join('')}`:'<p class="lore-none">История этого выжившего ещё не раскрыта.</p>'}
       <div class="lore-actions"><button class="lore-back" onclick="monarchLoreClose()">Назад</button><button class="lore-pick ${t.selected?'on':''}" onclick="monarchLoreClose();monarchClassPick(${i})">${t.selected?'✓ Выбран':'Выбрать класс'}</button></div></div></div>`;
   };
@@ -14150,7 +14164,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   function avaSrc(cn){if(cn===SEI_CN)return 'img/seijiro/avatar_4.webp';try{const A=window.MONARCH_CLASS_AVATARS||{};return (A[cn]&&A[cn][0])||classArt(cn);}catch(e){return '';}}
   function viewHTML(cn,v){
     if(v==='battle'){const bg=locBg();return `<span class="cv-stage" style="${bg?`background-image:linear-gradient(180deg,#0000 40%,#05030dcc),url('${bg}')`:''}"><img class="cv-fig" src="${classBattleArt(cn)}" alt=""></span>`;}
-    if(v==='bag')return `<span class="cv-doll"><span class="cv-ring" style="background-image:url('${avaSrc(cn)}')"></span><img class="cv-fig" src="${classBattleArt(cn)}" alt=""><span class="cv-slots">${'<i></i>'.repeat(6)}</span><span class="cv-slots r">${'<i></i>'.repeat(6)}</span></span>`;
+    if(v==='bag')return `<span class="cv-doll"><span class="cv-ring" style="background-image:url('${avaSrc(cn)}')"></span><img class="cv-fig" src="${cn===ARB_CN?arbiterIdleArt((state.dollSkin||{})[ARB_CN]):classBattleArt(cn)}" alt=""><span class="cv-slots">${'<i></i>'.repeat(6)}</span><span class="cv-slots r">${'<i></i>'.repeat(6)}</span></span>`;
     return '';
   }
   window.monarchClsView=function(ev,cn,v){
@@ -16021,6 +16035,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   }
   /* моделька формы: на миг включаем форму «во вратах», спрашиваем у игры спрайт и всё возвращаем как было */
   function sprite(cls,k){
+    if(cls===ARB_CN)return arbiterIdleArt(k);
     if(cls===SEI)return seiSprite(k);
     const key=cls+'|'+k;if(cache[key])return cache[key];
     const r=reg(cls);if(!r)return null;
@@ -20442,11 +20457,13 @@ body.ob-on{overflow:hidden}
 .cg-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.cg-chips span{padding:4px 10px;border-radius:999px;background:rgba(30,20,60,.75);border:1px solid rgba(180,150,255,.35);font-size:12px;font-weight:700}
 /* галерея: сетка вместо карусели */
 #view .cg-host .cls-carousel,#view .cg-host .class-roster{display:none!important}
-#view .cg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#view .cg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 #view .cg-card{position:relative;height:210px;border-radius:16px;border:1px solid rgba(180,150,255,.3);background-size:cover;background-position:50% 10%;overflow:hidden;padding:0;text-align:left;color:#fff;cursor:pointer}
 #view .cg-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(11,7,24,.95))}
-#view .cg-card b{position:absolute;z-index:2;left:10px;right:8px;bottom:26px;font-size:15px;line-height:1.12}
-#view .cg-card small{position:absolute;z-index:2;left:10px;bottom:8px;color:#cdb8ff;font-size:11px;font-weight:700}
+#view .cg-card .cg-caption{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;text-align:left;white-space:normal;pointer-events:none}
+#view .cg-card .cg-caption>b{display:block;position:static;font-size:15px;line-height:1.18;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+#view .cg-card .cg-caption>small{display:block;position:static;color:#cdb8ff;font-size:11px;line-height:1.35;font-weight:700;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+#view .cg-card .cg-difficulty{display:inline-block;white-space:nowrap}
 #view .cg-card.cur{border:2px solid #b5ff5a;box-shadow:0 0 16px rgba(160,255,90,.35)}
 #view .cg-card.lock{filter:saturate(.55) brightness(.75)}
 #view .cg-tag{position:absolute;z-index:2;top:8px;left:8px;padding:3px 8px;border-radius:9px;font-size:11px;font-weight:800}
@@ -20540,7 +20557,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     const html=ALL_CLASSES.map(n=>{const m=monarchClassMeta(n),cur=n===state.className,lock=!monarchOwnsClass(n);
       return `<button class="cg-card ${cur?'cur':''} ${lock?'lock':''} ${m.prem?'prem':''}" data-cn="${E(n)}" style="background-image:url('${monarchClassArt(n)}')">
         ${cur?'<span class="cg-tag cur">✓ Текущий</span>':m.prem?`<span class="cg-tag prem">♛ ${lock?'Премиум':'Открыт'}</span>`:''}
-        <b>${E(m.name)}</b><small>${E(m.role)} · ${monarchStars(m.diff)}</small></button>`;}).join('');
+        <span class="cg-caption"><b>${E(m.name)}</b><small>${E(m.role)} · <span class="cg-difficulty">${monarchStars(m.diff)}</span></small></span></button>`;}).join('');
     roster.insertAdjacentHTML('afterend',`<div class="cg-grid">${html}</div>`);
     host.querySelectorAll('.cg-card').forEach(b=>b.addEventListener('click',()=>sheet(b.dataset.cn)));
   }
