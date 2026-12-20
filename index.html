@@ -5348,7 +5348,7 @@ function damageEnemy(dmg,label){
  }else if(affinity.kind==='weak')log('Уязвимость фракции! '+label+' усиливается на 25% ('+dmg+' урона).');
  else if(affinity.kind==='resist')log('Сопротивление фракции: '+label+' ослаблен на 20% ('+dmg+' урона).');
  else log(label+': нанесено '+dmg+' урона.');
- if(lethal){if(window.monarchRegularGateDeathMode?.()){monarchSettleRegularGateDeath(false);}else{if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster();state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');state.enemy++;window.monarchGrantGateKillPotions?.(Number(state.stage),Number(state.enemy)-1);if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();checkLevel()}}}
+ if(lethal){if(window.monarchRegularGateDeathMode?.()){monarchSettleRegularGateDeath(false);}else{if(window.monarchNamedKill)monarchNamedKill();if(state.farmGate){monarchFarmGateVictory();}else{let m=currentMonster(),rift=!!state.towerGate;/* Разрыв начисляет опыт и золото только при завершении измерения. */if(!rift){state.gold+=monarchTavernReward(Math.floor(18*(1+state.stage*.2)*currentGate().mult*(m[6]?1.25:1)),'gold');state.xp+=monarchTavernReward(Math.floor(13*(1+state.stage*.2)*currentGate().mult*gateDifficultyReward()*(m[6]?1.25:1)),'xp');log('Побеждён: '+m[0]+'. Получены золото и опыт.');}state.enemy++;window.monarchGrantGateKillPotions?.(Number(state.stage),Number(state.enemy)-1);if(state.enemy>=7)completeStage();else state.enemyHp=monsterMaxHp();if(!rift)checkLevel()}}}
  save();if(page==='gates'||page==='battle')render();setTimeout(()=>{
   battleFeedback('enemy','shake');
   if(split){for(const part of split)spawnCombatNumber('enemy',part.damage,part.crit?'critical':'normal',part.type);}
@@ -29595,6 +29595,6 @@ function monarchImpactOpacity(progress){
   };
 })();
 </script>
-<link rel="stylesheet" href="assets/monarch-telekinesis.css">
-<script src="assets/monarch-telekinesis.js"></script>
+<link rel="stylesheet" href="assets/monarch-telekinesis.css?v=weapons2">
+<script src="assets/monarch-telekinesis.js?v=weapons2"></script>
 </body></html>

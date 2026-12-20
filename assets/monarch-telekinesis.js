@@ -185,13 +185,31 @@
     trial.action={start:performance.now(),arms:ult?[0,1]:[side],fx:ult?10:i>=0?i:side*5,vanishAt:120*pace,hitAt:290*pace,appearBefore:100*pace,visibleFor:300*pace,end:total,hold:200*pace,target:enemyPoint(view()?.querySelector('.battle-stage'))};
     schedule();
   };
+  // The actual weapon art is a persistent DOM layer, independent of canvas.
+  function mountIdle(stage) {
+    if (!stage) return;
+    stage.classList.add('tk-stage');
+    let node=stage.querySelector(':scope > .tk-idle-weapons');
+    if (!node) {
+      node=document.createElement('img');
+      node.className='tk-idle-weapons';
+      node.alt='';node.setAttribute('aria-hidden','true');
+      node.src=artPath+'weapons.webp';
+      stage.prepend(node);
+    }
+    return node;
+  }
+  // Fresh battle markup already has the swords, even before the next animation frame.
+  monarchViewPart(root=>{
+    if(active())mountIdle(root.querySelector('.battle-stage'));
+  });
   function decorate(){
     if(!active()){if(trial){arbiterReset();trial=null;}boundStage=null;return;}
     if(!trial)trial={stance:stance(),action:null};
     trial.stance=stance();
     const root=view(),stage=root?.querySelector('.battle-stage'),sprite=stage?.querySelector('.battle-side:not(.enemy) img.battle-class-sprite'),screen=stage?.closest('.battle-screen');
     if(!sprite||!screen)return;
-    stage.classList.add('tk-stage');sprite.classList.add('tk-hero');sprite.alt=ARB_CN;
+    mountIdle(stage);sprite.classList.add('tk-hero');sprite.alt=ARB_CN;
     const source=trial.action&&assets?assets.fingerBases[trial.stance]:heroForms[trial.stance].path;
     if(sprite.getAttribute('src')!==source)sprite.src=source;
     if(!screen.querySelector('.tk-controls')){
@@ -215,7 +233,8 @@
     schedule();
   }
   function attachLayers(stage) {
-    if (stage === boundStage) return;
+    if (stage === boundStage && background?.parentNode === stage && foreground?.parentNode === stage) return;
+    stage.querySelectorAll(':scope > .tk-fx').forEach(n=>n.remove());
     boundStage = stage;
     background = document.createElement('canvas');
     foreground = document.createElement('canvas');
@@ -345,7 +364,14 @@
     }
     const stage = view()?.querySelector('.tk-stage');
     const sprite = stage?.querySelector('img.tk-hero');
-    if (!sprite || !stage.clientWidth || !stage.clientHeight || !buildAssets()) return;
+    if (!sprite || !stage.clientWidth || !stage.clientHeight) return;
+    mountIdle(stage);
+    stage.classList.remove('tk-weapons-away');
+    // Never hide the pair until a valid attack frame has actually been painted.
+    try {
+      if (!buildAssets()) {if(trial?.action&&now-trial.action.start>=trial.action.end)trial.action=null;return;}
+    } catch(e) {console.warn('MONARCH Arbiter assets:',e);return;}
+    try {
     attachLayers(stage);
     const back = surface(background, stage.clientWidth, stage.clientHeight);
     const front = surface(foreground, stage.clientWidth, stage.clientHeight);
@@ -359,14 +385,12 @@
       x: (stage.clientWidth - swordArt.naturalWidth * idleScale) / 2,
       y: (stage.clientHeight - swordArt.naturalHeight * idleScale) / 2
     };
-    const action = trial.action;
+    const action = trial?.action;
     const age = action ? Math.max(0, now - action.start) : 0;
     const frameSource = action ? assets.fingerBases[trial.stance] : heroForms[trial.stance].path;
     if (sprite.getAttribute('src') !== frameSource) sprite.src = frameSource;
     const away = action && age >= action.vanishAt && age < action.end;
-    if (!away) {
-      back.drawImage(assets.idle, circle.x, circle.y, swordArt.naturalWidth * idleScale, swordArt.naturalHeight * idleScale);
-    } else {
+    if (away && (action.target ??= enemyPoint(stage))) {
       back.drawImage(assets.ring, circle.x, circle.y, swordArt.naturalWidth * idleScale, swordArt.naturalHeight * idleScale);
       action.target ??= enemyPoint(stage);
       const target = action.target;
@@ -393,11 +417,21 @@
       }
     }
     drawHand(front, rect, action, age);
+    if (away && action.target) stage.classList.add('tk-weapons-away');
     if (action && age >= action.end && active() && trial.action === action) {
       trial.action = null;
       sprite.src=heroForms[trial.stance].path; schedule();
     }
     if (trial?.action) schedule();
+    } catch(e) {
+      stage.classList.remove('tk-weapons-away');
+      // Failed animation must not leave the idle swords or uncut hand invisible.
+      if(background)background.width=background.width;
+      if(foreground)foreground.width=foreground.width;
+      if(trial)trial.action=null;
+      sprite.src=heroForms[stance()].path;
+      console.warn('MONARCH Arbiter animation:',e);
+    }
   }
 
   function schedule() {
@@ -406,7 +440,8 @@
 
 
   monarchHook('render',p=>function(){if(arbiterActive())sync();const r=p.apply(this,arguments);decorate();return r;});
-  function ready(){if(buildAssets()&&active())schedule();}
+  function ready(){if(active())schedule();}
   for(const im of [hero,holyHero,swordArt,...impacts])im.addEventListener('load',ready);
   window.addEventListener('resize',()=>{if(active())schedule();});
+  if(active())decorate();
 })();
