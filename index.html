@@ -2256,11 +2256,12 @@ body.v4 .v4-cell b{font-size:clamp(8px,2.45vw,11px)}}
 .mech-stack p{margin:2px 0 0;font-size:12px;color:#e6e0fa}
 .mech-dyn{margin:6px 0;padding:6px 8px;border-radius:9px;background:#e8c26a12;border:1px dashed #e8c26a55;font-size:12px;color:#f1e6c6}
 .mech-live{color:#ffd76a;font-weight:800}
-.mech-skills{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
-@media(min-width:700px){.mech-skills{grid-template-columns:1fr 1fr}}
+.mech-skills{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}
+@media(min-width:700px){.mech-skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mech-skill{padding:7px 8px;border-radius:9px;background:#ffffff07;border:1px solid #ffffff10}
-.mech-sk-top{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.mech-sk-top small{color:#a69cc6;font-size:10.5px;white-space:nowrap}
+.mech-sk-top{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-items:start;min-width:0}
+.mech-sk-top>b,.mech-sk-top>small{display:block;min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.35}
+.mech-sk-top small{color:#a69cc6;font-size:10.5px}
 .mech-skill p{margin:4px 0 0;font-size:12px;color:#dcd6f2}
 .mech-skill .mech-chip{margin-top:4px}
 .mech-rules{margin-top:8px;padding:8px;border-radius:10px;background:#ffffff08}
@@ -4058,7 +4059,7 @@ if(state.className==='Падший Архангел'){const faSkills=CLASS_DATA[
 // Все классы из ALL_CLASSES доступны в локальном прототипе. Сохраняем и объединяем старые данные, чтобы миграция не закрывала классы.
 state.unlockedClasses=[...new Set([...(state.unlockedClasses||[]).filter(n=>ALL_CLASSES.includes(n)),...ALL_CLASSES])];
 state.autoEnabled=!!state.autoEnabled;if(typeof state.fullAuto!=='boolean')state.fullAuto=true;
-state.xpNeed=state.xpNeed||xpRequirement(state.level);state.inventoryItems=state.inventoryItems||[];state.auctionLots=state.auctionLots||[];state.chatMessages=state.chatMessages||[];state.farmKills=state.farmKills||0;state.farmLimit=8000;state.battleSpeed=state.battleSpeed||1;state.battleSeconds=state.battleSeconds||0;state.selectedGateId=state.selectedGateId||'D-1';state.gateRank=state.gateRank||'D';state.gateDifficultyByGate={};state.gateDifficulty='normal';state.gateDifficultyProgress=state.gateDifficultyProgress||{};
+state.xpNeed=state.xpNeed||xpRequirement(state.level);state.inventoryItems=state.inventoryItems||[];state.auctionLots=state.auctionLots||[];state.chatMessages=state.chatMessages||[];state.farmKills=state.farmKills||0;state.farmLimit=8000;state.battleSpeed=state.battleSpeed||1;state.battleSeconds=state.battleSeconds||0;state.selectedGateId=state.selectedGateId||'E-1';state.gateRank=state.gateRank||state.selectedGateId.split('-')[0];state.gateDifficultyByGate={};state.gateDifficulty='normal';state.gateDifficultyProgress=state.gateDifficultyProgress||{};
 let page=state.gateActive?'battle':'home',tickTimer=null,lastTick=0,settingsOpen=false,sidebarOpen=false;
 const $=id=>document.getElementById(id),fmt=n=>Math.floor(Number(n)||0).toLocaleString('ru-RU'),fmtXp=n=>Math.floor(Math.max(0,Number(n)||0)).toLocaleString('ru-RU'),fmtDuration=ms=>{const m=Math.max(0,Math.ceil((Number(ms)||0)/60000)),h=Math.floor(m/60),r=m%60;return h?`${h} ч ${r} мин.`:`${r} мин.`;},clamp=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||a));
 const names={STR:'Сила',INT:'Интеллект',VIT:'Живучесть',AGI:'Ловкость',DEF:'Защита',WIL:'Воля',ACC:'Точность',CRIT:'Шанс крита (рейтинг)',CDMG:'Критический урон',HST:'Скорость атаки',PEN:'Пробивание',SPR:'Дух',VAMP:'Вампиризм'};
@@ -4130,6 +4131,8 @@ const MONSTER_FACTIONS={
 const MONSTER_RACES={darkElves:'Тёмные эльфы',bloodElves:'Кровавые эльфы'};
 // Какие фракции живут во вратах: [основная, вторая]. Вторая появляется примерно у каждого четвёртого моба.
 const GATE_FACTIONS={
+ 'E-1':['goblins','hobgoblins'],'E-2':['goblins','spiders'],'E-3':['spiders','goblins'],
+ 'E-4':['undead','goblins'],'E-5':['hobgoblins','spiders'],'E-6':['elves','goblins'],'E-7':['undead','eternalWinter'],
  'D-1':['eternalWinter','goblins'],
  'D-2':['hobgoblins','goblins'],
  'D-3':['abyss','spiders'],
@@ -4316,7 +4319,7 @@ monarchCore('addStat',addStat);window.addStat=monarchDispatch('addStat');
 </script>
 <script>'use strict';
 
-const GATE_RANKS=[
+const MONARCH_LEGACY_GATE_RANKS=[
   {rank:'D',base:1,mult:1.00,emoji:'🟢'},
   {rank:'C',base:15,mult:1.65,emoji:'🔵'},
   {rank:'B',base:30,mult:2.55,emoji:'🟣'},
@@ -4334,12 +4337,27 @@ const GATE_LOCATIONS=[
  ['Море костей','Сад падших богов','Трон драконьего владыки','Чертог забытого бога','Башня вечной ночи','Пустота между мирами','Разлом миров'],
  ['Колыбель древних','Небесный разлом','Последний рубеж','Империя теней','Источник хаоса','Сердце катастрофы','Врата конца']
 ];
-const GATES=GATE_RANKS.flatMap((r,ri)=>Array.from({length:7},(_,i)=>({
+const MONARCH_LEGACY_GATES=MONARCH_LEGACY_GATE_RANKS.flatMap((r,ri)=>Array.from({length:7},(_,i)=>({
   id:r.rank+'-'+(i+1),rank:r.rank,number:i+1,level:r.base+i*2,
   mult:r.mult*(1+i*.22),name:`Врата ${r.rank}-${i+1}`,location:GATE_LOCATIONS[ri][i],locationImage:'assets/location_'+String(ri*7+i+1).padStart(2,'0')+'.webp',emoji:r.emoji
 })));
+const GATE_RANKS=[{rank:'E',base:1,mult:.55,emoji:'⚪'},...MONARCH_LEGACY_GATE_RANKS];
+const MONARCH_E_LEVELS=[1,2,3,4,5,7,9];
+const MONARCH_E_NAMES=['Заброшенная станция','Пустой переулок','Старые тоннели','Подземный архив','Забытая шахта','Заросший парк','Разрушенный мост'];
+const MONARCH_E_GATES=MONARCH_E_LEVELS.map((level,i)=>({id:'E-'+(i+1),rank:'E',number:i+1,level,mult:.55+i*.055,name:'Врата E-'+(i+1),location:MONARCH_E_NAMES[i],locationImage:MONARCH_LEGACY_GATES[i].locationImage,emoji:'⚪'}));
+const GATES=[...MONARCH_E_GATES,...MONARCH_LEGACY_GATES];
+// Snapshot access once per old character; do not change old gate IDs, combat levels or progress.
+function monarchGateAccessMigrate(){
+ if(Array.isArray(state.legacyDGateAccess))return;
+ const old=!!(state.selectedGateId&&!String(state.selectedGateId).startsWith('E-'))||Object.keys(state.gateDifficultyProgress||{}).some(k=>k.startsWith('D-'));
+ state.legacyDGateAccess=old?MONARCH_LEGACY_GATES.filter(g=>g.rank==='D'&&(g.level<=state.level||state.gateDifficultyProgress?.[g.id]||((state.gateActive||state.stage>0)&&state.selectedGateId===g.id))).map(g=>g.id):[];
+}
+function monarchGateRequired(g){if(!g)return Infinity;if(g.rank!=='D')return g.level;monarchGateAccessMigrate();return state.legacyDGateAccess.includes(g.id)?g.level:Math.max(10,g.level);}
+function monarchGateCanEnter(g){return !!g&&Number(state.level)>=monarchGateRequired(g);}
+function monarchGateRankRequired(r){return Math.min(...GATES.filter(g=>g.rank===r.rank).map(monarchGateRequired));}
+monarchGateAccessMigrate();
 function currentGate(){return GATES.find(g=>g.id===state.selectedGateId)||GATES[0]}
-function selectGate(id){if(state.gateActive)return;const g=GATES.find(x=>x.id===id);if(!g||state.level<g.level)return;state.selectedGateId=id;state.gateRank=g.rank;state.gateDifficulty=gateDifficultyFor(id);state.stage=0;page='gateLaunch';save();render()}
+function selectGate(id){if(state.gateActive)return;const g=GATES.find(x=>x.id===id);if(!monarchGateCanEnter(g))return;state.selectedGateId=id;state.gateRank=g.rank;state.gateDifficulty=gateDifficultyFor(id);state.stage=0;page='gateLaunch';save();render()}
 monarchCore('selectGate',selectGate);window.selectGate=monarchDispatch('selectGate');
 
 
@@ -4362,22 +4380,22 @@ var gates;
 
 function gateLaunch(){
  const g=currentGate();
- const canEnter=state.level>=g.level&&state.energy>=4&&!state.gateActive;
+ const canEnter=monarchGateCanEnter(g)&&state.energy>=MONARCH_GATE_STAGE_ENERGY&&!state.gateActive;
  return `<div class="grid"><section class="panel s12">
    <div class="row"><button onclick="go('gates')">← К списку врат</button><span class="tag">${g.emoji} Ранг ${g.rank}</span></div>
    <div class="eyebrow" style="margin-top:18px">ПОДГОТОВКА К ПРОХОЖДЕНИЮ</div>
    <h1 style="margin:8px 0 4px">${g.name}</h1><h2 style="color:#c9a5ff;margin:0 0 12px">${g.location}</h2><div class="gate-prep-difficulty">${gateDifficultyMarkup(g)}</div>
    <p class="muted">Уникальная локация этих врат. Все три этапа проходят здесь.</p>${monarchArmorLootHTML(g)}
    <div class="two" style="margin-top:18px">
-     <div class="skill"><div class="small">Требуемый уровень</div><h2>${g.level}</h2></div>
+     <div class="skill"><div class="small">Требуемый уровень</div><h2>${monarchGateRequired(g)}</h2></div>
      <div class="skill"><div class="small">Ранг врат</div><h2>${g.rank}-${g.number}</h2></div>
      <div class="skill"><div class="small">Структура</div><h2>3 этапа · 21 монстр</h2></div>
-     <div class="skill"><div class="small">Стоимость этапа</div><h2>4 энергии</h2></div>
+     <div class="skill"><div class="small">Стоимость этапа</div><h2>1 энергия</h2></div>
    </div>
    <div class="notice" style="margin-top:18px">Каждый этап включает 7 противников. После этапа можно продолжить или выйти, сохранив полученные награды.</div>
    <div class="actions" style="margin-top:20px"><button class="primary" onclick="startGate()" ${canEnter?'':'disabled'}>Войти во врата · начать этап</button></div>
-   ${state.energy<4?'<p class="small muted">Недостаточно энергии: требуется 4.</p>':''}
-   ${state.level<g.level?'<p class="small muted">Пока не хватает уровня для входа.</p>':''}
+   ${state.energy<MONARCH_GATE_STAGE_ENERGY?'<p class="small muted">Недостаточно энергии: требуется 1.</p>':''}
+   ${!monarchGateCanEnter(g)?'<p class="small muted">Пока не хватает уровня для входа.</p>':''}
  </section></div>`;
 }
 // Прогрессивный PvE-баланс: HP растёт быстрее атаки; ранг, этап и сложность применяются дополнительно.
@@ -4387,13 +4405,18 @@ function monarchGateStageTuning(g=currentGate()){
   return !!(typeof window.monarchFixedRegularGate==='function'&&monarchFixedRegularGate(g)&&!state.farmGate&&!state.farmBattleActive&&!state.towerBattleActive&&!state.wbFight);
 }
 function monarchGateMobStrength(g){
-  return monarchGateStageTuning(g)&&['B','A','S','SS','SSS'].includes(g.rank)?1.10:1;
+  if(!monarchGateStageTuning(g))return 1;
+  const old=['B','A','S','SS','SSS'].includes(g.rank)?1.10:1, red=state.redGate;
+  const isRed=!!(red&&!red.towerBlock&&red.id===g.id&&red.diff===gateDifficultyFor(g.id));
+  return old*(isRed?1.20:1.08);
 }
 function monarchGateStageFactor(stage,kind,g=currentGate()){
   const gate=monarchGateStageTuning(g), rate=kind==='hp'?(gate?.15:.28):(gate?.08:.24);
   return 1+stage*rate;
 }
-function monsterMaxHp(){let m=currentMonster(),g=currentGate();const target=window.monarchV13ModeHP?monarchV13ModeHP(g):null;if(target!==null)return target;const levelScale=monsterLevelScale();const bossScale=m[6]?1.10:1;return Math.max(1,Math.floor(m[2]*levelScale*bossScale*monarchGateStageFactor(state.stage,'hp',g)*g.mult*gateDifficultyPower()))}
+const MONARCH_GATE_STAGE_ENERGY=1;
+function monarchBoostMobHp(hp){return Math.max(1,Math.round(hp*1.10));}
+function monsterMaxHp(){let m=currentMonster(),g=currentGate();const target=window.monarchV13ModeHP?monarchV13ModeHP(g):null;if(target!==null)return target;const levelScale=monsterLevelScale();const bossScale=m[6]?1.10:1;const hp=Math.max(1,Math.floor(m[2]*levelScale*bossScale*monarchGateStageFactor(state.stage,'hp',g)*g.mult*gateDifficultyPower()));return (window.__poly?.on&&window.__poly.plan?.kind!=='beast')?hp:monarchBoostMobHp(hp);}
 var startGate;
 function stopGate(){if(state.gateActive){state.hp=state.maxHp;state.mp=state.maxMp;}state.gateActive=false;state.necroGuardian=false;state.auto=false;stopAutoTimer();page='gates';log('Выживший отступил. Завершённые этапы сохранены. Настройка автозапуска сохранена.');save();render()}
 monarchCore('stopGate',stopGate);window.stopGate=monarchDispatch('stopGate');
@@ -4626,6 +4649,7 @@ function gateLocationName(){
  const g=currentGate();
  if(g.location)return g.location;
  const places={
+  E:['Заброшенная станция','Пустой переулок','Старые тоннели','Подземный архив','Забытая шахта','Заросший парк','Разрушенный мост'],
   D:['Замок демонов','Заброшенный тракт','Катакомбы пепла','Лес повешенных','Шахты гоблинов','Кладбище рыцарей','Башня стража'],
   C:['Лес чёрных клыков','Руины выживших','Ядовитые топи','Гаргулья крепость','Склеп павших','Обсерватория мага','Ледяной перевал'],
   B:['Кровавое ущелье','Зал бронзовых стражей','Проклятая цитадель','Гнездо виверн','Башня лича','Затопленный храм','Корни древнего энта'],
@@ -4721,6 +4745,7 @@ function monarchGateRarityProgress(g){
  return ri*7+n-1;
 }
 function monarchGateRarityWeights(g){
+ if(g?.rank==='E'){const t=(Math.max(1,Math.min(7,Number(g.number)||1))-1)/7;const low=[75,20,4,0.9,.09,.01,0];return low.map((v,j)=>v+(MONARCH_GATE_RARITY_ANCHORS[0][j]-v)*t);}
  const i=monarchGateRarityProgress(g),ri=Math.floor(i/7),t=(i%7)/(ri===6?6:7);
  return MONARCH_GATE_RARITY_ANCHORS[ri].map((v,j)=>v+(MONARCH_GATE_RARITY_ANCHORS[ri+1][j]-v)*t);
 }
@@ -4808,7 +4833,7 @@ var damageEnemy;
 function completeStage(){if(window.__poly?.on)return;const polyEpoch=window.__monarchPolyEpoch;state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=monarchGold(Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward()));state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены. Прогресс сохранён.');
 {const _rk=currentGate().rank,_pc={S:.03,SS:.04,SSS:.05}[_rk],_sc={S:.01,SS:.015,SSS:.02}[_rk];
  if(_pc){if(Math.random()<_pc){state.protScrolls=(Number(state.protScrolls)||0)+1;log('🛡 Редкая добыча: свиток защиты заточки!');}
-  if(Math.random()<_sc){state.safeScrolls=(Number(state.safeScrolls)||0)+1;log('🔰 Очень редкая добыча: свиток от уничтожения!');}}}save();if(state.premium&&state.autoRestart&&state.energy>=4){setTimeout(()=>{if(window.__monarchPolyEpoch===polyEpoch&&!window.__poly?.on&&state.autoRestart&&state.premium){startGate();save();render();}},700);}return;}save();if(state.autoEnabled&&state.energy>=4){setTimeout(()=>{if(window.__monarchPolyEpoch!==polyEpoch||window.__poly?.on)return;if(!state.gateActive&&state.autoEnabled&&state.stage>0&&state.energy>=4)startGate();else if(state.energy<4){log('Автопереход остановлен: недостаточно энергии.');render();}},650);}else render();}
+  if(Math.random()<_sc){state.safeScrolls=(Number(state.safeScrolls)||0)+1;log('🔰 Очень редкая добыча: свиток от уничтожения!');}}}save();if(state.premium&&state.autoRestart&&state.energy>=MONARCH_GATE_STAGE_ENERGY){setTimeout(()=>{if(window.__monarchPolyEpoch===polyEpoch&&!window.__poly?.on&&state.autoRestart&&state.premium){startGate();save();render();}},700);}return;}save();if(state.autoEnabled&&state.energy>=MONARCH_GATE_STAGE_ENERGY){setTimeout(()=>{if(window.__monarchPolyEpoch!==polyEpoch||window.__poly?.on)return;if(!state.gateActive&&state.autoEnabled&&state.stage>0&&state.energy>=MONARCH_GATE_STAGE_ENERGY)startGate();else if(state.energy<MONARCH_GATE_STAGE_ENERGY){log('Автопереход остановлен: недостаточно энергии.');render();}},650);}else render();}
 var startGate;
 
 var hunter;
@@ -4846,7 +4871,7 @@ function towerEnemy(f){
 }
 function towerEnemyStats(f){
  const boss=towerIsBoss(f),trial=towerIsTrial(f);f=Math.max(1,Math.floor(Number(f)||1));
- const g=GATES[Math.min(GATES.length-1,f-1)]||GATES[0],base=window.monarchFixedPvE?monarchFixedPvE(g.level):{hp:85,atk:6};
+ const g=MONARCH_LEGACY_GATES[Math.min(MONARCH_LEGACY_GATES.length-1,f-1)]||MONARCH_LEGACY_GATES[0],base=window.monarchFixedPvE?monarchFixedPvE(g.level):{hp:85,atk:6};
  const t=window.monarchV13RiftTarget?monarchV13RiftTarget(f,(window.MONARCH_RIFT_FIGHTS||9)-1):{hp:Math.round(base.hp*1.5),atk:Math.round(base.atk*1.35)};
  const hp=t.hp,atk=t.atk;
  return {hp,atk,boss,trial,name:towerEnemy(f)};
@@ -4887,11 +4912,11 @@ function towerPlayerStrike(mult=1,label='Удар выжившего',mana=0){
  state.mp-=mana;
  const main=classInfo(state.className).main;
  const raw=monarchSpecSideRaw(main,mult,label);
- const arbRoll=arbiterActive()&&arbiterIsAttack(label)?arbiterSideDamage(label,GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,.90):null;
+ const arbRoll=arbiterActive()&&arbiterIsAttack(label)?arbiterSideDamage(label,MONARCH_LEGACY_GATES[Math.min(MONARCH_LEGACY_GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,.99):null;
  const seiRoll=seiActive()?seiRollDamage(raw,Math.max(0,seiIndex(label))):null;
  const crit=arbRoll?arbRoll.crit:seiRoll?seiRoll.crit:Math.random()<monarchCritChance();
  const critMult=monarch155CritMult();
- const dmg=arbRoll?arbRoll.d:Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),GATES[Math.min(GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,null,.90));
+ const dmg=arbRoll?arbRoll.d:Math.max(1,monarchPvEMobArmor(monarch154DamageBonus(Math.max(1,Math.floor(seiRoll?seiRoll.d:raw*(crit?critMult:1))),label,crit,damageTypeForAction(label),monarchUnifiedSideFactor(label)),MONARCH_LEGACY_GATES[Math.min(MONARCH_LEGACY_GATES.length-1,Math.max(0,(state.towerBattleFloor||1)-1))].level,true,null,.99));
  if(label==='Удар выжившего'&&mana===0&&dmg>0&&state.towerEnemyHp>0)monarch157RestoreMana();
   if(arbRoll&&dmg>0&&state.towerEnemyHp>0){arbiterCommit(label);window.arbiterVisualHit?.(label);if(arbRoll.parts.length>1)log(arbRoll.parts.map(p=>p.name+': '+p.dealt).join(' / '));}
   if(seiActive()&&state.towerEnemyHp>0)seiCommitHit(Math.max(0,seiIndex(label)),crit,state.towerEnemyHp<=dmg);
@@ -5271,12 +5296,12 @@ function monarch154DamageCategory(type){return ['physical','pierce','bleed'].inc
 function monarch154Basic(label){return /^(атака|критический удар|рывок скорости)$/i.test(String(label||'').trim())||/^(?:✂ Штопка · удар|🪡 Пуговка · укол|🎎 Кукла Ариэтты · удар|🃏 Кукла Иллюзиониста · удар|🟣 Орхидея · удар|☠ Доктор · удар)(?: · крит(?:ический удар)?)?$/i.test(String(label||''));}
 function monarch154DamageBonus(dmg,label,crit,type,unifiedFactor=null){const p=window.monarch154SetPct||(()=>0);/* Critical set bonus is included once in monarch155CritMult. */if(unifiedFactor!==null)dmg=Math.floor(dmg*unifiedFactor+1e-8);else if(!monarch154Basic(label)&&label!=='Удар выжившего')dmg=Math.floor(dmg*(1+p(monarch154DamageCategory(type)==='physical'?'pctPhysical':'pctMagic')));return window.monarchNamedOutgoing?monarchNamedOutgoing(dmg,label,type,unifiedFactor!==null):dmg;}
 function monarchPvEMobArmor(dmg,level,guardian=false,seiLabel=null,armorMul=1){
- const L=Math.max(1,Number(level)||1), rating=Math.min(.40,.10+L*.0024+(guardian?.05:0))*armorMul;
+ const L=Math.max(1,Number(level)||1), rating=Math.min(.40,.10+L*.0024+(guardian?.05:0))*armorMul*1.15;
  // Penetration can remove at most the armor, never amplify damage beyond its raw value.
  const pen=Math.max(0,Number(classStat('PEN'))||0), mitigation=rating*(1-Math.min(.85,pen/(pen+25+L*2)));
  const raw=Math.max(0,Number(dmg)||0),mit=seiActive()?mitigation*(1-seiPen(seiIndex(seiLabel||window.__seiAction||"Атака"))):mitigation;return raw>0?Math.max(1,Math.floor(raw*(1-mit))):0;
 }
-function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||state.huntFight||(window.__poly&&window.__poly.on))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate&&!state.farmGate)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6],null,(g.id==='tower'&&g.towerFloor) ? .90 : monarchGateMobStrength(g));}
+function monarchPvEMobArmorGate(dmg,m){if(!state.gateActive||state.wbRaid||state.cbFight||(window.__poly?.on&&window.__poly.plan?.kind!=='beast'))return dmg;const g=currentGate();if(!monarchFixedRegularGate(g)&&!state.defFight&&!state.towerGate&&!state.farmGate&&!state.huntFight&&!window.__poly?.on)return dmg;return monarchPvEMobArmor(dmg,g.level,!!m?.[6],null,(g.id==='tower'&&g.towerFloor) ? .99 : monarchGateMobStrength(g));}
 // Class/form-aware leech. Existing equipment rolls are retained for eligible forms.
 function monarchClassHasVamp(c=state.className){return ['Дракула — Князь Ночи','Драконий рыцарь','Боевой танк','Маг','Владыка Некроса','Целитель','Ассасин'].includes(c);}
 function monarchVampProfile(){
@@ -5442,14 +5467,14 @@ const MONARCH_ARMOR_RANK_ORDER=['D','C','B','A','S','SS','SSS'];
 const MONARCH_ARMOR_TARGETS=['light','medium','heavy','magic'];
 const MONARCH_ARMOR_TYPE_RU={light:'Лёгкая',medium:'Средняя',heavy:'Тяжёлая',magic:'Магическая'};
 function monarchArmorLootPool(g){
- const r=MONARCH_ARMOR_RANK_ORDER.indexOf(g?.rank);if(r<0)return null;
+ const r=g?.rank==='E'?0:MONARCH_ARMOR_RANK_ORDER.indexOf(g?.rank);if(r<0)return null;
  const n=Number(g.number)||0;
  // D-rank gates: all four starter armor families, independent of gate number and rarity.
  const types=(r===0&&g.armorLootSource!=='farm')?MONARCH_ARMOR_TARGETS.slice():n>=1&&n<=4?[MONARCH_ARMOR_TARGETS[n-1]]:MONARCH_ARMOR_TARGETS.slice();
  const variants=r<6?[r+1]:n===5?[7]:n===6?[8]:[7,8];
  return {types,variants};
 }
-function monarchArmorRiftSource(f){const r=[...GATE_RANKS].reverse().find(g=>Number(f)>=g.base)||GATE_RANKS[0];return {rank:r.rank};}
+function monarchArmorRiftSource(f){const r=[...MONARCH_LEGACY_GATE_RANKS].reverse().find(g=>Number(f)>=g.base)||MONARCH_LEGACY_GATE_RANKS[0];return {rank:r.rank};}
 function monarchArmorLootHTML(g){const p=monarchArmorLootPool(g);if(!p)return '';const names=p.types.map(t=>MONARCH_ARMOR_TYPE_RU[t]+': '+p.variants.map(v=>MONARCH_SET_NAMES[t][v-1]).join(' / '));
  if(names.length===1)return `<div class="small muted" style="margin:7px 0">Броня: ${esc(names[0])}</div>`;
  return `<details style="margin:7px 0"><summary class="small muted">Броня: все 4 типа · ${p.variants.length===2?'2 сета каждого типа':'1 сет каждого типа'}</summary>${names.map(n=>`<div class="small muted" style="padding:3px 0">${esc(n)}</div>`).join('')}</details>`;}
@@ -5734,11 +5759,11 @@ state.farmEnemyMaxHp=Number(state.farmEnemyMaxHp)||0;
 let monarchSideAutoTimer=null;
 function monarchStopSideAuto(){if(monarchSideAutoTimer){clearTimeout(monarchSideAutoTimer);monarchSideAutoTimer=null;}}
 function monarchSideCombatActive(){return !!(state.towerBattleActive||state.farmBattleActive);}
-function monarchFarmLocation(){const unlocked=GATES.filter(g=>g.level<=state.level);return unlocked.find(g=>g.id===state.farmLocationId)||unlocked[unlocked.length-1]||GATES[0];}
-function monarchFarmSelect(id){if(state.farmBattleActive)return;const g=GATES.find(g=>g.id===id&&g.level<=state.level);if(!g)return;state.farmLocationId=g.id;save();render();}
-function monarchFarmRoll(g,previous){const pool=factionsForGate(g).flatMap(f=>f.members.slice(0,Math.max(1,f.members.length-Math.max(1,Number(f.generals)||1))));const choices=pool.filter(m=>m[0]!==previous),list=choices.length?choices:pool,m=list[Math.floor(Math.random()*list.length)]||['Гоблин-разведчик'];const r=monarchFixedPvE(g.level),mean=k=>pool.reduce((a,b)=>a+(Number(b[k])||1),0)/Math.max(1,pool.length),ratio=k=>Math.max(.82,Math.min(1.18,(Number(m[k])||mean(k))/Math.max(1,mean(k))));return {name:m[0],level:g.level,gid:g.id,hp:Math.max(1,Math.round(r.hp*.85*ratio(2))),atk:Math.max(1,Math.round(r.atk*.80*ratio(3)))};}
+function monarchFarmLocation(){const unlocked=MONARCH_LEGACY_GATES.filter(g=>g.level<=state.level);return unlocked.find(g=>g.id===state.farmLocationId)||unlocked[unlocked.length-1]||MONARCH_LEGACY_GATES[0];}
+function monarchFarmSelect(id){if(state.farmBattleActive)return;const g=MONARCH_LEGACY_GATES.find(g=>g.id===id&&g.level<=state.level);if(!g)return;state.farmLocationId=g.id;save();render();}
+function monarchFarmRoll(g,previous){const pool=factionsForGate(g).flatMap(f=>f.members.slice(0,Math.max(1,f.members.length-Math.max(1,Number(f.generals)||1))));const choices=pool.filter(m=>m[0]!==previous),list=choices.length?choices:pool,m=list[Math.floor(Math.random()*list.length)]||['Гоблин-разведчик'];const r=monarchFixedPvE(g.level),mean=k=>pool.reduce((a,b)=>a+(Number(b[k])||1),0)/Math.max(1,pool.length),ratio=k=>Math.max(.82,Math.min(1.18,(Number(m[k])||mean(k))/Math.max(1,mean(k))));return {name:m[0],level:g.level,gid:g.id,hp:monarchBoostMobHp(Math.max(1,Math.round(r.hp*.85*ratio(2)))),atk:Math.max(1,Math.round(r.atk*.80*ratio(3)))};}
 function monarchFarmSpawn(g){const e=monarchFarmRoll(g,state.farmOpponent?.name);state.farmOpponent=e;state.farmEnemyMaxHp=e.hp;state.farmEnemyHp=e.hp;return e;}
-function monarchFarmEnemy(){if(state.farmBattleActive){if(!state.farmOpponent){const pct=Math.max(0,Math.min(1,state.farmEnemyHp/Math.max(1,state.farmEnemyMaxHp)));const e=monarchFarmSpawn(monarchFarmLocation());state.farmEnemyHp=Math.max(1,Math.ceil(e.hp*pct));}return state.farmOpponent;}const g=monarchFarmLocation(),r=monarchFixedPvE(g.level);return {name:'Противники: '+g.location,level:g.level,gid:g.id,hp:Math.round(r.hp*.85),atk:Math.round(r.atk*.8)};}
+function monarchFarmEnemy(){if(state.farmBattleActive){if(!state.farmOpponent){const pct=Math.max(0,Math.min(1,state.farmEnemyHp/Math.max(1,state.farmEnemyMaxHp)));const e=monarchFarmSpawn(monarchFarmLocation());state.farmEnemyHp=Math.max(1,Math.ceil(e.hp*pct));}return state.farmOpponent;}const g=monarchFarmLocation(),r=monarchFixedPvE(g.level);return {name:'Противники: '+g.location,level:g.level,gid:g.id,hp:monarchBoostMobHp(Math.round(r.hp*.85)),atk:Math.round(r.atk*.8)};}
 function monarchFarmExit(){state.farmSeries=null;state.farmOpponent=null;state.farmBattleActive=false;state.auto=false;state.autoRun=false;monarchStopSideAuto();state.hp=state.maxHp;state.mp=state.maxMp;page='farm';save();render();}
 function monarchFarmStart(){return monarchFarmGateStart();}
 monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarchDispatch('monarchFarmStart');
@@ -5774,7 +5799,7 @@ function monarchSideBattleUI(mode){const tower=mode==='tower',f=state.towerBattl
 
 towerBattleScene=function(){return monarchSideBattleUI('tower');};
 
-farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. Нажмите «Бесконечная вылазка» — автобой начнётся сразу. Бои идут один за другим до нажатия «Завершить вылазку», поражения или достижения лимита. HP и MP сохраняются между врагами; восстанавливаются при выходе. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch()" ${state.farmKills>=8000?'disabled':''}>Бесконечная вылазка</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML({...monarchFarmLocation(),armorLootSource:'farm'})}</section></div>`;};
+farm=function(){if(state.farmBattleActive)return monarchSideBattleUI('farm');return `${state.farmNotice?`<div class="notice" role="alert">${esc(state.farmNotice)}</div>`:''}<div class="grid"><section class="panel s7"><h2>Бесплатная фарм-зона</h2><label>Локация <select onchange="monarchFarmSelect(this.value)">${MONARCH_LEGACY_GATES.filter(g=>g.level<=state.level).map(g=>`<option value="${esc(g.id)}" ${g.id===monarchFarmLocation().id?'selected':''}>${esc(g.location)} · ур. ${g.level}</option>`).join('')}</select></label><p class="muted">Без затрат энергии. Нажмите «Бесконечная вылазка» — автобой начнётся сразу. Бои идут один за другим до нажатия «Завершить вылазку», поражения или достижения лимита. HP и MP сохраняются между врагами; восстанавливаются при выходе. Лимит — 8 000 убийств.</p><div class="stat"><span>Убийств в текущем цикле</span><b>${state.farmKills}/8000</b></div><div class="bar"><i style="width:${100*state.farmKills/8000}%"></i></div><div class="actions"><button class="primary" onclick="monarchPrepOpen('farm')" ${state.farmKills>=8000?'disabled':''}>⚔ Войти в бой</button><button onclick="farmBatch()" ${state.farmKills>=8000?'disabled':''}>Бесконечная вылазка</button></div></section><section class="panel s5"><h2>Возможная добыча</h2><div class="stat">Золото <b>обычно</b></div><div class="stat">Зелья HP/MP <b>иногда</b></div><div class="stat">Свиток заточки навыка <b>очень редко</b></div><div class="notice">Заточка навыков доступна с 25 уровня. Вероятности пока тестовые.</div>${monarchArmorLootHTML({...monarchFarmLocation(),armorLootSource:'farm'})}</section></div>`;};
 
 monarchHook('towerPlayerStrike',function(monarchOriginalTowerPlayerStrike){return function(mult=1,label='Удар выжившего',mana=0){monarchOriginalTowerPlayerStrike(mult,label,mana);if(state.towerBattleActive&&state.auto&&!monarchSideAutoTimer)monarchStartSideAuto();};});
 
@@ -6492,11 +6517,12 @@ monarchCore('gateDifficultySelect',gateDifficultySelect);window.gateDifficultySe
     if(isCharacterWorking())return showWorkCombatLock();
     const g=currentGate(), id=gateDifficultyFor(g.id);
     const idx=GATE_DIFFICULTIES.findIndex(x=>x.id===id);
-    if((!state.farmGate&&state.energy<4)||state.gateActive||state.level<g.level)return;
+    const free=!!(state.farmGate||state.towerGate||state.defFight||state.huntFight||state.wbRaid||state.cbFight||window.__poly?.on);
+    if((!free&&state.energy<MONARCH_GATE_STAGE_ENERGY)||state.gateActive||(free?state.level<g.level:!monarchGateCanEnter(g)))return;
     if(idx>0 && !gateDifficultyUnlocked(g.id,idx)){log('Эта сложность ещё закрыта. Требования: '+GATE_DIFFICULTIES[idx].need+' полных прохождений предыдущей сложности.');save();render();return;}
-    stopAutoTimer();if(!(Number(state.stage)>0))state.autoRun=false;if(!state.farmGate)state.energy-=4;state.gateActive=true;state.auto=monarchAutoOn();
+    stopAutoTimer();if(!(Number(state.stage)>0))state.autoRun=false;if(!free)state.energy-=MONARCH_GATE_STAGE_ENERGY;state.gateActive=true;state.auto=monarchAutoOn();
     state.enemy=0;if(window.monarchReaperBegin150)window.monarchReaperBegin150();if(window.monarchThornBegin150)window.monarchThornBegin150();state.enemyHp=monsterMaxHp();page='battle';
-    if(!state.farmGate)log(`${g.name} открыты. Начат этап ${state.stage+1}/3. Потрачено 4 энергии.`+(state.auto?' Автобой запущен автоматически.':''));
+    if(!free)log(`${g.name} открыты. Начат этап ${state.stage+1}/3. Потрачена 1 энергия.`+(state.auto?' Автобой запущен автоматически.':''));
     save();render();if(state.auto)startAutoTimer();
   };
 monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate');
@@ -6886,7 +6912,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     pendingStart=false;bgHoldUntil=0;
     if((state.towerBattleActive&&page==='tower')||(state.farmBattleActive&&page==='farmbattle')){setNotice('Автопрохождение врат остановлено: начат другой бой.');return;}state.towerBattleActive=false;state.farmBattleActive=false;
     if(isCharacterWorking()){setNotice('Автопрохождение врат остановлено: персонаж на работе.');return;}
-    if(state.energy<4){setNotice('Автопрохождение остановлено: недостаточно энергии.');try{window.monarchV4Toast&&monarchV4Toast('⚠ Энергия закончилась — автоповтор врат остановлен. Энергия не списана; она восстанавливается +1 каждые 3 минуты.');}catch(e){}render();return;}
+    if(state.energy<MONARCH_GATE_STAGE_ENERGY){setNotice('Автопрохождение остановлено: недостаточно энергии.');try{window.monarchV4Toast&&monarchV4Toast('⚠ Энергия закончилась — автоповтор врат остановлен. Энергия не списана; она восстанавливается +1 каждые 3 минуты.');}catch(e){}render();return;}
     const keep=page;
     window.__monarchBgAutoStart=true;try{startGate();}finally{window.__monarchBgAutoStart=false;}
     if(!state.gateActive){setNotice('Автопрохождение остановлено: врата недоступны.');return;}
@@ -6916,7 +6942,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
         }else state.bgCycleCount=0;
       }
     }
-    if(cont&&state.energy<4){
+    if(cont&&state.energy<MONARCH_GATE_STAGE_ENERGY){
       cont=false;state.bgCycleCount=0;
       setNotice('Автопрохождение остановлено: недостаточно энергии.',8000);try{window.monarchV4Toast&&monarchV4Toast('⚠ Энергия закончилась — автоповтор врат остановлен. Энергия не списана; она восстанавливается +1 каждые 3 минуты.');}catch(e){}
     }
@@ -6973,7 +6999,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     return `<section class="panel s12 bgs-panel"><h2>Фоновый автобой врат</h2>
       ${state.autoEnabled?'':'<div class="notice">Включите автозапуск автобоя выше — без него фоновые бои не идут.</div>'}
       ${sw('minimize','Сворачивать бой в плашку','Бой идёт, пока вы в других разделах. Плашка сверху показывает этап, монстра, HP и MP.')}
-      ${sw('autoStages','Авто-переход к следующему этапу','После этапа сразу начинается следующий (каждый этап — 4 энергии).')}
+      ${sw('autoStages','Авто-переход к следующему этапу','После этапа сразу начинается следующий (каждый этап — 1 энергия).')}
       ${sw('autoCycle','Авто-цикл врат','После 3/3 этапов врата запускаются заново.')}
       <div class="bgs-row static ${c.autoCycle?'':'dim'}"><span><b>Лимит циклов</b><small>0 — без лимита, до конца энергии.</small></span><input type="number" min="0" max="999" value="${c.cycleLimit}" onchange="monarchBgSetLimit(this.value)" ${c.autoCycle?'':'disabled'}></div>
       ${sw('resumeOnReturn','Продолжать после возврата в игру','Если свернуть браузер, бой встаёт на паузу. С этой опцией он продолжится, когда вы вернётесь.')}
@@ -7208,8 +7234,8 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
   window.monarchV4Enter=function(id){
     if(state.gateActive){go('battle');return;}
     const g=GATES.find(x=>x.id===id);if(!g)return;
-    if(state.level<g.level){toast('Нужен уровень '+g.level);return;}
-    if(state.energy<4){toast('Недостаточно энергии: нужно 4');return;}
+    if(!monarchGateCanEnter(g)){toast('Нужен уровень '+monarchGateRequired(g));return;}
+    if(state.energy<MONARCH_GATE_STAGE_ENERGY){toast('Недостаточно энергии: нужно 1');return;}
     selectGate(id);
     if(page==='gateLaunch'){startGate();if(!state.gateActive){page='gates';render();toast('Не удалось войти во врата');}}
   };
@@ -7221,10 +7247,10 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     return box('ВРАТА',`<div class="v4-energy">
       <div class="v4-energy-orb">${ic('bolt')}</div>
       <div class="v4-energy-num"><b>${e}</b><small>/${max}</small><span>ЭНЕРГИЯ</span></div>
-      <div class="v4-energy-side">${next?`<span class="v4-pill">+1 через ${dur(next)}</span>`:'<span class="v4-pill">заполнена</span>'}<small>хватит на ${Math.floor(e/4)} заходов</small></div>
+      <div class="v4-energy-side">${next?`<span class="v4-pill">+1 через ${dur(next)}</span>`:'<span class="v4-pill">заполнена</span>'}<small>хватит на ${Math.floor(e/3)} полных Врат</small></div>
     </div>
     <div class="v4-seg">${Array.from({length:segs},(_,i)=>`<i class="${i<filled?'on':''}"></i>`).join('')}</div>
-    <div class="v4-energy-foot"><span>${full?'полная через '+dur(full):'энергия полная'}</span><span>этап врат — 4 ϟ</span></div>`);
+    <div class="v4-energy-foot"><span>${full?'полная через '+dur(full):'энергия полная'}</span><span>этап — 1 ϟ · все 3 — 3 ϟ</span></div>`);
   }
   function freeTiles(){
     const working=typeof isCharacterWorking==='function'&&isCharacterWorking();
@@ -7237,24 +7263,24 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       return `<button class="${chosen===d.id?'on':''} ${un?'':'locked'}" ${un?`onclick="gateDifficultySelect('${g.id}','${d.id}')"`:''}>${d.label}${un?`<small>×${d.power}</small>`:`<small>🔒${clears}/${d.need}</small>`}</button>`;}).join('')}</div>`;
   }
   function gateCard(g){
-    const locked=state.level<g.level,d=GATE_DIFFICULTIES.find(x=>x.id===gateDifficultyFor(g.id))||GATE_DIFFICULTIES[0];
+    const locked=!monarchGateCanEnter(g),d=GATE_DIFFICULTIES.find(x=>x.id===gateDifficultyFor(g.id))||GATE_DIFFICULTIES[0];
     const here=state.gateActive&&state.selectedGateId===g.id,open=openDiff.has(g.id);
     let weak='';try{weak=weaknessIconsMarkup(gateWeaknessTypes(g),'weakness-icons v4-weak');}catch(e){}
     const btn=here?`<button class="v4-btn" onclick="go('battle')">⚔ Идёт бой · развернуть</button>`
-      :locked?`<button class="v4-btn" disabled>🔒 нужен ур. ${g.level}</button>`
-      :`<button class="v4-btn" onclick="monarchV4Enter('${g.id}')" ${state.gateActive?'disabled':''}>Войти · ϟ 4</button>`;
+      :locked?`<button class="v4-btn" disabled>🔒 нужен ур. ${monarchGateRequired(g)}</button>`
+      :`<button class="v4-btn" onclick="monarchV4Enter('${g.id}')" ${state.gateActive?'disabled':''}>Войти · ϟ 1</button>`;
     return `<article class="v4-gate ${locked?'locked':''}" style="--img:url('${g.locationImage}')">
       <div class="v4-gate-top"><span class="rank-orb v4-orb rank-${g.rank.toLowerCase()}">${g.rank}</span>
-      <div><b>${esc(g.location)}</b><small>${weak} · ур. ${g.level}+ · 3 этапа</small></div></div>
+      <div><b>${esc(g.location)}</b><small>${weak} · ур. ${monarchGateRequired(g)}+ · 3 этапа</small></div></div>
       ${monarchArmorLootHTML(g)}
       ${btn}
     </article>`;
   }
   gates=function(){
-    if(!window.__v4RanksInit){window.__v4RanksInit=1;const cur=currentGate();if(!openRanks.size)openRanks.add(state.gateActive?cur.rank:([...GATE_RANKS].reverse().find(r=>state.level>=r.base)||GATE_RANKS[0]).rank);}
+    if(!window.__v4RanksInit){window.__v4RanksInit=1;const cur=currentGate();if(!openRanks.size)openRanks.add(state.gateActive?cur.rank:([...GATE_RANKS].reverse().find(r=>state.level>=monarchGateRankRequired(r))||GATE_RANKS[0]).rank);}
     const ranks=GATE_RANKS.map(r=>{
-      const list=GATES.filter(x=>x.rank===r.rank),locked=state.level<r.base,open=openRanks.has(r.rank)&&!locked;
-      return `<div class="v4-rank ${locked?'locked':''} ${open?'open':''}"><button class="v4-rank-head" ${locked?'':`onclick="monarchV4Rank('${r.rank}')"`}><span class="rank-orb v4-orb rank-${r.rank.toLowerCase()}">${r.rank}</span><span><b>Ранг ${r.rank}</b><small>${list.length} врат · ур. ${r.base}+${locked?' · нужен ур. '+r.base:''}</small></span><i>${locked?'🔒':open?'▾':'▸'}</i></button>${open?`<div class="v4-rank-body">${list.map(gateCard).join('')}</div>`:''}</div>`;
+      const list=GATES.filter(x=>x.rank===r.rank),required=monarchGateRankRequired(r),locked=state.level<required,open=openRanks.has(r.rank)&&!locked;
+      return `<div class="v4-rank ${locked?'locked':''} ${open?'open':''}"><button class="v4-rank-head" ${locked?'':`onclick="monarchV4Rank('${r.rank}')"`}><span class="rank-orb v4-orb rank-${r.rank.toLowerCase()}">${r.rank}</span><span><b>Ранг ${r.rank}</b><small>${list.length} врат · ур. ${required}+${locked?' · нужен ур. '+required:''}</small></span><i>${locked?'🔒':open?'▾':'▸'}</i></button>${open?`<div class="v4-rank-body">${list.map(gateCard).join('')}</div>`:''}</div>`;
     }).join('');
     return `<div class="v4-page">${energyCard()}${freeTiles()}<div class="v4-ranks">${ranks}</div></div>`;
   };
@@ -9182,7 +9208,7 @@ function monarchFormReqLv(cls,k){if(cls===ARB_CN)return 1;if(!k||k==='base')retu
     const g=(typeof GATES!=='undefined'?GATES:[]).find(x=>x.id===prepGate)||{};
     const kind=prepGate==='tower'?'tower':prepGate==='farm'?'farm':'gate';
     const title=kind==='tower'?'Разрыв измерений · измерение '+(state.towerFloor||1):kind==='farm'?'Фарм-зона':(String(g.name||'').includes(g.id||'~')?esc(g.name):esc(g.name||'Врата')+' · '+esc(g.id||''))+(g.rank?' · ранг '+esc(g.rank):'');
-    const sub=kind==='gate'?' · вход −4 ⚡':kind==='farm'?' · без энергии':'';
+    const sub=kind==='gate'?' · вход −1 ⚡':kind==='farm'?' · без энергии':'';
     const cls=state.className,r=REG()[cls];
     let skillsBlock='';
     if(r){
@@ -9228,7 +9254,7 @@ function monarchFormReqLv(cls,k){if(cls===ARB_CN)return 1;if(!k||k==='base')retu
   monarchHook('monarchV4Enter',function(__prev){enter=__prev;return function(id){
     if(state.gateActive||window.__prepOk)return enter.apply(this,arguments);
     const g=GATES.find(x=>x.id===id);if(!g)return;
-    if(state.level<g.level||state.energy<4)return enter.apply(this,arguments);
+    if(!monarchGateCanEnter(g)||state.energy<MONARCH_GATE_STAGE_ENERGY)return enter.apply(this,arguments);
     monarchPrepOpen(id);
   };});
   /* старый список навыков на экране класса для классов с формами — направляем в подготовку */
@@ -9904,11 +9930,11 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
     o.innerHTML=`<div class="sd-card"><small>${esc(g.rank)} · ${esc(g.location||g.name)}</small><h3>Этап ${n}/3 пройден</h3>
       <p>HP и MP восстановлены. Прогресс врат сохранён — дальше этап ${n+1}/3.</p>
       <div class="sd-actions"><button class="sd-exit" onclick="monarchStageExit()">В меню</button>
-      <button class="sd-next" onclick="monarchStageNext()" ${state.energy<4?'disabled':''}>Этап ${n+1}/3 · ϟ 4</button></div>
-      ${state.energy<4?'<p class="sd-warn">Недостаточно энергии.</p>':''}</div>`;
+      <button class="sd-next" onclick="monarchStageNext()" ${state.energy<MONARCH_GATE_STAGE_ENERGY?'disabled':''}>Этап ${n+1}/3 · ϟ 1</button></div>
+      ${state.energy<MONARCH_GATE_STAGE_ENERGY?'<p class="sd-warn">Недостаточно энергии.</p>':''}</div>`;
     document.body.appendChild(o);
   }
-  function stageBanner(n){let o=document.getElementById('stage-banner');if(o)o.remove();o=document.createElement('div');o.id='stage-banner';o.innerHTML=`<b>Этап ${n}/3</b><small>−4 ϟ · осталось ${state.energy}</small>`;document.body.appendChild(o);setTimeout(()=>o.remove(),1800);}
+  function stageBanner(n){let o=document.getElementById('stage-banner');if(o)o.remove();o=document.createElement('div');o.id='stage-banner';o.innerHTML=`<b>Этап ${n}/3</b><small>−1 ϟ · осталось ${state.energy}</small>`;document.body.appendChild(o);setTimeout(()=>o.remove(),1800);}
   window.monarchStageNext=function(){const o=document.getElementById('stage-done');if(o)o.remove();if(!state.gateActive&&state.stage>0)startGate();};
   window.monarchStageExit=function(to){const o=document.getElementById('stage-done');if(o)o.remove();page=to||'gates';render();};
   const cs=window.completeStage;
@@ -9920,7 +9946,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
     const r=cs.apply(this,arguments);
     if(!wasLast&&!auto&&!state.gateActive&&state.stage>0){
       // ручной режим: сразу идём на следующий этап, как при автопереходе
-      if(state.energy>=4){
+      if(state.energy>=MONARCH_GATE_STAGE_ENERGY){
         const n=state.stage+1, nextStage=state.stage;
         // completeStage temporarily sets page='gates'; that is not a request to minimise.
         if(fromPage==='battle')page='battle';
@@ -9929,7 +9955,7 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
           // Respect an actual navigation during the transition, but not the internal page reset.
           if(fromPage==='battle'&&page!=='battle')return;
           const keep=page,mini=fromPage!=='battle'&&keep!=='battle'&&!!((state.bgAuto||{}).minimize);
-          if(state.energy<4){stageOverlay();return;}
+          if(state.energy<MONARCH_GATE_STAGE_ENERGY){stageOverlay();return;}
           startGate();
           if(state.gateActive){if(mini){page=keep;render();}else{page='battle';render();stageBanner(n);}}
           else stageOverlay();
@@ -11952,7 +11978,8 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   window.monarchFixedRegularGate=function(g){return !!(g&&GATES.includes(g)&&!state.wbRaid&&!state.cbFight&&!state.defFight&&!state.huntFight&&!state.towerGate&&!window.__riftPeek&&!window.__poly);};
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   window.monarchFixedGateMonster=function(m,g){
-    const r=monarchFixedPvE(g.level),x=m.slice(),fs=factionsForGate(g),base=[];
+    const r=monarchFixedPvE(g.rank==='E'?1:g.level),x=m.slice(),fs=factionsForGate(g),base=[];
+    if(g.rank==='E'){const factor=.40+(g.number-1)*.075;r.hp*=factor;r.atk*=factor;}
     for(const f of fs){const a=f.members||[],n=Math.max(1,a.length-Math.max(1,Number(f.generals)||1));base.push(...a.slice(0,n));}
     const mean=k=>base.length?base.reduce((a,b)=>a+(Number(b[k])||1),0)/base.length:1;
     const h=clamp(Number(x[2])/mean(2),.75,x[6]?1.20:1.35),a=clamp(Number(x[3])/mean(3),.75,x[6]?1.18:1.35);
@@ -12554,7 +12581,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   }
 
   /* ---- сбор каталога ---- */
-  const RANKS=['D','C','B','A','S','SS','SSS'];
+  const RANKS=['E','D','C','B','A','S','SS','SSS'];
   function fkeyOf(f){return Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===f)||'';}
   function rangeText(nums){
     nums=[...new Set(nums)].sort((a,b)=>a-b);
@@ -12628,7 +12655,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 
   function tabsHtml(){
     const lvl=Number(state.level)||1;
-    const t=RANKS.map(r=>{const g=(GATES||[]).find(x=>x.rank===r),open=!g||lvl>=g.level;return `<button class="bx-tab${nav.tab===r?' on':''}${open?'':' lockr'}" onclick="monarchBx('tab','${r}')">${r}<small>${open?'врата':'с '+g.level+' ур.'}</small></button>`;}).join('');
+    const t=RANKS.map(r=>{const g=(GATES||[]).find(x=>x.rank===r),open=!g||monarchGateCanEnter(g);return `<button class="bx-tab${nav.tab===r?' on':''}${open?'':' lockr'}" onclick="monarchBx('tab','${r}')">${r}<small>${open?'врата':'с '+monarchGateRequired(g)+' ур.'}</small></button>`;}).join('');
     return `<div class="bx-tabs">${t}<button class="bx-tab${nav.tab==='tower'?' on':''}" onclick="monarchBx('tab','tower')">Разрыв<small>бесконечный спуск</small></button>${CAT&&CAT.other.length?`<button class="bx-tab${nav.tab==='other'?' on':''}" onclick="monarchBx('tab','other')">Прочие<small>старые записи</small></button>`:''}</div>`;
   }
   function rankView(r){
@@ -12637,7 +12664,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const tiles=order.map(k=>{const f=CAT.factions[k];if(!f)return '';const isMain=role[k]==='main';
       return `<button class="bx-ftile${isMain?' main':''}" onclick="monarchBx('fac','${k}')"><div class="bx-fimg">${factionArt(f)}</div><div><b>${esc(f.name)}</b><div class="bx-fmeta">${esc(f.type)}<br>Врата: ${esc([...new Set(gl[k])].join(', '))}<br>${prog(f.mons)}</div><div class="bx-fmeta">Слабости: ${icons(f.aff.weak)}</div><span class="bx-role">${isMain?'Основные обитатели':'Встречаются примесью'}</span></div></button>`;}).join('');
     const g0=gates[0];
-    return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Врата ранга ${r}</h3><span class="muted">${g0?'Доступны с '+g0.level+' уровня · ':''}фракций: ${order.length}</span></div>
+    return `<section class="bx-fac"><div class="bx-fac-b"><div class="bx-rank-h"><h3>Врата ранга ${r}</h3><span class="muted">${g0?'Доступны с '+monarchGateRequired(g0)+' уровня · ':''}фракций: ${order.length}</span></div>
       <details class="bx-box" style="margin:10px 0 12px"><summary style="cursor:pointer;color:#b09aff;font-weight:700;letter-spacing:.06em">📖 ХРОНИКА ВРАТ: БОЖЕСТВА И ПАДШИЕ</summary><div style="margin-top:8px">${esc(CHRONICLE)}</div></details><p class="muted" style="margin:6px 0 12px">Нажмите на фракцию, чтобы прочитать её историю, тактику и слабые места.</p><div class="bx-ftiles">${tiles||'<div class="bx-empty">Нет данных.</div>'}</div></div></section>`;
   }
   function factionView(k){
@@ -12678,7 +12705,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   const newBestiary=function(){
     CAT=buildCatalog();const K=kills();
     if(nav.tab==='other'&&!CAT.other.length)nav.tab=null;
-    if(!nav.tab){let r='D';try{r=currentGate().rank||'D';}catch(e){}nav.tab=RANKS.includes(r)?r:'D';}
+    if(!nav.tab){let r='E';try{r=currentGate().rank||'E';}catch(e){}nav.tab=RANKS.includes(r)?r:'E';}
     const all=[...Object.values(CAT.factions).flatMap(f=>f.mons),...CAT.tower.filter(m=>!m.fm),...CAT.other];
     const studied=all.filter(m=>isKilled(m.name)).length,pct=all.length?Math.round(studied*100/all.length):0;
     const sumKills=Object.values(K).reduce((a,b)=>a+(Number(b)||0),0);
@@ -12700,10 +12727,10 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
    награды ×3 и особая добыча. Из Огромных Красных врат нельзя выйти, пока они не закрыты. */
 (function(){try{
   const RED_CHANCE=0.02;      // шанс, что вместо обычных врат откроются Красные (2%)
-  const RED_POWER=1.6;        // монстры сильнее, чем на выбранной сложности (HP и урон ×1.6)
+  const RED_POWER=1.6, RED_DISPLAY_POWER=Math.round(RED_POWER*1.20/1.08*100)/100;        // монстры сильнее, чем на выбранной сложности (HP и урон ×1.6)
   const RED_REWARD=3;         // золото и опыт ×3
   const HIGH_RANKS=['S','SS','SSS'];
-  const RANK_ORDER=['D','C','B','A','S','SS','SSS'];
+  const RANK_ORDER=['E','D','C','B','A','S','SS','SSS'];
   const JEWELRY=['ring','necklace','earrings','bracelet'];
   // Размеры: шанс среди Красных врат, состав этапа (индексы членов фракции: 2–4 элита, 5 — лидер/страж), пул фракций, награды
   // Размеры. M — во сколько раз награды больше, чем у Обычных Красных врат (золото, опыт, ◆, свитки, предметы).
@@ -12736,7 +12763,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   function toast(msg){try{if(window.monarchV4Toast)monarchV4Toast(msg);}catch(e){}}
   function flash(g,S){
     try{const o=document.createElement('div');o.id='mr-red-flash';
-      o.innerHTML=`<div><h1>⚠ ${S.title}</h1><p>${esc(g.name)} · ${esc(g.location)}<br>${esc(S.desc)}.<br>Сила монстров ×${RED_POWER} · награды ×${RED_REWARD*S.M}</p></div>`;
+      o.innerHTML=`<div><h1>⚠ ${S.title}</h1><p>${esc(g.name)} · ${esc(g.location)}<br>${esc(S.desc)}.<br>Сила монстров ×${RED_DISPLAY_POWER} · награды ×${RED_REWARD*S.M}</p></div>`;
       document.getElementById('mr-red-flash')?.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),2700);}catch(e){}
   }
   function pickSize(){
@@ -12753,7 +12780,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
 
   // данные для вкладки «События»
   window.monarchRedSizeChances=function(lv){const keep=state.level;if(lv)state.level=lv;const w=sizeWeights();state.level=keep;const t=w.normal+w.big+w.huge;return {normal:w.normal/t,big:w.big/t,huge:w.huge/t};};
-  window.MONARCH_RED_CFG={chance:RED_CHANCE,power:RED_POWER,reward:RED_REWARD,sizes:SIZES,basePrem:BASE_PREM,baseScroll:BASE_SCROLL,baseItems:BASE_ITEMS,baseJewel:BASE_JEWEL};
+  window.MONARCH_RED_CFG={chance:RED_CHANCE,power:RED_DISPLAY_POWER,reward:RED_REWARD,sizes:SIZES,basePrem:BASE_PREM,baseScroll:BASE_SCROLL,baseItems:BASE_ITEMS,baseJewel:BASE_JEWEL};
 
   /* ---- вход: бросок шанса при старте новых врат ---- */
   
@@ -12772,7 +12799,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const r=sgRed.apply(this,arguments);
     if(rolled){
       if(!state.gateActive){delete state.redGate;}
-      else{try{const g=currentGate(),S=sizeOf(state.redGate);state.enemyHp=monsterMaxHp();log('⚠ Вместо обычных врат открылись '+S.name.toUpperCase()+'! '+S.desc+'. Сила ×'+RED_POWER+', награды ×'+(RED_REWARD*S.M)+'.');flash(g,S);save();render();}catch(e){}}
+      else{try{const g=currentGate(),S=sizeOf(state.redGate);state.enemyHp=monsterMaxHp();log('⚠ Вместо обычных врат открылись '+S.name.toUpperCase()+'! '+S.desc+'. Сила ×'+RED_DISPLAY_POWER+', награды ×'+(RED_REWARD*S.M)+'.');flash(g,S);save();render();}catch(e){}}
     }
     return r;
   };});
@@ -12882,7 +12909,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     if(r0&&(Number(state.completedRuns)||0)>runs0){delete state.redGate;try{grantClear(r0);save();render();}catch(e){}}
     else if(r0&&sizeOf(r0).noExit&&!state.gateActive){
       // Огромные: между этапами игрок остаётся внутри, следующий этап начинается сам
-      setTimeout(()=>{try{if(red()&&!state.gateActive){if(state.energy>=4){startGate();}else{page='battle';toast('Огромные Красные врата: восстановите энергию, чтобы продолжить бой. Выйти нельзя.');render();}}}catch(e){}},900);
+      setTimeout(()=>{try{if(red()&&!state.gateActive){if(state.energy>=MONARCH_GATE_STAGE_ENERGY){startGate();}else{page='battle';toast('Огромные Красные врата: восстановите энергию, чтобы продолжить бой. Выйти нельзя.');render();}}}catch(e){}},900);
     }
     return r;
   });
@@ -12897,7 +12924,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
       const v=__root;
       if(v&&on&&!v.querySelector('.mr-red-banner')){
         const S=sizeOf(R),d=document.createElement('div');d.className='mr-red-banner';
-        d.innerHTML=`<span><b>⚠ ${S.title}</b> · этап ${(Number(state.stage)||0)+1}/3</span><small>${esc(S.desc)} · сила ×${RED_POWER} · награды ×${RED_REWARD*S.M}</small>`;
+        d.innerHTML=`<span><b>⚠ ${S.title}</b> · этап ${(Number(state.stage)||0)+1}/3</span><small>${esc(S.desc)} · сила ×${RED_DISPLAY_POWER} · награды ×${RED_REWARD*S.M}</small>`;
         v.prepend(d);
       }
       if(v&&page==='gateLaunch'&&!v.querySelector('.mr-red-hint')){
@@ -13036,7 +13063,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
           <li>При входе в любые врата есть шанс <b>${pct(CFG.chance||.02)}</b>, что вместо них откроются Красные врата того же ранга.</li>
           <li>Размер выбирается сразу при появлении. Чем выше ваш уровень, тем чаще выпадают Большие и Огромные.</li>
           <li>Красные врата остаются открытыми между этапами, после поражения и после отступления. Пропадают они, только если выбрать другие врата или сложность. Из Огромных выйти нельзя.</li>
-          <li>Как и в обычных вратах: 3 этапа, 4 энергии за этап.</li></ul></div>
+          <li>Как и в обычных вратах: 3 этапа, 1 энергия за этап.</li></ul></div>
         <div class="rge-box"><h4>⚔ Монстры и сила</h4><ul>
           <li>Монстры сильнее обычных врат того же уровня в <b>×${CFG.power||1.6}</b> раза (HP и урон).</li>
           <li>Обычные: элитные монстры и лидер фракций этих врат.</li>
@@ -17329,8 +17356,8 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   /* измерение = 9 боёв подряд; сила растёт от первого к последнему ×1,0 → ×1,3, как этапы врат */
   const FIGHTS=9,RAMP=.3;
   const fightIdx=()=>{const p=PEEK();if(p)return Math.max(0,Math.min(FIGHTS-1,N(p.idx)));return Math.max(0,Math.min(FIGHTS-1,N(state.enemy)));};
-  const gateOf=f=>GATES[Math.min(GATES.length-1,Math.max(0,f-1))]||GATES[0];
-  const extra=f=>Math.pow(1.09,Math.max(0,f-GATES.length));
+  const gateOf=f=>MONARCH_LEGACY_GATES[Math.min(MONARCH_LEGACY_GATES.length-1,Math.max(0,f-1))]||MONARCH_LEGACY_GATES[0];
+  const extra=f=>Math.pow(1.09,Math.max(0,f-MONARCH_LEGACY_GATES.length));
 
   /* --- противники измерения: монстры фракций врат того же номера (D-1 → измерение 1 … SSS-7 → 49, дальше по кругу, но сильнее) --- */
   let IDX=null;
@@ -17342,7 +17369,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   const PLANS={};
   function dimPlan(f){
     f=Math.max(1,Math.floor(N(f)||1));if(PLANS[f])return PLANS[f];
-    const gi=(f-1)%GATES.length,g=GATES[gi]||GATES[0];let picks=[];
+    const gi=(f-1)%MONARCH_LEGACY_GATES.length,g=MONARCH_LEGACY_GATES[gi]||MONARCH_LEGACY_GATES[0];let picks=[];
     try{
       const [pri,sec]=factionsForGate(g);
       for(let i=0;i<FIGHTS-1;i++){
@@ -17373,7 +17400,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   function rawS(d){const keep=window.__riftPeek;window.__riftPeek={f:d,idx:0};try{const g=currentGate(),ms=monarchMobScale();return {h:ms.hp*g.mult,a:ms.atk*g.mult};}catch(e){return {h:1,a:1};}finally{window.__riftPeek=keep;}}
   function K(f){
     const key=curveKey();if(!CURVE||CURVE.key!==key)CURVE={key,R:[],S:[]};
-    const top=Math.min(f,GATES.length);
+    const top=Math.min(f,MONARCH_LEGACY_GATES.length);
     for(let d=CURVE.S.length+1;d<=top;d++){const s=rawS(d),p=CURVE.R[d-2];CURVE.S[d-1]=s;CURVE.R[d-1]=p?{h:Math.max(s.h,p.h*1.05),a:Math.max(s.a,p.a*1.04)}:{h:s.h,a:s.a};}
     const i=top-1,S=CURVE.S[i],R=CURVE.R[i];return {h:R.h/Math.max(1e-9,S.h),a:R.a/Math.max(1e-9,S.a)};
   }
@@ -17389,7 +17416,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   function vgate(){
     const f=floorNow(),g=gateOf(f);
     const T=window.MONARCH_TILE_LOC||{},n=N(T['Разрыв измерений']||T['Разрыв'])||40,M=window.MONARCH_LOC_IMG||{};
-    const img=M['assets/location_'+String(n).padStart(2,'0')+'.webp']||(GATES[n-1]&&GATES[n-1].locationImage)||g.locationImage;
+    const img=M['assets/location_'+String(n).padStart(2,'0')+'.webp']||(MONARCH_LEGACY_GATES[n-1]&&MONARCH_LEGACY_GATES[n-1].locationImage)||g.locationImage;
     return Object.assign({},g,{id:'tower',name:'Разрыв измерений',location:'Разрыв измерений',level:g.level,mult:g.mult*extra(f),
       locationImage:img,towerFloor:f});
   }
@@ -17445,7 +17472,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     /* не даём выпасть Красным вратам и не тратим энергию/задания на этаж Разрыва */
     let gid='';try{gid=state.selectedGateId;state.redGate={id:gid,diff:gateDifficultyFor(gid),size:'normal',rank:'',seed:0,at:0,towerBlock:1};}catch(err){}
     const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;
-    state.energy=en0+4;
+    
     const L=window.log,F=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return L.apply(this,arguments);};
     window.log=F;
     try{window.__prepOk=true;startGate();}catch(err){console.error('MONARCH tower bridge',err);}
@@ -18624,13 +18651,13 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   };
   function topGate(){
     if(state.gateActive)return currentGate();
-    const open=GATES.filter(g=>N(state.level)>=g.level);
+    const open=GATES.filter(monarchGateCanEnter);
     return open[open.length-1]||GATES[0];
   }
   function gateCard(){
     const g=topGate(),inGate=!!state.gateActive;
     let diff='';try{diff=currentGateDifficulty&&GATE_DIFFICULTIES.find(x=>x.id===gateDifficultyFor(g.id)).label;}catch(e){}
-    const sub=inGate?`Этап ${N(state.stage)+1}/3 · бой ${Math.min(7,N(state.enemy)+1)}/7`:`Ур. ${g.level}+ · 3 этапа${diff?' · '+E(diff):''}`;
+    const sub=inGate?`Этап ${N(state.stage)+1}/3 · бой ${Math.min(7,N(state.enemy)+1)}/7`:`Ур. ${monarchGateRequired(g)}+ · 3 этапа${diff?' · '+E(diff):''}`;
     const btn=inGate?`<button class="hm-go" onclick="go('battle')">⚔ ВЕРНУТЬСЯ В БОЙ</button>`
       :`<button class="hm-go" onclick="monarchHomeEnter('${g.id}')">⚔ Войти во врата <span>ϟ 4</span></button>`;
     return `<section class="hm-gate" style="--img:url('${IMG(g.locationImage)}')">
@@ -18660,11 +18687,11 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   }
   function pathCard(){
     const L=N(state.level);const goals=[];
-    GATES.forEach(g=>{if(g.level>L)goals.push([g.level,'врата «'+g.location+'»']);});
+    GATES.forEach(g=>{const req=monarchGateRequired(g);if(req>L)goals.push([req,'врата «'+g.location+'»']);});
     let fl=[];try{const cn=state.className;[30,60].forEach(lv=>{if(lv>L)fl.push([lv,'новая форма класса']);});}catch(e){}
     const all=goals.concat(fl).sort((a,b)=>a[0]-b[0]);if(!all.length)return '';
     const lv=all[0][0],what=[...new Set(all.filter(x=>x[0]===lv).map(x=>x[1]))].join(', ');
-    const prev=GATES.filter(g=>g.level<=L).map(g=>g.level).concat([1]).reduce((a,b)=>Math.max(a,b),1);
+    const prev=GATES.filter(monarchGateCanEnter).map(monarchGateRequired).concat([1]).reduce((a,b)=>Math.max(a,b),1);
     const pc=Math.max(4,Math.min(100,Math.round((L-prev)/(lv-prev||1)*100)));
     return `<section class="hm-path" onclick="go('gates')"><span class="hm-path-ic">⚑</span><span><b>Путь к ${lv} уровню</b><small>Откроется: ${E(what)}</small><div class="hm-bar"><i style="width:${pc}%"></i></div></span><em>${L}/${lv}</em></section>`;
   }
@@ -18806,10 +18833,10 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     ['go',['Открыть врата',"go('gates')"]]]},
 
   {g:'С чего начать',id:'energy',ic:'⚡',t:'Энергия',line:'Сколько стоят врата и как восстановить',
-   s:'Энергия тратится только во вратах: каждый этап стоит 4 ϟ. Восстанавливается сама, даже когда игра закрыта.',
-   c:['запас 120','+1 каждые 3 мин','этап врат — 4 ϟ'],
+   s:'Энергия тратится только во вратах: каждый этап стоит 1 ϟ. Восстанавливается сама, даже когда игра закрыта.',
+   c:['запас 120','+1 каждые 3 мин','этап врат — 1 ϟ'],
    f:[['h','Сколько тратится'],
-    ['ul',['Каждый этап врат — 4 ϟ. Во вратах 3 этапа, значит полное прохождение — 12 ϟ.','Полного запаса 120 хватает на 30 этапов.','Фарм-зона, Разрыв измерений и работа энергию не тратят.']],
+    ['ul',['Каждый этап врат — 1 ϟ. Во вратах 3 этапа, значит полное прохождение — 3 ϟ.','Полного запаса 120 хватает на 120 этапов (40 полных Врат).','Фарм-зона, Разрыв измерений и работа энергию не тратят.']],
     ['h','Как восстанавливается'],
     ['ul',['+1 ϟ каждые 3 минуты, в том числе офлайн.','С нуля до 120 — 6 часов.','Сколько осталось до следующей единицы и до полного запаса, видно в разделе «Врата».']],
     ['h','Где взять ещё'],
@@ -18831,7 +18858,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
   /* ================= ВРАТА И БОЙ ================= */
   {g:'Врата и бой',id:'gates',ic:'⛩',t:'Врата, ранги и сложность',line:'Главный источник опыта и добычи',
    s:'7 рангов врат, в каждом по 7 врат. Во вратах 3 этапа по 7 боёв, последний бой этапа — страж. Каждые следующие врата сильнее предыдущих; отдельного выбора сложности нет.',
-   c:['D · C · B · A · S · SS · SSS','3 этапа × 7 боёв','4 ϟ за этап'],
+   c:['D · C · B · A · S · SS · SSS','3 этапа × 7 боёв','1 ϟ за этап'],
    f:[['h','Ранги'],
     ['t',[['D','с 1 ур.'],['C','с 15 ур.'],['B','с 30 ур.'],['A','с 45 ур.'],['S','с 60 ур.'],['SS','с 75 ур.'],['SSS','с 90 ур.']]],
     ['p','Внутри ранга каждые следующие врата требуют на 2 уровня больше и заметно сильнее. Значки на карточке врат — слабости монстров: бей этой стихией, урон будет выше.'],
@@ -19871,7 +19898,7 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
   const fight=()=>!!(HF()&&state.gateActive);
   const T=t=>{try{monarchV4Toast(t);}catch(e){}};
   function pickFoe(){
-    const L=N(state.level),open=GATES.filter(g=>g.level<=L);const g=open[open.length-1]||GATES[0];
+    const L=N(state.level),open=MONARCH_LEGACY_GATES.filter(g=>g.level<=L);const g=open[open.length-1]||MONARCH_LEGACY_GATES[0];
     let m=null,fac=null;try{const fs=factionsForGate(g);fac=fs[Math.random()<.7?0:1]||fs[0];const M=fac.members,Gn=Math.max(1,N(fac.generals)||1),nn=Math.max(1,M.length-Gn);m=M[Math.floor(Math.random()*nn)];}catch(e){}
     if(!m)m=['Тварь из прорыва','👹',300,30,L];
     let label='Тварь из прорыва';try{if(fac)label=monarchMemberLabel(fac,m)+' · вырвалась из врат';}catch(e){}
@@ -19879,7 +19906,7 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
     return {gid:g.id,m:[m[0],m[1]||'👹',N(m[2]),N(m[3]),N(m[4])||L,label,false],fk,rk:m[5]||''};
   }
   const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
-  function vgate(prev){const t=HF(),g=GATES.find(x=>x.id===t.gid)||GATES[0];
+  function vgate(prev){const t=HF(),g=MONARCH_LEGACY_GATES.find(x=>x.id===t.gid)||MONARCH_LEGACY_GATES[0];
     const bg=(window.HUNT_IMG&&HUNT_IMG['bg_'+(t.ground||'forest')])||g.locationImage;
     return Object.assign({},g,{name:'Охота',location:'Охота · '+(t.gname||''),locationImage:bg,huntFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate(prev):prev.apply(this,arguments);});
@@ -19898,7 +19925,7 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
     state.huntFight={foe,snap,gateRun:window.__gateRun||null,ground:info&&info.ground,gname:info&&info.gname,last:0,ready:0};
     state.stage=0;state.selectedGateId=foe.gid;
     state.redGate={id:foe.gid,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
-    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;state.energy=en0+4;
+    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;
     const L=window.log,F=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return L.apply(this,arguments);};window.log=F;
     try{window.__prepOk=true;startGate();}catch(e){console.error('hunt fight',e);}finally{if(window.log===F)window.log=L;window.__prepOk=false;}
     state.energy=en0;if(dq!=null&&state.daily&&state.daily.p)state.daily.p.energy=dq;
@@ -20022,8 +20049,8 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
   resetMeter();
   /* ---------- цель ---------- */
   function memberByName(n){try{for(const k in MONSTER_FACTIONS){const f=MONSTER_FACTIONS[k];const m=(f.members||[]).find(x=>x[0]===n);if(m)return {m,k,f};}}catch(e){}return null;}
-  function gateForLvl(l){const g=GATES.filter(x=>x.level<=l);return g[g.length-1]||GATES[0];}
-  function gateOfMonster(n){try{for(const g of GATES){const fs=factionsForGate(g);if(fs.some(f=>(f.members||[]).some(m=>m[0]===n)))return g;}}catch(e){}return null;}
+  function gateForLvl(l){const g=MONARCH_LEGACY_GATES.filter(x=>x.level<=l);return g[g.length-1]||MONARCH_LEGACY_GATES[0];}
+  function gateOfMonster(n){try{for(const g of MONARCH_LEGACY_GATES){const fs=factionsForGate(g);if(fs.some(f=>(f.members||[]).some(m=>m[0]===n)))return g;}}catch(e){}return null;}
   function plan(){const p=P();
     if(p.target==='beast'){const x=memberByName(p.mon);const g=gateOfMonster(p.mon)||gateForLvl(N(state.level));
       if(x)return {g,diff:p.diff,m:[x.m[0],x.m[1],N(x.m[2]),N(x.m[3]),N(x.m[4]),'Полигон · '+(x.f.name||'монстр')+' · как во вратах '+g.id,p.beh==='boss'],fk:x.m[5]&&FACTION_AFFINITIES[x.m[5]]?x.m[5]:x.k,kind:'beast'};}
@@ -20059,7 +20086,7 @@ window.POLY_IMG={"bg": "img/ff164478b540.webp", "dummy": "img/5fae0cad9b88.webp"
     applySandbox();
     state.stage=0;state.selectedGateId=window.__poly.plan.g.id;
     state.redGate={id:state.selectedGateId,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
-    state.energy=N(state.energy)+4;
+    
     const L=window.log,Fl=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return L.apply(this,arguments);};window.log=Fl;
     try{window.__prepOk=true;startGate();}catch(e){console.error('poly',e);}finally{if(window.log===Fl)window.log=L;window.__prepOk=false;}
     if(state.redGate&&state.redGate.towerBlock)delete state.redGate;
@@ -20666,7 +20693,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     [null,'Отлично! Дальше сам: добей тварей и закрой Врата.']];
   function tutorial(){
     close();state.onboardStage='tut';try{save();}catch(e){}
-    try{state.selectedGateId=state.selectedGateId||'D-1';state.energy=Math.max(Number(state.energy)||0,4);startGate(currentGate().id||currentGate());}catch(e){console.warn(e);finish();return;}
+    try{state.selectedGateId=state.selectedGateId||'D-1';startGate(currentGate().id||currentGate());}catch(e){console.warn(e);finish();return;}
     step=0;ring=document.createElement('div');ring.id='ob-ring';tip=document.createElement('div');tip.id='ob-tip';document.body.append(ring,tip);
     timer=setInterval(place,200);place();
   }
@@ -21109,7 +21136,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
   const fight=()=>!!(DF()&&state.gateActive);
   window.monarchDefFightActive=fight;
   function pickFoe(t){
-    const L=city(t.cid).lvl,g=GATES.filter(g=>g.level<=L).at(-1)||GATES[0];
+    const L=city(t.cid).lvl,g=MONARCH_LEGACY_GATES.filter(g=>g.level<=L).at(-1)||MONARCH_LEGACY_GATES[0];
     const ty=TYPES[t.kind],boss=t.kind==='siege'&&t.i===t.n-1;
     let m=null,fac=null;try{const fs=factionsForGate(g);fac=fs[Math.floor(Math.random()*fs.length)]||fs[0];const M=fac.members,Gn=Math.max(1,N(fac.generals)||1),nn=Math.max(1,M.length-Gn);
       m=boss?M[M.length-1-Math.floor(Math.random()*Gn)]:M[Math.floor(Math.random()*nn)];}catch(e){}
@@ -21129,7 +21156,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
     if(N(ty.waves)<=1)return 'Враг '+(t.i+1)+'/'+t.n;const w=Math.floor(t.i/ty.per)+1,j=t.i%ty.per+1;return 'Волна '+w+'/'+ty.waves+' · враг '+j+'/'+ty.per;}
   const waveEnd=t=>{const ty=TYPES[t.kind];return N(ty.waves)>1&&(t.i%ty.per===0);};
   const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
-  function vgate(){const t=DF(),g=GATES.find(x=>x.id===t.foe.gid)||GATES[0],c=city(t.cid);
+  function vgate(){const t=DF(),g=MONARCH_LEGACY_GATES.find(x=>x.id===t.foe.gid)||MONARCH_LEGACY_GATES[0],c=city(t.cid);
     return Object.assign({},g,{level:monarchDefenseReferenceGate(c.lvl,t.kind).level,name:'Защита населения',location:'Защита · '+c.name+' · '+dist(c,t.did)[1],locationImage:IMG('loc_'+t.cid)||IMG(t.cid)||g.locationImage,defFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
   let baseMonster=null;
@@ -21151,7 +21178,7 @@ window.DEF_IMG={"world": "img/d9b98c233d10.webp", "seoul": "img/932748a8ceb9.web
     t.foe=pickFoe(t);t.fd=0;t.ready=0;t.last=0;t.between=0;
     state.stage=0;state.selectedGateId=t.foe.gid;
     state.redGate={id:t.foe.gid,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
-    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;state.energy=en0+4;
+    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;
     const L=window.log,Fl=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return L.apply(this,arguments);};window.log=Fl;
     try{window.__prepOk=true;startGate();}catch(e){console.error('defense fight',e);}finally{if(window.log===Fl)window.log=L;window.__prepOk=false;}
     state.energy=en0;if(dq!=null&&state.daily&&state.daily.p)state.daily.p.energy=dq;
@@ -22026,10 +22053,10 @@ window.HELP_BG={"_cls": "img/8cee1af33e36.webp", "_help": "img/b3d233f52934.webp
   /* ================= ОБНОВЛЁННЫЕ И НОВЫЕ ГЛАВЫ ================= */
   const MORE=[
   {g:'С чего начать',id:'energy',ic:'⚡',t:'Энергия',line:'Сколько стоят врата и где взять ещё',
-   s:'Энергия тратится только во вратах: каждый этап стоит 4 ⚡. Она сама восстанавливается со временем. Разрыв, фарм-зона, охота, Защита населения и работа энергию не тратят.',
-   c:['этап врат — 4 ⚡','2 способа докупить','сброс каждый день'],
+   s:'Энергия тратится только во вратах: каждый этап стоит 1 ⚡. Она сама восстанавливается со временем. Разрыв, фарм-зона, охота, Защита населения и работа энергию не тратят.',
+   c:['этап врат — 1 ⚡','2 способа докупить','сброс каждый день'],
    f:[['h','Что тратит энергию'],
-    ['ul',['Только врата: каждый этап (7 боёв) — 4 ⚡. Полные врата из 3 этапов — 12 ⚡.','Разрыв измерений, фарм-зона, охота (у неё свои «Следы» 🐾), Защита населения (свои заряды «Тревоги») и работа — без энергии.']],
+    ['ul',['Только врата: каждый этап (7 боёв) — 1 ⚡. Полные врата из 3 этапов — 3 ⚡.','Разрыв измерений, фарм-зона, охота (у неё свои «Следы» 🐾), Защита населения (свои заряды «Тревоги») и работа — без энергии.']],
     ['h','Способ 1 — Магазин → Товары → Энергия'],
     ['t',[['Бесплатно','+100 ⚡, 1 раз в день'],['Докупить 1-й раз','◆ 150'],['Докупить 2-й раз','◆ 300'],['Докупить 3-й раз','◆ 500 (больше в этот день нельзя)']]],
     ['h','Способ 2 — кнопка ⚡ на главной'],
@@ -23378,7 +23405,7 @@ button.gh-b{cursor:pointer}
   function classify(el){
     const [kind,id]=pickId(el);if(!kind)return null;
     if(kind==='frame'||kind==='fx')return srcGroup(kind,id);
-    if(kind==='bg'){const m=id.match(/^(SSS|SS|S|A|B|C|D)-\d+$/);if(m)return ['Врата ранга '+m[1],['D','C','B','A','S','SS','SSS'].indexOf(m[1])];return ['Особые',9];}
+    if(kind==='bg'){const m=id.match(/^(SSS|SS|S|A|B|C|D|E)-\d+$/);if(m)return ['Врата ранга '+m[1],['E','D','C','B','A','S','SS','SSS'].indexOf(m[1])];return ['Особые',9];}
     if(kind==='font')return /^g_/.test(id)?['Сбои системы',1]:['Стихии и стили',0];
     return null;
   }
@@ -24923,7 +24950,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
 
   /* ---------- бой на движке Врат ---------- */
   function pickFoe(t){
-    const L=N(state.level),open=GATES.filter(g=>g.level<=L);const g=open[open.length-1]||GATES[0];
+    const L=N(state.level),open=MONARCH_LEGACY_GATES.filter(g=>g.level<=L);const g=open[open.length-1]||MONARCH_LEGACY_GATES[0];
     let m=null,fk='';try{const fs=factionsForGate(g),fac=fs[0];const M=fac.members,Gn=Math.max(1,N(fac.generals)||1);m=M[M.length-1-(N(t.ord)%Gn)];
       fk=Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===fac)||'';}catch(e){}
     if(!m)m=['Мировой босс','🐉',300,30,L];
@@ -24931,7 +24958,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
   }
   const BIG=1e12;
   const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
-  function vgate(){const t=R(),g=GATES.find(x=>x.id===t.foe.gid)||GATES[0];return Object.assign({},g,{name:'Мировой босс',location:'Мировой босс · '+NAMES[t.ord],wbFight:1});}
+  function vgate(){const t=R(),g=MONARCH_LEGACY_GATES.find(x=>x.id===t.foe.gid)||MONARCH_LEGACY_GATES[0];return Object.assign({},g,{name:'Мировой босс',location:'Мировой босс · '+NAMES[t.ord],wbFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
   wrap('currentMonster',prev=>function(){return fight()?R().foe.m.slice():prev.apply(this,arguments);});
   wrap('monsterMaxHp',prev=>function(){return fight()?BIG:prev.apply(this,arguments);});
@@ -24946,7 +24973,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
   function launch(){const t=R();if(!t)return false;
     t.foe=pickFoe(t);state.stage=0;state.selectedGateId=t.foe.gid;
     state.redGate={id:t.foe.gid,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
-    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;state.energy=en0+4;
+    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;
     const L=window.log,Fl=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return L.apply(this,arguments);};window.log=Fl;
     try{window.__prepOk=true;startGate();}catch(e){console.error('wb raid',e);}finally{if(window.log===Fl)window.log=L;window.__prepOk=false;}
     state.energy=en0;if(dq!=null&&state.daily&&state.daily.p)state.daily.p.energy=dq;
@@ -26059,8 +26086,8 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
   /* ---------- бой на движке Врат ---------- */
   const BIG=1e12;
   const wrap=(name,make)=>{const prev=window[name];if(typeof prev!=='function')return;try{window[name]=make(prev);}catch(e){}};
-  function vgate(){const L=N(state.level),open=GATES.filter(g=>g.level<=L),g=open[open.length-1]||GATES[0];
-    const ar=GATES.find(x=>x.id===ARENA[F_.key]);
+  function vgate(){const L=N(state.level),open=MONARCH_LEGACY_GATES.filter(g=>g.level<=L),g=open[open.length-1]||MONARCH_LEGACY_GATES[0];
+    const ar=MONARCH_LEGACY_GATES.find(x=>x.id===ARENA[F_.key]);
     return Object.assign({},g,{name:'Босс клана',location:'Босс клана · '+(B[F_.key]||{}).n,locationImage:(ar&&ar.locationImage)||g.locationImage,cbFight:1});}
   wrap('currentGate',prev=>function(){return fight()?vgate():prev.apply(this,arguments);});
   wrap('currentMonster',prev=>function(){return fight()?[(B[F_.key]||{}).n||'Босс клана','👹',BIG,1,N(state.level)+5,'Босс клана',true]:prev.apply(this,arguments);});
@@ -26070,9 +26097,9 @@ body.cb-on #view .battle-side.enemy .battle-identity,body.cb-on #view .battle-si
   monarchHook('completeStage',prev=>function(){if(fight())return;return prev.apply(this,arguments);});
 
   function launch(){
-    const L=N(state.level),open=GATES.filter(g=>g.level<=L),g=open[open.length-1]||GATES[0];
+    const L=N(state.level),open=MONARCH_LEGACY_GATES.filter(g=>g.level<=L),g=open[open.length-1]||MONARCH_LEGACY_GATES[0];
     state.stage=0;state.selectedGateId=g.id;state.redGate={id:g.id,diff:'normal',size:'normal',rank:'',seed:0,at:0,towerBlock:1};
-    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;state.energy=en0+4;
+    const en0=N(state.energy),dq=state.daily&&state.daily.p?N(state.daily.p.energy):null;
     const Lg=window.log,Fl=function(m){if(/Начат этап|открыты\./.test(String(m)))return;return Lg.apply(this,arguments);};window.log=Fl;
     try{window.__prepOk=true;startGate();}catch(e){console.error('cboss',e);}finally{if(window.log===Fl)window.log=Lg;window.__prepOk=false;}
     state.energy=en0;if(dq!=null&&state.daily&&state.daily.p)state.daily.p.energy=dq;
@@ -26353,15 +26380,15 @@ html body .dv-g::after{display:none!important}
   'use strict';
   // Mode difficulty relative to an ordinary gate at the same location level.
   const h=[],a=[];
-  function depth(f){f=Math.max(1,Math.floor(Number(f)||1));const top=Math.min(f,GATES.length);for(let i=h.length;i<top;i++){
-    const r=monarchFixedPvE(GATES[i].level);h[i]=Math.max(r.hp,i?h[i-1]*1.015:0);a[i]=Math.max(r.atk,i?a[i-1]*1.015:0);
+  function depth(f){f=Math.max(1,Math.floor(Number(f)||1));const top=Math.min(f,MONARCH_LEGACY_GATES.length);for(let i=h.length;i<top;i++){
+    const r=monarchFixedPvE(MONARCH_LEGACY_GATES[i].level);h[i]=Math.max(r.hp,i?h[i-1]*1.015:0);a[i]=Math.max(r.atk,i?a[i-1]*1.015:0);
   }const n=Math.max(0,f-top),ramp=Math.min(n,Math.max(0,150-top)),tail=Math.pow(1.03,n-ramp);return {h:h[top-1]*Math.pow(1.023,ramp)*tail,a:a[top-1]*Math.pow(1.015,ramp)*tail};}
-  window.monarchV13RiftTarget=(f,i)=>{const d=depth(f),p=monarchRiftPlan(f),e=p.list[i]||p.list[0],r=1+.025*i,k=e.trial?1.8:e.boss?1.6:e.last?1.4:1;return {hp:Math.max(1,Math.round(d.h*1.50*r*k*.90)),atk:Math.max(1,Math.round(d.a*1.35*r*(e.trial?1.35:e.boss?1.25:e.last?1.12:1)*.90))};};
+  window.monarchV13RiftTarget=(f,i)=>{const d=depth(f),p=monarchRiftPlan(f),e=p.list[i]||p.list[0],r=1+.025*i,k=e.trial?1.8:e.boss?1.6:e.last?1.4:1;return {hp:monarchBoostMobHp(Math.max(1,Math.round(Math.round(d.h*1.50*r*k*.90)*1.10))),atk:Math.max(1,Math.round(Math.round(d.a*1.35*r*(e.trial?1.35:e.boss?1.25:e.last?1.12:1)*.90)*1.10))};};
   // Fixed city/rank progression. District threat selects a gate tier, never the player's level or equipment.
   const defenseTier={breach:[1,1.10,1.00],rift:[3,1.18,1.08],siege:[5,1.35,1.20],cap:[6,1.40,1.25]};
-  window.monarchDefenseReferenceGate=(L,kind)=>{const base=GATES.filter(g=>g.level<=Math.max(1,Number(L)||1)).at(-1)||GATES[0],tier=defenseTier[kind]||defenseTier.breach;return GATES.find(g=>g.rank===base.rank&&g.number===tier[0])||base;};
+  window.monarchDefenseReferenceGate=(L,kind)=>{const base=MONARCH_LEGACY_GATES.filter(g=>g.level<=Math.max(1,Number(L)||1)).at(-1)||MONARCH_LEGACY_GATES[0],tier=defenseTier[kind]||defenseTier.breach;return MONARCH_LEGACY_GATES.find(g=>g.rank===base.rank&&g.number===tier[0])||base;};
   window.monarchV13DefenseTarget=(L,t)=>{const i=Math.max(0,Number(t.i)||0),n=Math.max(1,Number(t.n)||1),progress=Math.min(1,i/Math.max(1,n-1)),boss=t.kind==='siege'&&i===n-1,tier=defenseTier[t.kind]||defenseTier.breach,g=monarchDefenseReferenceGate(L,t.kind),r=monarchFixedPvE(g.level);
-    return {hp:Math.max(1,Math.round(r.hp*tier[1]*(1+progress*.18)*(boss?1.25:1))),atk:Math.max(1,Math.round(r.atk*tier[2]*(1+progress*.12)*(boss?1.12:1)))};};
+    return {hp:monarchBoostMobHp(Math.max(1,Math.round(r.hp*tier[1]*(1+progress*.18)*(boss?1.25:1)))),atk:Math.max(1,Math.round(r.atk*tier[2]*(1+progress*.12)*(boss?1.12:1)))};};
   window.monarchV13ModeHP=(g)=>{
     if(g&&g.id==='tower'&&g.towerFloor){const p=window.__riftPeek,i=Math.max(0,Math.min(8,Number(p?p.idx:state.enemy)||0));return monarchV13RiftTarget(g.towerFloor,i).hp;}
     if(g&&g.defFight&&state.defFight&&state.defFight.foe)return monarchV13DefenseTarget(({seoul:1,tokyo:15,ny:30,moscow:45,london:60})[state.defFight.cid]||g.level,state.defFight).hp;
@@ -26990,7 +27017,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
 (function(){
  'use strict';
  const N=x=>Number(x)||0, F=()=>state.farmGate||null, active=()=>!!(F()&&state.gateActive);
- const gate=()=>GATES.find(g=>g.id===F()?.gid)||GATES[0];
+ const gate=()=>MONARCH_LEGACY_GATES.find(g=>g.id===F()?.gid)||MONARCH_LEGACY_GATES[0];
  const g0=currentGate,m0=currentMonster,k0=currentMonsterFactionKey,h0=window.monarchV13ModeHP,l0=window.gateLocationName;
  window.currentGate=function(){if(!F())return g0.apply(this,arguments);const g=gate();return {...g,mult:1,farmGate:true};};
  window.currentMonster=function(){if(!F()?.foe)return m0.apply(this,arguments);const e=F().foe,g=gate();return [e.name,e.icon,e.hp,e.atk/(1+Math.pow(g.level,.75)*.018),g.level,e.label,false];};
@@ -27001,7 +27028,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  monarchHook('gateDifficultyPower',p=>function(){return F()?1:p.apply(this,arguments);});
  function roll(g,previous){const pool=factionsForGate(g).flatMap(f=>f.members.slice(0,Math.max(1,f.members.length-Math.max(1,N(f.generals)||1))).map(m=>({m,f})));const choices=pool.filter(x=>x.m[0]!==previous),list=choices.length?choices:pool;
    const x=list[Math.floor(Math.random()*list.length)];if(!x)throw Error('Empty farm faction pool');const {m,f}=x,r=monarchFixedPvE(g.level),mean=k=>pool.reduce((a,b)=>a+(N(b.m[k])||1),0)/pool.length,ratio=k=>Math.max(.82,Math.min(1.18,(N(m[k])||mean(k))/Math.max(1,mean(k))));
-   return {name:m[0],icon:m[1]||'⚔',label:monarchMemberLabel(f,m),fk:(m[5]&&FACTION_AFFINITIES[m[5]])?m[5]:Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===f),hp:Math.max(1,Math.round(r.hp*.85*ratio(2))),atk:Math.max(1,Math.round(r.atk*.80*ratio(3)))};}
+   return {name:m[0],icon:m[1]||'⚔',label:monarchMemberLabel(f,m),fk:(m[5]&&FACTION_AFFINITIES[m[5]])?m[5]:Object.keys(MONSTER_FACTIONS).find(k=>MONSTER_FACTIONS[k]===f),hp:monarchBoostMobHp(Math.max(1,Math.round(r.hp*.85*ratio(2)))),atk:Math.max(1,Math.round(r.atk*.80*ratio(3)))};}
  function snapshot(){return {gid:state.selectedGateId,stage:state.stage,enemy:state.enemy,enemyHp:state.enemyHp,redGate:state.redGate||null,autoRun:!!state.autoRun,battleMode:state.battleMode,gateRun:window.__gateRun||null};}
  function restore(t){const s=t.snap;state.selectedGateId=s.gid;state.stage=s.stage;state.enemy=s.enemy;state.enemyHp=s.enemyHp;if(s.redGate)state.redGate=s.redGate;else delete state.redGate;if(s.battleMode===undefined)delete state.battleMode;else state.battleMode=s.battleMode;state.autoRun=!!s.autoRun;window.__gateRun=s.gateRun||null;}
  function close(t,reason,heal=true){if(F()!==t)return;stopAutoTimer();monarchStopSideAuto();state.gateActive=false;state.auto=false;state.necroGuardian=false;state.shieldUp=0;window.__monarchShieldOn=false;restore(t);delete state.farmGate;state.farmSeries=null;state.farmOpponent=null;state.farmBattleActive=false;state.farmEnemyHp=0;state.farmEnemyMaxHp=0;if(heal){state.hp=state.maxHp;state.mp=state.maxMp;}
@@ -27248,14 +27275,14 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  monarchHook('startGate',p=>function(){const was=state.gateActive,r=p.apply(this,arguments);if(!was&&state.gateActive&&state.className===CN){formGuard();if(page==='battle')render();}return r;});
  // During the stage gap the combat flag is false by design. Never display the old corpse,
  // a pseudo eighth turn, or an out-of-combat model as if it were the active combat form.
- window.monarchGateTransitionNext=function(){if(!waiting()||Number(state.stage)<=0||Number(state.energy)<4)return;document.getElementById('stage-done')?.remove();startGate();if(page==='battle')render();};
+ window.monarchGateTransitionNext=function(){if(!waiting()||Number(state.stage)<=0||Number(state.energy)<MONARCH_GATE_STAGE_ENERGY)return;document.getElementById('stage-done')?.remove();startGate();if(page==='battle')render();};
  window.monarchGateTransitionExit=function(){if(!waiting())return;document.getElementById('stage-done')?.remove();state.auto=false;state.autoRun=false;state.autoRestart=false;stopAutoTimer();page='gates';save();render();};
  monarchViewPart(root=>{
    if(!waiting())return;
    const scene=root.querySelector('.battle-screen');if(!scene)return;
    const n=Math.max(0,Number(state.stage)||0),energy=Number(state.energy)||0;
    const next=n>0&&n<3;
-   scene.innerHTML=`<div class="notice" style="padding:18px;text-align:center"><h3>${next?'Этап '+n+'/3 пройден':'Врата пройдены'}</h3><p>Бой завершён. HP и MP восстановлены.</p>${next?`<p>Следующий этап: ${n+1}/3 · 4 энергии</p><button class="primary" onclick="monarchGateTransitionNext()" ${energy<4?'disabled':''}>Следующий этап</button>${energy<4?'<p>Недостаточно энергии для продолжения.</p>':''}`:''}<button onclick="monarchGateTransitionExit()">В меню врат</button></div>`;
+   scene.innerHTML=`<div class="notice" style="padding:18px;text-align:center"><h3>${next?'Этап '+n+'/3 пройден':'Врата пройдены'}</h3><p>Бой завершён. HP и MP восстановлены.</p>${next?`<p>Следующий этап: ${n+1}/3 · 1 энергия</p><button class="primary" onclick="monarchGateTransitionNext()" ${energy<MONARCH_GATE_STAGE_ENERGY?'disabled':''}>Следующий этап</button>${energy<MONARCH_GATE_STAGE_ENERGY?'<p>Недостаточно энергии для продолжения.</p>':''}`:''}<button onclick="monarchGateTransitionExit()">В меню врат</button></div>`;
  });
 })();
 </script>
@@ -29597,4 +29624,46 @@ function monarchImpactOpacity(progress){
 </script>
 <link rel="stylesheet" href="assets/monarch-telekinesis.css?v=weapons2">
 <script src="assets/monarch-telekinesis.js?v=weapons2"></script>
+<style id="monarch-readable-text-layout">
+/* Text cards must wrap at words and never let metadata squeeze headings. */
+:is(.mech-box,.mech-mbox) :is(.mech-form,.mech-skills,.mech-skill,.mech-stack>div,.mech-fh,.mech-mh>b){min-width:0;max-width:100%;box-sizing:border-box}
+:is(.mech-box,.mech-mbox) :is(.mech-sk-top>b,.mech-sk-top>small,.mech-fh>b,.mech-fh>small,.mech-mh>b,.mech-stack p,.mech-skill p){white-space:normal;word-break:normal;overflow-wrap:break-word}
+:is(.mech-box,.mech-mbox) :is(.mech-fh,.mech-legend>span){flex-wrap:wrap}
+:is(.mech-box,.mech-mbox) .mech-fh>b{flex:1 1 11em}
+:is(.mech-box,.mech-mbox) .mech-fh>:is(small,.mech-now){flex:0 1 auto}
+:is(.mech-box,.mech-mbox) .mech-chip{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:break-word}
+:is(.mech-box,.mech-mbox) .mech-si{flex:none}
+#mech-modal .mech-mbox{min-width:0;box-sizing:border-box}
+#mech-modal .mech-mh>b{flex:1 1 0}
+/* Shared list text, separated from controls; combat HUD, icon badges and currency counters excluded. */
+html body #view .v4-row:not(.battle-screen *){grid-template-columns:30px minmax(0,1fr) auto;min-width:0}
+html body #view .v4-row-t{min-width:0;max-width:100%}
+html body #view .v4-row-t>:is(b,small){white-space:normal;word-break:normal;overflow-wrap:break-word;max-width:100%}
+:is(#view,#mbag-modal,#monarch-v26-preview,.shop-modal,#lore-overlay) :is(.shop-detail-head,.mbag-item-head,.pm-top:has(.pm-pic))>div:not(.pm-pic,.mbag-item-icon){min-width:0;max-width:100%}
+:is(#view,#mbag-modal,#monarch-v26-preview,.shop-modal,#lore-overlay) :is(.shop-detail-head,.mbag-item-head,.pm-top:has(.pm-pic)) :is(h2,h3,p,small){white-space:normal;word-break:normal;overflow-wrap:break-word}
+@media(max-width:600px){
+  /* Give long names priority in shared detail rows; values move down as needed. */
+  #view :is(.panel,.v4-box) .row:not(.battle-screen *, .battle-stage *){flex-wrap:wrap;min-width:0}
+  #view :is(.panel,.v4-box) .row:not(.battle-screen *, .battle-stage *)>:is(b,h2,h3,small,span){max-width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word}
+  :is(#view,#monarch-v26-preview,.shop-modal) :is(.cz-set-row,.v26-set-row,.rgo-row,.df-ah,.tr-top,.fg-top,.hn-head){flex-wrap:wrap;min-width:0}
+  :is(#view,#monarch-v26-preview,.shop-modal) :is(.cz-set-row,.v26-set-row,.rgo-row,.df-ah,.tr-top,.fg-top,.hn-head)>:is(b,h1,h2,h3,span,em,small){max-width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word}
+  #view .df-ah>b{flex:1 1 9em}
+  #view .df-ah>em{flex:0 1 auto;white-space:normal}
+  #view .fg-res{flex-wrap:wrap;max-width:100%}
+  #view .rift-hero .twr-top{flex-wrap:wrap;white-space:normal}
+  #view .rift-hero .twr-top>h1{flex:1 1 10em;min-width:0;white-space:normal;overflow-wrap:break-word}
+  #view .pl-row:not(.col){flex-wrap:wrap}
+  #view .pl-row>span{min-width:0;max-width:100%;white-space:normal;overflow-wrap:break-word}
+  #view .pl-row>.pl-step{max-width:100%}
+  #view :is(.gd-row,.wb-top) .gd-rt{min-width:0}
+  #view .gd-rt>:is(b,em,small){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  #view .gd-row{flex-wrap:wrap}
+  #view .gd-row>.gd-rt{flex:1 1 9em}
+  #view .au-mid>:is(b,small){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  #view .hm-dq-t small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  #view .wbt-row{grid-template-columns:26px minmax(0,1fr) auto}
+  #view .wbt-row b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+}
+</style>
+<style>.rank-orb.rank-e{background:radial-gradient(circle at 50% 45%,#34463e 0 28%,#111b18 44%,#9fb5a4 65%,#26372d 78%)!important;box-shadow:0 0 15px #8fb89d88,inset 0 0 12px #dcece1!important}</style>
 </body></html>
