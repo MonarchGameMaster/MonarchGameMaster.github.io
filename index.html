@@ -4390,11 +4390,11 @@ function gateLaunch(){
      <div class="skill"><div class="small">Требуемый уровень</div><h2>${monarchGateRequired(g)}</h2></div>
      <div class="skill"><div class="small">Ранг врат</div><h2>${g.rank}-${g.number}</h2></div>
      <div class="skill"><div class="small">Структура</div><h2>3 этапа · 21 монстр</h2></div>
-     <div class="skill"><div class="small">Стоимость этапа</div><h2>1 энергия</h2></div>
+     <div class="skill"><div class="small">Стоимость этапа</div><h2>${MONARCH_GATE_STAGE_ENERGY} ϟ</h2></div>
    </div>
    <div class="notice" style="margin-top:18px">Каждый этап включает 7 противников. После этапа можно продолжить или выйти, сохранив полученные награды.</div>
    <div class="actions" style="margin-top:20px"><button class="primary" onclick="startGate()" ${canEnter?'':'disabled'}>Войти во врата · начать этап</button></div>
-   ${state.energy<MONARCH_GATE_STAGE_ENERGY?'<p class="small muted">Недостаточно энергии: требуется 1.</p>':''}
+   ${state.energy<MONARCH_GATE_STAGE_ENERGY?`<p class="small muted">Недостаточно энергии: требуется ${MONARCH_GATE_STAGE_ENERGY}.</p>`:''}
    ${!monarchGateCanEnter(g)?'<p class="small muted">Пока не хватает уровня для входа.</p>':''}
  </section></div>`;
 }
@@ -6522,7 +6522,7 @@ monarchCore('gateDifficultySelect',gateDifficultySelect);window.gateDifficultySe
     if(idx>0 && !gateDifficultyUnlocked(g.id,idx)){log('Эта сложность ещё закрыта. Требования: '+GATE_DIFFICULTIES[idx].need+' полных прохождений предыдущей сложности.');save();render();return;}
     stopAutoTimer();if(!(Number(state.stage)>0))state.autoRun=false;if(!free)state.energy-=MONARCH_GATE_STAGE_ENERGY;state.gateActive=true;state.auto=monarchAutoOn();
     state.enemy=0;if(window.monarchReaperBegin150)window.monarchReaperBegin150();if(window.monarchThornBegin150)window.monarchThornBegin150();state.enemyHp=monsterMaxHp();page='battle';
-    if(!free)log(`${g.name} открыты. Начат этап ${state.stage+1}/3. Потрачена 1 энергия.`+(state.auto?' Автобой запущен автоматически.':''));
+    if(!free)log(`${g.name} открыты. Начат этап ${state.stage+1}/3. Потрачено ${MONARCH_GATE_STAGE_ENERGY} ϟ.`+(state.auto?' Автобой запущен автоматически.':''));
     save();render();if(state.auto)startAutoTimer();
   };
 monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate');
@@ -6999,7 +6999,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     return `<section class="panel s12 bgs-panel"><h2>Фоновый автобой врат</h2>
       ${state.autoEnabled?'':'<div class="notice">Включите автозапуск автобоя выше — без него фоновые бои не идут.</div>'}
       ${sw('minimize','Сворачивать бой в плашку','Бой идёт, пока вы в других разделах. Плашка сверху показывает этап, монстра, HP и MP.')}
-      ${sw('autoStages','Авто-переход к следующему этапу','После этапа сразу начинается следующий (каждый этап — 1 энергия).')}
+      ${sw('autoStages','Авто-переход к следующему этапу','После этапа сразу начинается следующий (каждый этап — '+MONARCH_GATE_STAGE_ENERGY+' ϟ).')}
       ${sw('autoCycle','Авто-цикл врат','После 3/3 этапов врата запускаются заново.')}
       <div class="bgs-row static ${c.autoCycle?'':'dim'}"><span><b>Лимит циклов</b><small>0 — без лимита, до конца энергии.</small></span><input type="number" min="0" max="999" value="${c.cycleLimit}" onchange="monarchBgSetLimit(this.value)" ${c.autoCycle?'':'disabled'}></div>
       ${sw('resumeOnReturn','Продолжать после возврата в игру','Если свернуть браузер, бой встаёт на паузу. С этой опцией он продолжится, когда вы вернётесь.')}
@@ -7235,7 +7235,7 @@ monarchCore('monarchBgExpand',monarchBgExpand);window.monarchBgExpand=monarchDis
     if(state.gateActive){go('battle');return;}
     const g=GATES.find(x=>x.id===id);if(!g)return;
     if(!monarchGateCanEnter(g)){toast('Нужен уровень '+monarchGateRequired(g));return;}
-    if(state.energy<MONARCH_GATE_STAGE_ENERGY){toast('Недостаточно энергии: нужно 1');return;}
+    if(state.energy<MONARCH_GATE_STAGE_ENERGY){toast('Недостаточно энергии: нужно '+MONARCH_GATE_STAGE_ENERGY);return;}
     selectGate(id);
     if(page==='gateLaunch'){startGate();if(!state.gateActive){page='gates';render();toast('Не удалось войти во врата');}}
   };
@@ -7247,10 +7247,10 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     return box('ВРАТА',`<div class="v4-energy">
       <div class="v4-energy-orb">${ic('bolt')}</div>
       <div class="v4-energy-num"><b>${e}</b><small>/${max}</small><span>ЭНЕРГИЯ</span></div>
-      <div class="v4-energy-side">${next?`<span class="v4-pill">+1 через ${dur(next)}</span>`:'<span class="v4-pill">заполнена</span>'}<small>хватит на ${Math.floor(e/3)} полных Врат</small></div>
+      <div class="v4-energy-side">${next?`<span class="v4-pill">+1 через ${dur(next)}</span>`:'<span class="v4-pill">заполнена</span>'}<small>хватит на ${Math.floor(e/(3*MONARCH_GATE_STAGE_ENERGY))} полных Врат</small></div>
     </div>
     <div class="v4-seg">${Array.from({length:segs},(_,i)=>`<i class="${i<filled?'on':''}"></i>`).join('')}</div>
-    <div class="v4-energy-foot"><span>${full?'полная через '+dur(full):'энергия полная'}</span><span>этап — 1 ϟ · все 3 — 3 ϟ</span></div>`);
+    <div class="v4-energy-foot"><span>${full?'полная через '+dur(full):'энергия полная'}</span><span>этап — ${MONARCH_GATE_STAGE_ENERGY} ϟ · все 3 — ${3*MONARCH_GATE_STAGE_ENERGY} ϟ</span></div>`);
   }
   function freeTiles(){
     const working=typeof isCharacterWorking==='function'&&isCharacterWorking();
@@ -7268,7 +7268,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     let weak='';try{weak=weaknessIconsMarkup(gateWeaknessTypes(g),'weakness-icons v4-weak');}catch(e){}
     const btn=here?`<button class="v4-btn" onclick="go('battle')">⚔ Идёт бой · развернуть</button>`
       :locked?`<button class="v4-btn" disabled>🔒 нужен ур. ${monarchGateRequired(g)}</button>`
-      :`<button class="v4-btn" onclick="monarchV4Enter('${g.id}')" ${state.gateActive?'disabled':''}>Войти · ϟ 1</button>`;
+      :`<button class="v4-btn" onclick="monarchV4Enter('${g.id}')" ${state.gateActive?'disabled':''}>Войти · ϟ ${MONARCH_GATE_STAGE_ENERGY}</button>`;
     return `<article class="v4-gate ${locked?'locked':''}" style="--img:url('${g.locationImage}')">
       <div class="v4-gate-top"><span class="rank-orb v4-orb rank-${g.rank.toLowerCase()}">${g.rank}</span>
       <div><b>${esc(g.location)}</b><small>${weak} · ур. ${monarchGateRequired(g)}+ · 3 этапа</small></div></div>
@@ -9208,7 +9208,7 @@ function monarchFormReqLv(cls,k){if(cls===ARB_CN)return 1;if(!k||k==='base')retu
     const g=(typeof GATES!=='undefined'?GATES:[]).find(x=>x.id===prepGate)||{};
     const kind=prepGate==='tower'?'tower':prepGate==='farm'?'farm':'gate';
     const title=kind==='tower'?'Разрыв измерений · измерение '+(state.towerFloor||1):kind==='farm'?'Фарм-зона':(String(g.name||'').includes(g.id||'~')?esc(g.name):esc(g.name||'Врата')+' · '+esc(g.id||''))+(g.rank?' · ранг '+esc(g.rank):'');
-    const sub=kind==='gate'?' · вход −1 ⚡':kind==='farm'?' · без энергии':'';
+    const sub=kind==='gate'?' · вход −'+MONARCH_GATE_STAGE_ENERGY+' ⚡':kind==='farm'?' · без энергии':'';
     const cls=state.className,r=REG()[cls];
     let skillsBlock='';
     if(r){
@@ -9930,11 +9930,11 @@ monarchHook('monarchSkillIcon',function(o){return function(n,s){const u=monarchS
     o.innerHTML=`<div class="sd-card"><small>${esc(g.rank)} · ${esc(g.location||g.name)}</small><h3>Этап ${n}/3 пройден</h3>
       <p>HP и MP восстановлены. Прогресс врат сохранён — дальше этап ${n+1}/3.</p>
       <div class="sd-actions"><button class="sd-exit" onclick="monarchStageExit()">В меню</button>
-      <button class="sd-next" onclick="monarchStageNext()" ${state.energy<MONARCH_GATE_STAGE_ENERGY?'disabled':''}>Этап ${n+1}/3 · ϟ 1</button></div>
+      <button class="sd-next" onclick="monarchStageNext()" ${state.energy<MONARCH_GATE_STAGE_ENERGY?'disabled':''}>Этап ${n+1}/3 · ϟ ${MONARCH_GATE_STAGE_ENERGY}</button></div>
       ${state.energy<MONARCH_GATE_STAGE_ENERGY?'<p class="sd-warn">Недостаточно энергии.</p>':''}</div>`;
     document.body.appendChild(o);
   }
-  function stageBanner(n){let o=document.getElementById('stage-banner');if(o)o.remove();o=document.createElement('div');o.id='stage-banner';o.innerHTML=`<b>Этап ${n}/3</b><small>−1 ϟ · осталось ${state.energy}</small>`;document.body.appendChild(o);setTimeout(()=>o.remove(),1800);}
+  function stageBanner(n){let o=document.getElementById('stage-banner');if(o)o.remove();o=document.createElement('div');o.id='stage-banner';o.innerHTML=`<b>Этап ${n}/3</b><small>−${MONARCH_GATE_STAGE_ENERGY} ϟ · осталось ${state.energy}</small>`;document.body.appendChild(o);setTimeout(()=>o.remove(),1800);}
   window.monarchStageNext=function(){const o=document.getElementById('stage-done');if(o)o.remove();if(!state.gateActive&&state.stage>0)startGate();};
   window.monarchStageExit=function(to){const o=document.getElementById('stage-done');if(o)o.remove();page=to||'gates';render();};
   const cs=window.completeStage;
@@ -13063,7 +13063,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
           <li>При входе в любые врата есть шанс <b>${pct(CFG.chance||.02)}</b>, что вместо них откроются Красные врата того же ранга.</li>
           <li>Размер выбирается сразу при появлении. Чем выше ваш уровень, тем чаще выпадают Большие и Огромные.</li>
           <li>Красные врата остаются открытыми между этапами, после поражения и после отступления. Пропадают они, только если выбрать другие врата или сложность. Из Огромных выйти нельзя.</li>
-          <li>Как и в обычных вратах: 3 этапа, 1 энергия за этап.</li></ul></div>
+          <li>Как и в обычных вратах: 3 этапа, ${MONARCH_GATE_STAGE_ENERGY} ϟ за этап.</li></ul></div>
         <div class="rge-box"><h4>⚔ Монстры и сила</h4><ul>
           <li>Монстры сильнее обычных врат того же уровня в <b>×${CFG.power||1.6}</b> раза (HP и урон).</li>
           <li>Обычные: элитные монстры и лидер фракций этих врат.</li>
@@ -18659,7 +18659,7 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
     let diff='';try{diff=currentGateDifficulty&&GATE_DIFFICULTIES.find(x=>x.id===gateDifficultyFor(g.id)).label;}catch(e){}
     const sub=inGate?`Этап ${N(state.stage)+1}/3 · бой ${Math.min(7,N(state.enemy)+1)}/7`:`Ур. ${monarchGateRequired(g)}+ · 3 этапа${diff?' · '+E(diff):''}`;
     const btn=inGate?`<button class="hm-go" onclick="go('battle')">⚔ ВЕРНУТЬСЯ В БОЙ</button>`
-      :`<button class="hm-go" onclick="monarchHomeEnter('${g.id}')">⚔ Войти во врата <span>ϟ 4</span></button>`;
+      :`<button class="hm-go" onclick="monarchHomeEnter('${g.id}')">⚔ Войти во врата <span>ϟ ${MONARCH_GATE_STAGE_ENERGY}</span></button>`;
     return `<section class="hm-gate" style="--img:url('${IMG(g.locationImage)}')">
       <div class="hm-gate-in"><span class="hm-chip">${inGate?'ИДЁТ БОЙ':'ВРАТА РАНГА '+E(g.rank)+' ОТКРЫТЫ'}</span>
       <h2>${E(g.location)}</h2><p>${sub}</p>${btn}
@@ -27282,7 +27282,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
    const scene=root.querySelector('.battle-screen');if(!scene)return;
    const n=Math.max(0,Number(state.stage)||0),energy=Number(state.energy)||0;
    const next=n>0&&n<3;
-   scene.innerHTML=`<div class="notice" style="padding:18px;text-align:center"><h3>${next?'Этап '+n+'/3 пройден':'Врата пройдены'}</h3><p>Бой завершён. HP и MP восстановлены.</p>${next?`<p>Следующий этап: ${n+1}/3 · 1 энергия</p><button class="primary" onclick="monarchGateTransitionNext()" ${energy<MONARCH_GATE_STAGE_ENERGY?'disabled':''}>Следующий этап</button>${energy<MONARCH_GATE_STAGE_ENERGY?'<p>Недостаточно энергии для продолжения.</p>':''}`:''}<button onclick="monarchGateTransitionExit()">В меню врат</button></div>`;
+   scene.innerHTML=`<div class="notice" style="padding:18px;text-align:center"><h3>${next?'Этап '+n+'/3 пройден':'Врата пройдены'}</h3><p>Бой завершён. HP и MP восстановлены.</p>${next?`<p>Следующий этап: ${n+1}/3 · ${MONARCH_GATE_STAGE_ENERGY} ϟ</p><button class="primary" onclick="monarchGateTransitionNext()" ${energy<MONARCH_GATE_STAGE_ENERGY?'disabled':''}>Следующий этап</button>${energy<MONARCH_GATE_STAGE_ENERGY?'<p>Недостаточно энергии для продолжения.</p>':''}`:''}<button onclick="monarchGateTransitionExit()">В меню врат</button></div>`;
  });
 })();
 </script>
