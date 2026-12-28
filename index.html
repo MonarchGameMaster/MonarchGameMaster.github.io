@@ -3466,11 +3466,11 @@ body.mr-red #view .battle-stage::after{content:'';position:absolute;inset:0;poin
 .mr-red-banner b{color:#ff8094;letter-spacing:.08em}
 .mr-red-banner small{color:#ffb3c0}
 .mr-red-hint{margin-top:10px;padding:8px 12px;border-radius:10px;border:1px dashed #a8374b;color:#ffb3c0;font-size:13px;background:rgba(60,8,20,.45)}
-#mr-red-flash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(190,10,40,.55),rgba(20,0,6,.92));animation:mrRedFlash 2.6s ease forwards}
+#mr-red-flash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(190,10,40,.55),rgba(20,0,6,.92));opacity:1;animation:none}
 #mr-red-flash div{text-align:center;color:#ffe3e8;text-shadow:0 0 18px #ff2a4a}
 #mr-red-flash h1{margin:0;font-size:clamp(30px,7vw,58px);letter-spacing:.12em;color:#ff5a72}
 #mr-red-flash p{margin:8px 0 0;font-size:clamp(14px,3.5vw,18px)}
-@keyframes mrRedFlash{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+
 .rgt{position:relative;display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:9px;font-weight:800;letter-spacing:.03em;isolation:isolate;overflow:hidden;line-height:1.25;vertical-align:middle}
 .rgt b{position:relative;z-index:2;background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rgtShine 4s linear infinite}
 .rgt::before{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit}
@@ -3589,10 +3589,10 @@ body.mr-red #view .battle-stage::after{content:'';position:absolute;inset:0;poin
 @keyframes rgaShake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,4px)}}
 #rga-ov .runes text{fill:#ff8a9a;font-size:9px;letter-spacing:4px}
 #rga-ov .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,0,40,.06) 0 2px,transparent 2px 4px);mix-blend-mode:screen}
-#rgo-ov{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(70,0,14,.55),rgba(0,0,0,.86));animation:rgaIn .4s ease both}
-#rgo-ov.out{animation:rgaOut .45s ease forwards}
-.rgo-win{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:6px;padding:0;background:linear-gradient(180deg,rgba(26,6,12,.96),rgba(10,2,5,.97));border:1px solid #ff3b55;box-shadow:0 0 0 1px rgba(255,59,85,.25),0 0 40px rgba(255,30,60,.45),inset 0 0 40px rgba(255,0,40,.12);animation:rgoOpen .55s cubic-bezier(.2,1.2,.4,1) both;font-family:inherit}
-@keyframes rgoOpen{0%{transform:scaleY(.02) scaleX(.4);opacity:0}45%{transform:scaleY(.02) scaleX(1);opacity:1}100%{transform:none}}
+#rgo-ov{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(70,0,14,.55),rgba(0,0,0,.86));opacity:1;animation:none}
+
+.rgo-win{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:6px;padding:0;background:linear-gradient(180deg,rgba(26,6,12,.96),rgba(10,2,5,.97));border:1px solid #ff3b55;box-shadow:0 0 0 1px rgba(255,59,85,.25),0 0 40px rgba(255,30,60,.45),inset 0 0 40px rgba(255,0,40,.12);opacity:1;animation:none;font-family:inherit}
+
 .rgo-win::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,60,80,.05) 0 1px,transparent 1px 3px)}
 .rgo-win .c{position:absolute;width:14px;height:14px;border:2px solid #ff6a7e}
 .rgo-win .c.a{left:-1px;top:-1px;border-right:0;border-bottom:0}
@@ -3604,8 +3604,8 @@ body.mr-red #view .battle-stage::after{content:'';position:absolute;inset:0;poin
 .rgo-head i{width:9px;height:9px;border-radius:50%;background:#ff2d55;box-shadow:0 0 10px #ff2d55;animation:rgtMoon 1.4s ease-in-out infinite}
 .rgo-body{padding:16px 18px 18px;color:#f6dbe0;line-height:1.55;font-size:14.5px}
 .rgo-from{font-size:12px;letter-spacing:.2em;color:#ff8a9a;margin-bottom:8px}
-.rgo-l{opacity:0;animation:rgoLine .35s ease forwards}
-@keyframes rgoLine{from{opacity:0;transform:translateX(-8px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+.rgo-l{opacity:1;animation:none}
+
 .rgo-q{border-left:2px solid #ff3b55;padding:4px 0 4px 12px;margin:6px 0 12px;color:#ffe9ec;font-style:italic}
 .rgo-sec{margin-top:12px;font-size:11.5px;letter-spacing:.3em;color:#ff8a9a;border-bottom:1px solid rgba(255,59,85,.3);padding-bottom:4px}
 .rgo-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(255,59,85,.15);font-size:14px}
@@ -6519,7 +6519,7 @@ monarchCore('gateDifficultySelect',gateDifficultySelect);window.gateDifficultySe
     if(isCharacterWorking())return showWorkCombatLock();
     const g=currentGate(), id=gateDifficultyFor(g.id);
     const idx=GATE_DIFFICULTIES.findIndex(x=>x.id===id);
-    const free=!!(state.farmGate||state.towerGate||state.defFight||state.huntFight||state.wbRaid||state.cbFight||window.__poly?.on);
+    const free=!!(state.partyActive||state.farmGate||state.towerGate||state.defFight||state.huntFight||state.wbRaid||state.cbFight||window.__poly?.on);
     if((!free&&state.energy<MONARCH_GATE_STAGE_ENERGY)||state.gateActive||(free?state.level<g.level:!monarchGateCanEnter(g)))return;
     if(idx>0 && !gateDifficultyUnlocked(g.id,idx)){log('Эта сложность ещё закрыта. Требования: '+GATE_DIFFICULTIES[idx].need+' полных прохождений предыдущей сложности.');save();render();return;}
     stopAutoTimer();if(!(Number(state.stage)>0))state.autoRun=false;if(!free)state.energy-=MONARCH_GATE_STAGE_ENERGY;state.gateActive=true;state.auto=monarchAutoOn();
@@ -7270,7 +7270,9 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     let weak='';try{weak=weaknessIconsMarkup(gateWeaknessTypes(g),'weakness-icons v4-weak');}catch(e){}
     const btn=here?`<button class="v4-btn" onclick="go('battle')">⚔ Идёт бой · развернуть</button>`
       :locked?`<button class="v4-btn" disabled>🔒 нужен ур. ${monarchGateRequired(g)}</button>`
-      :`<button class="v4-btn" onclick="monarchV4Enter('${g.id}')" ${state.gateActive?'disabled':''}>Войти · ϟ ${MONARCH_GATE_STAGE_ENERGY}</button>`;
+      :window.monarchDungeonParty?.isParty()
+        ?`<button class="v4-btn" onclick="monarchDungeonParty.chooseGate('${g.id}')" ${state.gateActive?'disabled':''}>Собрать пати</button>`
+        :`<button class="v4-btn" onclick="monarchV4Enter('${g.id}')" ${state.gateActive?'disabled':''}>Войти · ϟ ${MONARCH_GATE_STAGE_ENERGY}</button>`;
     return `<article class="v4-gate ${locked?'locked':''}" style="--img:url('${g.locationImage}')">
       <div class="v4-gate-top"><span class="rank-orb v4-orb rank-${g.rank.toLowerCase()}">${g.rank}</span>
       <div><b>${esc(g.location)}</b><small>${weak} · ур. ${monarchGateRequired(g)}+ · 3 этапа</small></div></div>
@@ -7284,7 +7286,8 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
       const list=GATES.filter(x=>x.rank===r.rank),required=monarchGateRankRequired(r),locked=state.level<required,open=openRanks.has(r.rank)&&!locked;
       return `<div class="v4-rank ${locked?'locked':''} ${open?'open':''}"><button class="v4-rank-head" ${locked?'':`onclick="monarchV4Rank('${r.rank}')"`}><span class="rank-orb v4-orb rank-${r.rank.toLowerCase()}">${r.rank}</span><span><b>Ранг ${r.rank}</b><small>${list.length} врат · ур. ${required}+${locked?' · нужен ур. '+required:''}</small></span><i>${locked?'🔒':open?'▾':'▸'}</i></button>${open?`<div class="v4-rank-body">${list.map(gateCard).join('')}</div>`:''}</div>`;
     }).join('');
-    return `<div class="v4-page">${energyCard()}${freeTiles()}<div class="v4-ranks">${ranks}</div></div>`;
+    const party=window.monarchDungeonParty, mp=party?.isParty();
+    return `<div class="v4-page">${party?.header()||''}${energyCard()}${mp?`<div id="monarch-dungeon-lobby">${party.lobby()}</div>${party.riftTile()}`:freeTiles()}<div class="v4-ranks">${ranks}</div></div>`;
   };
 
   /* ---------- ВЫЖИВШИЙ ---------- */
@@ -12766,7 +12769,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   function flash(g,S){
     try{const o=document.createElement('div');o.id='mr-red-flash';
       o.innerHTML=`<div><h1>⚠ ${S.title}</h1><p>${esc(g.name)} · ${esc(g.location)}<br>${esc(S.desc)}.<br>Сила монстров ×${RED_DISPLAY_POWER} · награды ×${RED_REWARD*S.M}</p></div>`;
-      document.getElementById('mr-red-flash')?.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),2700);}catch(e){}
+      document.getElementById('mr-red-flash')?.remove();document.body.appendChild(o);setTimeout(()=>o.remove(),1200);}catch(e){}
   }
   function pickSize(){
     if(window.__monarchForceRedSize&&SIZES[window.__monarchForceRedSize])return window.__monarchForceRedSize;
@@ -12790,7 +12793,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     let rolled=false;
     try{
       const fresh=!state.gateActive&&(Number(state.stage)||0)===0;
-      if(fresh&&!state.farmGate&&!redActive()){
+      if(fresh&&!state.partyActive&&!state.farmGate&&!redActive()){
         delete state.redGate;
         if(Math.random()<RED_CHANCE||window.__monarchForceRed){
           const g=currentGate();state.redGate={id:g.id,diff:gateDifficultyFor(g.id),rank:g.rank,size:pickSize(),seed:Math.floor(Math.random()*1000),at:Date.now()};rolled=true;
@@ -12902,7 +12905,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
     const msg='🔴 '+S.name+' закрыты! Награда: '+got.join(', ');
     log(msg);
     let fresh=[];try{if(window.monarchRedAchCheck)fresh=monarchRedAchCheck(false)||[];}catch(e){}
-    try{if(window.monarchRedObserver)setTimeout(()=>monarchRedObserver({size:r.size||'normal',name:S.name,gate:r.id,got,items,fresh}),700);else toast(msg);}catch(e){toast(msg);}
+    try{if(window.monarchRedObserver)monarchRedObserver({size:r.size||'normal',name:S.name,gate:r.id,got,items,fresh});else toast(msg);}catch(e){toast(msg);}
   }
   const csRed=completeStage;
   window.completeStage=completeStage=withBonus(function(){
@@ -13106,7 +13109,7 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
     try{document.getElementById('rgo-ov')?.remove();}catch(e){}
     const size=d.size||'normal',L=LINES[size]||LINES.normal,who=esc(state.name||'Выживший');
     const items=d.items||[];const byR={};items.forEach(x=>byR[x.rarity]=(byR[x.rarity]||0)+1);
-    let k=0;const line=(html,cls)=>`<div class="rgo-l ${cls||''}" style="animation-delay:${(0.35+(k++)*0.18).toFixed(2)}s">${html}</div>`;
+    const line=(html,cls)=>`<div class="rgo-l ${cls||''}">${html}</div>`;
     const rewards=(d.got||[]).filter(g=>!/^предметы:/.test(g)).map(g=>{const m=/^(◆\s*\d+)$/.exec(g);return m?line(`<div class="rgo-row"><span>Дар Божеств</span><b>${esc(g)}</b></div>`):line(`<div class="rgo-row"><span>Награда</span><b>${esc(g)}</b></div>`);}).join('');
     const itemRows=items.length?line(`<div class="rgo-row"><span>Экипировка</span><b>${items.length} шт.</b></div>`)+Object.entries(byR).map(([r,n])=>line(`<div class="rgo-row"><span>· ${esc(r)}</span><b>×${n}</b></div>`)).join(''):'';
     const fresh=d.fresh||[];
@@ -13122,8 +13125,8 @@ monarchCore('completeStage',completeStage);window.completeStage=monarchDispatch(
     ov._fresh=fresh;document.body.appendChild(ov);
   };
   window.monarchRedObserverClose=function(){
-    const ov=document.getElementById('rgo-ov');if(!ov)return;const fresh=ov._fresh||[];
-    ov.classList.add('out');setTimeout(()=>{ov.remove();if(fresh.length&&window.monarchRgaQueue)monarchRgaQueue(fresh);try{render();}catch(e){}},450);
+    const ov=document.getElementById('rgo-ov');if(!ov)return;
+    ov.remove();try{render();}catch(e){} // All rewards and achievements are already granted; no automatic cinematic.
   };
 }catch(e){console.warn('red observer',e)}})();
 </script>
@@ -14380,7 +14383,7 @@ monarchCore('monarchAutoPick',monarchAutoPick);window.monarchAutoPick=monarchDis
   /* Gate potion rewards: one roll per committed victory, before stage completion. */
   const POT_HP=0.028,POT_MP=0.020; // unchanged legacy odds outside actual gates
   function gatePotionMode(){
-    return !!(state.gateActive&&!state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId));
+    return !!(state.gateActive&&!state.partyActive&&!state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId));
   }
   window.monarchGatePotionMode=gatePotionMode;
   function gatePotionRoll(stage,enemy,misses,rng=Math.random){
@@ -26819,7 +26822,7 @@ window.monarchTavernDebug={rooms:ROOM,levels:LV,books:BOOKS.map(b=>({title:b.tit
  function fail(title,j){paint(title,`<p class="ms-message">${E(errors[j.err]||'Не удалось получить данные. Попробуй ещё раз.')}</p><div class="ms-row"><button data-ms="retry">Повторить</button>${mode==='profile'&&fromList?'<button data-ms="list">К списку друзей</button>':''}</div>`);}
  function person(p){return valid(p.uid)?`<button type="button" class="ms-person" data-ms="profile" data-uid="${Number(p.uid)}">${avatar(p,'sm')}<span class="ms-desc">${E(p.name)}<small>ур. ${E(p.level)} · ${cls(p)}${guild(p)}</small><small>${status(p)}</small></span><span>›</span></button>`:'';}
  async function list(){const id=++token;mode='list';selected=0;fromList=false;busy=false;paint('ДРУЗЬЯ','<p class="ms-empty">Загрузка…</p>');const j=await post('list');if(id!==token||!overlay)return;if(!j.ok){fail('ДРУЗЬЯ',j);return;}const p=Array.isArray(j.players)?j.players:[];const groups=[['friend','Друзья'],['incoming','Входящие заявки'],['outgoing','Исходящие заявки']];paint('ДРУЗЬЯ',`<div class="ms-row"><button data-ms="retry">↻ Обновить</button><button data-ms="inbox">Сообщения</button><button data-ms="invites">Приглашения</button><button data-ms="privacy">Приватность</button></div>${groups.map(([k,n])=>{const a=p.filter(x=>x.relation===k);return `<div class="ms-section">${n} · ${a.length}</div><div class="ms-list">${a.length?a.map(person).join(''):'<div class="ms-empty">'+(k==='friend'?'Добавляй игроков, нажав на их ник или аватар в чате.':'Нет заявок.')+'</div>'}</div>`;}).join('')}`);}
- function actions(p){const a={none:'<button class="ms-primary" data-ms="request">＋ Добавить в друзья</button>',incoming:'<button class="ms-primary" data-ms="accept">Принять заявку</button><button data-ms="remove">Отклонить</button>',outgoing:'<button data-ms="remove">Отменить заявку</button>',friend:'<button data-ms="remove">Удалить из друзей</button>',self:''};return `<div class="ms-row">${a[p.relation]||''}${p.relation!=='self'?'<button data-ms="dm">✉ Написать сообщение</button>':'<button data-ms="privacy">🔒 Приватность</button>'}${p.canInvite?'<button data-ms="invite">Пригласить в клан</button>':''}${fromList?'<button data-ms="list">К списку друзей</button>':''}</div>`;}
+ function actions(p){const a={none:'<button class="ms-primary" data-ms="request">＋ Добавить в друзья</button>',incoming:'<button class="ms-primary" data-ms="accept">Принять заявку</button><button data-ms="remove">Отклонить</button>',outgoing:'<button data-ms="remove">Отменить заявку</button>',friend:'<button data-ms="remove">Удалить из друзей</button>',self:''};return `<div class="ms-row">${a[p.relation]||''}${p.relation!=='self'?'<button data-ms="dm">✉ Написать сообщение</button>':'<button data-ms="privacy">🔒 Приватность</button>'}${p.canInvite?'<button data-ms="invite">Пригласить в клан</button>':''}${p.relation!=='self'?`<button onclick="monarchDungeonParty.invite('${Number(p.uid)}')">Пригласить в пати</button>`:''}${fromList?'<button data-ms="list">К списку друзей</button>':''}</div>`;}
  async function profile(uid,back=false){if(!valid(uid))return;const id=++token;mode='profile';selected=Number(uid);fromList=back;busy=false;paint('ПРОФИЛЬ ИГРОКА','<p class="ms-empty">Загрузка…</p>');const j=await post('profile',selected);if(id!==token||!overlay)return;if(!j.ok||!j.player){fail('ПРОФИЛЬ ИГРОКА',j);return;}const p=j.player;let title='';try{title=monarchPublicTitle(p.title);}catch(e){}shown=p;paint('ПРОФИЛЬ ИГРОКА',`<div class="ms-name ms-center">${E(p.name)} ${title}</div><div class="ms-meta ms-center">${cls(p)} · ур. ${E(p.level)} · ${status(p)}<br>${p.guild?'Гильдия: '+E((p.tag?'['+p.tag+'] ':'')+p.guild):'Без гильдии'}</div>${doll(p)}<div class="ms-meta">${{friend:'✓ В друзьях',outgoing:'Заявка отправлена',incoming:'Игрок хочет добавить тебя в друзья',self:'Твой профиль'}[p.relation]||''}</div>${actions(p)}`);}
  const LEFT=[['helmet','Шлем','⛑'],['armor','Туловище','🛡'],['shoulders','Наплечники','◭'],['gloves','Перчатки','🧤'],['legs','Штаны','👖'],['boots','Ботинки','🥾']],RIGHT=[['weapon','Оружие','⚔'],['necklace','Ожерелье','📿'],['earrings','Серьги','✧'],['ring','Кольцо','💍'],['bracelet','Браслет','⌀'],['belt','Пояс','▭']];
  function doll(p){const a=Array.isArray(p.gear)?p.gear:[], hidden=p.gearHidden&&p.relation!=='self';let src='';try{src=monarchPublicDoll(p.cls,p.dollSkin,p.level)||classArt(p.cls);}catch(e){}const col=slots=>slots.map(([k,n,g])=>{const x=a.find(y=>y.slot===k);let icon='';if(x)try{icon=monarchItemVisual({id:'public_'+k,...x});}catch(e){}return `<button class="ms-slot ${x?'':'ms-slot-empty'}" ${x?'data-ms="item" data-slot="'+k+'"':'disabled'} style="--rc:${E(/^#[a-f0-9]{3,8}$/i.test(x?.color||'')?x.color:'#55516c')}">${icon||E(g)}<b>${n}${x?.upgrade?' +'+E(x.upgrade):''}</b><small>${x?'ур. '+E(x.levelReq||x.level||1):'пусто'}</small></button>`;}).join('');return `<div class="ms-doll ${hidden?'ms-hidden':''}">${hidden?'':`<div class="ms-col">${col(LEFT)}</div>`}<div class="ms-doll-mid">${avatar(p,'md')}<small>ур. ${E(p.level)}</small>${src?`<img class="ms-sprite" src="${E(src)}" alt="${cls(p)}">`:''}</div>${hidden?'':`<div class="ms-col">${col(RIGHT)}</div>`}</div>${hidden?'<p class="ms-empty ms-center">Игрок пожелал скрыть свою экипировку</p>':''}`;}
@@ -27195,7 +27198,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
 (function(){
  'use strict';
  // Only real gates: do not touch the special engines or their reward accounting.
- function regular(){return !!(state.gateActive&&!state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!state.redGate&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId));}
+ function regular(){return !!(state.gateActive&&!state.partyActive&&!state.farmGate&&!state.farmBattleActive&&!state.towerGate&&!state.towerBattleActive&&!state.defFight&&!state.huntFight&&!state.wbRaid&&!state.wbFight&&!state.cbFight&&!state.redGate&&!window.__poly?.on&&GATES.some(g=>g.id===state.selectedGateId));}
  window.monarchRegularGateDeathMode=regular;
  const dead=()=>regular()&&Number.isFinite(Number(state.enemyHp))&&Number(state.enemyHp)<=0;
  let depth=0,pendingSave=false,recovering=false;
@@ -30057,4 +30060,16 @@ window.addEventListener('blur',()=>{clearPress();close();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPress();close();}});
 })();
 </script>
+<link rel="stylesheet" href="assets/monarch-dungeon-party.css?v=2">
+<script src="assets/monarch-dungeon-party.js?v=2"></script>
+<script src="assets/monarch-dungeon-battle.js?v=1"></script>
+<style id="monarch-red-instant-dialogs">
+#mr-red-flash,#mr-red-flash *,#mr-red-flash *::before,#mr-red-flash *::after,
+#rgo-ov,#rgo-ov *,#rgo-ov *::before,#rgo-ov *::after{
+  animation:none!important;transition:none!important;
+}
+#mr-red-flash,#rgo-ov,#rgo-ov .rgo-win,#rgo-ov .rgo-l{
+  opacity:1!important;transform:none!important;filter:none!important;
+}
+</style>
 </body></html>
