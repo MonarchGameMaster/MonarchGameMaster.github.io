@@ -7764,7 +7764,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
     const f=FRAMES.find(x=>x[0]===fr)||FRAMES[0];
     const unk=o.unk||(!o.src&&c.avatar==='unk');return `<div class="cz-ava cz-${size} fr-${f[0]} fx-${fx} r-${f[2]} ${unk?'ava-unk':''}"><i class="cz-fx"></i><i class="cz-ring"></i><i class="cz-img ${a.mon?'mon':''}" style="background-image:url('${a.src}')"></i>${f[5]?`<i class="cz-orn">${f[5]}</i>`:''}${badge!==''&&badge!=null?`<b class="cz-lvl">${badge}</b>`:''}</div>`;
   }
-  function titleHTML(id){const c=C(),t=TITLES.find(x=>x[0]===(id||c.title))||TITLES[0];if(!t[3]())return titleHTML('awakened');return window.monarchTitleSpan?monarchTitleSpan(t[1],t[2],t[5]):`<span class="cz-title t-${t[2]}">${esc(t[1])}</span>`;}
+  function titleHTML(id){const c=C(),t=TITLES.find(x=>x[0]===(id||c.title))||TITLES[0];if(!t[3]()&&!(t[0]==='pioneer'&&window.monarchPioneerPendingEquipped?.()))return titleHTML('awakened');return window.monarchTitleSpan?monarchTitleSpan(t[1],t[2],t[5]):`<span class="cz-title t-${t[2]}">${esc(t[1])}</span>`;}
   function bgStyle(){const c=C();if(!c.bg)return '';if(String(c.bg).startsWith('def:')){const u=window.monarchDefBgSrc&&monarchDefBgSrc(c.bg);return u?`background:linear-gradient(90deg,color-mix(in srgb,var(--v-bg) 88%,transparent),color-mix(in srgb,var(--v-bg) 55%,transparent)),url('${u}') center/cover;`:'';}const g=GATES.find(x=>x.id===c.bg);if(!g||!bgUnlocked(g))return '';return `background:linear-gradient(90deg,color-mix(in srgb,var(--v-bg) 88%,transparent),color-mix(in srgb,var(--v-bg) 55%,transparent)),url('${g.locationImage}') center/cover;`;}
   window.monarchCosmAvatar=(big,badge)=>avaHTML(big?'lg':'md',badge);window.monarchCosmAva=(s,b,o)=>avaHTML(s,b,o);window.monarchCosmTitleHTML=()=>titleHTML();
   window.monarchCosmTitle=()=>titleHTML();
@@ -20817,7 +20817,7 @@ window.INTRO_IMG={"war": "img/743604247925.webp", "citadel": "img/41626a376709.w
     if(paused==='auth'){inform('☁ Открой игру заново через Telegram. Локальный прогресс сохранён.');return;}
     if(paused==='rejected'){paused='';pending=null;stamp({dirty:true,pending:null});}dirty=true;schedule(0);
   };
-  C.pioneer=action=>post('pioneer',{action});
+  C.pioneer=async action=>{const j=await post('pioneer',{action});return [404,405].includes(j.code)||j.err==='invalid_response'?post('me',{action:'pioneer',op:action}):j;};
   async function load(){if(loading||stopped||C.ready)return;loading=true;C.status='wait';guard('☁ Загрузка персонажа из облака…');const j=await post('load',{});loading=false;if(stopped)return;
     if(!j.ok){if(j.code===401&&window.monarchWeb){window.webExpired();return}C.status='net';guard(j.code===401?'Не удалось подтвердить вход. Открой игру заново через Telegram.':'Облако недоступно. Локальный прогресс не перезаписан.',true);if(j.code!==401&&++loadRetry<=8)setTimeout(load,Math.min(30000,1000*2**(loadRetry-1)));return;}
     uid=j.uid;base=Number(j.ts)||0;C.uid=uid;
@@ -28935,16 +28935,40 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
  }
  const P=-100;
  const gift={claimed:false,read:false,deleted:true};
- let status=-1,seq=0;
- function setGift(value){
-   if(!Number.isInteger(value)||value<0||value>3)return;
-   status=value;Object.assign(gift,{claimed:value>=2,read:value>=1,deleted:value===3});
+ let status=-2,seq=0,pioneerUid='',retryTimer=0,retryCount=0;
+ const validPioneer=n=>Number.isInteger(n)&&n>=-1&&n<=3;
+ function syncPioneerAccount(){
+   const cloud=window.monarchCloud;
+   const uid=cloud?.ready&&cloud.uid!=null?String(cloud.uid):'';
+   if(uid!==pioneerUid){
+     pioneerUid=uid;status=-2;seq++;retryCount=0;clearTimeout(retryTimer);retryTimer=0;
+     Object.assign(gift,{claimed:false,read:false,deleted:true});
+     // Cache only positive server confirmation, isolated by verified account.
+     try{if(uid&&localStorage.getItem('mc_pioneer_claimed_'+uid)==='1')gift.claimed=true}catch(e){}
+   }
+   return uid;
  }
- window.monarchPioneerOwned=()=>gift.claimed;
+ function setGift(value){
+   if(!validPioneer(value)||!syncPioneerAccount())return;
+   status=value;Object.assign(gift,{claimed:value>=2,read:value>=1,deleted:value===-1||value===3});
+   try{const k='mc_pioneer_claimed_'+pioneerUid;if(value>=2)localStorage.setItem(k,'1');else localStorage.removeItem(k)}catch(e){}
+ }
+ window.monarchPioneerOwned=()=>!!syncPioneerAccount()&&gift.claimed;
+ // On an unconfirmed request, keep an already equipped title visible without granting ownership.
+ window.monarchPioneerPendingEquipped=()=>!!syncPioneerAccount()&&status===-2&&state.cosm?.title==='pioneer';
+ function retryPioneer(){
+   if(retryTimer||!pioneerUid)return;
+   retryTimer=setTimeout(()=>{retryTimer=0;window.monarchRefreshPioneer()},Math.min(60000,15000*2**Math.min(retryCount++,2)));
+ }
  window.monarchRefreshPioneer=async value=>{
-   const cloud=window.monarchCloud;if(!cloud?.ready||!cloud.pioneer)return;
+   const cloud=window.monarchCloud,uid=syncPioneerAccount();if(!uid||!cloud?.pioneer)return;
    const ticket=++seq;
-   if(!Number.isInteger(value)){const j=await cloud.pioneer('status');if(!j.ok||ticket!==seq)return;value=j.pioneer}
+   if(!validPioneer(value)){
+     let j;try{j=await cloud.pioneer('status')}catch(e){}
+     if(ticket!==seq||uid!==syncPioneerAccount())return;
+     if(!j?.ok||!validPioneer(j.pioneer)){retryPioneer();if(status===-2&&['misc','home','wardrobe','hunter'].includes(page)&&!window.__monarchCharSwitching)render();return}value=j.pioneer;
+   }
+   clearTimeout(retryTimer);retryTimer=0;retryCount=0;
    if(value===status)return;
    setGift(value);
    if(['misc','home','wardrobe','hunter'].includes(page)&&!window.__monarchCharSwitching)render();
@@ -28963,11 +28987,13 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
    const part=lv===P||(!lv&&((action==='undo'&&d.undo===P)||(action==='read'&&unread(gift)&&!gift.deleted)||(action==='claim'&&!gift.claimed&&!gift.deleted)));
    let got=0;
    if(part&&allowed()&&d.mailbox===state.levelMail){
-     d.busy=true;d.inert=true;++seq;
+     d.busy=true;d.inert=true;const uid=syncPioneerAccount(),ticket=++seq;clearTimeout(retryTimer);retryTimer=0;
      const op=action==='open'?'read':action;
      let j;
      try{j=await window.monarchCloud.pioneer(op)}catch(e){}finally{d.busy=false;d.inert=false}
-     if(!j?.ok||![0,1,2,3].includes(j.pioneer))return paint(d,lv,'Не удалось связаться с сервером. Попробуй ещё раз.');
+     if(ticket!==seq||uid!==syncPioneerAccount())return;
+     if(!j?.ok||!validPioneer(j.pioneer)){retryPioneer();return paint(d,lv,'Не удалось связаться с сервером. Попробуй ещё раз.');}
+     if(j.pioneer===-1){setGift(-1);render();return paint(d,0,'Титул недоступен этому аккаунту.');}
      got=Number(!gift.claimed&&j.pioneer>=2);setGift(j.pioneer);
      if(!d.open||d.mailbox!==state.levelMail)return;
      if(got||action==='delete'||action==='undo')render();
