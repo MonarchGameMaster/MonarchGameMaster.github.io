@@ -7378,7 +7378,7 @@ monarchCore('monarchV4Enter',monarchV4Enter);window.monarchV4Enter=monarchDispat
   const MORE=[
     ['ДОБЫЧА И ТОРГОВЛЯ',[['⚔','Фарм-зона',"go('farm')"],['⚒','Работа',"go('work')"],['♜','Разрыв',"go('tower')"],['⚖','Аукцион',"go('auction')"],['♦','Магазин',"go('catalog')"],['✧','Кузница',"go('forge')"]]],
     ['ГЕРОЙ',[['📋','Ежедневка',"go('daily')"],['🎒','Боевая экипировка',"go('inventory')"],['🛡','Гардероб',"go('wardrobe')"],['✦','Навыки',"go('skills')"],['♟','Классы',"go('classes')"],['✹','Мастерство',"go('mastery')"]]],
-    ['СООБЩЕСТВО',[['🏆','Рейтинги',"go('rankings')"],['⚑','Гильдия','openGuild()'],['☷','Чат',"monarchV4Tab('chat')"],['✺','События',"go('events')"],['👥','Друзья','monarchFriendsOpen()'],['✉','Личные сообщения','monarchMessagesOpen()'],['⚑','Приглашения в клан','monarchInvitesOpen()'],['📰','Новости игры','monarchOpenGameNews()']]],
+    ['СООБЩЕСТВО',[['🏆','Рейтинги',"go('rankings')"],['⚑','Гильдия','openGuild()'],['☷','Чат',"monarchV4Tab('chat')"],['✺','События',"go('events')"],['👥','Друзья','monarchFriendsOpen()'],['🎁','РЕФЕРАЛЬНАЯ СИСТЕМА','monarchReferralOpen()'],['✉','Личные сообщения','monarchMessagesOpen()'],['⚑','Приглашения в клан','monarchInvitesOpen()'],['📰','Новости игры','monarchOpenGameNews()']]],
     ['ЗНАНИЯ',[['☠','Бестиарий',"go('bestiary')"],['✶','Секреты мира',"go('secrets')"]]]
   ];
   monarchMisc=function(){
@@ -29027,7 +29027,7 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
  if(window.monarchCloud?.ready)queueMicrotask(()=>window.monarchRefreshPioneer());else window.addEventListener('monarch-cloud-initialized',()=>window.monarchRefreshPioneer(window.monarchCloud.pioneerState),{once:true});
  const letters=()=>({...state.levelMail,[P]:gift});
  const list=()=>[...(gift.deleted?[]:[P]),...Object.keys(state.levelMail||{}).map(Number).filter(n=>n>0&&n<=150&&n%15===0&&!state.levelMail[n]?.deleted).sort((a,b)=>b-a)];
- const count=()=>list().filter(n=>!letters()[n].claimed).length;
+ const count=()=>list().filter(n=>!letters()[n].claimed).length+(window.monarchWeeklyRewards?.count()||0);
  const unread=m=>!m.read&&!m.claimed;
  const sender='Ассоциация охотников';
  const subject=lv=>lv===P?"Ты в первой сотне!":'Награда за '+lv+'-й уровень';
@@ -29055,6 +29055,7 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
    }
    if(!d.open||!allowed()||d.mailbox!==state.levelMail)return d.close();
    const levels=list().filter(k=>k!==P),box=state.levelMail||{},old={},added=[];
+   if(!lv&&action==='claim')got+=window.monarchWeeklyRewards?.claimAll()||0;
    if(lv&&!levels.includes(lv))return paint(d);
    let next=0,note='',undo=0;
    function mark(k,props){old[k]={...box[k]};Object.assign(box[k],props)}
@@ -29083,19 +29084,20 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
    }
    d.undo=undo;
    paint(d,next,note);
-   if(added.length)render();
+   if(added.length||got)render();
    if(Object.keys(old).length&&window.monarchCloud?.on&&monarchCloud.ready)window.monarchCloudSyncNow?.();
  }
  function paint(d,lv=0,note=''){
    const levels=list(),box=letters(),n=count(),fresh=levels.filter(k=>unread(box[k])).length;
    const msg=note?'<div class="lm-msg" role="status">'+esc(note)+(d.undo?' <button data-do="undo">Отменить</button>':'')+'</div>':'';
-   let body='';
+   let body='';d.weeklyInbox=!lv;
    if(!lv){
-     if(levels.length)body=`<div class="lm-tools"><button data-do="read" ${fresh?'':'disabled'}>Прочитать все</button><button data-do="claim" ${n?'':'disabled'}>Забрать всё${n?' · '+n:''}</button></div>`;
-     body+=msg+(levels.map(k=>{
+     if(levels.length||window.monarchWeeklyRewards?.count())body=`<div class="lm-tools"><button data-do="read" ${fresh?'':'disabled'}>Прочитать все</button><button data-do="claim" ${n?'':'disabled'}>Забрать всё${n?' · '+n:''}</button></div>`;
+     const weekly=window.monarchWeeklyRewards?.html()||'';
+     body+=msg+weekly+(levels.map(k=>{
        const m=box[k];
        return `<button class="lm-letter" data-do="open" data-key="${k}"><span class="lm-icon ${unread(m)?'lm-new':''}">${envelope}</span><span><small>${k===P?'Команда MONARCH':sender}</small><b>${subject(k)}</b><small class="${m.claimed?'':'lm-gold'}">${m.claimed?'Получено':'Есть вложение'}${unread(m)?' · Новое':''}</small></span><span aria-hidden="true">›</span></button>`
-     }).join('')||'<p>Во входящих пока нет писем.</p>');
+     }).join('')||(!weekly?'<p>Во входящих пока нет писем.</p>':''));
    }else if(lv===P){
      body=`<article><small>От кого · Команда MONARCH</small><h3>Ты в первой сотне!</h3>
        <p>Спасибо, что играешь в MONARCH с самого начала.</p>
@@ -29124,8 +29126,14 @@ html body.v4 #view .v4-grid2>.v4-cell b{grid-column:2;text-align:left;font-size:
  window.monarchLevelMailOpen=()=>{
    if(!allowed()||document.getElementById('lm-box'))return;
    if(issue())save();
+   window.monarchWeeklyRewards?.refresh();
    const d=document.createElement('dialog');d.id='lm-box';d.setAttribute('aria-label','Почта');
    d.mailbox=state.levelMail;d.onclose=()=>d.remove();paint(d);document.body.append(d);d.showModal();
+ };
+ window.monarchWeeklyMailChanged=()=>{
+   const d=document.getElementById('lm-box');
+   if(d?.open&&d.weeklyInbox&&!d.busy)paint(d);
+   if(['home','misc'].includes(page)&&!window.__monarchCharSwitching)render();
  };
  const prev=window.monarchLevelUp;
  window.monarchLevelUp=function(){const r=prev.apply(this,arguments);issue();return r};
@@ -29859,26 +29867,27 @@ const groups={players:[
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=x=>Math.max(0,Math.floor(Number(x)||0)), F=x=>N(x).toLocaleString('ru-RU');
 const auth=()=>window.Telegram?.WebApp?.initData||'';
-let group='players',category='xp',pg=0,request=0,loading=false,error='',data=null,seen=0;
+let group='players',category='xp',scope='overall',pg=0,request=0,loading=false,error='',data=null,seen=0;
 function refresh(){if(page==='rankings')render();}
 async function load(force=false){
  if(!auth()){error='Войдите в аккаунт, чтобы открыть рейтинги.';refresh();return;}
  if(loading&&!force)return;
- const token=++request,k=category,p=pg;loading=true;error='';refresh();
+ const token=++request,k=category,p=pg,mode=scope;loading=true;error='';refresh();
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),35000);
  try{
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:auth(),action:'leaderboards',category:k,page:p}),signal:ac.signal});
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:auth(),action:'leaderboards',scope:mode,category:k,page:p}),signal:ac.signal});
   if(token!==request)return;
   const j=await r.json().catch(()=>null);if(token!==request)return;
   if(r.status===401||r.status===403)throw Error('auth');
   if(r.status===404||(r.ok&&j?.ok&&j.category===undefined))throw Error('missing');
+  if(j?.err==='weekly_rollover')throw Error('rollover');
   if(j?.err==='rankings_db'||j?.err==='db_unavailable')throw Error('db');
   if(j?.err==='rankings_handler')throw Error('handler');
   if(!r.ok)throw Error('http:'+r.status);
-  if(!j?.ok||j.category!==k||!Array.isArray(j.rows))throw Error('response');
+  if(!j?.ok||j.category!==k||mode==='weekly'&&j.scope!=='weekly'||!Array.isArray(j.rows))throw Error('response');
   data=j;pg=N(j.page);seen=Date.now();
  }catch(e){if(token===request){
-  const messages={missing:'Сервер рейтингов ещё не обновлён (R01).',auth:'Сессия истекла. Закройте и снова откройте MONARCH (R02).',db:'Сервер не смог прочитать данные рейтинга (R03).',handler:'Ошибка серверного модуля рейтингов (R04).',response:'Неверный ответ сервера рейтингов (R05).'};
+  const messages={rollover:'Идёт подведение итогов недели. Попробуйте через несколько минут.',missing:'Сервер рейтингов ещё не обновлён (R01).',auth:'Сессия истекла. Закройте и снова откройте MONARCH (R02).',db:'Сервер не смог прочитать данные рейтинга (R03).',handler:'Ошибка серверного модуля рейтингов (R04).',response:'Неверный ответ сервера рейтингов (R05).'};
   error=messages[e.message]||(e.name==='AbortError'?'Сервер не ответил вовремя (R06).':e.message.startsWith('http:')?'Ошибка сервера рейтингов ('+e.message.slice(5)+').':'Не удалось связаться с сервером рейтингов (R07).');
  }}
  finally{clearTimeout(timer);if(token===request){loading=false;refresh();}}
@@ -29886,6 +29895,12 @@ async function load(force=false){
 function select(k){if(!groups[group].some(x=>x[0]===k))return;category=k;pg=0;data=null;error='';loading=false;load(true);}
 window.monarchRankGroup=g=>{if(!groups[g]||group===g)return;group=g;select(groups[g][0][0]);};
 window.monarchRankSelect=select;
+window.monarchRankScope=m=>{if(!['overall','weekly'].includes(m)||scope===m)return;scope=m;select(category);};
+const countdown=()=>{if(!data?.ends)return 'Каждый понедельник · 00:00 МСК';const seconds=Math.max(0,N(data.ends)-N(data.updated)-Math.floor((Date.now()-seen)/1000));return 'До конца недели: '+Math.floor(seconds/86400)+' д '+Math.floor(seconds%86400/3600)+' ч '+Math.floor(seconds%3600/60)+' мин';};
+setInterval(()=>{if(page==='rankings'&&scope==='weekly'){const el=document.getElementById('mr-week-clock');if(el)el.textContent=countdown();}},1000);
+const weeklyDesc={xp:'Опыт, заработанный за неделю.',power:'Прирост постоянной мощи с начала недели.',gates:'Врата, пройденные за неделю.',red:'Красные врата, закрытые за неделю.',rift:'Прирост рекорда Разрыва за неделю.',defense:'Новые спасённые жители за неделю.',boss:'Победы над боссами за неделю.',world:'Победы над мировыми боссами за неделю.',clan:'Победы над клановыми боссами за неделю.',world_damage:'Урон мировым боссам за неделю.',guild_xp:'Прирост опыта гильдии.',guild_power:'Сумма недельного прироста мощи текущих участников, без их прежней мощи.',guild_boss:'Клановые боссы, побеждённые за неделю.'};
+function rewardInfo(){const guild=group==='guilds',c=guild?[300,200,100]:[500,400,300],gold=guild?[5000000,3000000,1000000]:[500000,300000,150000],vars=guild?[15,10,5]:[30,20,10],echo=['Божественное','Мифическое','Легендарное'];return '<details class="mr-help mr-week-rewards"><summary>Награды недели</summary><div class="mr-prize-list">'+[0,1,2].map(i=>'<div><b>'+(i+1)+' место</b><span>◆ '+F(c[i])+' · '+F(gold[i])+' золота'+(guild?' в казну':'')+' · '+vars[i]+' камней Варса · '+echo[i]+' эхо'+(guild?'':' · '+[15,10,5][i]+' ключей')+'</span></div>').join('')+'</div><p>За топ-3 дополнительно по 2 свитка защиты и заточки навыка. '+(guild?'Кристаллы и предметы — каждому участнику гильдии на момент итогов.':'С 4-го по 100-е место — 2 ключа премиум-класса.')+' Одна награда по лучшей позиции в личном рейтинге и одна — за гильдию.</p></details>';}
+
 window.monarchRankOpen=k=>{if(!groups.players.some(x=>x[0]===k))return;request++;group='players';category=k;pg=0;data=null;error='';loading=false;if(page==='rankings')render();else go('rankings');};
 window.monarchRankPage=p=>{if(!data||loading||!Number.isInteger(p)||p<0||p>=N(data.pages))return;pg=p;data=null;load(true);};
 window.monarchRankRefresh=()=>{if(!loading)load(true);};
@@ -29946,7 +29961,7 @@ function html(){
   if(N(data.pages)>1)body+='<div class="mr-ba"><button onclick="monarchRankPage('+(pg-1)+')" '+(pg<=0||loading?'disabled':'')+'>Назад</button><span>'+(pg+1)+' / '+N(data.pages)+'</span><button onclick="monarchRankPage('+(pg+1)+')" '+(pg+1>=N(data.pages)||loading?'disabled':'')+'>Далее</button></div>';
   body+='<p class="mr-note">Топ 100 · обновлено '+E(new Date(N(data.updated)*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))+'</p>';
  }
- return '<div class="mr-wrap"><section class="mr-head"><div class="mr-headtop"><h2>Рейтинги MONARCH</h2><button class="mr-refresh" aria-label="Обновить рейтинг" onclick="monarchRankRefresh()" '+(loading?'disabled':'')+'>↻</button></div><div class="mr-switch">'+[['players','Игроки'],['guilds','Гильдии']].map(([k,n])=>'<button class="'+(group===k?'on':'')+'" onclick="monarchRankGroup(\''+k+'\')">'+n+'</button>').join('')+'</div><select class="mr-category" aria-label="Категория рейтинга" onchange="monarchRankSelect(this.value)">'+groups[group].map(([k,n])=>'<option value="'+k+'" '+(category===k?'selected':'')+'>'+E(n)+'</option>').join('')+'</select><details class="mr-help"><summary>Как считается рейтинг</summary><p>'+E(desc[2])+'</p></details></section>'+hero+'<section class="mr-box">'+body+'</section></div>';
+ return '<div class="mr-wrap"><section class="mr-head"><div class="mr-headtop"><h2>Рейтинги MONARCH</h2><button class="mr-refresh" aria-label="Обновить рейтинг" onclick="monarchRankRefresh()" '+(loading?'disabled':'')+'>↻</button></div><div class="mr-switch">'+[['players','Игроки'],['guilds','Гильдии']].map(([k,n])=>'<button class="'+(group===k?'on':'')+'" onclick="monarchRankGroup(\''+k+'\')">'+n+'</button>').join('')+'</div><div class="mr-switch mr-period">'+[['overall','Общий'],['weekly','Еженедельный']].map(([k,n])=>'<button class="'+(scope===k?'on':'')+'" onclick="monarchRankScope(\''+k+'\')">'+n+'</button>').join('')+'</div>'+(scope==='weekly'?'<div class="mr-week-clock" id="mr-week-clock">'+E(countdown())+'</div>'+ (data?.started>data?.week+600?'<p class="mr-note">Учёт с '+E(new Date(data.started*1000).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'}))+' МСК</p>':'') +rewardInfo():'')+'<select class="mr-category" aria-label="Категория рейтинга" onchange="monarchRankSelect(this.value)">'+groups[group].map(([k,n])=>'<option value="'+k+'" '+(category===k?'selected':'')+'>'+E(n)+'</option>').join('')+'</select><details class="mr-help"><summary>Как считается рейтинг</summary><p>'+E(scope==='weekly'?weeklyDesc[category]:desc[2])+'</p></details></section>'+hero+'<section class="mr-box">'+body+'</section></div>';
 }
 monarchV4Register('rankings',html);
 })();
@@ -30120,4 +30135,33 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPress
   opacity:1!important;transform:none!important;filter:none!important;
 }
 </style>
+<style id="monarch-weekly-style">
+#view .mr-period{margin-top:8px}
+#view .mr-week-clock{font-size:13px;font-weight:700;color:var(--v-gold,#e8ba6e);padding:7px 0}
+#view .mr-prize-list{display:grid;gap:6px;padding-top:6px}
+#view .mr-prize-list>div{display:grid;gap:3px;padding:8px;border:1px solid var(--v-line,#8c85b13b);border-radius:8px}
+#view .mr-prize-list span{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#lm-box .lm-weekly{margin:8px 0;padding:12px;border:1px solid var(--v-line2,#9b8ec3);border-radius:12px}
+#lm-box .lm-weekly h3{margin:4px 0;font-size:15px}
+#lm-box .lm-weekly p{margin:4px 0}
+#lm-box .lm-weekly-loot{display:grid;gap:4px;margin:9px 0}
+#lm-box .lm-weekly-loot>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+</style>
+<script src="assets/monarch-weekly-rewards.js?v=2"></script>
+<style id="monarch-referrals-style">
+#view .mr-ref h2,#view .mr-ref h3{margin:0 0 8px;line-height:1.3}
+#view .mr-ref-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#view .mr-ref-input{display:flex;align-items:stretch;gap:6px;margin:8px 0}
+#view .mr-ref-input input{flex:1;min-width:0;width:100%;font-size:15px;padding:10px;border-radius:8px}
+#view .mr-ref-input button{flex:none;padding:8px;white-space:nowrap;font-size:12px}
+#view .mr-ref-person{padding:9px 0;border-bottom:1px solid var(--v-line,#8c85b13b)}
+#view .mr-ref-person>div:first-child{display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+#view .mr-ref-person small{opacity:.8;font-size:12px}
+#view .mr-ref-track{height:5px;margin-top:8px;border-radius:6px;background:#8883;overflow:hidden}
+#view .mr-ref-track i{display:block;height:100%;background:#c9a35a}
+#view .mr-ref-rewards{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:12px}
+#view .mr-ref-rewards>*{overflow-wrap:anywhere}
+#view .mr-ref-rewards strong,#view .mr-ref-rewards b:not(:first-child){text-align:center}
+</style>
+<script src="assets/monarch-referrals.js?v=1"></script>
 </body></html>
