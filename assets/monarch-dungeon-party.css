@@ -41,3 +41,21 @@
 .mp-turn{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:600}.mp-turn button{padding:5px 8px!important;min-height:30px;font-size:11px;border-radius:9px!important;white-space:nowrap}
 .mp-waiting .battle-controls .battle-control,.mp-waiting .battle-control.battle-ultimate,.mp-waiting .mcd-shield{opacity:.6}
 #mp-invite-toast{position:fixed;z-index:14000;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(94vw,420px);display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:11px;border:1px solid var(--v-line2,#9b8ec3);border-radius:14px;background:var(--v-panel,#171525);color:var(--v-txt,#f5f2ff);box-shadow:0 6px 25px #0007}#mp-invite-toast b{grid-column:1/-1;font-size:13px}#mp-invite-toast span{font-size:11px;overflow-wrap:anywhere}#mp-invite-toast button{font-size:12px;padding:7px;border-radius:9px}
+/* Party recruitment cards follow the existing chat theme. */
+.mp-code-row{flex-wrap:wrap}
+.mp-code-row>span{flex:1 1 124px}
+#mp-advertise{flex:0 1 auto;min-width:108px}
+.mp-ad-list{display:grid;gap:8px;padding:8px 0}
+.mp-ad-card{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--v-line,#8c85b13b);border-radius:14px;background:var(--v-panel,#171525);color:var(--v-txt,#f5f2ff)}
+.mp-ad-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mp-ad-head>div{min-width:0;overflow-wrap:anywhere}
+.mp-ad-head b{font-size:14px}
+.mp-ad-head small,.mp-ad-card small{display:block;color:var(--v-muted,#b0a9c5);font-size:12px;line-height:1.35}
+.mp-ad-count{flex-shrink:0;font-size:12px;font-weight:800;color:var(--v-gold,#e8ba6e)}
+.mp-ad-members{display:flex;flex-wrap:wrap;gap:4px}
+.mp-ad-members span{font-size:11px;padding:4px 7px;border:1px solid var(--v-line,#8c85b13b);border-radius:8px;max-width:100%;overflow-wrap:anywhere}
+.mp-ad-members .free{color:var(--v-muted,#b0a9c5);border-style:dashed}
+.mp-ad-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.mp-ad-foot code{font-size:12px;overflow-wrap:anywhere}
+.mp-ad-foot button,.mp-ad-empty button{padding:8px 13px!important;min-height:36px;border-radius:10px!important}
+.mp-ad-info{font-size:12px;padding:9px 12px;color:var(--v-muted,#b0a9c5);text-align:center}
