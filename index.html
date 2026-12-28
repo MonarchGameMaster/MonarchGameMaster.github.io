@@ -4764,11 +4764,11 @@ function monarchRedGateRarityWeights(S,g){
  return w;
 }
 const MONARCH_EQUIPMENT_DROP_RATE=0.90;
-function monarchStageLoot(){const p=monarchProfile(),g=currentGate();if(Math.random()<p[0]*MONARCH_EQUIPMENT_DROP_RATE)monarchGive(monarchNewItem(monarchGateRollRarity(monarchGateRarityWeights(g)),g),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
+function monarchStageLoot(){const p=monarchProfile(),g=currentGate();if(Math.random()<p[0]*MONARCH_EQUIPMENT_DROP_RATE)monarchGive(monarchNewItem(monarchGateRollRarity(monarchGateRarityWeights(g)),g),'награда этапа');if(state.varsThisStage<1&&Math.random()<p[1]*(state.profession==='miner'?2.5*(1+professionBonus('miner')):1)){state.varsStones++;professionStoneXp(1);state.varsThisStage++;state.lootStats.stones++;log('Награда этапа: получен 1 камень Варса.');}}
 var monarchFarmLoot;
 var monarchIcon;
 function monarchEquip(id){const x=state.gearBag.find(a=>a.id===id);if(!x)return;if(state.level<(x.levelReq||x.level||1)){alert('Требуется уровень '+(x.levelReq||x.level||1)+'.');return;}state.equippedGear[x.slot]=id;log('Экипировано: '+x.name);save();render();}
-function monarchDismantle(id){const i=state.gearBag.findIndex(a=>a.id===id);if(i<0)return;const x=state.gearBag[i];if(x.tier<2){alert('Обычные предметы нельзя разобрать на камни Варса. Нужна редкость от Необычной и выше.');return;}if(Object.values(state.equippedGear).includes(id)){alert('Сначала сними предмет.');return;}const base=[0,0,1,2,4,7,11,16][x.tier]||1,n=Math.max(1,Math.floor(base*(state.profession==='miner'?1.5*(1+professionBonus('miner')):1)));state.varsStones+=n;state.lootStats.dismantled++;state.gearBag.splice(i,1);log('Разбор '+x.name+': камней Варса +'+n);save();render();}
+function monarchDismantle(id){const i=state.gearBag.findIndex(a=>a.id===id);if(i<0)return;const x=state.gearBag[i];if(x.tier<2){alert('Обычные предметы нельзя разобрать на камни Варса. Нужна редкость от Необычной и выше.');return;}if(Object.values(state.equippedGear).includes(id)){alert('Сначала сними предмет.');return;}const base=[0,0,1,2,4,7,11,16][x.tier]||1,n=Math.max(1,Math.floor(base*(state.profession==='miner'?1.5*(1+professionBonus('miner')):1)));state.varsStones+=n;professionStoneXp(n);state.lootStats.dismantled++;state.gearBag.splice(i,1);log('Разбор '+x.name+': камней Варса +'+n);save();render();}
 function monarchStoneCost(l){return [1,2,2,3,3,4,4,5,5,6,7,8,9,10,12][l]??(12+Math.floor((l-14)*1.5));}
 /* Заточка: шанс перейти с +L на +L+1 (индекс — текущий уровень) */
 const MONARCH_UP_CHANCE=[1,.95,.90,.80,.70,.60,.50,.42,.35,.28,.22,.17,.13,.10,.07];
@@ -4818,19 +4818,59 @@ var forge;
 <script>'use strict';
 
 
-function professionXp(id){state.professionProgress=state.professionProgress||{miner:0,alchemist:0,banker:0};return state.professionProgress[id]||0;}
-function professionBonus(id){let lv=Math.max(1,Math.floor(professionXp(id)/100)+1);return Math.min(0.60,(lv-1)*0.04);}
-function work(){const profs=[['miner','Рудокоп','⛏','Повышает шанс камней Варса во вратах, количество при разборе и открывает камни в фарм-зоне.'],['alchemist','Алхимик','⚗','Создаёт HP- и MP-зелья. С уровнем растёт выход материалов и эффективность производства.'],['banker','Банкир','◈','Увеличивает золото со всех игровых активностей и заданий.']],w=state.workOrder,rem=w?Math.max(0,w.endsAt-Date.now()):0,prof=state.profession,lv=prof?Math.max(1,Math.floor(professionXp(prof)/100)+1):0,xp=prof?professionXp(prof)%100:0;return `<div class="grid"><section class="panel s12"><h2>Работа и профессии</h2><p class="muted">Выбирай смену на 2, 4 или 6 часов в любой момент — остаток энергии не имеет значения. Во время смены боевые активности закрыты. Таймер продолжает идти, даже когда игра закрыта. Смену можно остановить досрочно и забрать награду пропорционально отработанному времени.</p><div class="stat">Энергия <b>${fmt(state.energy)}/${fmt(state.maxEnergy)}</b></div>${prof?`<div class="notice"><b>Уровень профессии ${lv}</b> · Опыт ${fmtXp(xp)}/100<div class="status-track xp"><i style="width:${xp}%"></i></div><div class="small">Текущий бонус: +${Math.round(professionBonus(prof)*100)}% · Следующий уровень усилит добычу.</div></div>`:''}${w?`<div class="notice">${rem>0?`Персонаж на работе · смена ${w.hours||4} ч · осталось ${fmtDuration(rem)}`:'Смена завершена · можно забрать награду.'}<br><button onclick="claimWork()">${rem>0?'Остановить смену и забрать заработанное':'Забрать результат'}</button></div>`:`<div class="two">${profs.map(([id,n,ic,d])=>`<div class="skill"><h3>${ic} ${n} ${state.profession===id?'✓':''}</h3><p class="small">${d}</p>${state.profession===id?`<b>Уровень ${Math.max(1,Math.floor(professionXp(id)/100)+1)}</b><div class="small">Опыт: ${fmtXp(professionXp(id)%100)} / 100</div>`:''}<button onclick="chooseProfession('${id}')" ${state.profession&&state.profession!==id?'disabled':''}>Выбрать</button></div>`).join('')}</div><h3>Продолжительность смены</h3><div class="three"><button onclick="sendToWork(2)" ${!prof||!!w||state.gateActive?'disabled':''}>2 часа<br><small>Базовая награда</small></button><button onclick="sendToWork(4)" ${!prof||!!w||state.gateActive?'disabled':''}>4 часа<br><small>×2 награда</small></button><button onclick="sendToWork(6)" ${!prof||!!w||state.gateActive?'disabled':''}>6 часов<br><small>×3 награда</small></button></div><p class="small muted">Отправка доступна при любом уровне энергии. На время смены персонаж не может участвовать в боях. Длинная смена даёт больше материалов и опыта профессии.</p>`}</section><section class="panel s6"><h2>Материалы</h2><div class="stat">Камни Варса <b>${fmt(state.varsStones)}</b></div><div class="stat">Травы <b>${fmt(state.herbs)}</b></div><div class="stat">Ядра монстров <b>${fmt(state.monsterCores)}</b></div></section><section class="panel s6"><h2>Алхимическая лаборатория</h2><p class="small">HP: 3 травы + 1 ядро + 80 золота</p><button onclick="craftPotion('hp')" ${state.profession!=='alchemist'||state.herbs<3||state.monsterCores<1||state.gold<80?'disabled':''}>Создать HP-зелье</button><p class="small">MP: 2 травы + 2 ядра + 100 золота</p><button onclick="craftPotion('mp')" ${state.profession!=='alchemist'||state.herbs<2||state.monsterCores<2||state.gold<100?'disabled':''}>Создать MP-банку</button></section></div>`;}
-function chooseProfession(id){if(state.profession&&state.profession!==id){alert('Профессию можно выбрать только один раз.');return;}state.profession=id;log('Выбрана профессия: '+({miner:'Рудокоп',alchemist:'Алхимик',banker:'Банкир'}[id]));save();render();}
-function sendToWork(hours=4){hours=Number(hours);if(![2,4,6].includes(hours)||!state.profession||isCharacterWorking()||state.workOrder||state.gateActive)return;state.workNotice='';state.workOrder={hours,startedAt:Date.now(),endsAt:Date.now()+hours*3600000};log('Персонаж отправлен на работу на '+hours+' ч.');save();render();}
-function claimWork(){const w=state.workOrder;if(!w)return;const now=Date.now(),hours=Math.max(1,Number(w.hours)||4),started=Number(w.startedAt)||((Number(w.endsAt)||now)-hours*3600000),ends=Number(w.endsAt)|| (started+hours*3600000),total=Math.max(1,ends-started),elapsed=Math.max(0,Math.min(total,now-started));if(elapsed<60000&&now<ends){state.workNotice='Для получения результата нужно отработать хотя бы 1 минуту.';save();render();return;}const done=now>=ends,word=done?'Смена завершена':'Смена остановлена',rnd=x=>{const f=Math.floor(x);return f+(Math.random()<x-f?1:0)},fraction=elapsed/total,mult=(hours/2)*fraction,xpGain=35*(hours/2)*fraction;state.professionProgress=state.professionProgress||{miner:0,alchemist:0,banker:0};state.professionProgress[state.profession]=Math.round(((state.professionProgress[state.profession]||0)+xpGain)*100)/100;if(state.profession==='miner'){let n=rnd((2+Math.floor(Math.random()*3))*mult*(1+professionBonus('miner')));state.varsStones+=n;state.lootStats=state.lootStats||{items:0,stones:0,dismantled:0};state.lootStats.stones=(state.lootStats.stones||0)+n;log(word+': камни Варса +'+n+''+(done?'':' (отработано '+fmtDuration(elapsed)+')')+'.');}else if(state.profession==='alchemist'){let h=rnd((2+Math.floor(Math.random()*3))*mult*(1+professionBonus('alchemist'))),c=rnd((1+Math.floor(Math.random()*2))*mult);state.herbs=(state.herbs||0)+h;state.monsterCores=(state.monsterCores||0)+c;log(word+': травы +'+h+', ядра +'+c+''+(done?'':' (отработано '+fmtDuration(elapsed)+')')+'.');}else{let g=monarchGold(Math.floor((500+state.level*25)*mult));state.gold+=g;log(word+': золото +'+g+''+(done?'':' (отработано '+fmtDuration(elapsed)+')')+'.');}log('Опыт профессии +'+(Math.round(xpGain*10)/10).toLocaleString('ru-RU')+'.');state.workOrder=null;state.workNotice='';save();render();}
-function craftPotion(t){if(state.profession!=='alchemist')return;let h=t==='hp'?3:2,c=t==='hp'?1:2,g=t==='hp'?80:100;if(state.herbs<h||state.monsterCores<c||state.gold<g)return;state.herbs-=h;state.monsterCores-=c;state.gold-=g;if(t==='hp')state.potions++;else state.manaPotions++;log(t==='hp'?'Алхимик создал HP-зелье.':'Алхимик создал MP-банку.');save();render();}
+const PROF_IDS=['miner','alchemist','banker','cook'];
+const PROF_NAMES={miner:'Рудокоп',alchemist:'Алхимик',banker:'Банкир',cook:'Повар'};
+const PROF_WAIT=30*86400000;
+function professionThreshold(lv){const n=Math.max(0,Math.min(49,Math.floor(lv)-1));return 100*n+5*n*(n-1);}
+function professionUpgradeRecord(o){if(!o||typeof o!=='object')return;
+ if(o.professionProgressVersion===2)return;
+ const old=o.professionProgress||{},next={};
+ for(const id of PROF_IDS){const xp=Math.max(0,Number(old[id])||0),lv=Math.min(50,Math.floor(xp/100)+1),rest=xp%100;
+ next[id]=lv===50?Math.max(xp,professionThreshold(50)):Math.round((professionThreshold(lv)+rest*(100+10*(lv-1))/100)*100)/100;}
+ o.professionProgress=next;o.professionProgressVersion=2;
+}
+function professionXp(id){if(!PROF_IDS.includes(id))return 0;professionUpgradeRecord(state);return Math.max(0,Number(state.professionProgress?.[id])||0);}
+function professionLevel(id){let l=1,x=professionXp(id);while(l<50&&x>=professionThreshold(l+1))l++;return l;}
+function professionBonusAt(lv){return Math.min(.9,Math.min(15,Math.max(0,lv-1))*.04+Math.max(0,lv-16)*(.3/34));}
+function professionBonus(id){return professionBonusAt(professionLevel(id));}
+function professionGain(id,n,work=false){if(!work&&state.profession!==id||!PROF_IDS.includes(id)||!(Number(n)>0))return 0;
+ const x=professionXp(id),target=Math.max(x,Math.min(professionThreshold(50),Math.round((x+Number(n))*100)/100));state.professionProgress[id]=target;return target-x;
+}
+function professionGold(n){n=Math.max(0,Number(n)||0);if(state.profession!=='banker'||!n)return Math.floor(n);
+ const g=monarchGold(n);professionGain('banker',Math.min(30,Math.max(.25,n/250)));return g;}
+function professionStoneXp(n){professionGain('miner',Math.max(0,Number(n)||0)*3);}
+function professionWorkBusy(){if(state.workOrder)return true;try{for(const k of Object.keys(localStorage))if(/^monarch_char_c\d+$/.test(k)&&JSON.parse(localStorage.getItem(k)||'{}')?.workOrder)return true;}catch(e){}return false;}
+function professionBattleBusy(){return !!(state.gateActive||state.partyActive||state.towerBattleActive||state.farmBattleActive||state.farmGate||state.defFight||state.huntFight||state.wbRaid||state.wbFight||state.cbFight||window.__poly?.on||window.__monarchCharSwitching);}
+function professionNow(){return Date.now()+(Number(window.monarchProfessionClockOffset)||0);}
+function professionRemaining(){const t=Number(state.professionChangedAt)||0;return t?Math.max(0,t+PROF_WAIT-professionNow()):0;}
+function professionCanSelect(id){return PROF_IDS.includes(id)&&state.profession!==id&&!professionRemaining()&&!professionWorkBusy()&&!professionBattleBusy()&&!window.monarchProfessionPending&&(!window.monarchCloud?.on||(monarchCloud.ready&&window.monarchProfessionSynced===true));}
+function professionPotionCost(t,lv=professionLevel('alchemist')){const b=professionBonusAt(lv);return {h:t==='hp'?3:2,c:t==='hp'?1:2,g:Math.max(1,Math.ceil((t==='hp'?80:100)*(1-b*.25))),bonus:b};}
+function professionDetail(id,lv){const b=professionBonusAt(lv),pct=x=>(Math.round(x*1000)/10).toLocaleString('ru-RU')+'%';
+ if(id==='miner')return 'Камни во вратах: ×'+(2.5*(1+b)).toFixed(2)+' к шансу · разбор: ×'+(1.5*(1+b)).toFixed(2)+' к количеству · фарм: '+pct(Math.min(.12,.025*(1+b*5)));
+ if(id==='alchemist')return 'Двойная порция: '+pct(b)+' · скидка золота: '+pct(b*.25)+' · материалы смены: +'+pct(b);
+ if(id==='banker')return 'Золото за активности и задания: +'+pct(.25+b);
+ return 'Двойная порция: '+pct(b)+' · сила и длительность еды: +'+pct(b*.5)+' · материалы смены: +'+pct(b);
+}
+function professionBar(id){const l=professionLevel(id),x=professionXp(id)-professionThreshold(l),need=professionThreshold(l+1)-professionThreshold(l);return '<b>Уровень '+l+' / 50</b><div class="status-track xp"><i style="width:'+(l===50?100:Math.max(0,Math.min(100,x/need*100)))+'%"></i></div><small>'+(l===50?'Максимальный уровень':fmtXp(x)+' / '+fmtXp(need)+' опыта')+'</small>';}
+function work(){
+ const descriptions={miner:'Камни Варса за добычу, разбор и смены.',alchemist:'Зелья и материалы. Опыт за приготовление и смены.',banker:'Золото за игровые активности, задания и смены.',cook:'Блюда с баффами, материалы. Опыт за готовку и смены.'},icons={miner:'⛏',alchemist:'⚗',banker:'◈',cook:'🍳'};
+ const w=state.workOrder,rem=w?Math.max(0,w.endsAt-Date.now()):0,prof=state.profession,wait=professionRemaining(),tim=wait?Math.ceil(wait/86400000)+' д. '+Math.floor(wait%86400000/3600000)+' ч.':'Можно выбрать профессию';
+ const potion=t=>{const c=professionPotionCost(t);return '<p class="small">'+(t==='hp'?'HP':'MP')+': '+c.h+' травы + '+c.c+' ядра + '+c.g+' золота</p><button onclick="craftPotion(\''+t+'\')" '+(prof!=='alchemist'||state.herbs<c.h||state.monsterCores<c.c||state.gold<c.g?'disabled':'')+'>Создать '+(t==='hp'?'HP-зелье':'MP-банку')+'</button>';};
+ return `<div class="grid mr-profs"><section class="panel s12"><h2>Работа и профессии</h2><div class="notice"><b>${prof?'Активная профессия: '+PROF_NAMES[prof]:'Выбери профессию'}</b><div class="small">${window.monarchCloud?.on&&!window.monarchProfessionSynced?(window.monarchProfessionError?'Профессия не синхронизирована.':'Синхронизация профессии…'):wait?'Смена доступна через '+tim:tim} · смена раз в 30 дней. Прогресс всех профессий сохраняется.</div>${window.monarchCloud?.on&&!window.monarchProfessionSynced?'<button onclick="monarchProfessionRefresh()">Обновить статус</button>':''}${prof?professionBar(prof):''}</div>${w?`<div class="notice">${rem>0?'Персонаж на работе · осталось '+fmtDuration(rem):'Смена завершена'}<button onclick="claimWork()">${rem>0?'Остановить и забрать заработанное':'Забрать результат'}</button></div>`:''}
+ <div class="two mr-prof-grid">${PROF_IDS.map(id=>{const l=professionLevel(id),on=id===prof;return `<div class="skill"><h3>${icons[id]} ${PROF_NAMES[id]} ${on?'✓':''}</h3><p class="small">${descriptions[id]}</p>${professionBar(id)}<p class="small"><b>Сейчас:</b> ${professionDetail(id,l)}</p>${l<50?`<p class="small muted"><b>Ур. ${l+1}:</b> ${professionDetail(id,l+1)}</p>`:''}${on?(id==='cook'?'<button onclick="go(\'hunt\');monarchHuntTab(\'kitchen\')">Открыть кухню</button>':'<button disabled>Выбрана</button>'):`<button onclick="chooseProfession('${id}')" ${professionCanSelect(id)?'':'disabled'}>${prof?'Сменить':'Выбрать'}</button>`}</div>`;}).join('')}</div>
+ ${!w?`<h3>Продолжительность смены</h3><div class="three">${[2,4,6].map(h=>`<button onclick="sendToWork(${h})" ${!prof||professionBattleBusy()?'disabled':''}>${h} часа<br><small>×${h/2} награда</small></button>`).join('')}</div><p class="small muted">Смена продолжается даже при закрытой игре. Бои во время работы недоступны. Опыт и награда пропорциональны отработанному времени.</p>`:''}</section><section class="panel s6"><h2>Материалы</h2><div class="stat">Камни Варса <b>${fmt(state.varsStones)}</b></div><div class="stat">Травы <b>${fmt(state.herbs)}</b></div><div class="stat">Ядра монстров <b>${fmt(state.monsterCores)}</b></div></section><section class="panel s6"><h2>Алхимическая лаборатория</h2>${potion('hp')}${potion('mp')}</section></div>`;
+}
+function chooseProfession(id){if(window.monarchProfessionSelect)return window.monarchProfessionSelect(id);}
+function sendToWork(hours=4){hours=Number(hours);if(![2,4,6].includes(hours)||!state.profession||isCharacterWorking()||state.workOrder||professionBattleBusy()||window.monarchProfessionPending)return;state.workNotice='';state.workOrder={hours,profession:state.profession,startedAt:Date.now(),endsAt:Date.now()+hours*3600000};log('Персонаж отправлен на работу на '+hours+' ч.');save();render();}
+function claimWork(){const w=state.workOrder;if(!w)return;const workProf=w.profession||state.profession,now=Date.now(),hours=Math.max(1,Number(w.hours)||4),started=Number(w.startedAt)||((Number(w.endsAt)||now)-hours*3600000),ends=Number(w.endsAt)|| (started+hours*3600000),total=Math.max(1,ends-started),elapsed=Math.max(0,Math.min(total,now-started));if(elapsed<60000&&now<ends){state.workNotice='Для получения результата нужно отработать хотя бы 1 минуту.';save();render();return;}const done=now>=ends,word=done?'Смена завершена':'Смена остановлена',rnd=x=>{const f=Math.floor(x);return f+(Math.random()<x-f?1:0)},fraction=elapsed/total,mult=(hours/2)*fraction,xpGain=35*(hours/2)*fraction;professionGain(workProf,xpGain,true);if(workProf==='miner'){let n=rnd((2+Math.floor(Math.random()*3))*mult*(1+professionBonus('miner')));state.varsStones+=n;state.lootStats=state.lootStats||{items:0,stones:0,dismantled:0};state.lootStats.stones=(state.lootStats.stones||0)+n;log(word+': камни Варса +'+n+''+(done?'':' (отработано '+fmtDuration(elapsed)+')')+'.');}else if(workProf==='alchemist'){let h=rnd((2+Math.floor(Math.random()*3))*mult*(1+professionBonus('alchemist'))),c=rnd((1+Math.floor(Math.random()*2))*mult*(1+professionBonus('alchemist')));state.herbs=(state.herbs||0)+h;state.monsterCores=(state.monsterCores||0)+c;log(word+': травы +'+h+', ядра +'+c+''+(done?'':' (отработано '+fmtDuration(elapsed)+')')+'.');}else{let g=Math.floor((500+state.level*25)*mult*(1.25+professionBonus('banker')));state.gold+=g;log(word+': золото +'+g+''+(done?'':' (отработано '+fmtDuration(elapsed)+')')+'.');}log('Опыт профессии +'+(Math.round(xpGain*10)/10).toLocaleString('ru-RU')+'.');state.workOrder=null;state.workNotice='';save();render();}
+function craftPotion(t){if(state.profession!=='alchemist'||!['hp','mp'].includes(t))return;const c=professionPotionCost(t);if(state.herbs<c.h||state.monsterCores<c.c||state.gold<c.g)return;state.herbs-=c.h;state.monsterCores-=c.c;state.gold-=c.g;const n=1+(Math.random()<c.bonus?1:0);if(t==='hp')state.potions=(Number(state.potions)||0)+n;else state.manaPotions=(Number(state.manaPotions)||0)+n;professionGain('alchemist',6);log('Алхимик создал '+n+' '+(t==='hp'?'HP-зелье.':'MP-банку.'));save();render();}
+
 var monarchMisc;
 </script>
 <script>'use strict';
 
 var damageEnemy;
-function completeStage(){if(window.__poly?.on)return;const polyEpoch=window.__monarchPolyEpoch;state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=monarchGold(Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward()));state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены. Прогресс сохранён.');
+function completeStage(){if(window.__poly?.on)return;const polyEpoch=window.__monarchPolyEpoch;state.hp=state.maxHp;state.mp=state.maxMp;state.gateActive=false;state.auto=false;stopAutoTimer();page='gates';state.stage++;let reward=Math.floor(150*state.stage*currentGate().mult*gateDifficultyReward());state.gold+=monarchTavernReward(reward,'gold');state.xp+=monarchTavernReward(40*state.stage,'xp');monarchStageLoot();log('Этап завершён: '+reward+' золота и опыт. HP/MP полностью восстановлены.');checkLevel();if(state.stage>=3){state.stage=0;state.completedRuns++;const _gid=currentGate().id,_did=currentGateDifficulty().id;state.gateDifficultyProgress[_gid]=state.gateDifficultyProgress[_gid]||{};state.gateDifficultyProgress[_gid][_did]=(state.gateDifficultyProgress[_gid][_did]||0)+1;log('Все три этапа врат '+_gid+' пройдены. Прогресс сохранён.');
 {const _rk=currentGate().rank,_pc={S:.03,SS:.04,SSS:.05}[_rk],_sc={S:.01,SS:.015,SSS:.02}[_rk];
  if(_pc){if(Math.random()<_pc){state.protScrolls=(Number(state.protScrolls)||0)+1;log('🛡 Редкая добыча: свиток защиты заточки!');}
   if(Math.random()<_sc){state.safeScrolls=(Number(state.safeScrolls)||0)+1;log('🔰 Очень редкая добыча: свиток от уничтожения!');}}}save();if(state.premium&&state.autoRestart&&state.energy>=MONARCH_GATE_STAGE_ENERGY){setTimeout(()=>{if(window.__monarchPolyEpoch===polyEpoch&&!window.__poly?.on&&state.autoRestart&&state.premium){startGate();save();render();}},700);}return;}save();if(state.autoEnabled&&state.energy>=MONARCH_GATE_STAGE_ENERGY){setTimeout(()=>{if(window.__monarchPolyEpoch!==polyEpoch||window.__poly?.on)return;if(!state.gateActive&&state.autoEnabled&&state.stage>0&&state.energy>=MONARCH_GATE_STAGE_ENERGY)startGate();else if(state.energy<MONARCH_GATE_STAGE_ENERGY){log('Автопереход остановлен: недостаточно энергии.');render();}},650);}else render();}
@@ -4888,7 +4928,7 @@ function towerClaimFloorReward(f){
  const r=towerFloorReward(f);state.gold+=monarchTavernReward(r.gold,'gold');state.xp+=monarchTavernReward(r.xp,'xp');state.towerSeals+=r.seals;state.towerWins++;
  log(`Разрыв · измерение ${f} пройдено. Награда: ${fmt(r.gold)} золота, ${fmt(r.xp)} опыта, печати Разрыва ×${r.seals}.`);
  if(f%25===0&&!state.towerMilestones.includes(f)){
-  state.towerMilestones.push(f);const bonus= Math.floor(1200+f*45);state.gold+=bonus;state.towerSeals+=5;
+  state.towerMilestones.push(f);const bonus= Math.floor(1200+f*45);state.gold+=professionGold(bonus);state.towerSeals+=5;
   state.potions=(state.potions||0)+1;state.manaPotions=(state.manaPotions||0)+1;
   log(`Особая награда измерения ${f}: ${fmt(bonus)} золота, 5 печатей Разрыва и по одному зелью HP и MP.`);
  }
@@ -5771,7 +5811,7 @@ monarchCore('monarchFarmStart',monarchFarmStart);window.monarchFarmStart=monarch
 
 function monarchFarmReward(){if(!state.farmBattleActive||state.farmEnemyHp>0)return;
  const series=state.farmSeries,continuous=!series&&state.auto&&state.autoEnabled;
- state.farmKills++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();state.xp+=monarchTavernReward(5,'xp');checkLevel();
+ state.farmKills++;const gold=8+Math.floor(Math.random()*18);state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=(state.skillScrolls||0)+1;monarchFarmLoot();state.xp+=monarchTavernReward(5,'xp');checkLevel();
  state.cdTick=(Number(state.cdTick)||0)+1;if(series)series.done++;log('Победа в фарм-зоне: +'+gold+' золота.');
  if(state.farmKills<8000&&(series?series.done<series.total:continuous)){monarchFarmSpawn(monarchFarmLocation());page='farmbattle';save();render();return;}
  if(series)state.farmNotice='Серия завершена: '+series.done+'/'+series.total+' побед.';
@@ -6565,7 +6605,7 @@ monarchCore('startGate',startGate);window.startGate=monarchDispatch('startGate')
   monarchFarmLoot=function(){
     if(Math.random()<0.008*MONARCH_EQUIPMENT_DROP_RATE) awardItem('фарм-зона',undefined,{...monarchFarmLocation(),armorLootSource:'farm'});
     if(state.profession==='miner' && Math.random()<Math.min(.12,.025*(1+professionBonus('miner')*5))){
-      state.varsStones++;state.lootStats.stones++;log('Рудокоп нашёл камень Варса в фарм-зоне.');
+      state.varsStones++;professionStoneXp(1);state.lootStats.stones++;log('Рудокоп нашёл камень Варса в фарм-зоне.');
     }
   };
   /* Tower floor reward gains a separate equipment roll; gate reward tables are not changed. */
@@ -6618,7 +6658,7 @@ window.MONARCH_TAVERN_DRINKS=Object.freeze([["Двойной эспрессо","
 window.monarchTavernExtraType=function(){return window.MONARCH_TAVERN_DRINKS[monarchTavernDrink()]?.[2]||'';};
 // Дополнительный урон для классов с собственной обработкой стихий.
 window.monarchTavernTypedExtra=function(dmg,affinity){const type=monarchTavernExtraType();if(!type)return 0;const extra=Math.floor(Math.max(0,Number(dmg)||0)*.02);const a=affinity||{};return (a.weak||[]).includes(type)?Math.floor(extra*1.25):(a.resist||[]).includes(type)?Math.floor(extra*.8):extra;};
-window.monarchTavernReward=function(n,k){const f=monarchTavernFood();return Number(n)||0 ? Math.floor(Number(n)*(k==='xp'&&f===4?1.02:k==='gold'&&f===5?1.03:1)):0;};
+window.monarchTavernReward=function(n,k){const f=monarchTavernFood();const base=k==='gold'?professionGold(n):Number(n)||0;return base?Math.floor(base*(k==='xp'&&f===4?1.02:k==='gold'&&f===5?1.03:1)):0;};
 window.monarchTavernSleepActive=function(){const t=state.tavern&&state.tavern.sleep;return !!(t&&Number(t.end)>Date.now());};
 window.monarchTavernEnergyStep=function(now=Date.now()){
  const t=state.tavern&&state.tavern.sleep;if(!t)return null;
@@ -12342,7 +12382,7 @@ window.DRAGON_EVIL_ORB="img/719b37f0243a.webp";
   let mu=window.monarchUpgrade;if(typeof mu==='function')monarchHook('monarchUpgrade',function(__prev){mu=__prev;return function(){const s0=Number(state.varsStones)||0,g0=Number(state.gold)||0;const r=mu.apply(this,arguments);try{if((Number(state.varsStones)||0)<s0||(Number(state.gold)||0)<g0)inc('forge');}catch(e){}return r;};});
   const rewardText=R=>R.map(([k,n])=>RN[k]+' '+Number(n).toLocaleString('ru-RU')).join(' + ');
   window.monarchDailyClaim=function(k){const q=D(),t=TASKS.find(x=>x[0]===k);if(!t||q.claimed[k])return;if((q.p[k]||0)<t[3]){T('Задание ещё не выполнено');return;}
-    q.claimed[k]=true;t[4].forEach(([r,n])=>state[r]=(Number(state[r])||0)+n);log('📋 Задание «'+t[2]+'» выполнено: '+rewardText(t[4])+'.');
+    q.claimed[k]=true;t[4].forEach(([r,n])=>state[r]=(Number(state[r])||0)+(r==='gold'?professionGold(n):n));log('📋 Задание «'+t[2]+'» выполнено: '+rewardText(t[4])+'.');
     if(!q.bonus&&TASKS.every(x=>q.claimed[x[0]])){q.bonus=true;state.dailyAllDays=(Number(state.dailyAllDays)||0)+1;state.varsStones=(Number(state.varsStones)||0)+2;log('📋 Все задания дня выполнены: бонус 💎 2.');T('Все задания выполнены! 💎 +2');}else T('Награда: '+rewardText(t[4]));
     save();render();};
   window.monarchTraining=function(){const q=D();if(q.train){T('Тренировка уже была сегодня');return;}q.train=true;state.trainTotal=(Number(state.trainTotal)||0)+1;state.premiumCurrency=(Number(state.premiumCurrency)||0)+20;log('🏋 Тренировка завершена: +20 ◆.');T('🏋 Тренировка: +20 ◆');save();render();};
@@ -19016,10 +19056,10 @@ body #view .battle-screen .battle-controls.rp-epi>.battle-control.attack,body #v
 
   {g:'Добыча и ремесло',id:'work',ic:'⚒',t:'Работа и профессии',line:'Доход, пока ты не играешь',
    s:'Отправь героя на смену на 2, 4 или 6 часов — награда ×1, ×2 или ×3. Таймер идёт даже при закрытой игре. Пока идёт смена, бои закрыты.',
-   c:['смена 2 / 4 / 6 ч','награда ×1 / ×2 / ×3','профессия — 1 раз'],
-   f:[['h','Профессии (выбирается один раз)'],
-    ['t',[['⛏ Рудокоп','больше камней Варса во вратах и при разборе (×1,5), камни в фарм-зоне'],['⚗ Алхимик','варит зелья: HP — 3 травы + 1 ядро + 80 золота; MP — 2 травы + 2 ядра + 100 золота'],['◈ Банкир','больше золота со всех занятий и заданий'],['🍳 Повар','готовит блюда с баффами из добычи охоты; на смене — травы и специи']]],
-    ['p','С опытом профессии бонус растёт: +4% за уровень профессии, до +60%.'],
+   c:['смена 2 / 4 / 6 ч','награда ×1 / ×2 / ×3','смена раз в 30 дней'],
+   f:[['h','Профессии (смена раз в 30 дней)'],
+    ['t',[['⛏ Рудокоп','больше камней Варса во вратах и при разборе (×1,5), камни в фарм-зоне'],['⚗ Алхимик','варит зелья: HP — 3 травы + 1 ядро + 80 золота; MP — 2 травы + 2 ядра + 100 золота'],['◈ Банкир','больше золота за боевые активности, задания и рабочие смены'],['🍳 Повар','готовит блюда с баффами из добычи охоты; на смене — травы и специи']]],
+    ['p','У каждой профессии свой опыт и уровень до 50. Бонусы растут с уровнем; накопленный опыт сохраняется при смене.'],
     ['h','Смена'],
     ['ul',['Отправить можно при любом количестве энергии.','Смену можно остановить досрочно: награда — за отработанное время (минимум 1 минута).']],
     ['go',['Открыть работу',"go('work')"]]]},
@@ -19169,7 +19209,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
    Кристаллы ◆ и премиум общие на аккаунт. Второй персонаж — 5 000 золота, следующие — ◆ 700. */
 (function(){
   const KEY='monarch_classes_build05',META='monarch_chars_v1',SLOT=id=>'monarch_char_'+id;
-  const SHARED=['premiumCurrency','premiumUntil','premiumTimed','premium','crystalFirst','payApplied'];
+  const SHARED=['premiumCurrency','premiumUntil','premiumTimed','premium','crystalFirst','payApplied','profession','professionProgress','professionProgressVersion','professionChangedAt','professionAccountVersion'];
   // Payment receipts belong to the account, not to an individual character.
   // Migrate old slots by union of receipt IDs only; never sum/max their stale balances.
   function paymentHistory(){
@@ -19201,7 +19241,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
   /* ---------- переключение: текущий → в ячейку, выбранный → в сохранение, перезапуск ---------- */
   function doSwitch(id,fresh){
     const m=meta();if(id===m.active&&!fresh)return;
-    if(busy()){T('Сначала заверши текущий бой');return false;}
+    if(busy()||window.monarchProfessionPending){T('Сначала заверши текущий бой или выбор профессии');return false;}
     if(window.monarchCloud?.on&&(!monarchCloud.ready||!['ok','saving'].includes(monarchCloud.status))){T('Сначала восстанови облачную синхронизацию');return false;}
     if(window.__monarchCharSwitching){return false;}
     state.payApplied=paymentHistory();
@@ -19210,6 +19250,7 @@ html body.v4 .ca-arr::before{content:"\25B8"}
     const cur=localStorage.getItem(KEY)||JSON.stringify(state);
     let target=fresh;if(!target){try{target=JSON.parse(localStorage.getItem(SLOT(id))||'null');}catch(e){target=null;}}
     if(!target){T('Сохранение персонажа не найдено');return false;}
+    if(target.workOrder&&!target.workOrder.profession)target.workOrder.profession=target.profession||state.profession;
     SHARED.forEach(k=>{if(state[k]!==undefined)target[k]=state[k];});
     // The active snapshot is authoritative for account currency and premium, even if a field is absent.
     target.premiumCurrency=N(state.premiumCurrency);target.premiumUntil=N(state.premiumUntil);
@@ -19774,10 +19815,10 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
       <div class="hn-jgrid">${g.beasts.map(b=>{const B=ALLB[b[0]],j=h.journal[B.k];return `<div class="hn-jc r-${B.r} ${j?'got':''}"><span class="hn-ji">${j?(IMG(B.k)?`<img src="${IMG(B.k)}" alt="">`:B.em):'?'}</span><b>${j?E(B.n):'???'}</b><small style="color:${RAR[B.r][1]}">${RAR[B.r][0]}</small><em>${j?`рекорд ${String(j.best).replace('.',',')} кг · ×${j.n}`:`1-я добыча: 🦷${RAR[B.r][4]}`}</em></div>`;}).join('')}</div></div>`;}).join('');}
   const TITLE={forest:'Следопыт окраин',swamp:'Болотный ловчий',ash:'Охотник пепла',taiga:'Таёжный зверобой',rift:'Ловец Разлома'};
   window.monarchHuntClaim=function(gid){const h=H();if(h.done[gid]||!groundDone(h,gid))return;h.done[gid]=1;h.fangs+=500;log('🏆 Журнал: угодья «'+ground(gid).name+'» собраны · 🦷 +500 · титул «'+TITLE[gid]+'».');T('🦷 +500 · титул «'+TITLE[gid]+'»');save();render();};
-  function kitchenTab(h){const cook=state.profession==='cook',b=buff();const lv=cook?Math.max(1,Math.floor(professionXp('cook')/100)+1):0,bon=cook?professionBonus('cook'):0;
+  function kitchenTab(h){const cook=state.profession==='cook',b=buff();const lv=cook?professionLevel('cook'):0,bon=cook?professionBonus('cook'):0;
     const have=k=>k==='herbs'?N(state.herbs):k==='cores'?N(state.monsterCores):N(h.meat[k]);
     return `<div class="hn-box">${b?`<div class="hn-buff"><b>🍽 ${E(b.n)}</b><small>${E(b.d)} · осталось ${mmss(N(b.until)-Date.now())}</small></div>`:'<p class="hn-note">Сейчас нет активного блюда. Одновременно действует одно блюдо — новое заменяет старое.</p>'}
-      ${cook?`<p class="hn-note">🍳 Повар, ур. ${lv}: сила и длительность блюд +${Math.round(bon*50)}% · шанс двойной порции ${Math.round(bon*100)}%</p>`:`<div class="hn-warn"><span>Готовить может только <b>Повар</b>, а есть блюда — кто угодно. Выбрать профессию — в «Работе».${!state.cookSwitched&&state.profession&&state.profession!=='cook'?' Один переход в Повара бесплатный.':''}</span><button class="hn-sec" onclick="go('work')">Открыть «Работу»</button></div>`}
+      ${cook?`<p class="hn-note">🍳 Повар, ур. ${lv}: сила и длительность блюд +${Math.round(bon*50)}% · шанс двойной порции ${Math.round(bon*100)}%</p>`:`<div class="hn-warn"><span>Готовить может только <b>Повар</b>, а есть блюда — кто угодно. Выбрать профессию — в «Работе».</span><button class="hn-sec" onclick="go('work')">Открыть «Работу»</button></div>`}
       <div class="hn-mats sm">${['game','bird','beast','alpha'].map(k=>`<span>${IMG(MEAT[k][2])?`<img src="${IMG(MEAT[k][2])}" alt="">`:MEAT[k][1]}<b>${F(h.meat[k])}</b><small>${MEAT[k][0]}</small></span>`).join('')}<span>🌿<b>${F(state.herbs)}</b><small>Травы</small></span><span>🔴<b>${F(state.monsterCores)}</b><small>Ядра</small></span></div>
       ${DISHES.map((d,i)=>{const ok=Object.entries(d.need).every(([k,v])=>have(k)>=v)&&N(state.gold)>=d.gold,own=N(h.dishes[d.k]);
         return `<div class="hn-dish"><span class="hn-di">${IMG(d.k)?`<img src="${IMG(d.k)}" alt="">`:d.em}</span><span class="hn-dt"><b>${E(d.n)}</b><small class="fx">${E(d.d)} · ${d.min} мин</small><small>${Object.entries(d.need).map(([k,v])=>`<i class="${have(k)>=v?'':'no'}">${NEEDN[k]} ${v}</i>`).join(' · ')} · ◉ ${F(d.gold)}</small></span>
@@ -19787,7 +19828,7 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
     if(!Object.entries(d.need).every(([k,v])=>have(k)>=v)||N(state.gold)<d.gold){T('Не хватает продуктов');return;}
     for(const [k,v] of Object.entries(d.need)){if(k==='herbs')state.herbs-=v;else if(k==='cores')state.monsterCores-=v;else h.meat[k]-=v;}state.gold-=d.gold;
     const two=Math.random()<professionBonus('cook');h.dishes[d.k]=N(h.dishes[d.k])+(two?2:1);
-    state.professionProgress=state.professionProgress||{};state.professionProgress.cook=N(state.professionProgress.cook)+6;
+    professionGain('cook',6);
     log('🍳 Приготовлено: '+d.n+(two?' — двойная порция!':'')+'.');T(two?'Двойная порция!':'Готово: '+d.n);save();render();};
   window.monarchHuntEat=function(i){const d=DISHES[i],h=H();if(!N(h.dishes[d.k]))return;h.dishes[d.k]--;
     const k=1+(state.profession==='cook'?professionBonus('cook')*.5:0),fxo={};for(const x in d.fx)fxo[x]=Math.round(d.fx[x]*k);
@@ -19820,18 +19861,12 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
     return `<div class="v4-page hn"><section class="dy-card hn-card"><div class="dy-title"><span>УГОДЬЯ</span></div>${head(h)}${body}</section></div>`;}
   if(window.monarchV4Register)monarchV4Register('hunt',page);
   /* ---------- Повар: профессия ---------- */
-  const _cp=window.chooseProfession;
-  window.chooseProfession=function(id){
-    if(id==='cook'){if(state.profession==='cook')return;if(state.profession&&state.cookSwitched){alert('Профессию можно выбрать только один раз.');return;}
-      if(state.workOrder){T('Сначала заверши смену');return;}
-      if(state.profession)state.cookSwitched=true;state.profession='cook';log('Выбрана профессия: Повар.');save();render();return;}
-    return _cp.apply(this,arguments);};
   const _cw=window.claimWork;
-  window.claimWork=function(){if(state.profession!=='cook')return _cw.apply(this,arguments);
+  window.claimWork=function(){if((state.workOrder?.profession||state.profession)!=='cook')return _cw.apply(this,arguments);
     const w=state.workOrder;if(!w)return;const now=Date.now(),hours=Math.max(1,N(w.hours)||4),st=N(w.startedAt)||now-hours*3600000,en=N(w.endsAt)||st+hours*3600000,el=Math.max(0,Math.min(en-st,now-st));
     if(el<60000&&now<en){state.workNotice='Для получения результата нужно отработать хотя бы 1 минуту.';save();render();return;}
     const fr=el/(en-st),mult=(hours/2)*fr,xp=35*(hours/2)*fr,rnd=x=>Math.floor(x)+(Math.random()<x-Math.floor(x)?1:0);
-    state.professionProgress=state.professionProgress||{};state.professionProgress.cook=Math.round((N(state.professionProgress.cook)+xp)*100)/100;
+    professionGain('cook',xp,true);
     const hb=rnd((2+Math.random()*2)*mult*(1+professionBonus('cook'))),g=Math.floor((200+N(state.level)*10)*mult);
     state.herbs=N(state.herbs)+hb;state.gold=N(state.gold)+g;log((now>=en?'Смена завершена':'Смена остановлена')+': травы и специи +'+hb+', золото +'+g+'.');
     state.workOrder=null;state.workNotice='';save();render();};
@@ -19873,8 +19908,6 @@ window.HUNT_IMG={"b1_alpha": "img/a8844c387b25.webp", "b1_boar": "img/458f2e5029
       const b=buff(),dq=document.querySelector('#view .hm-dq');if(b&&dq&&!document.querySelector('#view .hn-hbuff'))dq.insertAdjacentHTML('beforebegin',`<button class="hn-hbuff" onclick="go('hunt');monarchHuntTab('kitchen')">🍽 <b>${E(b.n)}</b> · ${mmss(N(b.until)-Date.now())}</button>`);}
     if(pg==='misc'){const g=[...document.querySelectorAll('#view .v4-group')].find(h=>/ДОБЫЧА/.test(h.textContent));const t=g&&g.nextElementSibling;
       if(t&&!t.querySelector('.hn-itile'))t.insertAdjacentHTML('afterbegin',`<button class="v4-itile hn-itile" onclick="go('hunt')"><span>🏹</span><b>Охота</b></button>`);}
-    if(pg==='work'){const two=document.querySelector('#view .two');if(two&&!two.querySelector('.hn-cookp')){const on=state.profession==='cook',can=!state.profession||(!state.cookSwitched&&state.profession!=='cook');
-      two.insertAdjacentHTML('beforeend',`<div class="skill hn-cookp"><h3>🍳 Повар ${on?'✓':''}</h3><p class="small">Готовит блюда из добычи охоты: они дают баффы на время — урон, HP, ману, крит, защиту, опыт. На смене собирает травы и специи.${!on&&state.profession&&!state.cookSwitched?' <b>Переход из текущей профессии — бесплатно, один раз.</b>':''}</p>${on?`<b>Уровень ${Math.max(1,Math.floor(professionXp('cook')/100)+1)}</b><div class="small">Опыт: ${Math.floor(professionXp('cook')%100)} / 100</div><button onclick="go('hunt');monarchHuntTab('kitchen')">Открыть кухню</button>`:`<button onclick="chooseProfession('cook')" ${can?'':'disabled'}>${state.profession?'Стать поваром':'Выбрать'}</button>`}</div>`);}}
     const b=buff();if(b&&(pg==='battle'||pg==='tower')){const s=document.querySelector('#view .battle-side:not(.enemy) .battle-unit-sub, #view .battle-side:not(.enemy)');if(s&&!document.querySelector('#view .hn-bbuff'))s.insertAdjacentHTML('afterbegin',`<i class="hn-bbuff" title="${E(b.n)}: ${E(b.d)}">🍽</i>`);}
   }catch(e){console.warn('hunt',e);}return r;};});
   /* тик таймера следов на странице охоты */
@@ -22571,7 +22604,7 @@ window.ECHO_IMG={"e1": "img/6d2000740b1b.webp", "e2": "img/c3291ea0cc6f.webp", "
     if((state.pinnedGearIds||[]).map(String).includes(String(id))){alert('Предмет закреплён 🔒. Открепи его, чтобы разобрать.');return;}
     const t=tierOf(x),got=[];
     if(t>=2){const base=[0,0,1,2,4,7,11,16][t]||1,n=Math.max(1,Math.floor(base*(state.profession==='miner'?1.5*(1+professionBonus('miner')):1)));
-      state.varsStones=N(state.varsStones)+n;got.push('💎 +'+n);}
+      state.varsStones=N(state.varsStones)+n;professionStoneXp(n);got.push('💎 +'+n);}
     const ec=echoFor(x);let n=ec.n;if(n&&Math.random()<.5)n++;
     if(n){W()[t]=have(t)+n;got.push('✨ '+echoName(t)+' +'+n);}
     state.lootStats=state.lootStats||{items:0,stones:0,dismantled:0};state.lootStats.dismantled=N(state.lootStats.dismantled)+1;
@@ -25293,7 +25326,7 @@ html body.wbr-on.wbr-duo #view#view#view .battle-screen .battle-controls>.battle
   window.monarchWBClaim=function(id){
     if(W.claiming)return;W.claiming=1;
     post('wb_claim',{id}).then(j=>{W.claiming=0;if(!j.ok){err(j);load(true);return;}
-      const r=j.reward||{};state.gold=N(state.gold)+N(r.gold);state.varsStones=N(state.varsStones)+N(r.vars);state.monsterCores=N(state.monsterCores)+N(r.cores);
+      const r=j.reward||{};state.gold=N(state.gold)+professionGold(N(r.gold));state.varsStones=N(state.varsStones)+N(r.vars);professionStoneXp(N(r.vars));state.monsterCores=N(state.monsterCores)+N(r.cores);
       if(N(r.keys))state.keyParts=N(state.keyParts)+N(r.keys);
       if(N(r.crys))state.premiumCurrency=N(state.premiumCurrency)+N(r.crys);
       if(N(r.prot))state.protScrolls=N(state.protScrolls)+N(r.prot);
@@ -27092,7 +27125,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
    t.ready=true;state.enemyHp=foe.hp;state.autoRun=auto;state.auto=auto;window.__gateRun=null;page='battle';log('Фарм-зона: '+g.location+' · '+foe.name+'.');save();render();if(auto)startAutoTimer();else stopAutoTimer();
  };
  window.monarchFarmGateVictory=function(){const t=F();if(!t||!state.gateActive||t.finished)return;
-   state.farmKills=N(state.farmKills)+1;t.done++;const gold=monarchGold(8+Math.floor(Math.random()*18));state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=N(state.skillScrolls)+1;monarchFarmLoot();if(Math.random()<1/300&&window.monarchUniqueDrop)monarchUniqueDrop('farm','фарм-зона');state.xp+=monarchTavernReward(5,'xp');checkLevel();
+   state.farmKills=N(state.farmKills)+1;t.done++;const gold=8+Math.floor(Math.random()*18);state.gold+=monarchTavernReward(gold,'gold');if(Math.random()<.018)state.potions++;if(Math.random()<.015)state.manaPotions++;if(Math.random()<.0003)state.skillScrolls=N(state.skillScrolls)+1;monarchFarmLoot();if(Math.random()<1/300&&window.monarchUniqueDrop)monarchUniqueDrop('farm','фарм-зона');state.xp+=monarchTavernReward(5,'xp');checkLevel();
    log('Победа в фарм-зоне: '+t.foe.name+' · +'+gold+' золота.');state.enemy++;
    if(state.farmKills>=8000||(!t.endless&&(t.total?t.done>=t.total:!state.auto))){t.finished=true;state.auto=false;state.enemyHp=0;stopAutoTimer();return;}
    t.foe=roll(gate(),t.foe.name);state.enemyHp=t.foe.hp;
@@ -27192,7 +27225,7 @@ monarchHook('render',old=>function(){const r=old.apply(this,arguments);fit();ret
  window.monarchBagCardClass=x=>mass?(isProtected(x)?' mbag-locked':marked.has(String(x.id))?' mbag-selected':' mbag-selectable'):'';
  window.monarchBagCardMark=x=>mass?`<span class="mbag-mark">${isProtected(x)?'🔒':marked.has(String(x.id))?'✓':'○'}</span>`:'';
  window.monarchBagItemClick=function(b){const id=b.dataset.bagId;if(!mass)return monarchV26Open(id,b.dataset.bagSlot);const x=bag().find(z=>String(z.id)===id);if(isProtected(x)){notify('Сними или открепи предмет перед удалением.');return;}marked.has(id)?marked.delete(id):marked.add(id);redraw();};
- window.monarchBagBulk=function(kind){if(!['sell','destroy','dismantle'].includes(kind))return;const a=items();if(!a.length)return;const ids=a.map(x=>String(x.id)),p=preview(a,kind),verb={sell:'Продать',dismantle:'Разобрать',destroy:'Уничтожить'}[kind];modal(verb+' '+a.length+' предм.?',summary(p,kind)+'<p class="muted">Действие необратимо. Надетые и закреплённые вещи защищены.</p>',verb,()=>{const chosen=ids.map(id=>bag().find(x=>String(x.id)===id));if(chosen.some(isProtected)||JSON.stringify(preview(chosen,kind))!==JSON.stringify(p)){notify('Состав или награда изменились. Проверь выбор ещё раз.');redraw();return;}if(commit(()=>{removeGear(chosen);if(kind==='sell'){state.gold=N(state.gold)+p.gold;}if(kind==='dismantle'){state.varsStones=N(state.varsStones)+p.stones;state.lootStats=state.lootStats||{};state.lootStats.dismantled=N(state.lootStats.dismantled)+chosen.length;for(const x of chosen){const n=N(monarchEchoPreview(x).n);if(n){const k='echo.'+tier(x);put(k,get(k)+n+(Math.random()<.5?1:0));}}}return `${verb==='Продать'?'Продано':verb==='Разобрать'?'Разобрано':'Уничтожено'} ${chosen.length} предм.`+(kind==='sell'?' · +'+F(p.gold)+' золота':'');})){marked.clear();mass=false;}redraw();});};
+ window.monarchBagBulk=function(kind){if(!['sell','destroy','dismantle'].includes(kind))return;const a=items();if(!a.length)return;const ids=a.map(x=>String(x.id)),p=preview(a,kind),verb={sell:'Продать',dismantle:'Разобрать',destroy:'Уничтожить'}[kind];modal(verb+' '+a.length+' предм.?',summary(p,kind)+'<p class="muted">Действие необратимо. Надетые и закреплённые вещи защищены.</p>',verb,()=>{const chosen=ids.map(id=>bag().find(x=>String(x.id)===id));if(chosen.some(isProtected)||JSON.stringify(preview(chosen,kind))!==JSON.stringify(p)){notify('Состав или награда изменились. Проверь выбор ещё раз.');redraw();return;}if(commit(()=>{removeGear(chosen);if(kind==='sell'){state.gold=N(state.gold)+p.gold;}if(kind==='dismantle'){state.varsStones=N(state.varsStones)+p.stones;professionStoneXp(p.stones);state.lootStats=state.lootStats||{};state.lootStats.dismantled=N(state.lootStats.dismantled)+chosen.length;for(const x of chosen){const n=N(monarchEchoPreview(x).n);if(n){const k='echo.'+tier(x);put(k,get(k)+n+(Math.random()<.5?1:0));}}}return `${verb==='Продать'?'Продано':verb==='Разобрать'?'Разобрано':'Уничтожено'} ${chosen.length} предм.`+(kind==='sell'?' · +'+F(p.gold)+' золота':'');})){marked.clear();mass=false;}redraw();});};
  window.monarchBagToolbar=function(){const n=items().length,used=occupied(),res=resourceOccupied();return `<div class="mbag-tools"><div class="mbag-capacity"><b>Экипировка: ${formatCap()}</b><b>Ресурсы: ${formatResCap()}</b></div><div class="mbag-expand-row">${expansionButton('gear')}${expansionButton('resources')}</div>${used>=gearLimit()?`<div class="notice">Ячейки экипировки ${used>gearLimit()?'переполнены':'заполнены'}. Освободи место перед новой боевой серией или покупкой экипировки. Существующие вещи сохранены.</div>`:''}${res>=resourceLimit()?`<div class="notice">Ячейки ресурсов ${res>resourceLimit()?'переполнены':'заполнены'}. Новые ресурсы сверх лимита ожидают получения. Место для экипировки не расходуется.</div>`:''}<div class="mbag-row"><button class="${mass?'primary':''}" onclick="monarchBagToggleMass()">${mass?'Отменить выбор':'☑ Массовый выбор'}</button><button onclick="monarchBagTogglePending()">Ожидают: ${F(pendingCount())}</button></div>${mass?`<div class="mbag-row"><button onclick="monarchBagSelectVisible()">Выбрать всё в категории</button><button onclick="monarchBagClear()">Снять отметки</button><b>Выбрано: ${n}</b></div><small class="muted">Надетые и закреплённые предметы нельзя выбрать. Режим выбора — для экипировки.</small><div class="mbag-bulk-actions"><button ${n?'':'disabled'} onclick="monarchBagBulk('dismantle')">Разобрать на Эхо</button><button ${n?'':'disabled'} onclick="monarchBagBulk('sell')">Продать за золото</button><button ${n?'':'disabled'} class="mbag-danger" onclick="monarchBagBulk('destroy')">Уничтожить</button></div>`:''}</div>`;};
  function art(r){const k=r.key;if(k.startsWith('echo.'))return window.ECHO_IMG?.['e'+k.split('.')[1]]||'';if(k.startsWith('hunt.dishes.'))return window.HUNT_IMG?.[k.split('.').at(-1)]||'';const h={'hunt.fangs':'i_fangs','hunt.hides':'i_hide','hunt.trophies':'i_trophy','hunt.bait':'i_bait','hunt.meat.game':'i_meat','hunt.meat.bird':'i_bird','hunt.meat.beast':'i_beastmeat','hunt.meat.alpha':'i_alphameat'};if(h[k])return window.HUNT_IMG?.[h[k]]||'';const m={varsStones:'vars',towerSeals:'seal',potions:'potion_hp',manaPotions:'potion_mp',skillScrolls:'scroll',protScrolls:'prot_scroll',safeScrolls:'safe_scroll',herbs:'herb',monsterCores:'core',keyParts:'key_part',premiumClassTokens:'premium_key'};return window.MONARCH_ICONS2?.[m[k]]||window.MONARCH_ICONS?.[m[k]]||'';}
  function tile(r,n,i,legacy=false){const im=art(r),t=r.key.startsWith('echo.')?N(r.key.split('.')[1]):0,col=t?MONARCH_RARITIES[t-1]?.[1]:'#746688';return `<button class="mbag-stack" style="--stack-color:${E(col)}" data-reskey="${E(r.key)}" data-stack="${i}" data-legacy="${legacy?'1':'0'}" onclick="monarchBagResourceOpen(this)" aria-label="${E(r.name)} ×${n}"><span class="mbag-stack-art">${im?`<img src="${E(im)}" loading="lazy" alt="">`:`<span>${E(r.emoji||'▣')}</span>`}<b>×${n}</b></span><small>${E(r.name)}</small></button>`;}
@@ -30125,7 +30158,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPress
 </script>
 <link rel="stylesheet" href="assets/monarch-dungeon-party.css?v=3">
 <script src="assets/monarch-dungeon-party.js?v=3"></script>
-<script src="assets/monarch-dungeon-battle.js?v=1"></script>
+<script src="assets/monarch-dungeon-battle.js?v=2"></script>
 <style id="monarch-red-instant-dialogs">
 #mr-red-flash,#mr-red-flash *,#mr-red-flash *::before,#mr-red-flash *::after,
 #rgo-ov,#rgo-ov *,#rgo-ov *::before,#rgo-ov *::after{
@@ -30167,4 +30200,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPress
 #view .mr-ref-rewards strong,#view .mr-ref-rewards b:not(:first-child){text-align:center}
 </style>
 <script src="assets/monarch-referrals.js?v=1"></script>
+<style id="monarch-profession-style">
+#view .mr-prof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#view .mr-prof-grid .skill{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
+#view .mr-prof-grid .skill h3,#view .mr-prof-grid .skill p{margin:0}
+#view .mr-prof-grid .skill button{width:100%;margin-top:auto;min-height:44px}
+#view .mr-prof-grid .status-track{margin:4px 0}
+#view .mr-prof-grid small{font-size:12px}
+@media(max-width:480px){#view .mr-prof-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="assets/monarch-professions.js?v=1"></script>
 </body></html>

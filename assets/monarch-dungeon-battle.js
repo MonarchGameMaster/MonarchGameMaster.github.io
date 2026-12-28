@@ -76,8 +76,8 @@ function applyReceipts(receipts){
     if(state.daily?.p)state.daily.p.energy=N(state.daily.p.energy)+N(r.amount);
     log('Группа: −'+N(r.amount)+' энергии за этап.');
    }else if(r.kind==='reward'){
-    state.gold=N(state.gold)+N(r.gold);state.xp=N(state.xp)+N(r.xp);
-    state.varsStones=N(state.varsStones)+N(r.vars);state.potions=N(state.potions)+N(r.potions);state.manaPotions=N(state.manaPotions)+N(r.manaPotions);
+    const earnedGold=typeof professionGold==='function'?professionGold(N(r.gold)):N(r.gold);state.gold=N(state.gold)+earnedGold;state.xp=N(state.xp)+N(r.xp);
+    state.varsStones=N(state.varsStones)+N(r.vars);if(typeof professionStoneXp==='function')professionStoneXp(N(r.vars));state.potions=N(state.potions)+N(r.potions);state.manaPotions=N(state.manaPotions)+N(r.manaPotions);
     state.premiumCurrency=N(state.premiumCurrency)+N(r.premium);state.skillScrolls=N(state.skillScrolls)+N(r.skillScrolls);state.protScrolls=N(state.protScrolls)+N(r.protScrolls);state.safeScrolls=N(state.safeScrolls)+N(r.safeScrolls);state.towerSeals=N(state.towerSeals)+N(r.seals);
     const g=GATES.find(g=>g.id===r.gate)||gateRef(),tiers=Array.isArray(r.tiers)?r.tiers:[];
     for(let i=0;i<tiers.length;i++){
@@ -96,10 +96,10 @@ function applyReceipts(receipts){
      const f=N(r.rift);state.towerWins=N(state.towerWins)+1;state.towerBest=Math.max(N(state.towerBest),f);state.riftRecord=Math.max(N(state.riftRecord),f);
      if(N(state.towerFloor)===f)state.towerFloor=f+1;
      state.towerMilestones=Array.isArray(state.towerMilestones)?state.towerMilestones:[];
-     if(f%25===0&&!state.towerMilestones.includes(f)){state.towerMilestones.push(f);state.gold+=Math.floor(1200+f*45);state.towerSeals+=5;state.potions++;state.manaPotions++;}
+     if(f%25===0&&!state.towerMilestones.includes(f)){state.towerMilestones.push(f);state.gold+=typeof professionGold==='function'?professionGold(Math.floor(1200+f*45)):Math.floor(1200+f*45);state.towerSeals+=5;state.potions++;state.manaPotions++;}
     }
     if(state.daily?.p){state.daily.p.kills=N(state.daily.p.kills)+(r.rift?9:7);if(r.completed)state.daily.p.gates=N(state.daily.p.gates)+1;}
-    checkLevel();log('Групповая награда: '+F(r.gold)+' золота · '+F(r.xp)+' опыта'+(tiers.length?' · предметов '+tiers.length:'')+'.');
+    checkLevel();log('Групповая награда: '+F(earnedGold)+' золота · '+F(r.xp)+' опыта'+(tiers.length?' · предметов '+tiers.length:'')+'.');
    }else continue;
    state.partyReceipts=Array.isArray(state.partyReceipts)?state.partyReceipts:[];state.partyReceipts.push(r.id);done.add(r.id);
   }catch(e){state=snapshot;console.error('MONARCH party receipt',e);toast('Не удалось применить награду. Повторим после синхронизации.');}
