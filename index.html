@@ -29702,7 +29702,7 @@ html body #view .v4-row-t>:is(b,small){white-space:normal;word-break:normal;over
 <script id="monarch-rankings-v1">
 (function(){
 'use strict';
-const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/leaderboards';
+const API='https://d5d7m0qtrcmmboc59jkh.z7jmlavt.apigw.yandexcloud.net/api/me';
 const groups={players:[
  ['xp','Опыт','Суммарный опыт за уровни и текущий уровень. Лучший персонаж аккаунта.'],
  ['power','Мощь','Постоянный рейтинг: 100 × уровень + очки надетых вещей (уровень предмета × редкость × 10; +8% за заточку). Временные усиления не учитываются.'],
@@ -29728,15 +29728,22 @@ async function load(force=false){
  if(!auth()){error='Войдите в аккаунт, чтобы открыть рейтинги.';refresh();return;}
  if(loading&&!force)return;
  const token=++request,k=category,p=pg;loading=true;error='';refresh();
- const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),35000);
  try{
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:auth(),category:k,page:p}),signal:ac.signal});
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:auth(),action:'leaderboards',category:k,page:p}),signal:ac.signal});
   if(token!==request)return;
-  if(!r.ok)throw Error(r.status===404?'missing':'unavailable');
-  const j=await r.json();if(token!==request)return;
-  if(!j.ok||j.category!==k||!Array.isArray(j.rows))throw Error('unavailable');
+  const j=await r.json().catch(()=>null);if(token!==request)return;
+  if(r.status===401||r.status===403)throw Error('auth');
+  if(r.status===404||(r.ok&&j?.ok&&j.category===undefined))throw Error('missing');
+  if(j?.err==='rankings_db'||j?.err==='db_unavailable')throw Error('db');
+  if(j?.err==='rankings_handler')throw Error('handler');
+  if(!r.ok)throw Error('http:'+r.status);
+  if(!j?.ok||j.category!==k||!Array.isArray(j.rows))throw Error('response');
   data=j;pg=N(j.page);seen=Date.now();
- }catch(e){if(token===request)error=e.message==='missing'?'Сервер рейтингов ещё не установлен.':'Не удалось загрузить рейтинг. Попробуйте обновить.';}
+ }catch(e){if(token===request){
+  const messages={missing:'Сервер рейтингов ещё не обновлён (R01).',auth:'Сессия истекла. Закройте и снова откройте MONARCH (R02).',db:'Сервер не смог прочитать данные рейтинга (R03).',handler:'Ошибка серверного модуля рейтингов (R04).',response:'Неверный ответ сервера рейтингов (R05).'};
+  error=messages[e.message]||(e.name==='AbortError'?'Сервер не ответил вовремя (R06).':e.message.startsWith('http:')?'Ошибка сервера рейтингов ('+e.message.slice(5)+').':'Не удалось связаться с сервером рейтингов (R07).');
+ }}
  finally{clearTimeout(timer);if(token===request){loading=false;refresh();}}
 }
 function select(k){if(!groups[group].some(x=>x[0]===k))return;category=k;pg=0;data=null;error='';loading=false;load(true);}
