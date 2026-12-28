@@ -174,8 +174,19 @@
   for(const name of ['startGate','towerStart','monarchFarmStart']){
     if(window.__monarchHooks?.[name]?.chain)monarchHook(name,p=>function(...a){if(arbiterActive()&&!active())arbiterReset();return p.apply(this,a);});
   }
+  const lite=()=>typeof monarchLiteGraphics==='function'&&monarchLiteGraphics();
+  function stopVisual(stage){
+    if(frame){cancelAnimationFrame(frame);frame=0;}
+    if(trial)trial.action=null;
+    if(background)background.remove();if(foreground)foreground.remove();
+    background=foreground=null;boundStage=null;
+    if(stage){stage.querySelectorAll(':scope > .tk-fx').forEach(n=>n.remove());stage.classList.remove('tk-weapons-away');
+      const sprite=stage.querySelector('img.tk-hero');if(sprite&&sprite.getAttribute('src')!==heroPath)sprite.src=heroPath;
+    }
+  }
   window.arbiterVisualHit=function(label){
     if(!active())return;
+    if(lite()){stopVisual(view()?.querySelector('.tk-stage'));return;}
     if(!trial)trial={stance:stance(),action:null};
     const ult=label===ARB_ULT,i=arbiterIndex(label),side=stance();
     // Fit the animation into the native turn interval, with time for the cut to remain readable.
@@ -210,7 +221,8 @@
     const root=view(),stage=root?.querySelector('.battle-stage'),sprite=stage?.querySelector('.battle-side:not(.enemy) img.battle-class-sprite'),screen=stage?.closest('.battle-screen');
     if(!sprite||!screen)return;
     mountIdle(stage);sprite.classList.add('tk-hero');sprite.alt=ARB_CN;
-    const source=trial.action&&assets?assets.fingerBases[trial.stance]:heroForms[trial.stance].path;
+    if(lite())stopVisual(stage);
+    const source=lite()?heroPath:trial.action&&assets?assets.fingerBases[trial.stance]:heroForms[trial.stance].path;
     if(sprite.getAttribute('src')!==source)sprite.src=source;
     if(!screen.querySelector('.tk-controls')){
       const row=document.createElement('div');row.className='tk-controls';
@@ -357,6 +369,7 @@
 
   function draw(now) {
     frame = 0;
+    if(lite()){stopVisual(view()?.querySelector('.tk-stage'));return;}
     if (!active()) {
       trial = null;
       boundStage = null;
@@ -435,6 +448,7 @@
   }
 
   function schedule() {
+    if(lite()){if(frame||trial?.action||background||foreground)stopVisual(view()?.querySelector('.tk-stage'));return;}
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
