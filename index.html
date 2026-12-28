@@ -29734,6 +29734,30 @@ html body #view .v4-row-t>:is(b,small){white-space:normal;word-break:normal;over
 #view .mr-own{margin-top:0;border-top:0;padding-top:0}
 #view .mr-own h4{margin-top:0}
 @media(min-width:560px){#view .mr-scene{max-width:520px;justify-self:center}#view .mr-placard{padding:5px}}
+
+/* Dedicated, uncut original 4:5 scenes. Character sizes scale with perspective. */
+#view .mr-scene.mr-boss-scene,#view .mr-scene.mr-guild-scene{aspect-ratio:1122/1402;background:#141721;overflow:hidden}
+#view .mr-boss-scene:before,#view .mr-guild-scene:before{display:none}
+#view .mr-scene .mr-scene-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:0}
+/* Exact contact coordinates, measured on the artwork (x, y from upper left).
+   Sizes = 70%, 90%, 100% of the foreground player's visual height. */
+#view .mr-boss-scene .mr-contender{width:30%;gap:2px;box-sizing:border-box}
+#view .mr-boss-scene .mr-contender.p1{left:59%;bottom:61.5%;z-index:2;--medal:#ffdc81}
+#view .mr-boss-scene .mr-contender.p2{left:25%;bottom:47.6%;z-index:3;--medal:#d8e5f7}
+#view .mr-boss-scene .mr-contender.p3{left:82%;bottom:39.7%;z-index:4;--medal:#efb18c}
+#view .mr-boss-scene .mr-contender.p1 .mr-hero{aspect-ratio:1/.63}
+#view .mr-boss-scene .mr-contender.p2 .mr-hero{aspect-ratio:1/.81}
+#view .mr-boss-scene .mr-contender.p3 .mr-hero{aspect-ratio:1/.90}
+#view .mr-boss-scene .mr-hero>img{filter:drop-shadow(0 3px 2px #000b)}
+#view .mr-boss-scene .mr-hero .mr-unknown{align-self:end;font-size:clamp(16px,5vw,25px)}
+/* Armies remain entirely as drawn: no models, pennants, extra graphics. */
+#view .mr-guild-scene .mr-contender{width:31%;gap:0;cursor:default}
+#view .mr-guild-scene .mr-contender.p1{left:50%;bottom:12%;--medal:#ffe59c;z-index:4}
+#view .mr-guild-scene .mr-contender.p2{left:17%;bottom:7%;--medal:#e2eeff;z-index:3}
+#view .mr-guild-scene .mr-contender.p3{left:83%;bottom:7%;--medal:#f5b488;z-index:3}
+#view .mr-guild-scene .mr-placard{padding:6px 3px;background:linear-gradient(180deg,#121420ed,#141523d4)}
+#view .mr-guild-scene .mr-placard b{white-space:normal!important;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;text-overflow:ellipsis}
+#view .mr-guild-scene .mr-placard small{font-size:clamp(9px,2.4vw,13px)}
 </style>
 <script id="monarch-rankings-v1">
 (function(){
@@ -29800,14 +29824,20 @@ function rankSprite(r){
 }
 function leaderValue(v){const n=N(v);if(n<1000000)return F(n);for(const [size,suffix] of [[1e15,'квадр.'],[1e12,'трлн'],[1e9,'млрд'],[1e6,'млн']])if(n>=size)return (n/size).toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+suffix;return F(n);}
 function podium(rows){
- const player=group==='players';
- return '<section class="mr-scene" aria-label="Первые три позиции рейтинга"><div class="mr-mountain"><img src="img/rankings/mountain.webp" alt="">'+rows.slice(0,3).map((r,i)=>{
+ const player=group==='players',boss=player&&['boss','world','clan','world_damage'].includes(category);
+ const scene=player?(boss?'mr-boss-scene':''):'mr-guild-scene';
+ const out=rows.slice(0,3).map((r,i)=>{
   const id=String(r.id),click=player&&/^\d+$/.test(id)&&Number.isSafeInteger(Number(id))&&Number(id)>0,tag=click?'button':'div';
   const src=player?rankSprite(r):'',name=String(r.name||'?'),rank=N(r.rank);
-  const title=player?'ур. '+F(r.level):'ур. '+F(r.level)+' · '+F(r.members)+' чел.';
-  const label=E(name+', место '+F(rank)+', '+F(r.value));
-  return '<'+tag+(click?' type="button" data-social-player="'+E(id)+'"':'')+' class="mr-contender p'+(i+1)+'" aria-label="'+label+'" title="'+label+'"><span class="mr-placard"><span class="mr-place">#'+F(rank)+'</span><b>'+E(name)+'</b><small>'+E(title)+'</small><strong>'+E(leaderValue(r.value))+'</strong></span><span class="mr-hero">'+(player?(src?'<img class="sc-sprite" src="'+E(src)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false"><span class="mr-unknown" hidden>'+E(name.slice(0,1))+'</span>':'<span class="mr-unknown">'+E(name.slice(0,1))+'</span>'):'<span class="mr-pennant">'+E(r.tag||name.slice(0,3))+'</span>')+'</span></'+tag+'>';
- }).join('')+'</div></section>';
+  const title=player?'ур. '+F(r.level):'Участников: '+F(r.members);
+  const label=E(name+', место '+F(rank)+', '+F(r.value)+(player?'':', участников '+F(r.members)));
+  const card='<span class="mr-placard"><span class="mr-place">#'+F(rank)+'</span><b>'+E(name)+'</b><small>'+E(title)+'</small><strong>'+E(leaderValue(r.value))+'</strong></span>';
+  const sprite=player?'<span class="mr-hero">'+(src?'<img class="sc-sprite" src="'+E(src)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false"><span class="mr-unknown" hidden>'+E(name.slice(0,1))+'</span>':'<span class="mr-unknown">'+E(name.slice(0,1))+'</span>')+'</span>':'';
+  return '<'+tag+(click?' type="button" data-social-player="'+E(id)+'"':'')+' class="mr-contender p'+(i+1)+'" aria-label="'+label+'" title="'+label+'">'+card+sprite+'</'+tag+'>';
+ }).join('');
+ const art=player?(boss?'bosses.webp':'mountain.webp'):'guilds.webp';
+ const label=player?(boss?'Кладбище титанов — лидеры рейтинга боссов':'Гора монстров — лидеры рейтинга'):'Три армии — лидеры рейтинга гильдий';
+ return '<section class="mr-scene '+scene+'" aria-label="'+label+'">'+(player&&!boss?'<div class="mr-mountain"><img src="img/rankings/'+art+'" alt="">'+out+'</div>':'<img class="mr-scene-art" src="img/rankings/'+art+'" alt="">'+out)+'</section>';
 }
 function avatar(r){
  if(group==='guilds')return '<span class="mr-avatar">⚑</span>';
